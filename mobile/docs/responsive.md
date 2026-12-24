@@ -60,6 +60,7 @@ At the largest accessibility text size, a word must never break in the middle an
 - **Boxes side by side** become one column from text size 1.5 up (the race report's facts).
 - **Two short form boxes in a row** (`Pair`) become one per row when half the row cannot hold a date at the phone's text size, or sooner in Arabic: `fitsTwoToARow`, see [shared-pieces.md](./shared-pieces.md#pair--srccomponentsuipairtsx).
 - **Cards with a fixed look** (the Team and Wins top cards, the horse picker's name bar, the choice list rows) have a minimum height, so they grow with the text and the photo still fills them. Rows that must stay equal (the time and year wheels, the trainer order list) keep their height and stop their words at 1.2 and 1.3 times instead.
+- **A small pill beside words** ("Invited" in Members) goes under them above text size 1.3, and the pill grows with its word. On a member's page two pills stand side by side and wrap to a second line when they do not fit.
 - **A post's name line** (name, "is feeling", the feeling) wraps: the feeling moves to a second line before the name is ever cut.
 
 ## Device check of 2026-11-05 (welcome screen, Home, sign-in sheet)

@@ -1,7 +1,7 @@
 import { type MessageKey, translate } from '@/i18n';
 import type { RecordEntry } from '@/lib/api/admin-record-read';
 
-import { recordReported } from './record-list';
+import { recordReported, recordReview } from './record-list';
 
 const entry = (over: Partial<RecordEntry>): RecordEntry => ({
   id: 1,
@@ -30,5 +30,16 @@ describe('recordReported', () => {
   it('has no line for a report with no kind, or for any other entry', () => {
     expect(recordReported(closed(), say('en'))).toBeUndefined();
     expect(recordReported(entry({ details: { kind: 'update' } }), say('en'))).toBeUndefined();
+  });
+});
+
+describe('recordReview', () => {
+  it('says which invites made a review account, in English and Arabic', () => {
+    const invite = entry({ details: { role: 'owner', account: 'review' } });
+    expect(recordReview(invite, say('en'))).toBe('Review account');
+    expect(recordReview(invite, say('ar'))).toBe('حساب مراجعة');
+    const again = entry({ details: { role: 'owner', account: 'review', again: true } });
+    expect(recordReview(again, say('en'))).toBe('Review account');
+    expect(recordReview(entry({ details: { role: 'owner' } }), say('en'))).toBeUndefined();
   });
 });

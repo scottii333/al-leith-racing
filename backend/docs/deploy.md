@@ -140,7 +140,7 @@ All of them connect the way the server does: encrypted, with the database's cert
 1. Run the migration task.
 2. Create the first admin: in the Cognito pool of the place add the user (invite by e-mail), copy its "sub", then run the `first-admin` task with `--email`, `--name` and `--cognito-id`. Sign in once in the app and choose the password.
 3. Run the `content-seed` task (the public facts the Home screen needs).
-4. Invite the testers (preview) or the review accounts (production) from the app: Account, Admin, Members, Invite. In preview the members' area starts empty: a trainer adds their own horses, races and updates, and an owner then sees them.
+4. Invite the testers (preview) or the review accounts (production, with "Review account" on: [store-review-access.md](../../mobile/docs/store-review-access.md)) from the app: Account, Admin, Members, Invite. In preview the members' area starts empty: a trainer adds their own horses, races and updates, and an owner then sees them.
 
 Each step is safe to repeat.
 

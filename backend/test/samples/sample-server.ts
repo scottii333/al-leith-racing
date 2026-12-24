@@ -2,10 +2,9 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../../src/database/database.js';
-import { runMigrations } from '../../src/database/migrate.js';
 import type { FakeMediaStorage } from '../support/fake-media-storage.js';
 import type { FakeTranslator } from '../support/fake-translator.js';
-import { onServer } from '../support/global-setup.js';
+import { onOwnDatabase } from '../support/own-database.js';
 import { seedSampleStable } from './sample-stable.js';
 import { NOW, steady } from './steady.js';
 
@@ -32,18 +31,10 @@ export type SampleServer = {
 
 // The real server on an empty database of its own, so no other test file's rows can get into a sample.
 export async function startSampleServer(): Promise<SampleServer> {
-  const shared = process.env.DATABASE_URL!;
-  const name = `${process.env.TEST_DATABASE ?? 'alr_e2e'}_samples`;
-  const address = new URL(shared);
-  address.pathname = `/${name}`;
-  const drop = `drop database if exists ${name} with (force)`;
-  await onServer(shared, drop);
-  await onServer(shared, `create database ${name}`);
-  await runMigrations({ connectionString: address.href }, './drizzle');
+  const removeDatabase = await onOwnDatabase('samples');
 
   // The server's day never changes, so a race "from today on" is the same race every year.
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) });
-  process.env.DATABASE_URL = address.href;
   // Loaded only now, because the server reads its settings once, when its code is loaded.
   const { createTestApp } = await import('../support/test-app.js');
   const { app, db, storage, translator } = await createTestApp();
@@ -73,8 +64,7 @@ export async function startSampleServer(): Promise<SampleServer> {
     stop: async () => {
       await app.close();
       vi.useRealTimers();
-      process.env.DATABASE_URL = shared;
-      await onServer(shared, drop);
+      await removeDatabase();
     },
   };
 }

@@ -64,8 +64,11 @@ export function splitName(listed: string): { name: string; bredIn?: BredIn } {
   return { name: match[1], bredIn: match[2] as BredIn };
 }
 
-/** A link-safe key from a name: "N. Au Dessus" becomes "n-au-dessus". */
-export function horseKey(name: string): string {
+/**
+ * A name as our server compares names: "Au Dessus" becomes "au-dessus". Never for a link, as our
+ * server makes those and a review account's horse has another one (decision 0125).
+ */
+export function nameKey(name: string): string {
   return (
     name
       // Accents come off first, so "Étoile" keeps its "e" (rule R9 allows accented names).

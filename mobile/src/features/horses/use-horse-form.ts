@@ -70,7 +70,7 @@ function useHorseFields(start: HorseInput, onDone: () => void) {
   };
 }
 
-type Sent = { result: Parameters<typeof outcomeOfAdd>[0]; id?: string };
+type Sent = { result: Parameters<typeof outcomeOfAdd>[0]; id?: string; key?: string };
 
 /**
  * Sends the checked horse: a new one to Add, or the edited one to Edit. An Edit that changed only
@@ -82,7 +82,8 @@ function useSendHorse(editing: HorseEditing | undefined) {
   return async (horse: CheckedHorse, boxesChanged: boolean): Promise<Sent> => {
     if (!editing) return add(horse);
     if (!boxesChanged) return { result: 'saved', id: editing.id };
-    return { result: await edit(editing.id, horse), id: editing.id };
+    const edited = await edit(editing.id, horse);
+    return { result: edited.result, id: editing.id, key: edited.horse?.key };
   };
 }
 
@@ -100,7 +101,7 @@ type Fields = ReturnType<typeof useHorseFields>;
  */
 function useSaveHorse(
   fields: Fields,
-  existing: readonly { key: string }[],
+  existing: readonly { id?: string; name: string }[],
   editing: HorseEditing | undefined,
 ) {
   const { t } = useTranslation();
@@ -131,7 +132,7 @@ function useSaveHorse(
     if (opened !== closes.current) return;
     cancel();
     showToast(t(lost ?? (editing ? 'horseActions.updated' : 'addHorse.added')));
-    editing?.onSaved(result.horse.name);
+    editing?.onSaved(sent.key);
   };
 }
 
@@ -141,7 +142,7 @@ function useSaveHorse(
  * signed-in trainer, and Save only for the trainer who added it (rule R9).
  */
 export function useHorseForm(
-  existing: readonly { key: string }[],
+  existing: readonly { id?: string; name: string }[],
   onDone: () => void,
   editing?: HorseEditing,
 ) {

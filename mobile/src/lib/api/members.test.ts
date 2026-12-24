@@ -58,6 +58,12 @@ describe('readAccount', () => {
     });
   });
 
+  it('knows a review account only when our server says so', () => {
+    expect(readAccount({ ...row, isReview: true })).toMatchObject({ isReview: true });
+    for (const isReview of [false, undefined, 'true', 1])
+      expect(readAccount({ ...row, isReview })).not.toHaveProperty('isReview');
+  });
+
   it('reads an account without an email', () => {
     expect(readAccount({ ...row, email: null })).toMatchObject({ email: undefined });
   });

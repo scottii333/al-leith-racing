@@ -7,7 +7,12 @@ import type { UpdatesRepository } from './updates.repository.js';
 import { UpdatesService } from './updates.service.js';
 import type { VideoLinks } from './video-links.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
 const input = {
   description: 'What a shitty morning',
   media: [{ key: 'updates/p1/a.jpg' }],

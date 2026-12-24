@@ -8,17 +8,19 @@ import {
   notifyUpdateTrainer,
 } from '../notifications/notifications.repository.js';
 import type { Member } from '../auth/member.js';
+import { madeInGroupOf } from '../auth/member-visibility.js';
 import type { Database, Transaction } from '../database/database.js';
 import { profiles, updateComments } from '../database/schema/index.js';
 import type { PageAfterId } from '../common/paging.js';
 
 const parentComment = alias(updateComments, 'parent_comment');
 
-const commentColumns = {
+// R38: a comment, and the number of replies under it, hold only the people the member may see.
+const commentColumns = (member: Member) => ({
   id: updateComments.id,
   parentId: updateComments.parentId,
   // Only replies that are not removed; always 0 on a reply, which has none (decision 0086).
-  replyCount: sql<number>`(select count(*)::int from ${updateComments} as reply where reply.parent_id = ${updateComments.id} and reply.deleted_at is null)`,
+  replyCount: sql<number>`(select count(*)::int from ${updateComments} as reply where reply.parent_id = ${updateComments.id} and reply.deleted_at is null and ${madeInGroupOf(member, sql`reply.profile_id`)})`,
   body: updateComments.body,
   createdAt: updateComments.createdAt,
   editedAt: updateComments.editedAt,
@@ -26,7 +28,7 @@ const commentColumns = {
   authorName: profiles.fullName,
   authorRole: profiles.role,
   authorPhotoKey: profiles.photoKey,
-};
+});
 
 // Hidden, not deleted, and written in the admin record in the same step (decision 2).
 // Takes the caller's transaction, so closing a report can hide the comment in its own step (decision 0075).
@@ -54,18 +56,25 @@ export async function hideComment(
 export class UpdateCommentsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  private selectComments() {
+  // A comment of the other group is simply not in the table (R38), whoever asks for it and however.
+  private selectComments(member: Member) {
     return this.db
-      .select(commentColumns)
+      .select(commentColumns(member))
       .from(updateComments)
-      .innerJoin(profiles, eq(profiles.id, updateComments.profileId))
+      .innerJoin(
+        profiles,
+        and(
+          eq(profiles.id, updateComments.profileId),
+          madeInGroupOf(member, updateComments.profileId),
+        ),
+      )
       .leftJoin(parentComment, eq(parentComment.id, updateComments.parentId));
   }
 
   // Oldest first, like a conversation, one row more than asked to tell if there is a next page.
   // Replies are not here: they come with their own comment (decision 0086).
-  list(updateId: string, page: PageAfterId) {
-    return this.selectComments()
+  list(member: Member, updateId: string, page: PageAfterId) {
+    return this.selectComments(member)
       .where(
         and(
           eq(updateComments.updateId, updateId),
@@ -79,8 +88,13 @@ export class UpdateCommentsRepository {
   }
 
   // The caller has already found the top-level comment, so a removed one never reaches this query.
-  listReplies(updateId: string, parentId: string, page: PageAfterId) {
-    return this.selectComments()
+  listReplies(
+    member: Member,
+    updateId: string,
+    parentId: string,
+    page: PageAfterId,
+  ) {
+    return this.selectComments(member)
       .where(
         and(
           eq(updateComments.updateId, updateId),
@@ -93,8 +107,8 @@ export class UpdateCommentsRepository {
       .limit(page.limit + 1);
   }
 
-  async find(updateId: string, id: string) {
-    const [row] = await this.selectComments().where(
+  async find(member: Member, updateId: string, id: string) {
+    const [row] = await this.selectComments(member).where(
       and(
         eq(updateComments.id, id),
         eq(updateComments.updateId, updateId),

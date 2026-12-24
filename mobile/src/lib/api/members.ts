@@ -13,6 +13,8 @@ export type Account = {
   email?: string;
   role: AccountRole;
   status: AccountStatus;
+  /** Made for Apple's or Google's reviewers: it sees only other review accounts (decision 0125). */
+  isReview?: boolean;
   photoUrl?: string;
 };
 
@@ -46,6 +48,7 @@ export function readAccount(value: unknown): Account | undefined {
     email: text(row.email),
     role: accountRole,
     status: accountStatus,
+    ...(row.isReview === true && { isReview: true }),
     photoUrl: photoLink(row.photoUrl),
   };
 }

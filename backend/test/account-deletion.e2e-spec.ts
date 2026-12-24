@@ -35,6 +35,8 @@ const POINTS_AT_ACCOUNTS = [
   'devices.profile_id',
   'horse_wins.added_by',
   'horses.added_by',
+  // One link together with added_by: a horse carries its trainer's review mark (decision 0125).
+  'horses.is_review',
   'horse_trainers.trainer_id',
   'notifications.actor_id',
   'notifications.profile_id',
@@ -494,7 +496,7 @@ describe('A member deletes their own account (e2e, R21)', () => {
 
   it('lists every column that points at an account, so a new one cannot be forgotten', async () => {
     const result = await db.execute<{ link: string }>(sql`
-      select c.conrelid::regclass::text || '.' || a.attname as link
+      select distinct c.conrelid::regclass::text || '.' || a.attname as link
       from pg_constraint c
       join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
       where c.contype = 'f' and c.confrelid = 'app.profiles'::regclass

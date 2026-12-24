@@ -14,7 +14,7 @@ import { useHorseForm } from './use-horse-form';
 type AddHorseSheetProps = {
   visible: boolean;
   /** The trainer's horses so far, so a name they already have is caught before asking our server. */
-  horses: readonly { key: string }[];
+  horses: readonly { id?: string; name: string }[];
   onClose: () => void;
   /** The horse to edit, filled in; leave out for Add a horse. */
   editing?: HorseEditing;

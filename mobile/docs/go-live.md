@@ -11,7 +11,7 @@
 | # | What | Who | Wait | Done |
 |---|---|---|---|---|
 | A1 | Answer the open questions in [store-listing.md](./store-listing.md#what-still-waits-for-the-owner) | Owner | | No |
-| A2 | Finish the server code only production needs: our own email sender ([#560](https://github.com/scottii333/al-leith-racing/issues/560)) and review accounts kept apart ([#523](https://github.com/scottii333/al-leith-racing/issues/523)) | Claude | | No |
+| A2 | Finish the server code only production needs: our own email sender ([#560](https://github.com/scottii333/al-leith-racing/issues/560)). Review accounts kept apart are built ([decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md)) | Claude | | No |
 | A3 | Correct four facts in the app ([#248](https://github.com/scottii333/al-leith-racing/issues/248)) and [what does not match yet](./store-listing.md#what-does-not-match-yet), the privacy policy too | Claude | | No |
 | A4 | Privacy policy and Terms read by a lawyer, all Arabic by a native speaker ([#566](https://github.com/scottii333/al-leith-racing/issues/566)) | Owner | Not known | No |
 | A5 | Say yes to the newest update of the Preview apps, then try everything on a real iPhone and a real Android phone: the game, Arabic, notifications, Delete account with a throw-away account ([testing.md](./testing.md)) | Owner | | No |

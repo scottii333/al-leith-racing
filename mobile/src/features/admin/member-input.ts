@@ -51,7 +51,7 @@ export function checkEmail(raw: string): EmailProblem | undefined {
   return email.length <= EMAIL_MAX && EMAIL.test(email) ? undefined : 'emailWrong';
 }
 
-export type InviteForm = { name: string; email: string; role: InviteRole };
+export type InviteForm = { name: string; email: string; role: InviteRole; isReview: boolean };
 
 /** Every problem in the invite, in the order the boxes appear. */
 export function checkInvite(form: InviteForm): InviteProblem[] {

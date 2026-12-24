@@ -6,7 +6,12 @@ import { UpdateEditsService } from './update-edits.service.js';
 import type { UpdatesRepository } from './updates.repository.js';
 import type { UpdatesService } from './updates.service.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
 const whole = { horseId: null, feeling: null, media: [{ id: 'm1' }] };
 
 function setUp() {

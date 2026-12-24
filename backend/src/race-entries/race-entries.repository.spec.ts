@@ -8,8 +8,18 @@ import {
 import { RaceEntriesRepository } from './race-entries.repository.js';
 import type { CreateRaceEntry } from './race-entries.schemas.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
-const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
+const owner: Member = {
+  id: 'p3',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
 
 const input: CreateRaceEntry = {
   horseId: 'h1',

@@ -9,10 +9,10 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { useHorseWins } from '@/lib/api/horse-wins';
 import { useOwnHorses } from '@/lib/api/horses';
-import { horseKey, type StableHorse } from '@/lib/data/stable-horses';
+import type { StableHorse } from '@/lib/data/stable-horses';
 
 import { AddHorseSheet } from './add-horse-sheet';
-import { type HorseEditing, startOfHorse } from './horse-editing';
+import { type HorseEditing, pageAfterEdit, startOfHorse } from './horse-editing';
 import { useConfirmRemoveHorse } from './use-remove-horse';
 
 type HorseActionsProps = {
@@ -44,9 +44,9 @@ export function HorseActions({ horse, id, onCover }: HorseActionsProps) {
     photoUrl: horse.photoUrl,
     // A win in the Record keeps the name too, as our server checks (rule R28).
     hasWins: horse.wins.length > 0 || (record.wins?.length ?? 0) > 0,
-    // A new name is a new link, so the page moves to it.
-    onSaved: (name) => {
-      if (horseKey(name) !== horse.key) router.replace(`/members/horse/${horseKey(name)}`);
+    onSaved: (key) => {
+      const page = pageAfterEdit(horse.key, key);
+      if (page) router.replace(page);
     },
   });
   const choose = (action: string) => {

@@ -104,7 +104,7 @@ flowchart LR
 
 ## Set your password (after an invite)
 
-An invited person signs in the first time with the temporary password from their invitation email. Cognito then asks them to choose their own, so the card changes to **Set your password**: the new password twice (with Show), "At least 12 characters." and **Save and sign in**. The photo, logo and Close stay the same. Close goes back to Home; the invitation password keeps working until it expires (7 days).
+An invited person signs in the first time with the temporary password from their invitation email. Cognito then asks them to choose their own, so the card changes to **Set your password**: the new password twice (with Show), "At least 12 characters." and **Save and sign in**. The photo, logo and Close stay the same. Close goes back to Home; the invitation password keeps working until it expires (7 days); after that the system admin sends the invite again ([admin.md](./admin.md)).
 
 Cognito waits only about 3 minutes, and only while the app stays open. If that time runs out, the card says so and offers **Sign in again**, which opens Sign in.
 

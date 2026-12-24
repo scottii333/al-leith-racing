@@ -6,7 +6,8 @@ import { size } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
 
-import { StatusPill } from './status-pill';
+import { statusWords } from './member-list';
+import { Pill, StatusPill } from './status-pill';
 
 /** The photo's and role's shapes while the account loads (decision 0064). */
 export function HeadPlaceholder() {
@@ -22,7 +23,7 @@ export function HeadPlaceholder() {
   );
 }
 
-/** The photo or logo, the role in ink, the email, and "Removed" when it is, as the canvas draws it. */
+/** The photo or logo, the role in ink, the email, and "Review account", "Invited" or "Removed" when it is. */
 export function MemberHead({ member }: { member: Account }) {
   const { t } = useTranslation();
   return (
@@ -36,7 +37,12 @@ export function MemberHead({ member }: { member: Account }) {
           {member.email}
         </Text>
       ) : null}
-      <StatusPill member={member} className="mt-compact" />
+      {member.isReview || statusWords(member) ? (
+        <View className="mt-compact flex-row flex-wrap justify-center gap-sm">
+          {member.isReview ? <Pill text={t('admin.reviewAccount')} /> : null}
+          <StatusPill member={member} />
+        </View>
+      ) : null}
     </View>
   );
 }

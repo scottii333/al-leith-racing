@@ -51,6 +51,10 @@ type RecordDetails = {
   action?: ReportAction;
   kind?: ReportedKind;
   venue?: string;
+  /** The invite made a review account (decision 0125). */
+  account?: 'review';
+  /** True when an invite was sent again, so its line can say so. */
+  again?: true;
 };
 
 /** One line of the admin record. */
@@ -80,6 +84,12 @@ function readAccount(value: unknown): RecordAccount | undefined {
   return person && email ? { ...person, email } : undefined;
 }
 
+/** What only an invite's line says: made for a review account, or sent again. Our server marks each with one word. */
+const readInvite = (row?: Record<string, unknown>): Pick<RecordDetails, 'account' | 'again'> => ({
+  ...(row?.account === 'review' && { account: 'review' }),
+  ...(row?.kind === 'again' && { again: true }),
+});
+
 function readDetails(value: unknown): RecordDetails {
   const row = record(value);
   const role = oneOf(ACCOUNT_ROLES, row?.role);
@@ -91,6 +101,7 @@ function readDetails(value: unknown): RecordDetails {
     ...(action && { action }),
     ...(kind && { kind }),
     ...(venue && { venue }),
+    ...readInvite(row),
   };
 }
 

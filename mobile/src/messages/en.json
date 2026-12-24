@@ -1021,7 +1021,9 @@
       "owner": "Owners",
       "trainer": "Trainers"
     },
+    "invited": "Invited",
     "removed": "Removed",
+    "reviewAccount": "Review account",
     "open": "Open {name}",
     "noMatch": "No one matches your search.",
     "cantLoad": "Could not load members",
@@ -1053,8 +1055,11 @@
       "send": "Send",
       "confirm": "Send an invite to {email}?",
       "confirmNote": "{name} joins as {role} and gets a 7-day temporary password by email.",
+      "confirmReview": "Review account: it sees only other review accounts.",
       "sent": "Invite sent to {email}",
       "sentNote": "If they cannot find it, ask them to check Junk.",
+      "notReview": "A normal account was made",
+      "notReviewNote": "Delete {email} now: it is not a review account.",
       "errors": {
         "taken": "This email already has an account.",
         "signedOut": "Your sign-in ended. Sign in again.",
@@ -1062,6 +1067,13 @@
         "network": "Could not reach our server. Try again.",
         "unavailable": "Not available right now. Try again soon."
       }
+    },
+    "inviteAgain": {
+      "send": "Send invite again",
+      "ask": "Send the invite again to {email}?",
+      "text": "{name} gets a new 7-day temporary password by email. The old one stops working.",
+      "sent": "Invite sent again",
+      "signedIn": "This member has already signed in."
     },
     "fields": {
       "name": "Full name",
@@ -1175,6 +1187,7 @@
     },
     "lines": {
       "invited": "{who} invited {name}",
+      "invitedAgain": "{who} invited {name} again",
       "asRole": "{name} as {role}",
       "renamed": "{who} corrected the name of {name}",
       "removed": "{who} removed access of {name}",

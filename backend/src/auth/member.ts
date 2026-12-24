@@ -6,6 +6,8 @@ export type Member = {
   id: string;
   fullName: string;
   role: MemberRole;
+  // An account made for the stores' reviewers (decision 0125).
+  isReview: boolean;
 };
 
 // Loaded in the same query as the member, so checking the community rules (decision 0076) costs no extra query.
