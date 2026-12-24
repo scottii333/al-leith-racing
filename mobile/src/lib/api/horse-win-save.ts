@@ -19,7 +19,7 @@ function resultOf(answer: ApiAnswer): SaveWinResult {
   if (answer.ok) return 'saved';
   // The same race on the same day, or a horse with 200 wins already: our server answers both with a 409.
   if (answer.problem === 'conflict') return 'duplicate';
-  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
+  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer);
 }
 
 /**
@@ -51,7 +51,7 @@ export async function removeWin(id: string, call: Call = callApi): Promise<Remov
   const answer = await call(`/horse-wins/${id}`, { remove: true });
   // Not found means it is already gone, for example removed on another phone: the same end.
   if (answer.ok || answer.problem === 'not-found') return 'removed';
-  return saveProblemFor(answer.problem);
+  return saveProblemFor(answer);
 }
 
 /**
@@ -59,7 +59,7 @@ export async function removeWin(id: string, call: Call = callApi): Promise<Remov
  * lost answer counts, since the win may have been kept on its way back.
  */
 export function refreshesRecord(result: SaveWinResult | RemoveWinResult): boolean {
-  return result !== 'signed-out' && result !== 'refused';
+  return result !== 'signed-out' && result !== 'refused' && result !== 'words';
 }
 
 function useRecordRefresh() {

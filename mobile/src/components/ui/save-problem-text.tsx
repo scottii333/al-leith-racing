@@ -6,6 +6,7 @@ import type { SaveProblem } from '@/lib/api/save-problem';
 export const SAVE_PROBLEM_WORDS: Record<SaveProblem, MessageKey> = {
   'signed-out': 'saveProblem.signedOut',
   refused: 'saveProblem.refused',
+  words: 'saveProblem.words',
   // The same advice as a list that could not load, so it is written once.
   network: 'loadProblem.note',
   unavailable: 'saveProblem.unavailable',

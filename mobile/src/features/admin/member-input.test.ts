@@ -1,4 +1,10 @@
-import { checkEmail, checkFullName, checkInvite, tidyName } from './member-input';
+import choices from '../../../../backend/samples/choices.json';
+
+import { checkEmail, checkFullName, checkInvite, INVITE_ROLES, tidyName } from './member-input';
+
+it('offers the roles our server lets the admin invite', () => {
+  expect([...INVITE_ROLES].sort()).toEqual([...choices.invitedRoles].sort());
+});
 
 describe('checkFullName', () => {
   it('accepts full names, in Latin or Arabic letters', () => {

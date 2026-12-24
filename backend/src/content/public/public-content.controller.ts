@@ -13,7 +13,7 @@ type Reply = {
   send(body?: string): void;
 };
 
-// Every other address is no-store or private; only this one may be kept by shared caches, since it never depends on who asks.
+// Every other answer is no-store (src/common/no-store.ts), a refusal here too; only a good answer may be kept by shared caches, since it never depends on who asks.
 const CACHE_CONTROL = 'public, max-age=60, stale-while-revalidate=300';
 
 @Controller('content')
@@ -27,8 +27,6 @@ export class PublicContentController {
     @Headers('if-none-match') ifNoneMatch: string | undefined,
     @Res() res: Reply,
   ) {
-    // A refusal must never be kept by a shared cache; a good answer replaces this below.
-    res.set({ 'Cache-Control': 'no-store' });
     const reply = await this.content.read(ifNoneMatch);
     res.set({ 'Cache-Control': CACHE_CONTROL, ETag: reply.tag });
     if (reply.unchanged) return res.status(304).send();

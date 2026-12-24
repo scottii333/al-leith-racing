@@ -1,0 +1,235 @@
+{
+  "the horses": {
+    "request": {
+      "method": "GET",
+      "path": "/horses"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000012",
+          "slug": "bare-moon",
+          "name": "Bare Moon",
+          "bredIn": null,
+          "sex": null,
+          "breed": null,
+          "foaledYear": null,
+          "colour": null,
+          "sire": null,
+          "dam": null,
+          "addedBy": "00000000-0000-4000-8000-000000000002",
+          "photoUrl": null,
+          "trainers": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "fullName": "Thomas Trainer",
+              "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000011",
+          "slug": "full-star",
+          "name": "Full Star",
+          "bredIn": "IRE",
+          "sex": "filly",
+          "breed": "Thoroughbred",
+          "foaledYear": 2022,
+          "colour": "Bay",
+          "sire": "Sample Sire",
+          "dam": "Sample Dam",
+          "addedBy": "00000000-0000-4000-8000-000000000002",
+          "photoUrl": "https://storage.test/horses/00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000811.jpg?view",
+          "trainers": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "fullName": "Thomas Trainer",
+              "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "add a horse": {
+    "request": {
+      "method": "POST",
+      "path": "/horses",
+      "body": {
+        "name": "New Dawn",
+        "bredIn": "AE",
+        "sex": "colt",
+        "foaledYear": 2023,
+        "breed": "Arabian",
+        "colour": "Grey",
+        "sire": "Old Dawn",
+        "dam": "Early Light"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000901",
+      "slug": "new-dawn",
+      "name": "New Dawn",
+      "bredIn": "AE",
+      "sex": "colt",
+      "breed": "Arabian",
+      "foaledYear": 2023,
+      "colour": "Grey",
+      "sire": "Old Dawn",
+      "dam": "Early Light",
+      "addedBy": "00000000-0000-4000-8000-000000000002",
+      "photoUrl": null,
+      "trainers": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "fullName": "Thomas Trainer",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+        }
+      ]
+    }
+  },
+  "add a horse with only a name": {
+    "request": {
+      "method": "POST",
+      "path": "/horses",
+      "body": {
+        "name": "Quiet Hour"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000902",
+      "slug": "quiet-hour",
+      "name": "Quiet Hour",
+      "bredIn": null,
+      "sex": null,
+      "breed": null,
+      "foaledYear": null,
+      "colour": null,
+      "sire": null,
+      "dam": null,
+      "addedBy": "00000000-0000-4000-8000-000000000002",
+      "photoUrl": null,
+      "trainers": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "fullName": "Thomas Trainer",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+        }
+      ]
+    }
+  },
+  "add a horse whose name is taken": {
+    "request": {
+      "method": "POST",
+      "path": "/horses",
+      "body": {
+        "name": "Full Star"
+      }
+    },
+    "status": 409,
+    "answer": {
+      "message": "This horse is already in the stable",
+      "error": "Conflict",
+      "statusCode": 409
+    }
+  },
+  "edit a horse": {
+    "request": {
+      "method": "PATCH",
+      "path": "/horses/00000000-0000-4000-8000-000000000011",
+      "body": {
+        "name": "Fuller Star",
+        "sex": "mare"
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "slug": "fuller-star",
+      "name": "Fuller Star",
+      "bredIn": null,
+      "sex": "mare",
+      "breed": null,
+      "foaledYear": null,
+      "colour": null,
+      "sire": null,
+      "dam": null,
+      "addedBy": "00000000-0000-4000-8000-000000000002",
+      "photoUrl": "https://storage.test/horses/00000000-0000-4000-8000-000000000011/00000000-0000-4000-8000-000000000811.jpg?view",
+      "trainers": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "fullName": "Thomas Trainer",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+        }
+      ]
+    }
+  },
+  "ask where to send the photo": {
+    "request": {
+      "method": "POST",
+      "path": "/horses/00000000-0000-4000-8000-000000000012/photo/upload",
+      "body": {
+        "contentType": "image/jpeg",
+        "bytes": 1000
+      }
+    },
+    "status": 201,
+    "answer": {
+      "key": "horses/00000000-0000-4000-8000-000000000012/00000000-0000-4000-8000-000000000903.jpg",
+      "uploadUrl": "https://storage.test/horses/00000000-0000-4000-8000-000000000012/00000000-0000-4000-8000-000000000903.jpg?signed",
+      "headers": {
+        "Content-Type": "image/jpeg"
+      },
+      "expiresInSeconds": 900
+    }
+  },
+  "set the photo": {
+    "request": {
+      "method": "PUT",
+      "path": "/horses/00000000-0000-4000-8000-000000000012/photo",
+      "body": {
+        "key": "horses/00000000-0000-4000-8000-000000000012/00000000-0000-4000-8000-000000000903.jpg"
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "slug": "bare-moon",
+      "name": "Bare Moon",
+      "bredIn": null,
+      "sex": null,
+      "breed": null,
+      "foaledYear": null,
+      "colour": null,
+      "sire": null,
+      "dam": null,
+      "addedBy": "00000000-0000-4000-8000-000000000002",
+      "photoUrl": "https://storage.test/horses/00000000-0000-4000-8000-000000000012/00000000-0000-4000-8000-000000000903.jpg?view",
+      "trainers": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "fullName": "Thomas Trainer",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+        }
+      ]
+    }
+  },
+  "remove the photo": {
+    "request": {
+      "method": "DELETE",
+      "path": "/horses/00000000-0000-4000-8000-000000000012/photo"
+    },
+    "status": 204
+  },
+  "remove a horse": {
+    "request": {
+      "method": "DELETE",
+      "path": "/horses/00000000-0000-4000-8000-000000000011"
+    },
+    "status": 204
+  }
+}

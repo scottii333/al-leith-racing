@@ -26,12 +26,8 @@ import {
   pgErrorCode,
   UNIQUE_VIOLATION,
 } from '../database/errors.js';
-import {
-  horses,
-  horseTrainers,
-  profiles,
-  raceEntries,
-} from '../database/schema/index.js';
+import { horses, profiles, raceEntries } from '../database/schema/index.js';
+import { trainsHorse } from '../horses/horse-visibility.js';
 import { readDateCursor } from '../common/date-cursor.js';
 import type {
   CreateRaceEntry,
@@ -211,21 +207,8 @@ export class RaceEntriesRepository {
     }
   }
 
-  async trainsHorse(trainerId: string, horseId: string): Promise<boolean> {
-    const [link] = await this.db
-      .select({ horseId: horseTrainers.horseId })
-      .from(horseTrainers)
-      .innerJoin(
-        horses,
-        and(eq(horses.id, horseTrainers.horseId), isNull(horses.deletedAt)),
-      )
-      .where(
-        and(
-          eq(horseTrainers.horseId, horseId),
-          eq(horseTrainers.trainerId, trainerId),
-        ),
-      );
-    return link !== undefined;
+  trainsHorse(trainerId: string, horseId: string): Promise<boolean> {
+    return trainsHorse(this.db, trainerId, horseId);
   }
 
   // Hidden, not deleted, and written in the admin record in the same step (decision 2).

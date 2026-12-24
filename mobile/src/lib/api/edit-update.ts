@@ -23,5 +23,5 @@ export async function saveUpdateEdit(
   call: Call,
 ): Promise<'saved' | SaveProblem> {
   const answer = await call(`/updates/${encodeURIComponent(id)}`, { patch: edit });
-  return answer.ok ? 'saved' : saveProblemFor(answer.problem);
+  return answer.ok ? 'saved' : saveProblemFor(answer);
 }

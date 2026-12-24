@@ -1,0 +1,131 @@
+{
+  "roles": [
+    "trainer",
+    "owner",
+    "system_admin"
+  ],
+  "invitedRoles": [
+    "owner",
+    "trainer"
+  ],
+  "accountStatuses": [
+    "invited",
+    "active",
+    "removed"
+  ],
+  "feelings": [
+    "happy",
+    "excited",
+    "proud",
+    "thankful",
+    "hopeful",
+    "calm",
+    "worried",
+    "sad"
+  ],
+  "horseSexes": [
+    "colt",
+    "filly",
+    "gelding",
+    "mare",
+    "horse"
+  ],
+  "horseBreeds": [
+    "Thoroughbred",
+    "Arabian",
+    "Quarter Horse",
+    "Other"
+  ],
+  "horseCountries": [
+    "AE",
+    "FR",
+    "GB",
+    "IRE",
+    "USA",
+    "CHI"
+  ],
+  "horseWinCountries": [
+    "AE",
+    "FR",
+    "GB",
+    "IRE",
+    "USA",
+    "CHI"
+  ],
+  "horseWinLevels": [
+    "G1",
+    "G2",
+    "G3",
+    "listed",
+    "maiden",
+    "conditions",
+    "handicap"
+  ],
+  "horseWinSurfaces": [
+    "turf",
+    "dirt",
+    "all_weather"
+  ],
+  "reportKinds": [
+    "update",
+    "comment",
+    "member"
+  ],
+  "reportReasons": [
+    "spam",
+    "abuse",
+    "false",
+    "other"
+  ],
+  "reportActions": [
+    "remove_content",
+    "remove_access",
+    "no_action"
+  ],
+  "publicTrainerCountries": [
+    "uae",
+    "france",
+    "uk"
+  ],
+  "publicWinCountries": [
+    "uae",
+    "uk",
+    "france",
+    "morocco"
+  ],
+  "publicWinGrades": [
+    "G1",
+    "G2",
+    "G3"
+  ],
+  "publicWinSurfaces": [
+    "turf",
+    "dirt",
+    "all_weather"
+  ],
+  "notificationKinds": [
+    "newPost",
+    "postLiked",
+    "newComment",
+    "newReply",
+    "horseAdded",
+    "newWin",
+    "raceDay",
+    "raceAdded",
+    "newReport"
+  ],
+  "adminRecordActions": [
+    "invite",
+    "rename",
+    "change_role",
+    "remove",
+    "hide",
+    "restore",
+    "close_report",
+    "create",
+    "update",
+    "reorder",
+    "delete_account"
+  ],
+  "communityRulesVersion": 1
+}

@@ -1,0 +1,295 @@
+{
+  "the races, a page with more": {
+    "request": {
+      "method": "GET",
+      "path": "/race-entries?limit=1"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000061",
+          "raceName": "The Sample Cup",
+          "racecourse": "Meydan",
+          "raceDate": "2026-06-20",
+          "startTime": "18:05:00",
+          "metres": 1400,
+          "raceClass": "Group 3",
+          "trainer": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer"
+          },
+          "horse": {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "slug": "full-star",
+            "name": "Full Star"
+          }
+        }
+      ],
+      "next": "2026-06-20_00000000-0000-4000-8000-000000000061"
+    }
+  },
+  "the races": {
+    "request": {
+      "method": "GET",
+      "path": "/race-entries?limit=50"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000061",
+          "raceName": "The Sample Cup",
+          "racecourse": "Meydan",
+          "raceDate": "2026-06-20",
+          "startTime": "18:05:00",
+          "metres": 1400,
+          "raceClass": "Group 3",
+          "trainer": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer"
+          },
+          "horse": {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "slug": "full-star",
+            "name": "Full Star"
+          }
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000062",
+          "raceName": "The Plain Race",
+          "racecourse": "Al Ain",
+          "raceDate": "2026-06-21",
+          "startTime": null,
+          "metres": null,
+          "raceClass": null,
+          "trainer": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer"
+          },
+          "horse": {
+            "id": "00000000-0000-4000-8000-000000000012",
+            "slug": "bare-moon",
+            "name": "Bare Moon"
+          }
+        }
+      ],
+      "next": null
+    }
+  },
+  "the races, the next page": {
+    "request": {
+      "method": "GET",
+      "path": "/race-entries?limit=50&after=2026-06-20_00000000-0000-4000-8000-000000000061"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000062",
+          "raceName": "The Plain Race",
+          "racecourse": "Al Ain",
+          "raceDate": "2026-06-21",
+          "startTime": null,
+          "metres": null,
+          "raceClass": null,
+          "trainer": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer"
+          },
+          "horse": {
+            "id": "00000000-0000-4000-8000-000000000012",
+            "slug": "bare-moon",
+            "name": "Bare Moon"
+          }
+        }
+      ],
+      "next": null
+    }
+  },
+  "one race": {
+    "request": {
+      "method": "GET",
+      "path": "/race-entries/00000000-0000-4000-8000-000000000061"
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000061",
+      "raceName": "The Sample Cup",
+      "racecourse": "Meydan",
+      "raceDate": "2026-06-20",
+      "startTime": "18:05:00",
+      "metres": 1400,
+      "raceClass": "Group 3",
+      "trainer": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "fullName": "Thomas Trainer"
+      },
+      "horse": {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "slug": "full-star",
+        "name": "Full Star"
+      }
+    }
+  },
+  "a race that is gone": {
+    "request": {
+      "method": "GET",
+      "path": "/race-entries/00000000-0000-4000-8000-000000000069"
+    },
+    "status": 404,
+    "answer": {
+      "message": "Race not found",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  },
+  "add a race": {
+    "request": {
+      "method": "POST",
+      "path": "/race-entries",
+      "body": {
+        "horseId": "00000000-0000-4000-8000-000000000011",
+        "raceName": "The Sample Stakes",
+        "racecourse": "Jebel Ali",
+        "raceDate": "2026-07-10",
+        "startTime": "19:30",
+        "metres": 1600,
+        "raceClass": "Listed"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000901",
+      "raceName": "The Sample Stakes",
+      "racecourse": "Jebel Ali",
+      "raceDate": "2026-07-10",
+      "startTime": "19:30:00",
+      "metres": 1600,
+      "raceClass": "Listed",
+      "trainer": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "fullName": "Thomas Trainer"
+      },
+      "horse": {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "slug": "full-star",
+        "name": "Full Star"
+      }
+    }
+  },
+  "add a race with only what is required": {
+    "request": {
+      "method": "POST",
+      "path": "/race-entries",
+      "body": {
+        "horseId": "00000000-0000-4000-8000-000000000012",
+        "raceName": "The Other Race",
+        "racecourse": "Abu Dhabi",
+        "raceDate": "2026-07-11"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000902",
+      "raceName": "The Other Race",
+      "racecourse": "Abu Dhabi",
+      "raceDate": "2026-07-11",
+      "startTime": null,
+      "metres": null,
+      "raceClass": null,
+      "trainer": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "fullName": "Thomas Trainer"
+      },
+      "horse": {
+        "id": "00000000-0000-4000-8000-000000000012",
+        "slug": "bare-moon",
+        "name": "Bare Moon"
+      }
+    }
+  },
+  "add the same race again": {
+    "request": {
+      "method": "POST",
+      "path": "/race-entries",
+      "body": {
+        "horseId": "00000000-0000-4000-8000-000000000011",
+        "raceName": "The Sample Stakes",
+        "racecourse": "Jebel Ali",
+        "raceDate": "2026-07-10",
+        "startTime": "19:30",
+        "metres": 1600,
+        "raceClass": "Listed"
+      }
+    },
+    "status": 409,
+    "answer": {
+      "message": "This race is already added",
+      "error": "Conflict",
+      "statusCode": 409
+    }
+  },
+  "add a race for an unknown horse": {
+    "request": {
+      "method": "POST",
+      "path": "/race-entries",
+      "body": {
+        "horseId": "00000000-0000-4000-8000-000000000019",
+        "raceName": "The Sample Stakes",
+        "racecourse": "Jebel Ali",
+        "raceDate": "2026-07-10",
+        "startTime": "19:30",
+        "metres": 1600,
+        "raceClass": "Listed"
+      }
+    },
+    "status": 404,
+    "answer": {
+      "message": "Horse not found",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  },
+  "edit a race": {
+    "request": {
+      "method": "PATCH",
+      "path": "/race-entries/00000000-0000-4000-8000-000000000061",
+      "body": {
+        "horseId": "00000000-0000-4000-8000-000000000011",
+        "raceName": "The Sample Trophy",
+        "racecourse": "Jebel Ali",
+        "raceDate": "2026-07-10",
+        "startTime": "19:30",
+        "metres": 1600,
+        "raceClass": "Listed"
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000061",
+      "raceName": "The Sample Trophy",
+      "racecourse": "Jebel Ali",
+      "raceDate": "2026-07-10",
+      "startTime": "19:30:00",
+      "metres": 1600,
+      "raceClass": "Listed",
+      "trainer": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "fullName": "Thomas Trainer"
+      },
+      "horse": {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "slug": "full-star",
+        "name": "Full Star"
+      }
+    }
+  },
+  "remove a race": {
+    "request": {
+      "method": "DELETE",
+      "path": "/race-entries/00000000-0000-4000-8000-000000000062"
+    },
+    "status": 204
+  }
+}

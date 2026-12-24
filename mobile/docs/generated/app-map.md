@@ -58,8 +58,11 @@ flowchart LR
   n_members_admin_content_wins["/members/admin-content-wins"]
   n_members_admin_content_wins --> n_members_admin_content_win__key_
   n_members_admin_content["/members/admin-content"]
+  n_members_admin_delete__key_["/members/admin-delete/[key]"]
+  n_members_admin_delete__key_ --> n_home
   n_members_admin_invite["/members/admin-invite"]
   n_members_admin_member__key_["/members/admin-member/[key]"]
+  n_members_admin_member__key_ --> n_members_admin_delete__key_
   n_members_admin_member__key_ --> n_members_admin_name__key_
   n_members_admin_members["/members/admin-members"]
   n_members_admin_members --> n_members_admin_invite
@@ -168,8 +171,9 @@ flowchart LR
 | `/members/admin-content-win/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-content-win/[key].tsx` | — |
 | `/members/admin-content-wins` | `src/app/members/(home,races,trainers,horses,account)/admin-content-wins.tsx` | `/members/admin-content-win/[key]` |
 | `/members/admin-content` | `src/app/members/(home,races,trainers,horses,account)/admin-content.tsx` | — |
+| `/members/admin-delete/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-delete/[key].tsx` | `/home` |
 | `/members/admin-invite` | `src/app/members/(home,races,trainers,horses,account)/admin-invite.tsx` | — |
-| `/members/admin-member/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-name/[key]` |
+| `/members/admin-member/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-delete/[key]`, `/members/admin-name/[key]` |
 | `/members/admin-members` | `src/app/members/(home,races,trainers,horses,account)/admin-members.tsx` | `/members/admin-invite`, `/members/admin-member/[key]` |
 | `/members/admin-name/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-name/[key].tsx` | — |
 | `/members/admin-record` | `src/app/members/(home,races,trainers,horses,account)/admin-record.tsx` | — |
@@ -239,7 +243,6 @@ flowchart TD
   napp["app"] --> nhooks["hooks"]
   napp["app"] --> ni18n["i18n"]
   napp["app"] --> nlib["lib"]
-  ncomponents_navigation["components/navigation"] --> n__[".."]
   ncomponents_navigation["components/navigation"] --> ncomponents_ui["components/ui"]
   ncomponents_navigation["components/navigation"] --> nconstants["constants"]
   ncomponents_navigation["components/navigation"] --> nhooks["hooks"]

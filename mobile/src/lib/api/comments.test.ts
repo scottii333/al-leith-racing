@@ -176,6 +176,13 @@ describe('sendComment', () => {
     await expect(
       sendComment(UPDATE, 'Hi', answer({ ok: false, problem: 'refused' })),
     ).resolves.toBe('refused');
+    await expect(
+      sendComment(
+        UPDATE,
+        'Hi',
+        answer({ ok: false, problem: 'refused', code: 'words_not_allowed' }),
+      ),
+    ).resolves.toBe('words');
   });
 });
 

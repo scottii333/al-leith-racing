@@ -11,6 +11,7 @@ import type { AdminChoice } from '@/lib/api/admin-content-wins';
 import { SURFACES, WIN_COUNTRIES, GRADES } from '@/lib/content/types';
 
 import { ContentField } from '../shared/content-field';
+import { useProblem } from './use-problem';
 import {
   dateOfDay,
   dayOfDate,
@@ -46,10 +47,9 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 export function TextBox(
   props: WinSectionProps & { text: WinText; label: string; multiline?: boolean },
 ) {
-  const { t } = useTranslation();
   const { form, errors, set, text, label, multiline } = props;
   const field: WinTextField = `${text}En`;
-  const problem = errors[field];
+  const problem = useProblem(errors);
   return (
     <ContentField
       label={label}
@@ -60,7 +60,7 @@ export function TextBox(
       value={form[field]}
       onChangeText={(value) => set(field, value)}
       autoCapitalize="sentences"
-      error={problem ? t(`adminContent.wins.errors.${problem}`) : undefined}
+      error={problem(field)}
     />
   );
 }
@@ -69,10 +69,7 @@ export function TextBox(
 export function DetailsSection(props: WinSectionProps) {
   const { t } = useTranslation();
   const { form, errors, set, horses } = props;
-  const problem = (field: WinTextField) => {
-    const error = errors[field];
-    return error ? t(`adminContent.wins.errors.${error}`) : undefined;
-  };
+  const problem = useProblem(errors);
   // A hidden horse stays in the list while the win has it, so the box never shows a blank.
   const options = horses
     .filter((horse) => !horse.hidden || horse.id === form.horseId)
@@ -130,10 +127,9 @@ export function DetailsSection(props: WinSectionProps) {
 function Single(
   props: WinSectionProps & { field: keyof typeof SINGLE_LIMITS; label: string; hint?: string },
 ) {
-  const { t } = useTranslation();
   const { form, errors, set, field, label } = props;
   const numeric = field === 'fieldSize' || field === 'prizeAed';
-  const error = errors[field];
+  const problem = useProblem(errors);
   return (
     <TextField
       label={label}
@@ -146,7 +142,7 @@ function Single(
       autoCapitalize="none"
       autoCorrect={false}
       autoComplete="off"
-      error={error ? t(`adminContent.wins.errors.${error}`) : undefined}
+      error={problem(field)}
     />
   );
 }

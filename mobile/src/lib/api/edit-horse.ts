@@ -23,7 +23,7 @@ export async function editHorse(
   const answer = await call(`/horses/${encodeURIComponent(id)}`, { patch: horseBody(horse) });
   if (answer.ok) return 'saved';
   // A taken name is a 409, and so is a new name for a horse with wins, which the form checks first.
-  return answer.problem === 'conflict' ? 'duplicate' : saveProblemFor(answer.problem);
+  return answer.problem === 'conflict' ? 'duplicate' : saveProblemFor(answer);
 }
 
 /**

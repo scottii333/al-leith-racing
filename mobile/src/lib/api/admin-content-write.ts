@@ -36,7 +36,7 @@ export function contentProblemFor(answer: Extract<ApiAnswer, { ok: false }>): Co
   if (answer.code === 'version_conflict') return 'conflict';
   const rule = CONTENT_REFUSALS.find((known) => known === answer.code);
   if (rule) return rule;
-  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
+  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer);
 }
 
 /**

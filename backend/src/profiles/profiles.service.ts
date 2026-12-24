@@ -8,6 +8,7 @@ import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { PhotoFiles } from '../photos/photo-files.js';
 import type { PhotoUpload } from '../photos/photos.schemas.js';
+import { PushSender } from '../push-sender/push-sender.js';
 import { COMMUNITY_RULES_VERSION, mustAcceptRules } from './community-rules.js';
 import { MemberAccounts } from './member-accounts.js';
 import { ProfilePolicy } from './profiles.policy.js';
@@ -24,6 +25,7 @@ export class ProfilesService {
     private readonly authorization: AuthorizationService,
     private readonly accounts: MemberAccounts,
     private readonly photos: PhotoFiles,
+    private readonly push: PushSender,
   ) {}
 
   async me(member: Member) {
@@ -121,10 +123,13 @@ export class ProfilesService {
 
   async remove(member: Member, id: string) {
     await this.requireManageable(member, id);
-    const cognitoId = await this.profiles.remove(member, id);
-    if (!cognitoId) throw new NotFoundException('Account not found');
+    const removed = await this.profiles.remove(member, id);
+    if (!removed) throw new NotFoundException('Account not found');
     // After the commit and never failing it: our database refuses the person even if Cognito is down.
-    await this.accounts.endAccess(cognitoId);
+    await Promise.all([
+      this.accounts.endAccess(removed.cognitoId),
+      this.push.forgetAll(removed.phones),
+    ]);
   }
 
   // A left-over Cognito account would block inviting this email again, so a failed undo is logged by its id.

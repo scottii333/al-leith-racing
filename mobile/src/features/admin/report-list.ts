@@ -50,9 +50,9 @@ export function reportOverline(target: ReportTarget, say: Say): string {
   return say('adminReports.accountRole', { role: say(`members.roles.${target.role}`) });
 }
 
-/** A row's headline: the horse of an update, a comment's first line in quotes, or the account's name. */
+/** A row's headline: the horse of an update or "No horse", a comment's first line in quotes, or the account's name. */
 export function reportHeadline(target: ReportTarget, say: Say): string {
-  if (target.kind === 'update') return target.horse;
+  if (target.kind === 'update') return target.horse ?? say('newPost.noHorse');
   if (target.kind === 'comment') return say('adminReports.quote', { text: firstLine(target.body) });
   return target.fullName;
 }

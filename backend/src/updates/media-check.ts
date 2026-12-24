@@ -1,12 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
-import {
-  contentTypeOfKey,
-  MEDIA_TYPES,
-  mediaKeyPrefix,
-} from './media-rules.js';
-import { matchesType } from './media-signature.js';
-import type { MediaStorage } from './media-storage.js';
+import { matchesType } from '../storage/media-signature.js';
+import type { MediaStorage } from '../storage/media-storage.js';
+import { contentTypeOfKey, MEDIA_TYPES } from '../storage/media-types.js';
+import { mediaKeyPrefix } from './media-rules.js';
 
 // A file used by another update already: the same answer as any other file that is not theirs to use.
 export function fileInUse(error: unknown): unknown {

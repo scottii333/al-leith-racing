@@ -1,7 +1,7 @@
-# In plain words: every push to main and every pull request that touches the AWS setup
-# (`infra/`, the deploy workflow, or the two sign-in emails it reads) runs the same checks as `npm run check` on this computer, then builds the
-# CloudFormation files for all three places with made-up account numbers and the AWS
-# security rules (cdk-nag). It never signs in to AWS and cannot create anything there.
+# In plain words: every push to main that touches the AWS setup, and every pull request that touches it, a
+# workflow, or a file of the server or the sign-in emails that its tests read, runs the same checks as
+# `npm run check` on this computer, then builds the CloudFormation files for all three places with made-up
+# account numbers and the AWS security rules (cdk-nag). It never signs in to AWS and cannot create anything there.
 # A red X on GitHub means something is broken and must be fixed before merging.
 name: Infra check
 
@@ -16,13 +16,8 @@ on:
       - "mobile/docs/emails/**"
       - ".github/workflows/infra-check.yml"
       - ".github/workflows/deploy-backend.yml"
-  pull_request:
-    paths:
-      - "infra/**"
-      - "!infra/**/*.md"
-      - "mobile/docs/emails/**"
-      - ".github/workflows/infra-check.yml"
-      - ".github/workflows/deploy-backend.yml"
+  # Pull requests come in through checks.yml, which calls this file when the change touches this part.
+  workflow_call:
 
 # Only read access to the code: this job cannot change the repository, and there is
 # no `id-token` permission, so it cannot get AWS access either.
@@ -46,6 +41,8 @@ jobs:
       ALR_ACCOUNT_ID: "123456789012"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26

@@ -206,7 +206,7 @@ export async function addHorseWithId(
   const answer = await call('/horses', { post: horseBody(horse) });
   if (answer.ok) return { result: 'added', id: readHorse(answer.data)?.id };
   // Our server refuses a name already in the stable, whoever trains that horse (rule R9).
-  return { result: answer.problem === 'conflict' ? 'duplicate' : saveProblemFor(answer.problem) };
+  return { result: answer.problem === 'conflict' ? 'duplicate' : saveProblemFor(answer) };
 }
 
 /** Adds a horse and says only how it ended. */

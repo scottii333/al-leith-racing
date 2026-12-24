@@ -44,7 +44,8 @@ async function ownEmail(): Promise<Own> {
   return typeof email === 'string' && email !== '' ? { email } : { answer: 'unavailable' };
 }
 
-type Proof = { pass: string } | { answer: DeleteAccountAnswer };
+/** `leave` cancels the extra sign-in the check opened; the one kept on the phone stays. */
+type Proof = { pass: string; leave: () => void } | { answer: DeleteAccountAnswer };
 
 /** Signs in again with the password on a connection of its own, and gives the fresh pass. */
 async function proveThePassword(email: string, password: string): Promise<Proof> {
@@ -54,7 +55,9 @@ async function proveThePassword(email: string, password: string): Promise<Proof>
     const output = await cognito.signIn({ username: email, password });
     if (!output.isSignedIn) return { answer: 'unavailable' };
     const { tokens } = await cognito.fetchAuthSession();
-    return tokens ? { pass: tokens.accessToken.toString() } : { answer: 'unavailable' };
+    if (!tokens) return { answer: 'unavailable' };
+    const leave = () => void cognito.signOut().catch(() => undefined);
+    return { pass: tokens.accessToken.toString(), leave };
   } catch (error) {
     const refusal = signInRefusal(error);
     if (refusal === 'wrong-details') return { answer: 'wrong-password' };
@@ -75,20 +78,32 @@ function removalMayHaveWorked(): boolean {
   return removalSentAt !== undefined && Date.now() - removalSentAt < LOST_ANSWER_MINUTES * 60_000;
 }
 
-/** Sends the removal with the fresh pass instead of the one kept on the phone. */
-async function removeWith(pass: string): Promise<DeleteAccountAnswer> {
+/** Asks our API to remove `path` with the fresh pass instead of the one kept on the phone. */
+function removeWith(pass: string, path: string): Promise<ApiAnswer> {
   const call = createApiClient({ baseUrl: apiUrl, getPass: () => Promise.resolve(pass) });
-  const answer = deleteAnswerFor(await call('/me', { remove: true }));
-  removalSentAt = answer === 'network' ? Date.now() : undefined;
-  return answer;
+  return call(path, { remove: true });
+}
+
+/** Checks the password of the person signed in, then sends the removal; nothing is sent when it is wrong. */
+export async function removeAfterPassword(
+  path: string,
+  password: string,
+): Promise<{ sent: ApiAnswer } | { answer: DeleteAccountAnswer }> {
+  const own = await ownEmail();
+  if ('answer' in own) return own;
+  const proof = await proveThePassword(own.email, password);
+  if ('answer' in proof) return proof;
+  const sent = await removeWith(proof.pass, path);
+  proof.leave();
+  return { sent };
 }
 
 async function attemptToDelete(password: string): Promise<DeleteAccountAnswer> {
-  const own = await ownEmail();
-  if ('answer' in own) return own.answer;
-  const proof = await proveThePassword(own.email, password);
-  if ('answer' in proof) return proof.answer;
-  return removeWith(proof.pass);
+  const attempt = await removeAfterPassword('/me', password);
+  if ('answer' in attempt) return attempt.answer;
+  const answer = deleteAnswerFor(attempt.sent);
+  removalSentAt = answer === 'network' ? Date.now() : undefined;
+  return answer;
 }
 
 /**

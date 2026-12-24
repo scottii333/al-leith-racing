@@ -1,4 +1,4 @@
-import type { MediaStorage } from './media-storage.js';
+import type { MediaStorage } from '../storage/media-storage.js';
 import { checkedMedia } from './media-check.js';
 
 const TRAINER = '3f2b8c1e-5a47-4d6e-9b0a-1c2d3e4f5a6b';

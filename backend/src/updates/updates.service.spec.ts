@@ -1,7 +1,7 @@
 import type { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import type { PhotoFiles } from '../photos/photo-files.js';
-import type { MediaStorage } from './media-storage.js';
+import type { MediaStorage } from '../storage/media-storage.js';
 import type { UpdatesRepository } from './updates.repository.js';
 import { UpdatesService } from './updates.service.js';
 import type { VideoLinks } from './video-links.js';

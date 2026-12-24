@@ -1,5 +1,5 @@
 import type { MessageKey } from '@/i18n';
-import { checkFullName } from '@/features/admin/member-input';
+import { checkFullName, NAME_PROBLEM_WORDS } from '@/features/admin/member-input';
 
 import { tidy, type TrainerForm } from './trainer-form';
 
@@ -18,18 +18,11 @@ const LATIN_LETTER = /\p{Script=Latin}/u;
 // Markup, control marks and the invisible marks that reorder text are never saved (content-api.md, section 6).
 const FORBIDDEN = /[<>\p{Cc}\u200B\u2028\u2029\u202A-\u202E\u2066-\u2069\uFEFF]/u;
 
-const NAME_WORDS = {
-  nameMissing: 'admin.errors.nameMissing',
-  nameInitials: 'admin.errors.nameInitials',
-  nameLetters: 'admin.errors.nameLetters',
-  nameLong: 'admin.errors.nameLong',
-} as const;
-
 function checkName(raw: string): MessageKey | undefined {
   const name = tidy(raw);
   if (FORBIDDEN.test(name)) return 'adminContent.trainers.errors.characters';
   const problem = checkFullName(name);
-  if (problem) return NAME_WORDS[problem];
+  if (problem) return NAME_PROBLEM_WORDS[problem];
   return LATIN_NAME.test(name) ? undefined : 'adminContent.trainers.errors.nameEnglish';
 }
 

@@ -15,7 +15,7 @@ import {
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { recordAudit } from '../audit/audit.repository.js';
-import { ownTrainerOnly, type Member } from '../auth/member.js';
+import type { Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import {
   pgConstraint,
@@ -30,8 +30,12 @@ import {
   updates,
 } from '../database/schema/index.js';
 import { notifyAdmins } from '../notifications/notifications.repository.js';
-import { removeAccess } from '../profiles/profiles.repository.js';
+import {
+  removeAccess,
+  type RemovedAccess,
+} from '../profiles/profiles.repository.js';
 import { hideComment } from '../updates/update-comments.repository.js';
+import { updateVisibleTo } from '../updates/update-visibility.js';
 import { hideUpdate } from '../updates/updates.repository.js';
 import type { ReportTarget } from './reports.policy.js';
 import {
@@ -62,7 +66,7 @@ const author = alias(profiles, 'author');
 const authorId = sql<string>`coalesce(${updates.trainerId}, ${updateComments.profileId}, ${reports.profileId})`;
 
 // The Cognito id is set only when this close removed the account, so the caller ends it there after the commit.
-export type CloseResult = { ids: string[]; removedCognitoId: string | null };
+export type CloseResult = { ids: string[]; removed: RemovedAccess | null };
 
 export type ReportToClose = NonNullable<
   Awaited<ReturnType<ReportsRepository['findToClose']>>
@@ -71,15 +75,6 @@ export type ReportToClose = NonNullable<
 @Injectable()
 export class ReportsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
-
-  // R3 in the query, as on the update's own page: another trainer's or a removed update is simply not found.
-  private visibleUpdates(member: Member) {
-    const own = ownTrainerOnly(member);
-    return and(
-      isNull(updates.deletedAt),
-      own ? eq(updates.trainerId, own) : undefined,
-    );
-  }
 
   // The thing to report, as the reporter sees it, or undefined when they cannot see it or it is the admin's.
   async findTarget(
@@ -91,7 +86,7 @@ export class ReportsRepository {
       const [row] = await this.db
         .select({ trainerId: updates.trainerId, postedBy: updates.postedBy })
         .from(updates)
-        .where(and(eq(updates.id, id), this.visibleUpdates(member)));
+        .where(and(eq(updates.id, id), updateVisibleTo(member)));
       return row && { kind, ...row };
     }
     if (kind === 'comment') {
@@ -108,7 +103,7 @@ export class ReportsRepository {
             // A reply under a removed comment is gone from every read (decision 0086).
             isNull(parentComment.deletedAt),
             ne(profiles.role, 'system_admin'),
-            this.visibleUpdates(member),
+            updateVisibleTo(member),
           ),
         );
       return row && { kind, ...row };
@@ -300,7 +295,7 @@ export class ReportsRepository {
         await hideUpdate(tx, adminId, report.updateId!);
       if (action === 'remove_content' && report.kind === 'comment')
         await hideComment(tx, adminId, report.commentId!);
-      const removedCognitoId =
+      const removed =
         action === 'remove_access'
           ? await removeAccess(tx, adminId, report.authorId)
           : null;
@@ -328,7 +323,7 @@ export class ReportsRepository {
           targetId: row.id,
           details: { kind: report.kind, action },
         });
-      return { ids: closed.map((row) => row.id).sort(), removedCognitoId };
+      return { ids: closed.map((row) => row.id).sort(), removed };
     });
   }
 }

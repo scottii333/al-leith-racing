@@ -1,0 +1,228 @@
+{
+  "the comments": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments?limit=30"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000031",
+          "parentId": null,
+          "replyCount": 2,
+          "body": "She looks ready.",
+          "createdAt": "2026-06-07T08:00:00.000Z",
+          "editedAt": "2026-06-08T08:00:00.000Z",
+          "author": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "role": "owner",
+            "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000801.jpg?view"
+          }
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000032",
+          "parentId": null,
+          "replyCount": 0,
+          "body": "Well done.",
+          "createdAt": "2026-06-09T08:00:00.000Z",
+          "editedAt": null,
+          "author": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "fullName": "Tara Trainer",
+            "role": "trainer",
+            "photoUrl": null
+          }
+        }
+      ],
+      "next": null
+    }
+  },
+  "the comments, a page with more": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments?limit=1"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000031",
+          "parentId": null,
+          "replyCount": 2,
+          "body": "She looks ready.",
+          "createdAt": "2026-06-07T08:00:00.000Z",
+          "editedAt": "2026-06-08T08:00:00.000Z",
+          "author": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "role": "owner",
+            "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000801.jpg?view"
+          }
+        }
+      ],
+      "next": "00000000-0000-4000-8000-000000000031"
+    }
+  },
+  "the comments, the next page": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments?limit=30&after=00000000-0000-4000-8000-000000000031"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000032",
+          "parentId": null,
+          "replyCount": 0,
+          "body": "Well done.",
+          "createdAt": "2026-06-09T08:00:00.000Z",
+          "editedAt": null,
+          "author": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "fullName": "Tara Trainer",
+            "role": "trainer",
+            "photoUrl": null
+          }
+        }
+      ],
+      "next": null
+    }
+  },
+  "the replies": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments/00000000-0000-4000-8000-000000000031/replies?limit=20"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000041",
+          "parentId": "00000000-0000-4000-8000-000000000031",
+          "replyCount": 0,
+          "body": "She is.",
+          "createdAt": "2026-06-10T08:00:00.000Z",
+          "editedAt": null,
+          "author": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer",
+            "role": "trainer",
+            "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+          }
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000042",
+          "parentId": "00000000-0000-4000-8000-000000000031",
+          "replyCount": 0,
+          "body": "Good news.",
+          "createdAt": "2026-06-11T08:00:00.000Z",
+          "editedAt": null,
+          "author": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin",
+            "role": "system_admin",
+            "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000004/00000000-0000-4000-8000-000000000804.jpg?view"
+          }
+        }
+      ],
+      "next": null
+    }
+  },
+  "the comments of an update that is gone": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000029/comments?limit=30"
+    },
+    "status": 404,
+    "answer": {
+      "message": "Update not found",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  },
+  "send a comment": {
+    "request": {
+      "method": "POST",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments",
+      "body": {
+        "body": "See you at Meydan.",
+        "clientId": "00000000-0000-4000-8000-000000000051"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000901",
+      "parentId": null,
+      "replyCount": 0,
+      "body": "See you at Meydan.",
+      "createdAt": "2026-06-15T08:00:00.000Z",
+      "editedAt": null,
+      "author": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "fullName": "Olivia Owner",
+        "role": "owner",
+        "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000801.jpg?view"
+      }
+    }
+  },
+  "send a reply": {
+    "request": {
+      "method": "POST",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments",
+      "body": {
+        "body": "Thank you.",
+        "parentId": "00000000-0000-4000-8000-000000000031",
+        "clientId": "00000000-0000-4000-8000-000000000052"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000902",
+      "parentId": "00000000-0000-4000-8000-000000000031",
+      "replyCount": 0,
+      "body": "Thank you.",
+      "createdAt": "2026-06-15T08:00:00.000Z",
+      "editedAt": null,
+      "author": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "fullName": "Olivia Owner",
+        "role": "owner",
+        "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000801.jpg?view"
+      }
+    }
+  },
+  "change a comment": {
+    "request": {
+      "method": "PATCH",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments/00000000-0000-4000-8000-000000000031",
+      "body": {
+        "body": "She looks ready to run."
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000031",
+      "parentId": null,
+      "replyCount": 3,
+      "body": "She looks ready to run.",
+      "createdAt": "2026-06-07T08:00:00.000Z",
+      "editedAt": "2026-06-15T08:00:00.000Z",
+      "author": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "fullName": "Olivia Owner",
+        "role": "owner",
+        "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000801.jpg?view"
+      }
+    }
+  },
+  "remove a comment": {
+    "request": {
+      "method": "DELETE",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments/00000000-0000-4000-8000-000000000031"
+    },
+    "status": 204
+  }
+}

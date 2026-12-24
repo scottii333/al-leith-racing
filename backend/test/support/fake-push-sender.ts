@@ -2,7 +2,7 @@ import {
   PushSender,
   type PushMessage,
   type PushResult,
-} from '../../src/push/push-sender.js';
+} from '../../src/push-sender/push-sender.js';
 
 // Stands in for SNS: remembers every push, and answers per phone as the test says, so nothing leaves the computer.
 export class FakePushSender extends PushSender {

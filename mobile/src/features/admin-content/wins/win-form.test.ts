@@ -12,6 +12,7 @@ import {
   hasErrors,
   winBody,
   winChanged,
+  winErrorWords,
   type WinForm,
 } from './win-form';
 
@@ -174,6 +175,32 @@ describe('checkWin', () => {
         checkWin({ ...filled(), winningTime: '1:43.27', fieldSize: '40', prizeAed: '0' }, NEW),
       ),
     ).toBe(false);
+  });
+
+  it('takes another trainer only by full name, as our server does', () => {
+    const errorFor = (otherTrainerEn: string) =>
+      checkWin({ ...filled(), otherTrainerEn }, NEW).otherTrainerEn;
+    expect(errorFor('J Bloggs')).toBe('nameInitials');
+    expect(errorFor('J. Bloggs')).toBe('nameLetters');
+    expect(errorFor('x'.repeat(81))).toBe('nameLong');
+    expect(errorFor('جون سميث')).toBe('english');
+    expect(errorFor('  ')).toBeUndefined();
+    const fullNames = [
+      'Joe Bloggs',
+      'Jean-Claude',
+      "Joe O'Bloggs",
+      'Joe O’Bloggs',
+      'Joe  Bloggs',
+      'Joe',
+    ];
+    expect(fullNames.filter(errorFor)).toEqual([]);
+  });
+});
+
+describe('winErrorWords', () => {
+  it('has words for a box problem and for a name problem', () => {
+    expect(winErrorWords('time')).toBe('adminContent.wins.errors.time');
+    expect(winErrorWords('nameInitials')).toBe('admin.errors.nameInitials');
   });
 });
 

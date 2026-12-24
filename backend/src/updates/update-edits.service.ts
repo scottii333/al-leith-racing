@@ -7,7 +7,7 @@ import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { requireAllowedWords } from '../common/words-allowed.js';
 import { checkedMedia, fileInUse } from './media-check.js';
-import { MediaStorage } from './media-storage.js';
+import { MediaStorage } from '../storage/media-storage.js';
 import type { EditedFile } from './update-edit-plan.js';
 import { UpdateEditsRepository } from './update-edits.repository.js';
 import { UpdatePolicy } from './updates.policy.js';

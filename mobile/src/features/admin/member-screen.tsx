@@ -1,29 +1,23 @@
-import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
-import { LoadProblem } from '@/components/ui/load-problem';
-import { PageHeader } from '@/components/ui/page-header';
-import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
+import { PullDownNote } from '@/components/ui/pull-down';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
-import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
-import { size, spacing } from '@/constants/theme';
 import { SettingsGroup, SettingsInfoRow, SettingsRow } from '@/features/settings/settings-rows';
 import { useOpenScreen } from '@/hooks/use-open-screen';
-import type { PullDown } from '@/hooks/use-pull-refresh';
-import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
 import { useSession } from '@/lib/session';
 
-import { HeadPlaceholder, MemberHead } from './member-head';
+import { DeleteGroup } from './delete-group';
+import { MemberHead } from './member-head';
 import { isSelf, mayChange } from './member-list';
+import { MemberBackRow, MemberPage, MemberWaiting } from './member-page';
 import { RemoveGroup } from './remove-group';
 import { useMemberView } from './use-member-view';
 
 /**
- * One account from our server (system admin only): name, email, role, and Remove access after
- * asking first. The id comes from a link, so a made-up or unknown one shows "not found".
+ * One account from our server (system admin only): name, email, role, Remove access after asking
+ * first, and Delete account. The id comes from a link, so a made-up or unknown one shows "not found".
  */
 export function MemberScreen({ accountId }: { accountId: unknown }) {
   const { t } = useTranslation();
@@ -36,58 +30,18 @@ export function MemberScreen({ accountId }: { accountId: unknown }) {
         back={{ label: t('admin.back'), fallback: '/members/(account)/admin-members' }}
       />
     );
-  if (view.show !== 'page') {
-    return (
-      <MemberPage>
-        <View className="gap-md">
-          <BackRow />
-          {view.show === 'shimmer' ? <HeadPlaceholder /> : null}
-          {view.show === 'problem' ? (
-            <LoadProblem title={t('admin.cantLoadOne')} onRetry={retry} />
-          ) : null}
-        </View>
-      </MemberPage>
-    );
-  }
+  if (view.show !== 'page') return <MemberWaiting show={view.show} onRetry={retry} />;
   return (
     <MemberPage pull={pull}>
       <View className="gap-compact">
-        <BackRow />
+        <MemberBackRow />
         <MemberHead member={view.member} />
       </View>
       <PullDownNote pull={pull} />
       <AccountGroup member={view.member} />
       <RemoveGroup member={view.member} />
+      <DeleteGroup member={view.member} />
     </MemberPage>
-  );
-}
-
-/** Only Back: the canvas draws no title on an account's page. */
-function BackRow() {
-  const { t } = useTranslation();
-  return <PageHeader backLabel={t('admin.back')} fallback="/members/(account)/admin-members" />;
-}
-
-function MemberPage({ children, pull }: { children: ReactNode; pull?: PullDown }) {
-  const insets = useSafeAreaInsets();
-  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
-  return (
-    <>
-      <ScrollView
-        className="bg-background"
-        refreshControl={pullDownControl(pull)}
-        contentInsetAdjustmentBehavior="never"
-        contentContainerClassName="gap-lg self-center"
-        contentContainerStyle={{
-          ...edges,
-          width: '100%',
-          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-        }}
-      >
-        {children}
-      </ScrollView>
-      <AndroidStatusBarStrip />
-    </>
   );
 }
 

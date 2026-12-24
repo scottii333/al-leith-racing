@@ -5,7 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { SignedInMember } from '../auth/member.js';
-import type { MediaStorage } from '../updates/media-storage.js';
+import type { PushSender } from '../push-sender/push-sender.js';
+import type { MediaStorage } from '../storage/media-storage.js';
 import {
   LAST_ADMIN,
   type AccountDeletionRepository,
@@ -23,7 +24,11 @@ const member = (authTime: number | undefined): SignedInMember => ({
   authTime,
 });
 
-const ERASED = { cognitoId: 'sub-1', fileKeys: ['a', 'b'] };
+const ERASED = {
+  cognitoId: 'sub-1',
+  fileKeys: ['a', 'b'],
+  phones: [{ snsEndpoint: 'e1' }],
+};
 
 function setUp(erased: unknown) {
   const repository = { erase: vi.fn().mockResolvedValue(erased) };
@@ -35,13 +40,15 @@ function setUp(erased: unknown) {
   const profiles = {
     requireManageable: vi.fn().mockResolvedValue({ id: 'm1', role: 'owner' }),
   };
+  const push = { forgetAll: vi.fn().mockResolvedValue(undefined) };
   const service = new AccountDeletion(
     repository as unknown as AccountDeletionRepository,
     accounts as unknown as MemberAccounts,
     storage as unknown as MediaStorage,
     profiles as unknown as ProfilesService,
+    push as unknown as PushSender,
   );
-  return { service, repository, accounts, storage, profiles };
+  return { service, repository, accounts, storage, profiles, push };
 }
 
 describe('AccountDeletion.deleteOwn', () => {
@@ -49,8 +56,8 @@ describe('AccountDeletion.deleteOwn', () => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
   });
 
-  it('erases the database first, then the Cognito account and the files', async () => {
-    const { service, repository, accounts, storage } = setUp(ERASED);
+  it('erases the database first, then the Cognito account, the files and the phones at SNS', async () => {
+    const { service, repository, accounts, storage, push } = setUp(ERASED);
     await service.deleteOwn(member(now()));
     expect(repository.erase).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ id: 'p1' }),
@@ -59,6 +66,7 @@ describe('AccountDeletion.deleteOwn', () => {
     expect(accounts.delete).toHaveBeenCalledWith('sub-1');
     expect(accounts.endAccess).not.toHaveBeenCalled();
     expect(storage.deleteMany).toHaveBeenCalledWith(['a', 'b']);
+    expect(push.forgetAll).toHaveBeenCalledWith([{ snsEndpoint: 'e1' }]);
   });
 
   it('touches nothing when the password was not typed lately', async () => {

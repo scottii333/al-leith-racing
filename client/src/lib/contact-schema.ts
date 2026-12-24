@@ -22,6 +22,9 @@ export {
   type FieldErrors,
 } from "./contact-fields";
 
+// The site's security rules never run text as code, so Zod must not try to.
+z.config({ jitless: true });
+
 const REGIONS = DIAL_CODES.map((entry) => entry.region) as [
   string,
   ...string[],

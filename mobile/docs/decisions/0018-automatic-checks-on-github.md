@@ -1,6 +1,6 @@
 # 0018 — Automatic checks on GitHub (GitHub Actions)
 
-**State:** Accepted (approved by the project owner, 2026-11-06), updated 2026-12-19 (see the end)   **Date:** 2026-11-06
+**State:** Accepted (approved by the project owner, 2026-11-06), updated 2026-12-19 (see the end); how the checks start and what a merge needs: [0119](./0119-one-check-before-a-merge.md)   **Date:** 2026-11-06
 
 **In plain words:** every time code is pushed to `main` or a pull request is opened, GitHub runs the same fast checks we run on this computer (`npm run check`). If something is broken, GitHub shows a red X, so a mistake cannot slip in just because someone forgot to run the checks. This is called "continuous integration" (CI) and is standard practice for software teams.
 
@@ -22,7 +22,7 @@
 - One to two minutes of waiting before the green tick appears.
 - It checks logic and rules, not how the screens look.
 - One more file to keep current (Dependabot helps).
-- A red X does not block a merge until the owner turns on **branch protection** (GitHub, Settings, Branches, require the "Mobile check" to pass).
+- A red X does not block a merge until the owner turns on the rules for `main` ([deploy-flow.md](../deploy-flow.md#switch-on-the-rules-for-main-step-by-step-owner)). They require the line "All checks", not the "Mobile check" ([0119](./0119-one-check-before-a-merge.md)).
 
 ## Other options we turned down
 - **Only run checks on this computer:** what we had. It works until someone forgets.

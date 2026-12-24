@@ -13,7 +13,7 @@ const OWNER = `${TEST_DATABASE}_owner`;
 const APP = `${TEST_DATABASE}_app`;
 const PASSWORD = 'password-for-the-test-database-only';
 
-async function onServer(baseUrl: string, statement: string) {
+export async function onServer(baseUrl: string, statement: string) {
   const client = new Client({ connectionString: baseUrl });
   await client.connect();
   try {

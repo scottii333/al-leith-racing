@@ -11,7 +11,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
-import { ownTrainerOnly, type Member } from '../auth/member.js';
+import type { Member } from '../auth/member.js';
 import { readDateCursor } from '../common/date-cursor.js';
 import type { Database } from '../database/database.js';
 import {
@@ -20,7 +20,8 @@ import {
   pgErrorCode,
   UNIQUE_VIOLATION,
 } from '../database/errors.js';
-import { horses, horseTrainers, horseWins } from '../database/schema/index.js';
+import { horses, horseWins } from '../database/schema/index.js';
+import { horseVisibleTo } from '../horses/horse-visibility.js';
 import type { HorseWinInput, ListHorseWins } from './horse-wins.schemas.js';
 
 export type CreateResult = { id: string } | 'horse-not-found' | RefusedSave;
@@ -86,27 +87,6 @@ const winValues = (input: HorseWinInput) => ({
 export class HorseWinsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // R3 in the query itself: a trainer sees only the horses they train, and a removed horse is shown to nobody.
-  private horseVisibleTo(member: Member): SQL | undefined {
-    const trainerId = ownTrainerOnly(member);
-    return and(
-      isNull(horses.deletedAt),
-      trainerId
-        ? exists(
-            this.db
-              .select()
-              .from(horseTrainers)
-              .where(
-                and(
-                  eq(horseTrainers.horseId, horses.id),
-                  eq(horseTrainers.trainerId, trainerId),
-                ),
-              ),
-          )
-        : undefined,
-    );
-  }
-
   async findHorse(member: Member, key: { id: string } | { slug: string }) {
     const [row] = await this.db
       .select({ id: horses.id, addedBy: horses.addedBy })
@@ -114,7 +94,7 @@ export class HorseWinsRepository {
       .where(
         and(
           'id' in key ? eq(horses.id, key.id) : eq(horses.slug, key.slug),
-          this.horseVisibleTo(member),
+          horseVisibleTo(this.db, member),
         ),
       );
     return row;
@@ -149,7 +129,7 @@ export class HorseWinsRepository {
         and(
           eq(horseWins.id, id),
           isNull(horseWins.deletedAt),
-          this.horseVisibleTo(member),
+          horseVisibleTo(this.db, member),
         ),
       );
     return row;

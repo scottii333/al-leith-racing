@@ -1,7 +1,7 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
-import { FormScroll } from '@/components/ui/form-scroll';
+import { FormScroll, useScrollToLine } from '@/components/ui/form-scroll';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { PopupHost } from '@/components/ui/popup-host';
 import { SheetHeader } from '@/components/ui/sheet-header';
@@ -39,6 +39,7 @@ function SheetBody(props: ReturnType<typeof useWinForm> & { editing: boolean }) 
   const { form, set, problems, line, save, cancel, changed, editing } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const scroll = useScrollToLine(line);
 
   return (
     <PopupHost className="flex-1 bg-background">
@@ -52,6 +53,7 @@ function SheetBody(props: ReturnType<typeof useWinForm> & { editing: boolean }) 
         actionOff={editing && !changed}
       />
       <FormScroll
+        ref={scroll}
         contentContainerClassName="gap-md px-md pt-sm"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
