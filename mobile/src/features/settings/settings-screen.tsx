@@ -10,7 +10,7 @@ import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { AdminGroup } from '@/features/admin/admin-group';
 import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
-import { useOpenScreen } from '@/hooks/use-open-screen';
+import { claimAppOpen, useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -99,8 +99,9 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
 function HelpGroup() {
   const { t, language } = useTranslation();
   const openScreen = useOpenScreen();
-  const openPage = (page: 'privacy' | 'terms') =>
-    void WebBrowser.openBrowserAsync(websitePage(language, page));
+  const openPage = (page: 'privacy' | 'terms') => {
+    if (claimAppOpen()) void WebBrowser.openBrowserAsync(websitePage(language, page));
+  };
   return (
     <SettingsGroup title={t('settings.help')}>
       <SettingsRow

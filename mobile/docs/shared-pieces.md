@@ -109,8 +109,9 @@ A quick double tap must never open the same page twice (two slide-ins, and Back 
 - **A row inside a sheet** (Likes) passes `{ closeSheet: true }`: the sheet closes first, so Back returns to the page under it. An ignored tap does nothing at all, so it cannot close a second page by mistake.
 - **A page that already sits in the app** (a tab, or "See all" on Home) passes `{ navigate: true }`: it goes to that page instead of stacking another copy.
 - **A `<Link>`** keeps its link and gets `onPress={guardLinkPress}`, so its role and words for screen readers stay the same. The `Link.Trigger` and `Link.AppleZoom` form works the same way.
+- **A tap that opens a page in another way** (`router.replace`, a switch of tab, a website page) asks `claimAppOpen()` first and does nothing when it says no. A replace after a save or a sign-out does not ask, so it is never dropped.
 
-Every tap that opens a page uses it, in the members' area and the public one (done 2026-12-18, issue #317). It stays so by itself: ESLint (part of `npm run check`) refuses a `router.push`, a `router.navigate` or a `<Link>` without `onPress={guardLinkPress}`. The one place left on purpose is a tap on a phone notification (`src/app/_layout.tsx`): it happens outside the app, so the lock must not drop it.
+Every tap that opens a page uses it, in the members' area and the public one (done 2026-12-18, issue #317). It stays so by itself: ESLint (part of `npm run check`) refuses `push` and `navigate` on the router or the navigation, and a `<Link>` without `onPress={guardLinkPress}`. Left out on purpose is a tap on a phone notification or a link from outside the app (`src/app/_layout.tsx`, `src/features/launch/held-page.ts`): the lock must not drop it.
 
 `usePressOnce` (above) is different: it guards one button that saves, with its own short wait after a quick action. `useOpenScreen` guards every button that opens a page, together, for 0.6 seconds, because a page's slide-in takes longer than a saved tap. Its clock is the phone's steady clock, so changing the phone's time can never leave pages locked.
 
