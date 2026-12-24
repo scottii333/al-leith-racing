@@ -5,7 +5,9 @@
 name: Checks
 
 on:
+  # Only main: a pull request moved to main later then has no green line yet and must run again first.
   pull_request:
+    branches: [main]
 
 # Only read access to the code: these jobs cannot change the repository or reach AWS.
 permissions:
@@ -34,8 +36,11 @@ jobs:
       # Words in .md files cannot break the code, so they start no check (decision 0018). A file that another
       # part's tests read starts that part's check too.
       - id: parts
+        # Named, so that a list that cannot be read stops the run instead of counting as "nothing changed".
+        shell: bash
         run: |
-          code=$(git diff --name-only HEAD^1 HEAD | grep -v '\.md$' || true)
+          # A moved file counts in its old and its new place, and -z keeps Arabic file names readable.
+          code=$(git diff --name-only --no-renames -z HEAD^1 HEAD -- ':(exclude)*.md' | tr '\0' '\n')
           touches() { if grep -qE "$1" <<< "$code"; then echo true; else echo false; fi; }
           {
             echo "mobile=$(touches '^(mobile|game)/|^\.github/workflows/(checks|mobile-check)\.yml$')"
@@ -61,19 +66,27 @@ jobs:
     if: needs.changes.outputs.infra == 'true'
     uses: ./.github/workflows/infra-check.yml
 
-  # Always runs, because GitHub counts a skipped check as green.
+  # Always runs, because GitHub counts a skipped check as green. A part that changed must be green, and only
+  # a part that did not change may be skipped, so a check that never ran cannot pass as green.
   all:
     name: All checks
     needs: [changes, mobile, backend, infra]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions: {}
     steps:
       - name: Every part that changed is green
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          # Did this part change / how did its check end.
+          PARTS: |-
+            changes true/${{ needs.changes.result }}
+            mobile ${{ needs.changes.outputs.mobile }}/${{ needs.mobile.result }}
+            backend ${{ needs.changes.outputs.backend }}/${{ needs.backend.result }}
+            infra ${{ needs.changes.outputs.infra }}/${{ needs.infra.result }}
         run: |
-          echo "Results: $RESULTS"
-          case " $RESULTS " in
-            *" failure "* | *" cancelled "*) exit 1 ;;
-          esac
+          echo "$PARTS"
+          if grep -vqE ' (true/success|false/skipped)$' <<< "$PARTS"; then
+            echo "::error::A part that changed is not green. Open the red check above and fix it on this branch."
+            exit 1
+          fi
