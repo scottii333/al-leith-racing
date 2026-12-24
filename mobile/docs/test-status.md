@@ -69,6 +69,7 @@
 | Cancel or Back while a form saves or sends a photo | never | - | never | - |  |
 | A choice, date or time card opens under its box and never over it | never | - | never | never |  |
 | The members' menu shrinks while a page scrolls and is out of the way while typing | 2026-12-16 | - | 2026-12-16 | 2026-12-16 | Real phone: an iPhone. |
+| Pulling a page down asks our server again, with one loading sign | never | - | 2026-12-24 | - | Android: the owner's Updates page, filmed. |
 | A double tap on a photo likes the update | never | - | never | - |  |
 | The admin drags the trainers into a new order | never | - | never | - |  |
 | Add race and New update for a trainer who has no horse yet | never | - | never | - |  |

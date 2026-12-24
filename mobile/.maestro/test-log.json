@@ -1582,7 +1582,14 @@
       ],
       "results": {
         "ios26": {},
-        "android": {}
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "878ce542",
+            "content": "3c096e6b9dc4",
+            "note": "the owner's Updates page, filmed."
+          }
+        }
       }
     },
     "double-tap-like": {
