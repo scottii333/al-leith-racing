@@ -13,11 +13,11 @@ export type BuildSettings = {
   clientId: string | undefined;
 };
 
-/** Production runs in the UAE (decision 0035). Preview and development stay in Stockholm until the live setup (decisions 0054, 0104). */
+/** Every kind of build signs in to a pool in Stockholm (decisions 0054, 0104, 0115), so KNOWN below is what tells the pools apart. */
 const REGION_OF: Record<AppVariant, string> = {
   development: 'eu-north-1',
   preview: 'eu-north-1',
-  production: 'me-central-1',
+  production: 'eu-north-1',
 };
 
 /**
@@ -30,7 +30,7 @@ const KNOWN: Record<AppVariant, { userPoolIds: string[]; apiHosts: string[] }> =
     userPoolIds: ['eu-north-1_bQJeWzA9g'],
     apiHosts: ['api-preview.al-leithracing.com'],
   },
-  production: { userPoolIds: [], apiHosts: [] },
+  production: { userPoolIds: [], apiHosts: ['api.al-leithracing.com'] },
 };
 
 const DEPLOYED: AppVariant[] = ['preview', 'production'];

@@ -38,7 +38,7 @@
 | [0032](./0032-trainers-add-their-races.md) | Trainers add their own races (own horse sheet, the phone's date picker from `@expo/ui`); since 2026-12-15 our server keeps them, and the same horse, day and race name cannot be added twice | Accepted |
 | [0033](./0033-trainers-add-their-horses.md) | Trainers add their own horses (name required; country, year foaled, sex optional); since 2026-12-15 our server keeps them, and the photo came later ([0089](./0089-horse-and-profile-photos.md)) | Accepted |
 | [0034](./0034-seen-by.md) | "Seen by": only the trainer who posted sees which members pressed Play, and when; kept on our server since 2026-12-16 | Accepted |
-| [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
+| [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, production's region replaced by 0115, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 | [0036](./0036-owner-filters.md) | Owner filters: search bar with a filter button, quick chips (All, Unseen, recent trainers), full-screen trainer list; kept on the phone | Superseded by 0039 |
 | [0037](./0037-owner-races.md) | Owners see Races one trainer at a time (round buttons); the website calendar screen is removed | Accepted, updated by 0039 and 0043 |
 | [0038](./0038-account-is-settings.md) | Owners' and the admin's Account is Settings, shown directly; nobody changes a cover (one Al Leith background); Edit profile is the photo only; a trainer's own profile is made from their account (2026-12-15) | Accepted |
@@ -57,7 +57,7 @@
 | [0051](./0051-api-protection.md) | Our API's rate limits, security headers, CORS and address list | Accepted, built |
 | [0052](./0052-over-the-air-updates.md) | Quick fixes over the air with `expo-updates`, matched to builds by fingerprint | Accepted; linked to Expo 2026-12-11 |
 | [0053](./0053-android-floating-capsule.md) | Android's bottom menu is a floating capsule drawn by the app; iPhone keeps Liquid Glass | Accepted, built; updated by 0061 (public menu on both phones) and 0069 (members' menu floats on both phones) |
-| [0054](./0054-aws-development-in-stockholm.md) | AWS development in the Stockholm project until advanced features are activated for the live setup in the UAE | Accepted |
+| [0054](./0054-aws-development-in-stockholm.md) | AWS development in the Stockholm project until advanced features are activated for the live setup in the UAE | Accepted, the live region replaced by 0115 |
 | [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted |
 | [0056](./0056-3d-tab-icons.md) | 3D icons in the bottom menus: grey, glossy navy when chosen (cream in dark mode), made in Blender from Phosphor's shapes | Replaced by 0058 |
 | [0057](./0057-cognito-sign-in-library.md) | The app signs in to Cognito with amazon-cognito-identity-js version 10 (SRP, pinned version), the pass kept in secure storage; Amplify is the fallback | Accepted, built (sign-in switched 2026-12-15) |
@@ -107,7 +107,7 @@
 | [0101](./0101-two-database-users.md) | Three database users: the master only makes the other two at each release, an owner runs the change files, and the running server uses a user that cannot build, change or empty anything and can only read and add to the admin record | Accepted |
 | [0102](./0102-real-push-notifications-iphone-first.md) | Real push notifications, iPhone first, tried in development through Apple's own push address and Amazon SNS; the Test notifications page was deleted first, at the owner's request | Accepted; built, iPhone check still open (see 0110) |
 | [0103](./0103-popup-cards-match-the-input-boxes.md) | The cards under choice, year, date and time boxes have the fill and thin edge of the input boxes, on every phone, light and dark; dialogs such as the Face ID question stay Liquid Glass | Accepted |
-| [0104](./0104-preview-in-stockholm-on-the-credits.md) | Preview (for testers) runs in its own AWS project in Stockholm on the free credits, made before "Activate advanced features"; production stays in the UAE; the app checks each build's sign-in Region and reads `api-preview` as a preview address | Accepted |
+| [0104](./0104-preview-in-stockholm-on-the-credits.md) | Preview (for testers) runs in its own AWS project in Stockholm on the free credits, made before "Activate advanced features"; the app checks each build's sign-in Region and reads `api-preview` as a preview address | Accepted |
 | [0105](./0105-ai-translation-on-the-server.md) | English text is translated to Arabic once, when saved (the admin's trainers and wins so far, issue #576), by our server through OpenAI (the app's language switch only reads stored text); the key stays on the server; the Privacy Policy and store forms change when it goes live | Accepted |
 | [0106](./0106-latin-digits-in-both-languages.md) | Every number and date in the app uses digits 0-9 in English and Arabic, with the Gregorian calendar, set in one place (`src/lib/intl-locale.ts`), the standard for Arabic in the UAE. | Accepted |
 | [0107](./0107-biometric-name-from-the-phone.md) | The unlock says Face ID, Touch ID or fingerprint, whichever the phone has, read with `expo-local-authentication`; a native module, so every build must be rebuilt | Accepted |
@@ -118,6 +118,7 @@
 | [0112](./0112-push-sent-mark-and-visitors-new-wins.md) | A push is sent once, tracked by a "push sent" mark on each notification and on each new public win; all nine kinds go to members, visitors get new wins only | Accepted |
 | [0113](./0113-browse-as-visitor-from-unlock.md) | The unlock screen has an X that opens the public pages without signing out; the members' area stays locked | Accepted |
 | [0114](./0114-phone-install-key.md) | Each install proves itself with its own key before its push address can be changed or forgotten | Accepted |
+| [0115](./0115-production-in-stockholm.md) | Production runs in Stockholm, not in the damaged UAE region, in its own project on the Paid plan with a spend limit of 100 US dollars a month | Accepted |
 
 ## Template for a new decision
 

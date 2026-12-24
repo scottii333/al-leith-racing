@@ -21,7 +21,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 
 ## Rules
 
-- **The Stockholm development project holds fake data only**, never real member data. Real data waits for the live accounts in the UAE ([decision 0054](./decisions/0054-aws-development-in-stockholm.md)).
+- **The Stockholm development project holds fake data only**, never real member data. Real data waits for the separate production project ([decision 0115](./decisions/0115-production-in-stockholm.md)).
 
 ### Secrets and keys
 - Nothing secret goes in the app. Every value whose name starts with `EXPO_PUBLIC_` is copied into the app file and can be read by anyone. Only public values may use that prefix: our API's address and the Cognito pool and app client IDs.

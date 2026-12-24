@@ -2,6 +2,8 @@
 
 **State:** Accepted (lead's choice, 2026-12-20; the owner reads the code in the pull request and presses every deploy button)   **Date:** 2026-12-20
 
+**Update 2026-12-23, region:** production now runs in Stockholm, not in the UAE ([0115](./0115-production-in-stockholm.md)). Where this page says the UAE for production, 0115 wins. Its email can be sent from Stockholm too.
+
 **In plain words:** the Cognito sign-in pool, which the owner made by hand in the development account, is now also written as code in `infra/` (the `auth` stack). Preview and production get the same settings, so nobody has to remember them. Nothing is deployed by this decision: the owner runs the first deploy later, per place.
 
 ## What we decided

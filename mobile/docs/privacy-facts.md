@@ -38,7 +38,7 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 
 | Thing | Where | How long |
 |---|---|---|
-| Account details, posts, comments, likes | Our database (Amazon RDS) on AWS. Today: Preview in Stockholm; production (not set up yet) is planned for the UAE region | Until the person deletes the account ([decision 0066](./decisions/0066-account-deletion.md), [0097](./decisions/0097-how-an-account-is-deleted.md)) |
+| Account details, posts, comments, likes | Our database (Amazon RDS) on AWS. Today: Preview in Stockholm; production (not set up yet) will be in Stockholm, Sweden, too ([decision 0115](./decisions/0115-production-in-stockholm.md)) | Until the person deletes the account ([decision 0066](./decisions/0066-account-deletion.md), [0097](./decisions/0097-how-an-account-is-deleted.md)) |
 | Photos and videos | Our private storage (Amazon S3), reached by short-lived links (no CloudFront) | Until deleted. A removed or replaced file's old copy is dropped after **30 days** ([decision 0096](./decisions/0096-media-bucket-as-code.md)) |
 | Database backups | AWS automatic backups | **14 days** in production (`infra/lib/config/environments.ts`). Never restored for one person |
 | Server logs | CloudWatch | **90 days** in production (same file) |
@@ -59,7 +59,7 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 | OpenAI | Writing the Arabic of public content: when the admin saves a trainer or a win, the server sends the English words (which include people's names) to OpenAI. No member account data is sent. Used only when the server has an OpenAI key |
 | Apple and Google | Apple delivers notifications to iPhones (Android push is not built); store accounts |
 
-**Still to confirm before the policy is final:** the AWS region of each part in production (email cannot be sent from the UAE region, see [aws-setup.md](./aws-setup.md)); whether real push is in the first release ([releasing.md](./releasing.md) says it is not; the policy's "only if you say yes" line is removed if so); a lawyer's reading of the Privacy Policy and the Terms, and a native Arabic speaker's reading of the Arabic.
+**Still to confirm before the policy is final:** that the policy says members' data is kept in Sweden ([decision 0115](./decisions/0115-production-in-stockholm.md)); whether real push is in the first release ([releasing.md](./releasing.md) says it is not; the policy's "only if you say yes" line is removed if so); a lawyer's reading of the Privacy Policy and the Terms, and a native Arabic speaker's reading of the Arabic.
 
 ## How to change it
 

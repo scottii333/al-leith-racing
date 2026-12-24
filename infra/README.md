@@ -2,15 +2,15 @@
 
 **In plain words:** this folder is the AWS setup written as code, so the network, database, sign-in, file storage and server can be rebuilt the same way every time instead of being clicked together by hand. It uses the AWS Cloud Development Kit (CDK). The owner presses every deploy button; nothing here runs on its own.
 
-**State (2026-12-23):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; the api stack (the server) has its container, secrets and permissions and API Gateway in front (parts 1 to 3); CloudFront with the production firewall comes later. Preview has all six stacks deployed (since 2026-12-21, record in `mobile/docs/aws-setup.md`); production has nothing and no account yet.
+**State (2026-12-23):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; the api stack (the server) has its container, secrets and permissions and API Gateway in front (parts 1 to 3); CloudFront with the production firewall comes later. Preview has all six stacks deployed (since 2026-12-21, record in `mobile/docs/aws-setup.md`); production has nothing and no project yet.
 
 ## The three places
 
 | Place | AWS account | Region | What it is for |
 |---|---|---|---|
-| `development` | "Al Leith Racing Development" (exists, set up by hand) | Stockholm (`eu-north-1`) until the move | Daily work with fake data. The server and database run on the Mac. It stays hand-made: its set of stacks exists only for the later move to the UAE and is not deployed. |
+| `development` | "Al Leith Racing Development" (exists, set up by hand) | Stockholm (`eu-north-1`) | Daily work with fake data. The server and database run on the Mac. It stays hand-made: its set of stacks exists only so the tests cover it and is not deployed. |
 | `preview` | its own new project | Stockholm (`eu-north-1`) on the credits, [decision 0104](../mobile/docs/decisions/0104-preview-in-stockholm-on-the-credits.md) | Testers on TestFlight and Google Play testing. No sample data ([decision 0108](../mobile/docs/decisions/0108-preview-has-no-sample-data.md)). |
-| `production` | its own new account | UAE (`me-central-1`) | The live app. A second database copy and deletion protection. CloudFront and a web firewall are planned, not built yet (see "Not built yet"). |
+| `production` | its own new project | Stockholm (`eu-north-1`), [decision 0115](../mobile/docs/decisions/0115-production-in-stockholm.md) | The live app. A second database copy and deletion protection. CloudFront and a web firewall are planned, not built yet (see "Not built yet"). |
 
 Three accounts means three separate keys, databases, sign-in pools and bills: a tester can never touch live data. Account numbers are never written in the repository: they are given when the command runs.
 
@@ -37,7 +37,7 @@ Where the values come from: `-c env=<place>` or `ALR_ENV`; `-c account=<12 digit
 | `media` | A private S3 bucket (`alr-<place>-media-<account>`) for update, horse and member photos and videos: no public access, S3 encryption, HTTPS only, half-sent uploads removed after one day; production keeps old versions 30 days and keeps the bucket if the stack goes. Plus a log bucket (`...-media-logs-...`) that deletes logs after 90 days. Prints the bucket name and ARN. | Pennies per GB a month; cents for logs |
 | `pipeline` | The GitHub sign-in provider and one deploy role per place (`alr-<place>-github-deploy`): GitHub Actions may push the server image, run the database migration and move the server to the new image, and nothing else. It cannot run CloudFormation or change any other AWS part. Prints the role address `DeployRoleArn` (a public value). | Free |
 
-Files reach the phone by short-lived S3 links from our server, so there is no CloudFront for files yet (decision 0096). Emails use Cognito's own sender (about 50 a day) until the SES address exists: SES is not in the UAE region, so it will be set up in Frankfurt (decision 0095). Why and the differences from the hand-made pool: `mobile/docs/decisions/0095-sign-in-pool-as-code.md`.
+Files reach the phone by short-lived S3 links from our server, so there is no CloudFront for files yet (decision 0096). Emails use Cognito's own sender (about 50 a day) until the SES address exists: it will be set up in Stockholm, the same region as the pool (decision 0115). Why and the differences from the hand-made pool: `mobile/docs/decisions/0095-sign-in-pool-as-code.md`.
 
 ## What each part checks
 
@@ -54,13 +54,13 @@ A private network with two zones. Each zone has a public room (for the server) a
 
 One PostgreSQL 18 database on Amazon RDS, in the isolated rooms of the network, with no public address and only the server's door allowed in (port 5432). The disk is encrypted with our own key, TLS is required, and the password is made by AWS into Secrets Manager (`alr/<place>/database/master`) and never read or printed by us. Backups: development 1 day, preview 1 (the Free plan refuses more, see decision 0094), production 14. Production only: a second copy in the other zone, deletion protection and kept on delete.
 
-| Place | Server size | Cost a month (UAE prices, 2026-12-18) |
+| Place | Server size | Cost a month (Stockholm prices, 2026-12-23) |
 |---|---|---|
-| development (not deployed) | db.t4g.micro, 20 GB | about 18 |
-| preview | db.t4g.micro, 20 GB | about 18 |
-| production | db.t4g.small with a second copy, 50 GB | about 70 |
+| development (not deployed) | db.t4g.micro, 20 GB | about 14 |
+| preview | db.t4g.micro, 20 GB | about 14 |
+| production | db.t4g.small with a second copy, 50 GB | about 59 |
 
-Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice of 2026-12-20; one word moves it to medium (about 126). Reasoning: decisions 0094 and 0098. Server size, disk, backup days and the second copy are the lines `databaseSize`, `databaseStorageGb`, `databaseBackupDays` and `databaseMultiZone` in `lib/config/environments.ts`.
+Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice of 2026-12-20; one word moves it to medium (about 126 at UAE prices). Reasoning: decisions 0094 and 0098. Server size, disk, backup days and the second copy are the lines `databaseSize`, `databaseStorageGb`, `databaseBackupDays` and `databaseMultiZone` in `lib/config/environments.ts`.
 
 ## The pipeline stack (`alr-<place>-pipeline`)
 
@@ -87,15 +87,15 @@ Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice o
 - **Alarms (part 3, `lib/stacks/api-alarms.ts`):** the topic `alr-<place>-alarms` and ten alarms: no server copy reporting, server CPU and memory, gateway 5xx and slow calls, database CPU, memory and disk, and two of the server's log lines: "Cognito did not ..." (a removed member whose access Cognito did not end) and "Storage did not delete ..." (a deleted member's files that stayed in S3). Mail goes to the address given with `-c alarmEmail=<address>` (not in the code); the owner confirms the subscription mail. About 1 a month. No budget in code: the owner makes it by hand first (decision 0098).
 - **Outputs:** the image store address, cluster, service, task family, the public room ids and the server's door id (all public values).
 
-| Place | Cost a month (UAE prices, 2026-12-20) |
+| Place | Cost a month (Stockholm prices, 2026-12-23) |
 |---|---|
 | development (not deployed) | about 17 |
 | preview, 1 copy | about 17 |
-| production, 2 copies | about 33 |
+| production, 2 copies | about 31 |
 
-API Gateway adds 1.22 per million calls and a log group (cents); the ten alarms about 1 a month.
+API Gateway adds 1.06 per million calls and a log group (cents); the ten alarms at most 1 a month.
 
-With the database: preview about 35, production about 103 before API Gateway (cents) and the production firewall (later).
+With the database: preview about 32, production about 91 before API Gateway (cents) and the production firewall (later).
 
 ## Not built yet: CloudFront and the web firewall
 
