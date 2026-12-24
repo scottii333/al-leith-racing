@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Type, rule and style checks | Wrong types, broken structure rules, hard-coded colours or words, long or tangled functions, comments over 2 sentences, stale diagrams | `npm run check` (includes the next row) | Built |
 | Logic tests (Jest) | Wrong answers in logic: translations, colour readability, sizes, the full-screen video rotation, later sign-in checks and data handling | `npm test` | Built: 256 test files (2026-12-23) |
-| Automatic check on GitHub | The same as the first row, on every push to `main` and every pull request, so nobody can forget. Skipped when only `.md` files change | Runs by itself (`.github/workflows/mobile-check.yml`) | Built ([decision 0018](./decisions/0018-automatic-checks-on-github.md)) |
+| Automatic check on GitHub | The same as the first row, on every push to `main` and every pull request that touches the app, so nobody can forget. Skipped when only `.md` files change | Runs by itself (`.github/workflows/mobile-check.yml`, started by `checks.yml`) | Built ([decision 0018](./decisions/0018-automatic-checks-on-github.md), [0119](./decisions/0119-one-check-before-a-merge.md)) |
 | Package health | Wrong versions, bad settings | `npx expo-doctor`, `npm run deps:check` | Built |
 | Screen flows (Maestro) | What a person sees and does, in both languages | `maestro --device <simulator-id> test .maestro/` (development build installed, `npx expo start` running) | Installed (v2.12.1). Sign-in flow **passed on the iPhone 18 Pro simulator, 2026-11-05**. English only so far. A second flow, `.maestro/tabs.yaml`, checks the welcome screen, the three tabs, Sign in and Back, and passed the same day. A third, `.maestro/search.yaml`, checks the Search hint, finding a horse and the "no results" message, and **passed on 2026-11-06**. On 2026-11-06 all three flows passed again on the development build (`com.alleithracing.app`), and `.maestro/race-report.yaml` (Home's latest result opens its report, Back returns) was added and passes, then `.maestro/team.yaml` (Team's lists, a trainer's sheet, the Group 1 mark) and `.maestro/wins.yaml` (figures, filters, a win's report). |
 | Live check by the coding assistant (agent-device) | Whether a change looks and works right on the running app while it is being built: what is on screen, one tap through, logs, speed | `agent-device snapshot -i --platform ios --device "iPhone 17 Pro Max"` (reads the screen already open, launches nothing), or the `agent-device` tools in `.mcp.json` | Installed (0.22.4, pinned), first read of the screen **passed on the iPhone 17 Pro Max simulator, 2026-12-15**. It does not replace a Maestro flow ([decision 0019](./decisions/0019-ai-tools.md)) |
@@ -19,6 +19,17 @@
 - **Translations:** English and Arabic words come back right, and a missing word shows its name instead of a blank.
 - **Colours:** every text and background pair in light **and** dark meets the accessibility contrast level (WCAG AA, at least 4.5 to 1; box edges at least 3 to 1).
 - **Sizes:** buttons and fields are at least 44 points tall, and the form stops at 480 wide.
+
+## Testing the app on the server's own answers
+
+The server's tests save its real answers in `backend/samples/`, and the tests in `src/lib/api/samples/` give those files to the app's readers and senders. So a box that is renamed on one side only fails here. Why: [decision 0120](./decisions/0120-the-app-is-tested-on-the-servers-own-answers.md).
+
+- **A sample test fails after a server change:** the answer is right and the app is behind. Change the reader or the sender, never the file in `backend/samples/`: only the server's tests write it ([how](../../backend/docs/testing.md#samples-for-the-app)).
+- **It fails after an app change:** the app now asks for something the server does not take. Fix the app, or change the server first.
+- **A new address:** add its sample on the server side, then read it here. `sampleBook(file).ask('name', ({ call }) => loadHorses(call))` answers with the sample, and fails unless the app asked for exactly that address with that body.
+- Write the expected values in full, so a box that is no longer read is seen. The last test of each file, "reads every sample", fails when one is not used.
+
+Run them alone with `npx jest samples`. They need no server and no database.
 
 ## Testing realtime and push notifications while developing
 

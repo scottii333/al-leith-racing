@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
 import { SkipThrottle } from '@nestjs/throttler';
@@ -22,9 +22,15 @@ export class HealthController {
     return this.health.check([]);
   }
 
+  // Anyone may ask, so it says only up or down; what failed is written in the log.
   @Get('ready')
-  @HealthCheck()
-  ready() {
-    return this.health.check([() => this.database.isHealthy('database')]);
+  async ready() {
+    try {
+      await this.health.check([() => this.database.isHealthy('database')]);
+      return { status: 'up' };
+    } catch (error) {
+      if (!(error instanceof ServiceUnavailableException)) throw error;
+      throw new ServiceUnavailableException({ status: 'down' });
+    }
   }
 }

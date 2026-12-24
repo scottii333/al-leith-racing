@@ -1,6 +1,8 @@
 import ar from '@/messages/ar.json';
 import en from '@/messages/en.json';
 
+import choices from '../../../../backend/samples/choices.json';
+
 import { COMMUNITY_RULES, COMMUNITY_RULES_VERSION } from './community-rules';
 
 const words = (catalog: unknown, key: string) =>
@@ -9,8 +11,8 @@ const words = (catalog: unknown, key: string) =>
     .reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], catalog);
 
 describe('the community rules (R23, decision 0076)', () => {
-  it('sends version 1, the version our server takes today', () => {
-    expect(COMMUNITY_RULES_VERSION).toBe(1);
+  it('sends the version our server takes today', () => {
+    expect(COMMUNITY_RULES_VERSION).toBe(choices.communityRulesVersion);
   });
 
   it('shows the six approved rules, each once, in order', () => {

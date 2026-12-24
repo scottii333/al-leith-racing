@@ -9,12 +9,13 @@ import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
 import { requireAllowedWords } from '../common/words-allowed.js';
 import { PhotoFiles } from '../photos/photo-files.js';
+import { MediaStorage, UPLOAD_LINK_SECONDS } from '../storage/media-storage.js';
+import { MEDIA_TYPES } from '../storage/media-types.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
 import { VideoLinks } from './video-links.js';
 import { checkedMedia, fileInUse } from './media-check.js';
-import { MEDIA_TYPES, mediaKeyPrefix } from './media-rules.js';
-import { MediaStorage, UPLOAD_LINK_SECONDS } from './media-storage.js';
+import { mediaKeyPrefix } from './media-rules.js';
 import {
   writeLikesCursor,
   type CreateUpdate,

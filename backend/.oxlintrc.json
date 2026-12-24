@@ -1,10 +1,164 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
   "rules": {
     "typescript/no-explicit-any": "off",
-    "typescript/no-floating-promises": "error"
+    "typescript/no-floating-promises": "error",
+    "import/no-cycle": "error"
   },
   "env": {
     "node": true
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
+                "message": "No other folder may use this one. Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.controller.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
+                "message": "No other folder may use this one. Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
+              },
+              {
+                "group": [
+                  "**/*.repository.js",
+                  "**/database/**",
+                  "drizzle-orm",
+                  "drizzle-orm/**",
+                  "@nestjs/drizzle",
+                  "pg"
+                ],
+                "message": "A controller never reaches the database: call the service (docs/architecture.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.service.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
+                "message": "No other folder may use this one. Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
+              },
+              {
+                "group": [
+                  "**/*.controller.js",
+                  "**/database/schema/**",
+                  "drizzle-orm",
+                  "drizzle-orm/**",
+                  "@nestjs/drizzle",
+                  "pg"
+                ],
+                "message": "A service holds the rules, never a query or an address: queries go in the repository (docs/architecture.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.repository.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
+                "message": "No other folder may use this one. Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
+              },
+              {
+                "group": ["**/*.controller.js", "**/*.service.js"],
+                "message": "A repository only calls down, to the database (docs/architecture.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/{reports,seed}/*.repository.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed)/",
+                "message": "No other folder may use this one (reports and the sample data may use updates). Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
+              },
+              {
+                "group": ["**/*.controller.js", "**/*.service.js"],
+                "message": "A repository only calls down, to the database (docs/architecture.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/{auth,common,photos}/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./)+(audit|content|devices|health|horse-wins|horses|notifications|profiles|push|race-days|race-entries|reports|seed|updates)/",
+                "message": "Every feature uses this folder, so it may not use a feature (docs/architecture.md, \"What may use what\")."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/{config,database,push-sender,storage,translation}/**/*.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./)+(auth|common|photos|audit|content|devices|health|horse-wins|horses|notifications|profiles|push|race-days|race-entries|reports|seed|updates)/",
+                "message": "This folder is at the bottom, so it uses only the settings and the other bottom folders (docs/architecture.md, \"What may use what\")."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

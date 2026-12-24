@@ -1,0 +1,246 @@
+{
+  "the record": {
+    "request": {
+      "method": "GET",
+      "path": "/horses/full-star/wins?limit=20"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000071",
+          "horseId": "00000000-0000-4000-8000-000000000011",
+          "raceName": "The Sample Cup",
+          "racecourse": "Meydan",
+          "country": "AE",
+          "raceDate": "2026-02-14",
+          "level": "G2",
+          "jockey": "Jo Jockey",
+          "metres": 1600,
+          "winningTime": "1:36.20",
+          "margin": "2 lengths",
+          "odds": "5/1",
+          "fieldSize": 12,
+          "surface": "turf",
+          "prize": "AED 500,000",
+          "report": "She led all the way.",
+          "createdAt": "2026-06-15T08:00:00.000Z"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000072",
+          "horseId": "00000000-0000-4000-8000-000000000011",
+          "raceName": "The Plain Race",
+          "racecourse": "Ascot",
+          "country": "GB",
+          "raceDate": "2025-07-01",
+          "level": null,
+          "jockey": null,
+          "metres": null,
+          "winningTime": null,
+          "margin": null,
+          "odds": null,
+          "fieldSize": null,
+          "surface": null,
+          "prize": null,
+          "report": null,
+          "createdAt": "2026-06-15T08:00:00.000Z"
+        }
+      ],
+      "next": null
+    }
+  },
+  "the record, a page with more": {
+    "request": {
+      "method": "GET",
+      "path": "/horses/full-star/wins?limit=1"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000071",
+          "horseId": "00000000-0000-4000-8000-000000000011",
+          "raceName": "The Sample Cup",
+          "racecourse": "Meydan",
+          "country": "AE",
+          "raceDate": "2026-02-14",
+          "level": "G2",
+          "jockey": "Jo Jockey",
+          "metres": 1600,
+          "winningTime": "1:36.20",
+          "margin": "2 lengths",
+          "odds": "5/1",
+          "fieldSize": 12,
+          "surface": "turf",
+          "prize": "AED 500,000",
+          "report": "She led all the way.",
+          "createdAt": "2026-06-15T08:00:00.000Z"
+        }
+      ],
+      "next": "2026-02-14_00000000-0000-4000-8000-000000000071"
+    }
+  },
+  "the record, the next page": {
+    "request": {
+      "method": "GET",
+      "path": "/horses/full-star/wins?limit=20&after=2026-02-14_00000000-0000-4000-8000-000000000071"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000072",
+          "horseId": "00000000-0000-4000-8000-000000000011",
+          "raceName": "The Plain Race",
+          "racecourse": "Ascot",
+          "country": "GB",
+          "raceDate": "2025-07-01",
+          "level": null,
+          "jockey": null,
+          "metres": null,
+          "winningTime": null,
+          "margin": null,
+          "odds": null,
+          "fieldSize": null,
+          "surface": null,
+          "prize": null,
+          "report": null,
+          "createdAt": "2026-06-15T08:00:00.000Z"
+        }
+      ],
+      "next": null
+    }
+  },
+  "add a win": {
+    "request": {
+      "method": "POST",
+      "path": "/horses/00000000-0000-4000-8000-000000000011/wins",
+      "body": {
+        "raceName": "The Sample Trophy",
+        "racecourse": "Jebel Ali",
+        "country": "AE",
+        "raceDate": "2026-03-01",
+        "level": "handicap",
+        "jockey": "Jo Jockey",
+        "metres": 1200,
+        "winningTime": "1:12.90",
+        "margin": "a head",
+        "odds": "11/4",
+        "fieldSize": 9,
+        "surface": "dirt",
+        "prize": "AED 80,000",
+        "report": "A brave finish."
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000901",
+      "horseId": "00000000-0000-4000-8000-000000000011",
+      "raceName": "The Sample Trophy",
+      "racecourse": "Jebel Ali",
+      "country": "AE",
+      "raceDate": "2026-03-01",
+      "level": "handicap",
+      "jockey": "Jo Jockey",
+      "metres": 1200,
+      "winningTime": "1:12.90",
+      "margin": "a head",
+      "odds": "11/4",
+      "fieldSize": 9,
+      "surface": "dirt",
+      "prize": "AED 80,000",
+      "report": "A brave finish.",
+      "createdAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "add a win with only what is required": {
+    "request": {
+      "method": "POST",
+      "path": "/horses/00000000-0000-4000-8000-000000000011/wins",
+      "body": {
+        "raceName": "The Small Race",
+        "racecourse": "Deauville",
+        "country": "FR",
+        "raceDate": "2025-08-02"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000902",
+      "horseId": "00000000-0000-4000-8000-000000000011",
+      "raceName": "The Small Race",
+      "racecourse": "Deauville",
+      "country": "FR",
+      "raceDate": "2025-08-02",
+      "level": null,
+      "jockey": null,
+      "metres": null,
+      "winningTime": null,
+      "margin": null,
+      "odds": null,
+      "fieldSize": null,
+      "surface": null,
+      "prize": null,
+      "report": null,
+      "createdAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "add the same win again": {
+    "request": {
+      "method": "POST",
+      "path": "/horses/00000000-0000-4000-8000-000000000011/wins",
+      "body": {
+        "raceName": "The Small Race",
+        "racecourse": "Deauville",
+        "country": "FR",
+        "raceDate": "2025-08-02"
+      }
+    },
+    "status": 409,
+    "answer": {
+      "message": "This win is already added",
+      "error": "Conflict",
+      "statusCode": 409
+    }
+  },
+  "edit a win": {
+    "request": {
+      "method": "PATCH",
+      "path": "/horse-wins/00000000-0000-4000-8000-000000000072",
+      "body": {
+        "raceName": "The Plain Stakes",
+        "racecourse": "Deauville",
+        "country": "FR",
+        "raceDate": "2025-08-02",
+        "surface": "all_weather"
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000072",
+      "horseId": "00000000-0000-4000-8000-000000000011",
+      "raceName": "The Plain Stakes",
+      "racecourse": "Deauville",
+      "country": "FR",
+      "raceDate": "2025-08-02",
+      "level": null,
+      "jockey": null,
+      "metres": null,
+      "winningTime": null,
+      "margin": null,
+      "odds": null,
+      "fieldSize": null,
+      "surface": "all_weather",
+      "prize": null,
+      "report": null,
+      "createdAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "remove a win": {
+    "request": {
+      "method": "DELETE",
+      "path": "/horse-wins/00000000-0000-4000-8000-000000000071"
+    },
+    "status": 204
+  }
+}

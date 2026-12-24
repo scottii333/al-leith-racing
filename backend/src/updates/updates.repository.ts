@@ -10,15 +10,13 @@ import {
   isNull,
   lt,
   sql,
-  type SQL,
 } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import { notifyUpdateTrainer } from '../notifications/notifications.repository.js';
-import { ownTrainerOnly, type Member } from '../auth/member.js';
+import type { Member } from '../auth/member.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
   horses,
-  horseTrainers,
   profiles,
   updateComments,
   updateLikes,
@@ -26,6 +24,8 @@ import {
   updateMedia,
   updateViews,
 } from '../database/schema/index.js';
+import { trainsHorse } from '../horses/horse-visibility.js';
+import { updateVisibleTo } from './update-visibility.js';
 import type { Feed, LikersPage, ViewersPage } from './updates.schemas.js';
 
 export type NewUpdate = {
@@ -76,15 +76,6 @@ const shownHorse = and(
 export class UpdatesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // R3 in the query: another trainer's update is simply not found. Removed updates are never shown; an update of a removed horse is (see shownHorse).
-  private visibleTo(member: Member): SQL | undefined {
-    const own = ownTrainerOnly(member);
-    return and(
-      isNull(updates.deletedAt),
-      own ? eq(updates.trainerId, own) : undefined,
-    );
-  }
-
   // Counts come from the same query, never one query per update.
   private selectUpdates(member: Member) {
     return this.db
@@ -118,7 +109,7 @@ export class UpdatesRepository {
     return this.selectUpdates(member)
       .where(
         and(
-          this.visibleTo(member),
+          updateVisibleTo(member),
           query.trainerId ? eq(updates.trainerId, query.trainerId) : undefined,
           query.after ? lt(updates.id, query.after) : undefined,
         ),
@@ -129,7 +120,7 @@ export class UpdatesRepository {
 
   async find(member: Member, id: string) {
     const [row] = await this.selectUpdates(member).where(
-      and(eq(updates.id, id), this.visibleTo(member)),
+      and(eq(updates.id, id), updateVisibleTo(member)),
     );
     return row;
   }
@@ -146,7 +137,7 @@ export class UpdatesRepository {
       .leftJoin(horses, shownHorse)
       .where(
         and(
-          this.visibleTo(member),
+          updateVisibleTo(member),
           sql`${updates.createdAt} > coalesce((${seenAt}), '-infinity')`,
         ),
       )
@@ -188,20 +179,8 @@ export class UpdatesRepository {
       .orderBy(asc(updateMedia.position));
   }
 
-  // A trainer posts only about a horse they train that is not removed (R4); the database checks it again.
-  async ownsHorse(trainerId: string, horseId: string): Promise<boolean> {
-    const [row] = await this.db
-      .select({ id: horses.id })
-      .from(horseTrainers)
-      .innerJoin(horses, eq(horses.id, horseTrainers.horseId))
-      .where(
-        and(
-          eq(horseTrainers.horseId, horseId),
-          eq(horseTrainers.trainerId, trainerId),
-          isNull(horses.deletedAt),
-        ),
-      );
-    return Boolean(row);
+  ownsHorse(trainerId: string, horseId: string): Promise<boolean> {
+    return trainsHorse(this.db, trainerId, horseId);
   }
 
   // The update the same trainer already saved with this client id, if any (issue V06).

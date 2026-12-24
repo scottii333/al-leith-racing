@@ -5,7 +5,7 @@ import {
   samplePosterKey,
   sampleVideoKey,
 } from './sample-clips.js';
-import { NoMediaStorage } from './media-storage.js';
+import { NoMediaStorage } from '../storage/media-storage.js';
 import { signedLink, VideoLinks } from './video-links.js';
 
 const clip = SAMPLE_CLIPS[0];

@@ -1,0 +1,52 @@
+{
+  "a phone with no account": {
+    "request": {
+      "method": "POST",
+      "path": "/devices",
+      "noAccount": true,
+      "body": {
+        "platform": "ios",
+        "pushToken": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "language": "ar",
+        "installKey": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    "status": 204
+  },
+  "a member's phone": {
+    "request": {
+      "method": "POST",
+      "path": "/devices",
+      "body": {
+        "platform": "ios",
+        "pushToken": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "language": "ar",
+        "installKey": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    "status": 204
+  },
+  "forget a member's phone": {
+    "request": {
+      "method": "POST",
+      "path": "/devices/unregister",
+      "body": {
+        "pushToken": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "installKey": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    "status": 204
+  },
+  "forget a phone with no account": {
+    "request": {
+      "method": "POST",
+      "path": "/devices/unregister",
+      "noAccount": true,
+      "body": {
+        "pushToken": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "installKey": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    "status": 204
+  }
+}

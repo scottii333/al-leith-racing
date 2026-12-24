@@ -20,6 +20,7 @@ describe('Only the gateway may reach the server (e2e)', () => {
         const answer = await request(app.getHttpServer()).get(path);
         expect(answer.status).toBe(403);
         expect(answer.body).toEqual({ statusCode: 403, message: 'Forbidden' });
+        expect(answer.headers['cache-control']).toBe('no-store');
       }
       await request(app.getHttpServer())
         .get('/content')

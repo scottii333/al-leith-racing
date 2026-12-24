@@ -5,7 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { SignedInMember } from '../auth/member.js';
-import { MediaStorage } from '../updates/media-storage.js';
+import { PushSender } from '../push-sender/push-sender.js';
+import { MediaStorage } from '../storage/media-storage.js';
 import {
   AccountDeletionRepository,
   LAST_ADMIN,
@@ -28,6 +29,7 @@ export class AccountDeletion {
     private readonly accounts: MemberAccounts,
     private readonly storage: MediaStorage,
     private readonly profiles: ProfilesService,
+    private readonly push: PushSender,
   ) {}
 
   async deleteOwn(member: SignedInMember) {
@@ -58,6 +60,7 @@ export class AccountDeletion {
     await Promise.all([
       this.endSignIn(erased.cognitoId),
       this.eraseFiles(erased.fileKeys),
+      this.push.forgetAll(erased.phones),
     ]);
   }
 

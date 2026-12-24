@@ -1,0 +1,143 @@
+{
+  "me, an owner": {
+    "request": {
+      "method": "GET",
+      "path": "/me"
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "fullName": "Olivia Owner",
+      "email": "owner@example.test",
+      "role": "owner",
+      "status": "active",
+      "createdAt": "2026-05-16T08:00:00.000Z",
+      "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000801.jpg?view",
+      "rulesToAccept": false
+    }
+  },
+  "me, a trainer": {
+    "request": {
+      "method": "GET",
+      "path": "/me"
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "fullName": "Thomas Trainer",
+      "email": "trainer@example.test",
+      "role": "trainer",
+      "status": "active",
+      "createdAt": "2026-05-16T08:00:00.000Z",
+      "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view",
+      "rulesToAccept": false
+    }
+  },
+  "me, the system admin": {
+    "request": {
+      "method": "GET",
+      "path": "/me"
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "fullName": "Adam Admin",
+      "email": "admin@example.test",
+      "role": "system_admin",
+      "status": "active",
+      "createdAt": "2026-05-16T08:00:00.000Z",
+      "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000004/00000000-0000-4000-8000-000000000804.jpg?view",
+      "rulesToAccept": false
+    }
+  },
+  "me, before agreeing to the rules": {
+    "request": {
+      "method": "GET",
+      "path": "/me"
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "fullName": "Nadia Newcomer",
+      "email": "newcomer@example.test",
+      "role": "owner",
+      "status": "invited",
+      "createdAt": "2026-05-16T08:00:00.000Z",
+      "photoUrl": null,
+      "rulesToAccept": true
+    }
+  },
+  "agree to the rules": {
+    "request": {
+      "method": "POST",
+      "path": "/me/community-rules",
+      "body": {
+        "version": 1
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "fullName": "Nadia Newcomer",
+      "email": "newcomer@example.test",
+      "role": "owner",
+      "status": "invited",
+      "createdAt": "2026-05-16T08:00:00.000Z",
+      "photoUrl": null,
+      "rulesToAccept": false
+    }
+  },
+  "ask where to send my photo": {
+    "request": {
+      "method": "POST",
+      "path": "/me/photo/upload",
+      "body": {
+        "contentType": "image/jpeg",
+        "bytes": 1000
+      }
+    },
+    "status": 201,
+    "answer": {
+      "key": "profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000901.jpg",
+      "uploadUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000901.jpg?signed",
+      "headers": {
+        "Content-Type": "image/jpeg"
+      },
+      "expiresInSeconds": 900
+    }
+  },
+  "set my photo": {
+    "request": {
+      "method": "PUT",
+      "path": "/me/photo",
+      "body": {
+        "key": "profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000901.jpg"
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "fullName": "Thomas Trainer",
+      "email": "trainer@example.test",
+      "role": "trainer",
+      "status": "active",
+      "createdAt": "2026-05-16T08:00:00.000Z",
+      "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000901.jpg?view",
+      "rulesToAccept": false
+    }
+  },
+  "remove my photo": {
+    "request": {
+      "method": "DELETE",
+      "path": "/me/photo"
+    },
+    "status": 204
+  },
+  "delete my account": {
+    "request": {
+      "method": "DELETE",
+      "path": "/me"
+    },
+    "status": 204
+  }
+}

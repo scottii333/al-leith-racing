@@ -25,9 +25,7 @@ describe('Health (e2e)', () => {
 
   it('GET /ready reaches the database and answers 200', async () => {
     const res = await request(app.getHttpServer()).get('/ready').expect(200);
-    // Only the state and the time taken: no database details for anyone who asks.
-    expect(res.body.info).toEqual({
-      database: { status: 'up', responseTime: expect.any(Number) },
-    });
+    // Only the state: no database details or times for anyone who asks.
+    expect(res.body).toEqual({ status: 'up' });
   });
 });

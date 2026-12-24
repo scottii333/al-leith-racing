@@ -6,6 +6,7 @@ node_modules
 dist
 *.tsbuildinfo
 test
+samples
 coverage
 docs
 *.md

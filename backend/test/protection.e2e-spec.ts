@@ -27,6 +27,45 @@ describe('Rate limits, security headers and the address list (e2e)', () => {
     }
   });
 
+  it('lets nothing keep a copy of an answer, errors included (issue #556)', async () => {
+    const answers = [
+      await request(server()).get('/me').set(as(s.token.owner)).expect(200),
+      await request(server())
+        .get('/members')
+        .set(as(s.token.admin))
+        .expect(200),
+      await request(server()).get('/horses').set(as(s.token.one)).expect(200),
+      await request(server()).get('/health').expect(200),
+      await request(server()).get('/me').expect(401),
+      await request(server())
+        .get('/members')
+        .set(as(s.token.owner))
+        .expect(403),
+      await request(server()).get('/no-such-address').expect(404),
+      await request(server())
+        .post('/devices')
+        .send({ pushToken: 'x'.repeat(101 * 1024) })
+        .expect(413),
+    ];
+    for (const res of answers)
+      expect(res.headers['cache-control']).toContain('no-store');
+  });
+
+  it('does not repeat an unknown address, but keeps the words of our own "not found"', async () => {
+    for (const path of [
+      '/no-such-address?email=a@b.example',
+      '/horses/a/b/c',
+    ]) {
+      const res = await request(server()).get(path).expect(404);
+      expect(res.body).toEqual({ statusCode: 404, message: 'Not Found' });
+    }
+    const horse = await request(server())
+      .get('/horses/no-such-horse')
+      .set(as(s.token.owner))
+      .expect(404);
+    expect(horse.body.message).not.toBe('Not Found');
+  });
+
   it('refuses a JSON body over 100 kb before anything reads it, and takes one just under (OWASP API4)', async () => {
     const body = (size: number) => ({ pushToken: 'x'.repeat(size) });
     await request(server())

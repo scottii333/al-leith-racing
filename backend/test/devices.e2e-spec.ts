@@ -4,12 +4,14 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
 import { devices } from '../src/database/schema/index.js';
+import type { FakePushSender } from './support/fake-push-sender.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
 
 describe('Devices (e2e)', () => {
   let app: INestApplication<App>;
   let db: Database;
+  let push: FakePushSender;
   let s: Awaited<ReturnType<typeof seedStable>>;
   const server = () => app.getHttpServer();
   const phone = {
@@ -26,7 +28,7 @@ describe('Devices (e2e)', () => {
     )[0];
 
   beforeAll(async () => {
-    ({ app, db } = await createTestApp());
+    ({ app, db, push } = await createTestApp());
     s = await seedStable(db, 'phones');
   });
   afterAll(() => app.close());
@@ -92,13 +94,19 @@ describe('Devices (e2e)', () => {
     expect(await row()).toMatchObject({ profileId: s.accounts.owner.id });
   });
 
-  it('forgets a phone when its member turns push messages off or signs out', async () => {
+  it('forgets a phone, here and at SNS, when its member turns push messages off or signs out', async () => {
+    await db
+      .update(devices)
+      .set({ snsEndpoint: 'endpoint:signed-out' })
+      .where(eq(devices.pushToken, phone.pushToken));
+    expect(push.forgotten).toEqual([]);
     await request(server())
       .post('/devices/unregister')
       .set(as(s.token.owner))
       .send({ pushToken: phone.pushToken })
       .expect(204);
     expect(await row()).toBeUndefined();
+    expect(push.forgotten).toEqual(['endpoint:signed-out']);
   });
 
   it('forgets a visitor phone when push messages are turned off', async () => {
