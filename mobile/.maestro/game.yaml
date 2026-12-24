@@ -1,0 +1,113 @@
+# The horse game: a visitor opens it from the card on Home, starts a race, pauses, leaves with the X
+# and is back on Home. No account and no server are needed.
+#
+# Run (Maestro installed, the app open in a simulator, `npx expo start` running):
+#   maestro --device <simulator-id> test .maestro/game.yaml
+# Start it with the phone upright.
+appId: com.alleithracing.app
+env:
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 4000
+# A signed-in person reaches the same public Home with the globe button.
+- runFlow:
+    when:
+      visible: 'Account'
+    commands:
+      - tapOn: 'Public pages'
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      # The welcome slide only starts with a slide: drag the handle along the track to the end.
+      - swipe:
+          start: 13%, 90%
+          end: 97%, 90%
+          duration: 1500
+- extendedWaitUntil:
+    visible: 'Latest result.*'
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: 'game-card'
+    centerElement: true
+- takeScreenshot: game-card
+- tapOn:
+    id: 'game-card'
+# The words below are inside the game's own page.
+- extendedWaitUntil:
+    visible: 'How to play'
+    timeout: 30000
+- takeScreenshot: game-start
+# On iOS, Maestro keeps the upright screen size of the start of the test, so sideways it misses what is
+# further right. The iPhone steps press points measured on the iPhone 17 Pro Max instead.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: '184,160'
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - takeScreenshot: game-race
+      - tapOn:
+          point: '406,856'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: 'Race'
+      - extendedWaitUntil:
+          visible: 'Pause the race'
+          timeout: 20000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: game-race
+      - tapOn: 'Pause the race'
+- extendedWaitUntil:
+    visible: 'Paused'
+    timeout: 15000
+- takeScreenshot: game-paused
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: '196,403'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: 'Leave'
+- extendedWaitUntil:
+    visible: 'How to play'
+    timeout: 5000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: '404,852'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: 'Close'
+- extendedWaitUntil:
+    visible:
+      id: 'game-card'
+    timeout: 10000
+- takeScreenshot: game-back-home

@@ -78,6 +78,11 @@ function RootStack() {
       <Stack.Screen name="win/[key]" options={{ headerShown: false }} />
       {/* The bell on the public Home opens on top of the tabs, like a race report. */}
       <Stack.Screen name="notifications" options={{ headerShown: false }} />
+      {/* The game fills the screen; a swipe during a race must not close it. */}
+      <Stack.Screen
+        name="game"
+        options={{ headerShown: false, animation: 'fade', gestureEnabled: false }}
+      />
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('home.title') }} />
       {/* The members' area replaces the public app after sign-in, so Back does not return to Sign in. */}
       <Stack.Screen name="members" options={{ headerShown: false, gestureEnabled: false }} />
