@@ -433,7 +433,7 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 | Part | Name | Notes |
 |---|---|---|
 | Sign-in pool | `alr-<place>-members` | Same settings as the table "User pool" above. Production: deletion protection on and the pool is kept if the stack is deleted. |
-| App client | `al-leith-racing-mobile-<place>` | SRP only, no secret, 15-minute pass, 30-day rotating refresh pass. |
+| App client | `al-leith-racing-mobile-<place>` | SRP only, no secret, 15-minute pass, 30-day rotating refresh pass. The app may read the email and write only `locale` (a language field nothing uses): an email is set by the invite and never changed from a phone. Changing these lists keeps the same client ID. |
 
 **What the owner will do later (each one small step, Claude guides and checks read-only):**
 

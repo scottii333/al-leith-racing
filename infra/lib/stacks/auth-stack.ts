@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { CfnOutput, Duration, RemovalPolicy } from 'aws-cdk-lib';
 import {
   AccountRecovery,
+  ClientAttributes,
   FeaturePlan,
   Mfa,
   UserPool,
@@ -76,6 +77,13 @@ export class AuthStack extends AlrStack {
       refreshTokenValidity: Duration.days(30),
       refreshTokenRotationGracePeriod: Duration.seconds(10),
       disableOAuth: true,
+      readAttributes: new ClientAttributes().withStandardAttributes({
+        email: true,
+      }),
+      // An empty list could count as "everything", so the one writable field is the language, which nothing uses.
+      writeAttributes: new ClientAttributes().withStandardAttributes({
+        locale: true,
+      }),
     });
 
     suppress(this.userPool, {
