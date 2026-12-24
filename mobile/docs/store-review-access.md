@@ -2,7 +2,7 @@
 
 **In plain words:** this page says who uses which copy of the system, and exactly what to type into App Store Connect and Google Play so the store reviewers can open the members' area. The short version: **people who test the app before it is released use the preview app and the preview system, which has the public content and no made-up data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)). The stores' own reviewers test the real app, because that is the file they approve, so they use the production system with two accounts made only for them.** Nothing from preview ever reaches production.
 
-**State (2026-12-21):** the preview system is deployed and has its first system admin and the public content; its first iOS build reached TestFlight and was opened on the owner's iPhone ([aws-setup.md](./aws-setup.md), step 22). The production system is not deployed yet, so its review accounts are created on the day it exists. Reasons: [decision 0100](./decisions/0100-sample-data-only-in-preview.md) and [0093](./decisions/0093-app-builds-per-environment.md).
+**State (2026-12-24):** the preview system is deployed and has its first system admin and the public content; its first iOS build reached TestFlight and was opened on the owner's iPhone ([aws-setup.md](./aws-setup.md), step 22). The production system is not deployed yet, so its review accounts are created on the day it exists. Reasons: [decision 0100](./decisions/0100-sample-data-only-in-preview.md) and [0093](./decisions/0093-app-builds-per-environment.md).
 
 ## Who uses what
 
@@ -33,35 +33,15 @@ The owner makes every AWS click and every store entry; Claude never does ([root 
 2. Account, Admin, Members, Invite. Name **Review Owner**, role **Owner**, an e-mail address the company controls (a plus-address such as `<company mailbox>+review-owner@<domain>` works). Repeat for **Review Trainer**, role **Trainer**. The invitation e-mail holds a temporary password that lasts **7 days**.
 3. On a phone, sign in with the temporary password and **choose the real password** (the Set your password screen). The account then shows as "Confirmed" in Cognito. A temporary password left unused would expire and get the app rejected. Choose a long password of your own; no one-time codes are asked anywhere (multi-factor sign-in is off, and Face ID is optional after signing in).
 4. Agree to the community rules on the first sign-in, as every member does.
-5. Sign in as **Review Trainer**: add two sample horses ("Review Horse One", "Review Horse Two") and post one short video update on each and one race. Sign in as **Review Owner** and check they appear. Keep the posts plain and non-sensitive.
+5. Sign in as **Review Trainer**: add two sample horses ("Review Horse One", "Review Horse Two") and post one short update (a photo or a video) on each, and add one race. Sign in as **Review Owner** and check they appear. Keep the posts plain and non-sensitive.
 6. Put both passwords in the company password manager. Never in the repository, chat or documents.
 
 ## What to paste in the stores
 
-Replace the text in angle brackets. Keep it in English; both stores read English.
+The texts live in one place, [store-listing.md](./store-listing.md), so they cannot drift apart. Both stores read English. E-mails and passwords are typed only in the store's own form.
 
-### Apple: App Store Connect, the version, App Review Information
-
-- **Sign-in required:** on.
-- **User name:** the Review Owner e-mail. **Password:** its password.
-- **Notes:**
-
-> Al Leith Racing is the app of a racing stable in the United Arab Emirates. The Home, Team, Wins and Search screens are public and need no sign-in. The members' area (Updates, Races, Horses, Account) is private: there is no sign-up, the stable's administrator invites each person.
->
-> To see the members' area, tap Sign in and use the account above (role: owner). It sees the updates, races and horses of all trainers. A second account, with the trainer role, is below; a trainer posts video updates and adds their own horses and races.
-> Trainer account: <Review Trainer e-mail> / <password>
->
-> No one-time code or second step is asked. The server is on for the whole review. The accounts hold only sample content made for this review.
-> Members can report a post, a comment or a person; the stable's administrator reviews reports and removes content or access. Settings has Delete account, which deletes the account at once. If you try it, tell us in the review message and we will invite the account again.
-> Contact: <name>, <phone>, <e-mail>.
-
-### Google: Play Console, App content, App access
-
-- Choose **All or some functionality is restricted**, then **Add instructions** (up to five sets). Add:
-  1. **Name:** Review Owner. **Username:** its e-mail. **Password:** its password. **Any other information:** `Tap Sign in and enter the e-mail and password. Role: owner (sees every trainer's updates, races and horses). No one-time code is needed.`
-  2. **Name:** Review Trainer, its e-mail and password, and: `Role: trainer (posts video updates, adds own horses and races).`
-  3. A third set for the automatic pre-launch report, a separate trainer-or-owner account made the same way (the report may sign in often), if you want it kept apart.
-- Say in the first set's notes: `The Home, Team, Wins and Search screens are public. The members' area is invite-only, so these accounts are provided.`
+- **Apple:** App Store Connect, the version, App Review Information: sign-in required **on**, the Review Owner's e-mail and password, and the [review notes](./store-listing.md#review-notes), which hold the Review Trainer's.
+- **Google:** Play Console, App content, **Sign-in details**: part of the app is restricted, then one set for each account ([texts](./store-listing.md#sign-in-details)). A third set for Google's automatic test before launch is optional: a separate account made the same way, because the test may sign in often.
 - Sign-in details must work at all times, from any country, with no expiry (Google's rule, [releasing.md](./releasing.md)). The live firewall must not block countries.
 
 ### TestFlight external testers and Play internal or closed testing: the **preview** app
@@ -108,6 +88,6 @@ The guard knows the exact pool IDs and addresses only after each system exists: 
 - [ ] The production system is up, and both review accounts sign in on a phone with the production build.
 - [ ] Both show "Confirmed" in Cognito; the passwords in the password manager match the stores.
 - [ ] The review trainer's sample posts are there; nothing real or private is visible to the review owner.
-- [ ] The notes and sign-in details above are pasted in both stores, with a working contact.
+- [ ] The notes and sign-in details from [store-listing.md](./store-listing.md) are pasted in both stores, with a working contact.
 - [ ] The firewall does not block countries.
 - [ ] The preview app's Test Information holds the preview accounts, not the production ones.
