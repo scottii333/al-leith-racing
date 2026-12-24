@@ -30,7 +30,7 @@ Estimates from AWS's price list for Stockholm, read on 2026-12-24, before tax an
 - **When the server program stops,** AWS starts a new one by itself. Nobody can use the app in between.
 - **When the database's computer fails,** AWS starts it again on a new one by itself, usually within 30 minutes, and nothing is lost.
 - **When that does not work, or a whole data centre is gone,** the database is brought back from its backup by hand, into a new database. This takes from 10 minutes to hours, and usually loses at most the last 5 minutes. All three facts are [AWS's own](https://aws.amazon.com/blogs/database/amazon-rds-under-the-hood-single-az-instance-recovery/). With a second copy, the other one takes over by itself.
-- **AWS's promise about uptime** covers only databases with a second copy, and AWS recommends one for live apps. We accept this for the start and grow when the app needs it.
+- **[AWS's promise about uptime](https://aws.amazon.com/rds/sla/) is lower:** 99.5% of each month for one copy, 99.95% with a second copy, and problems that come from the micro size are left out of it. AWS recommends a second copy for live apps. We accept this for the start and grow when the app needs it.
 - **When the database gets a new size or an update,** the app stops for some minutes. We do it at night.
 
 For a stable's own members this is acceptable. For a shop that loses money every minute it would not be.
@@ -42,7 +42,7 @@ Each step is one line for production in `infra/lib/config/environments.ts`, and 
 | Sign | Step | Adds a month |
 |---|---|---|
 | The memory or CPU alarm of the database comes more than once | `databaseSize: 'small'` | about 12 |
-| Members count on the app every day, and an hour without it is not acceptable | `databaseMultiZone: true` | about 14 with the micro size |
+| Members count on the app every day, and an hour without it is not acceptable | `databaseMultiZone: true` | about 15 with the micro size |
 | The server alarm comes more than once | `serverTasks: { min: 2, max: 4 }`, and the front door's limits up with it | about 14 |
 
 The disk can grow but never shrink ([AWS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ModifyInstance.Settings.html)), so starting small is also the safe way.
@@ -62,7 +62,7 @@ The disk can grow but never shrink ([AWS](https://docs.aws.amazon.com/AmazonRDS/
 ## Other options we turned down, and why
 
 - **Two of everything from the first day:** about 94 a month, for an app that nobody uses yet.
-- **One server, but two databases:** about 49. The database is the part that is hardest to bring back, so this is the first step when the app becomes important every day.
+- **One server, but two databases:** about 50. The database is the part that is hardest to bring back, so this is the first step when the app becomes important every day.
 - **Only 1 day of backups, or no own key:** saves about 1 dollar and makes the data less safe.
 - **Switching production off at night:** people in other countries use it, and push messages must arrive.
 
