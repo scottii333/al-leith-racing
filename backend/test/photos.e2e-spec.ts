@@ -428,7 +428,11 @@ describe('Horse and member photos (e2e, decision 0089)', () => {
         photoUrl: VIEW(one),
       });
 
-      const members = await asJson('/members', s.token.admin);
+      // The page right after "Photos admin": people of other test files can fill the first page.
+      const members = await asJson(
+        `/members?after=${s.accounts.admin.id}`,
+        s.token.admin,
+      );
       const row = members.items.find(
         (m: { id: string }) => m.id === s.accounts.owner.id,
       );
