@@ -2,9 +2,9 @@
 
 **In plain words:** security comes first. If it ever clashes with speed, looks or convenience, security wins. The core idea is simple: **we never trust the phone.** Anyone can open the app file and read it, or send requests to our server by hand. So the **server** decides who may see or change what. The app only asks politely and shows the answer.
 
-**Who should read it:** developers before touching sign-in, data, keys or packages. Managers can read the "In one page" table and "Before any release".
+**Who should read it:** developers before touching sign-in, data, keys or packages. Managers can read [How we protect the app](./how-we-protect.md) (what someone could try and what stops it), the "In one page" table and "Before any release".
 
-We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standards.md)). That is a checklist we use, not a certificate. Word help: [glossary](./glossary.md).
+We follow the public standard **OWASP MASVS 2.1** (see [standards.md](./standards.md)). That is a checklist we use, not a certificate. Word help: [glossary](./glossary.md).
 
 ## In one page: what we protect and how
 
@@ -33,7 +33,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - The sign-in pass (token) and anything private go in `expo-secure-store` (the phone's locked box), never in ordinary storage or files.
 - **A new pass never leaves a gap (2026-12-24, issue #555).** The pass is renewed about every 15 minutes and is kept in small pieces. The new pieces are written next to the old ones, then one small note is switched to point at the new ones, and only then are the old ones deleted. If the app is closed at any moment, the phone holds the whole old pass or the whole new one. Reads and writes wait for each other. A pass saved by an earlier version is read as it is, so nobody signs in again because of this change (`src/lib/auth/secure-storage.ts`).
 - **The sign-in belongs to one phone (2026-12-24).** The pass, the Face ID or fingerprint switch and the note of who was asked are saved with the iPhone's "this device only" setting, so a backup never carries them to another phone: there the person signs in and is asked about Face ID again. People already signed in stay signed in; the pass takes the new setting when it is next renewed. Android's own key never leaves the phone.
-- **What signing out does:** the app stops push messages to this phone, removes the pass and all private data from it, and asks Cognito to cancel this phone's sign-in. Without internet the phone is cleared all the same, but Cognito cannot be told. A lost or stolen phone is a case for "Remove access" by the system admin: our server refuses a removed account at once. Signing out is for this phone only; a new password signs the other phones out.
+- **What signing out does:** the app stops push messages to this phone, removes the pass from it, and asks Cognito to cancel this phone's sign-in. Without internet the pass is removed from the phone all the same. A lost or stolen phone is a case for "Remove access" by the system admin: our server refuses a removed account at once. Signing out is for this phone only; a new password signs the other phones out.
 - Passwords are never stored, logged or put in a web address.
 - **Changing a password while signed in** goes from the app straight to Amazon Cognito, never through our API, so our server never sees a password ([decision 0090](./decisions/0090-change-password-in-the-app.md), `src/lib/auth/cognito-password.ts`). The current password is checked by Cognito, which limits repeated tries; the app answers only with a short word such as `changed` or `wrong-current`, and neither password is kept, logged or returned. A pass that cannot be renewed is checked first, so it is never taken for a wrong password. The screen empties the three boxes once the change went through, holds Back and locks the boxes while Cognito answers, and shows a wrong current password under its box.
 - **A new password signs the person's other phones out (2026-12-24, issue #555),** after Change password and after Forgot password. Cognito cancels every pass of the person, and this phone signs in again by itself with the new password. Another phone in use is signed out within 15 minutes, a closed one when it is opened again and loads something. When Cognito cannot be reached for this step, the person is told that other phones may still be signed in (`src/lib/auth/only-this-phone.ts`).
@@ -90,7 +90,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - No personal data in logs, analytics or error reports. The speed numbers (EAS Observe) never carry a route's `key`, which can name a member, and record no network addresses ([decision 0055](./decisions/0055-eas-observe.md)).
 - Before launch, a lawyer must confirm what the laws where our users live require.
 
-## Where we stand against OWASP MASVS 2.0
+## Where we stand against OWASP MASVS 2.1
 
 | MASVS area | In plain words | State |
 |---|---|---|

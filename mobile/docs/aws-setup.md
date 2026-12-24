@@ -31,7 +31,7 @@ The pool and app client IDs below are public values (the app ships them as `EXPO
 | Temporary password (invite) | Expires after 7 days | Long enough to accept an invite, short enough to limit risk. Invite someone only when they can sign in within those 7 days. |
 | Deletion protection | Active | The pool cannot be deleted by a slip |
 | Feature plan | Essentials | Free up to 10,000 active people a month |
-| Multi-factor sign-in (MFA) | Off | Face ID or fingerprint on the phone is the second step ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)) |
+| Multi-factor sign-in (MFA) | Off | Sign-in is email and password. Face ID or fingerprint can lock the app on the phone ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)) |
 | Account recovery | Verified email | "Forgot password" sends a code to the email |
 | Email sender | Cognito's own (`no-reply@verificationemail.com`, about 50 emails a day) | Enough for development. Production sends from `no-reply@al-leithracing.com` through Amazon SES. |
 | Domain (AWS login page) | None (deleted) | We use the app's own screen, so the AWS login page is one less door to guard |
