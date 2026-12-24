@@ -3,7 +3,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/ui/icon';
 import { radius, size, spacing } from '@/constants/theme';
-import { stepsFitSideBySide } from '@/features/game/game-page-fit';
+import { stepsFitSideBySide, stepWidth } from '@/features/game/game-page-fit';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -58,7 +58,8 @@ export function HowToPlay({ width }: { width: number }) {
           <View
             key={key}
             accessible
-            className={row ? 'flex-row items-center gap-md' : 'flex-1 gap-sm'}
+            className={row ? 'flex-row items-center gap-md' : 'gap-sm'}
+            style={row ? undefined : { width: stepWidth(width) }}
           >
             <StepPicture photo={photo} icon={icon} row={row} />
             <View className={row ? 'flex-1 gap-thin' : 'gap-thin'}>

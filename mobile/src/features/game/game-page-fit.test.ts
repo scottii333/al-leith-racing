@@ -1,4 +1,4 @@
-import { heroHeight, stepsFitSideBySide } from './game-page-fit';
+import { heroHeight, stepsFitSideBySide, stepWidth } from './game-page-fit';
 
 describe('the picture on the Game tab', () => {
   it('leaves room for Play and the steps on the usual phones', () => {
@@ -14,6 +14,13 @@ describe('the picture on the Game tab', () => {
 });
 
 describe('the three steps', () => {
+  it('are three equal columns that never need more than the page', () => {
+    expect(stepWidth(408)).toBe(128);
+    for (const width of [288, 343, 370, 408]) {
+      expect(stepWidth(width) * 3 + 24).toBeLessThanOrEqual(width);
+    }
+  });
+
   it.each([320, 360, 402, 440])('sit side by side on a phone %i wide', (phone) => {
     expect(stepsFitSideBySide({ width: phone - 32, fontScale: 1 })).toBe(true);
   });

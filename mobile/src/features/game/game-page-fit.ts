@@ -10,6 +10,11 @@ export function heroHeight(windowHeight: number): number {
   return Math.max(size.sheetPhoto, Math.round(windowHeight * HERO_PART));
 }
 
+/** One of three equal columns, as a fixed width: shared by flex they came out uneven after a text size change. */
+export function stepWidth(width: number): number {
+  return Math.floor((width - spacing.compact * 2) / 3);
+}
+
 type FitInput = {
   /** The width inside the page's side space. */
   width: number;
@@ -19,6 +24,5 @@ type FitInput = {
 
 /** Whether the three steps fit side by side; if not, they go one per row so no word is cut. */
 export function stepsFitSideBySide({ width, fontScale }: FitInput): boolean {
-  const column = (width - spacing.compact * 2) / 3;
-  return column >= NARROWEST_STEP * Math.max(1, fontScale);
+  return stepWidth(width) >= NARROWEST_STEP * Math.max(1, fontScale);
 }
