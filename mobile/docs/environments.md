@@ -25,7 +25,7 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | Budget alarm | done: zero-spend | done: 35 USD a month, four alerts | no; planned: budget emails and a spend limit of 100 USD a month, which stops the app when reached | Development costs nothing; preview will hold a database and a server |
 | Domain and certificate | n/a | done: `api-preview.al-leithracing.com` works, with its certificate (2026-12-21) | no (`api.al-leithracing.com`) | The app cannot use an address made by AWS ([0035](./decisions/0035-aws-only.md)); in development the API is on this computer |
 | Network (VPC) | n/a | done: deployed 2026-12-21 (stack `alr-preview-network`) | code | In development the API and database run in Docker on the Mac |
-| Database | done: PostgreSQL in Docker, fake data | done: deployed 2026-12-21, PostgreSQL 18.3 on `db.t4g.micro`, 1 day of backups (the Free plan's limit) | code: RDS `db.t4g.small`, second copy, deletion protection, 14 days of backups | Real data needs backups and a second copy |
+| Database | done: PostgreSQL in Docker, fake data | done: deployed 2026-12-21, PostgreSQL 18.3 on `db.t4g.micro`, 1 day of backups (the Free plan's limit) | code: RDS `db.t4g.micro`, one copy, deletion protection, 14 days of backups ([0121](./decisions/0121-production-starts-small.md)) | Real data needs more days of backups and protection against deleting |
 | Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | done: deployed 2026-12-21, pool `eu-north-1_bQJeWzA9g`, four accounts, all confirmed (checked 2026-12-22) | code | A pool per place so an account of one never works in another |
 | Photos and videos (S3) | done: private bucket, hand-made | done: deployed 2026-12-21, private bucket and log bucket | code | Files stay apart per place |
 | API server | done: runs on this computer | done: runs on ECS Fargate since 2026-12-21 (1 copy; `/health` and `/ready` answer 200); GitHub puts each new image on it, the last deploy (2026-12-22) passed | code: ECS Fargate | A deployed place needs a server that runs all day |
@@ -38,7 +38,7 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | App build | done: `com.alleithracing.app`, development build | done: `com.alleithracing.app.preview`. iPhone build 1.0.0 (5) is on TestFlight; it crashed on a push address loop, fixed by an over-the-air update ([#615](https://github.com/scottii333/al-leith-racing/pull/615)), confirmed on the owner's iPhone on 2026-12-22. A `preview-simulator` build also exists. Android build 2 (an APK file, 2026-12-24) is tested on the emulator, not yet on a real phone | code: `com.alleithracing.app`, the store app | Preview is its own app so both can sit on one phone |
 | Deploy from GitHub | n/a | done: deploy role and workflow, switched on, first deploy passed (2026-12-21) | code: a manual run; the owner's approval step still has to be set in GitHub | Only production needs a reviewer |
 | CloudFront and WAF | n/a | no | no, code not written yet | Production only, before going live |
-| Monthly cost (estimate) | about 0 | about 35 USD, on the free credits | about 91 USD plus API Gateway and the firewall | A bigger database and a second copy in production |
+| Monthly cost (estimate) | about 0 | about 34 USD, on the free credits | about 35 USD plus the firewall | Production starts as small as preview ([0121](./decisions/0121-production-starts-small.md)) |
 
 **Free plan (preview account, read-only check 2026-12-21):** plan `FREE`, active, about 120 USD of credits left, ending 2027-05-09; when the credits or the six months run out the account closes. AWS does not publish which services the Free plan refuses (its pages only say "select services"). Found at the first `data` deploy on 2026-12-21: the Free plan refuses a database backup longer than one day, so preview keeps 1 day (decision 0094). RDS is accepted (the database deployed). Fargate is accepted too: the migration task and the server ran on 2026-12-21.
 
@@ -110,8 +110,9 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 | Development, full setup left on all month by mistake | About 16 a month if the database pauses when idle, about 68 if it never pauses |
 | Production, lean setup (chosen 2026-12-08, [0035](./decisions/0035-aws-only.md)) | About 42 a month |
 | Production, lean setup plus a standby database copy (Multi-AZ) | About 58 a month (planning figure of 2026-12-07) |
-| Production as written in `infra/` (server 2 copies about 27, database db.t4g.small with a second copy about 59, the rest about 5; Stockholm prices of 2026-12-23, [0115](./decisions/0115-production-in-stockholm.md)) | About 91 a month before API Gateway (cents) and the firewall |
-| Preview as written in `infra/` (server 1 copy about 17, database db.t4g.micro about 18) | About 35 a month |
+| Production as written in `infra/`: one server, one `db.t4g.micro` database, 20 GB ([0121](./decisions/0121-production-starts-small.md); Stockholm prices of 2026-12-24) | About 35 a month before the firewall |
+| Production with two servers and two copies of a `db.t4g.small` database (the first plan, [0115](./decisions/0115-production-in-stockholm.md)) | About 94 a month before the firewall |
+| Preview as written in `infra/`, the same size (Stockholm prices of 2026-12-24) | About 34 a month |
 | Production, with a load balancer (later, only if traffic needs it) | About 70 a month |
 
 - **Daily work costs almost nothing:** the server and database run on this computer, and the per-use AWS parts cost cents with practice accounts and fake data.

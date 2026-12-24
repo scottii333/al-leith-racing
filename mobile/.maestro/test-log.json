@@ -1,0 +1,1653 @@
+{
+  "shared": [
+    "mobile/package.json",
+    "mobile/package-lock.json",
+    "mobile/app.json",
+    "mobile/app.config.ts",
+    "mobile/babel.config.js",
+    "mobile/metro*.js",
+    "mobile/modules",
+    "mobile/assets",
+    "mobile/global.css",
+    "mobile/tailwind.config.js",
+    "mobile/src/constants",
+    "mobile/src/assets/brand",
+    "mobile/src/assets/icons",
+    "mobile/src/app",
+    "mobile/src/components",
+    "mobile/src/hooks",
+    "mobile/src/i18n",
+    "mobile/src/messages",
+    "mobile/src/features/launch",
+    "mobile/src/features/members/member-tabs.ts",
+    "mobile/src/features/members/members-navigator.tsx",
+    "mobile/src/features/members/add-place.ts",
+    "mobile/src/lib/auth",
+    "mobile/src/lib/*.ts",
+    "mobile/src/lib/api/client.ts",
+    "mobile/src/lib/api/our-api.ts",
+    "mobile/src/lib/api/public-api.ts",
+    "mobile/src/lib/api/visitor-client.ts",
+    "mobile/src/lib/api/server-data.tsx",
+    "mobile/src/lib/api/load-*",
+    "mobile/src/lib/api/read.ts",
+    "mobile/src/lib/api/refresh-lists.ts",
+    "mobile/src/lib/api/rules-refusal.ts",
+    "mobile/src/lib/api/save-problem.ts",
+    "mobile/.maestro/shared",
+    "backend/package.json",
+    "backend/src/*.ts",
+    "backend/src/content/public",
+    "backend/src/auth",
+    "backend/src/common",
+    "backend/src/config",
+    "backend/src/database"
+  ],
+  "tests": {
+    "tabs": {
+      "name": "Welcome, the bottom menu and opening Search",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/index.tsx",
+        "mobile/src/app/(tabs)",
+        "mobile/src/features/home",
+        "mobile/src/assets/hero",
+        "mobile/src/assets/about",
+        "mobile/src/components/navigation",
+        "mobile/modules/glass-tab-bar",
+        "mobile/src/features/public-content",
+        "mobile/src/lib/content"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-20",
+            "commit": "ba283b7d"
+          }
+        },
+        "ios27": {},
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "d98e38a8",
+            "note": "tried on the release build."
+          }
+        }
+      }
+    },
+    "team": {
+      "name": "Team: the countries, and a trainer's sheet",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/(tabs)/team.tsx",
+        "mobile/src/app/trainer",
+        "mobile/src/features/team",
+        "mobile/src/assets/team",
+        "mobile/src/features/public-content",
+        "mobile/src/lib/content"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-18",
+            "commit": "e2cd8c18"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "d98e38a8",
+            "note": "tried on the release build."
+          }
+        }
+      }
+    },
+    "wins": {
+      "name": "Wins: the results, the filters and a win's report",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/(tabs)/achievements.tsx",
+        "mobile/src/app/win",
+        "mobile/src/features/wins",
+        "mobile/src/lib/data/wins-filter.ts",
+        "mobile/src/assets/wins",
+        "mobile/src/features/public-content",
+        "mobile/src/lib/content"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-18",
+            "commit": "e2cd8c18"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "d98e38a8",
+            "note": "tried on the release build."
+          }
+        }
+      }
+    },
+    "race-report": {
+      "name": "Home's latest result opens its race report",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/win",
+        "mobile/src/features/home/latest-*",
+        "mobile/src/features/wins/win-report.tsx",
+        "mobile/src/features/wins/report-facts.ts",
+        "mobile/src/features/wins/facts-grid.tsx",
+        "mobile/src/features/public-content",
+        "mobile/src/lib/content"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-18",
+            "commit": "e2cd8c18"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "d98e38a8",
+            "note": "tried on the release build."
+          }
+        }
+      }
+    },
+    "search": {
+      "name": "Search: quick picks, typing, the chips and no results",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/search.tsx",
+        "mobile/src/features/search",
+        "mobile/src/lib/search-match.ts",
+        "mobile/src/lib/data/race-days.ts",
+        "mobile/src/features/public-content",
+        "mobile/src/lib/content"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "d98e38a8",
+            "note": "tried on the release build."
+          }
+        }
+      }
+    },
+    "game": {
+      "name": "The horse game: open it, race, pause and leave",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/game.tsx",
+        "mobile/src/features/game",
+        "mobile/src/features/home/game-card.tsx",
+        "mobile/src/assets/game"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "860b90f6"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "860b90f6"
+          }
+        }
+      }
+    },
+    "public-pages": {
+      "name": "A signed-in person visits the public pages and comes back",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/(tabs)/_layout.tsx",
+        "mobile/src/app/(tabs)/sign-in-tab.tsx",
+        "mobile/src/features/members/leave-public-pages.ts",
+        "mobile/src/features/members/public-pages-button.tsx"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-21",
+            "commit": "2a3da360"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "links-back": {
+      "name": "Pages opened from a link, and where Back goes",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/+native-intent.tsx",
+        "mobile/src/app/win",
+        "mobile/src/app/members/*/_layout.tsx",
+        "mobile/src/app/members/*/horse",
+        "mobile/src/app/members/*/contact.tsx",
+        "mobile/src/hooks/use-back.ts",
+        "mobile/src/components/ui/screen-placeholder.tsx",
+        "mobile/src/components/ui/page-header.tsx",
+        "mobile/src/features/launch/link-tab.ts",
+        "mobile/src/features/launch/held-page.ts",
+        "mobile/src/features/horses/horse-screen.tsx",
+        "mobile/src/features/settings/contact-screen.tsx"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-18",
+            "commit": "e2cd8c18"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "sign-in": {
+      "name": "Sign in: the form, its messages, and a real sign-in",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/sign-in.tsx",
+        "mobile/src/features/sign-in",
+        "mobile/src/lib/auth",
+        "mobile/src/components/ui/text-field.tsx"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "49fdaff0"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "49fdaff0"
+          }
+        }
+      }
+    },
+    "forgot-password": {
+      "name": "Forgot password and the 60-second wait for a new code",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/forgot-password.tsx",
+        "mobile/src/features/sign-in",
+        "mobile/src/features/settings/password-check.ts",
+        "mobile/src/lib/auth/cognito*"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "49fdaff0"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "49fdaff0"
+          }
+        }
+      }
+    },
+    "rules-reset/community-rules": {
+      "name": "The Community rules before the members' area",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/features/community-rules",
+        "mobile/src/app/members/_layout.tsx",
+        "mobile/src/lib/auth/index.ts",
+        "mobile/src/lib/auth/profile.ts",
+        "backend/src/profiles/community-rules.ts",
+        "backend/src/profiles/rules-agreed.guard.ts"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
+    },
+    "face-id": {
+      "name": "The Face ID or fingerprint switch when the phone has none set up",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/features/settings/settings-*",
+        "mobile/src/features/settings/use-face-id-switch.ts",
+        "mobile/src/features/launch/unlock-name.ts",
+        "mobile/src/hooks/use-biometric-name.ts",
+        "mobile/src/lib/auth/biometric*"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-19",
+            "commit": "8da40aeb"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "delete-account": {
+      "name": "Delete my account: the page, the empty box and a wrong password",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/delete-account.tsx",
+        "mobile/src/features/settings/delete-account*",
+        "mobile/src/features/settings/use-delete*",
+        "mobile/src/lib/auth/delete-account.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "09f6c6a5"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "09f6c6a5"
+          }
+        }
+      }
+    },
+    "members-home": {
+      "name": "The trainer's main pages and Sign out",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/home.tsx",
+        "mobile/src/app/members/*/races.tsx",
+        "mobile/src/app/members/*/horses.tsx",
+        "mobile/src/app/members/*/account.tsx",
+        "mobile/src/app/members/*/settings.tsx",
+        "mobile/src/features/members",
+        "mobile/src/features/profile",
+        "mobile/src/features/races/trainer-races-screen.tsx",
+        "mobile/src/features/horses/trainer-horses-screen.tsx",
+        "mobile/src/features/settings/settings-*",
+        "mobile/src/features/settings/use-sign-out.ts",
+        "mobile/src/lib/api/updates.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "horses-and-profiles": {
+      "name": "Horses, a horse's page, profiles and the Trainers list",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/horses.tsx",
+        "mobile/src/app/members/*/horse",
+        "mobile/src/app/members/*/member",
+        "mobile/src/app/members/*/trainers.tsx",
+        "mobile/src/app/members/*/community.tsx",
+        "mobile/src/app/members/*/account.tsx",
+        "mobile/src/app/members/*/edit-profile.tsx",
+        "mobile/src/features/horses",
+        "mobile/src/features/horse-wins",
+        "mobile/src/features/profile",
+        "mobile/src/assets/profile",
+        "mobile/src/features/community",
+        "mobile/src/features/members/updates-tab.ts",
+        "mobile/src/features/members/use-mark-updates-seen.ts",
+        "mobile/src/lib/api/horses.ts",
+        "mobile/src/lib/api/horse-wins.ts",
+        "mobile/src/lib/api/trainer-accounts.ts",
+        "mobile/src/lib/api/members.ts",
+        "mobile/src/lib/api/updates*",
+        "backend/src/updates/updates.*",
+        "backend/src/updates/update-visibility.ts",
+        "backend/src/updates/video-links.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "owner-feed": {
+      "name": "The owner's Updates: search, the filter and unseen videos",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/home.tsx",
+        "mobile/src/features/members",
+        "mobile/src/features/trainer-filter",
+        "mobile/src/components/ui/update-video*",
+        "mobile/src/features/post/post-media.tsx",
+        "mobile/src/features/post/video-words.ts",
+        "mobile/src/lib/trainer-choice.ts",
+        "mobile/src/lib/api/updates*",
+        "mobile/src/lib/api/update-views.ts",
+        "mobile/src/components/ui/search-bar.tsx",
+        "mobile/src/components/ui/filter-button-look.ts",
+        "backend/src/updates/updates.*",
+        "backend/src/updates/update-visibility.ts",
+        "backend/src/updates/video-links.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "owner-horses": {
+      "name": "The owner's Horses: search, sort and filter",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/horses.tsx",
+        "mobile/src/features/horses",
+        "mobile/src/features/trainer-filter",
+        "mobile/src/lib/trainer-choice.ts",
+        "mobile/src/lib/api/horses.ts",
+        "mobile/src/components/ui/search-bar.tsx"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-23",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "owner-races": {
+      "name": "The owner's Races, a race's page and its trainer",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/races.tsx",
+        "mobile/src/app/members/*/race",
+        "mobile/src/features/races",
+        "mobile/src/features/trainer-filter",
+        "mobile/src/lib/trainer-choice.ts",
+        "mobile/src/lib/data/race-days*",
+        "mobile/src/lib/api/races.ts",
+        "mobile/src/components/ui/search-bar.tsx"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-23",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "owner-reactions": {
+      "name": "An owner's like and comment stay after signing in again",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/post",
+        "mobile/src/app/members/*/likes",
+        "mobile/src/features/post",
+        "mobile/src/lib/api/like*",
+        "mobile/src/app/members/*/comments",
+        "mobile/src/lib/api/comment*",
+        "backend/src/updates/update-comments*",
+        "backend/src/updates/updates.*",
+        "backend/src/updates/update-visibility.ts",
+        "backend/src/updates/video-links.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-20",
+            "commit": "ba283b7d"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "seen-by": {
+      "name": "Seen by: the trainer sees who watched, an owner never does",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/post",
+        "mobile/src/app/members/*/seen",
+        "mobile/src/features/post/seen*",
+        "mobile/src/components/ui/update-video*",
+        "mobile/src/features/post/post-media.tsx",
+        "mobile/src/features/post/video-words.ts",
+        "mobile/src/lib/api/update-views.ts",
+        "backend/src/updates/updates.*",
+        "backend/src/updates/update-visibility.ts",
+        "backend/src/updates/video-links.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "comments": {
+      "name": "Write, change and delete a comment, also as the admin",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/features/post/comment*",
+        "mobile/src/features/post/reply-view.ts",
+        "mobile/src/features/post/use-comment-box.ts",
+        "mobile/src/features/post/box-bars.tsx",
+        "mobile/src/app/members/*/comments",
+        "mobile/src/lib/api/comment*",
+        "backend/src/updates/update-comments*"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-20",
+            "commit": "052f0d65"
+          }
+        },
+        "ios27": {},
+        "android": {
+          "pass": {
+            "date": "2026-12-23",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "comment-replies": {
+      "name": "Reply to a comment, change the reply and delete it",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/features/post/comment*",
+        "mobile/src/features/post/reply-view.ts",
+        "mobile/src/features/post/use-comment-box.ts",
+        "mobile/src/features/post/box-bars.tsx",
+        "mobile/src/app/members/*/comments",
+        "mobile/src/lib/api/comment*",
+        "backend/src/updates/update-comments*"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-20",
+            "commit": "052f0d65"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-23",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "posts-and-settings": {
+      "name": "An update's likes and comments, New update, Notifications and Settings",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/post",
+        "mobile/src/app/members/*/likes",
+        "mobile/src/app/members/*/new-post.tsx",
+        "mobile/src/app/members/*/notifications.tsx",
+        "mobile/src/app/members/*/settings.tsx",
+        "mobile/src/app/members/*/change-password.tsx",
+        "mobile/src/app/members/*/language.tsx",
+        "mobile/src/app/members/*/contact.tsx",
+        "mobile/src/features/post",
+        "mobile/src/features/new-post",
+        "mobile/src/features/notifications",
+        "mobile/src/features/settings",
+        "mobile/src/lib/api/like*",
+        "mobile/src/lib/api/notifications*",
+        "mobile/src/app/members/*/comments",
+        "mobile/src/lib/api/comment*",
+        "backend/src/updates/update-comments*",
+        "mobile/src/lib/auth/cognito-password.ts",
+        "mobile/src/lib/data/contact.ts",
+        "mobile/src/lib/language-choice.ts",
+        "backend/src/updates/updates.*",
+        "backend/src/updates/update-visibility.ts",
+        "backend/src/updates/video-links.ts",
+        "backend/src/notifications"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "new-update": {
+      "name": "Post an update with two photos, a feeling and words",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/new-update.tsx",
+        "mobile/src/app/members/*/new-post.tsx",
+        "mobile/src/features/new-post",
+        "mobile/src/features/members/feed-post.ts",
+        "mobile/src/features/members/post-*",
+        "mobile/src/hooks/use-photo-picker.ts",
+        "mobile/src/lib/post-update.ts",
+        "mobile/src/lib/pick-photo.ts",
+        "mobile/src/lib/upload-file.ts",
+        "mobile/src/lib/data/update-feelings.ts",
+        "mobile/src/lib/api/post-update.ts",
+        "backend/src/updates/updates.*",
+        "backend/src/updates/update-visibility.ts",
+        "backend/src/updates/video-links.ts",
+        "backend/src/updates/media-*",
+        "backend/src/storage",
+        "mobile/src/lib/place"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-23",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "edit-remove-update": {
+      "name": "Change and remove an own update",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/edit-update",
+        "mobile/src/features/edit-update",
+        "mobile/src/features/new-post",
+        "mobile/src/lib/edit-update.ts",
+        "mobile/src/lib/api/edit-update.ts",
+        "mobile/src/lib/api/remove-update.ts",
+        "backend/src/updates/updates.*",
+        "backend/src/updates/update-visibility.ts",
+        "backend/src/updates/video-links.ts",
+        "backend/src/updates/update-edit*",
+        "backend/src/updates/media-*",
+        "backend/src/storage"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-20",
+            "commit": "052f0d65"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-23",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "photos": {
+      "name": "A profile photo and a horse photo: add, see and remove",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/edit-profile.tsx",
+        "mobile/src/features/profile/edit-profile-screen.tsx",
+        "mobile/src/features/horses/horse-photo*",
+        "mobile/src/features/horses/add-horse-sheet.tsx",
+        "mobile/src/features/horses/use-horse-form.ts",
+        "mobile/src/hooks/use-photo-picker.ts",
+        "mobile/src/hooks/use-working-photo.ts",
+        "mobile/src/lib/pick-photo.ts",
+        "mobile/src/lib/change-photo.ts",
+        "mobile/src/lib/photo-*",
+        "mobile/src/lib/upload-file.ts",
+        "mobile/src/lib/api/photo.ts",
+        "backend/src/photos",
+        "backend/src/storage",
+        "mobile/src/lib/place"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "trainer-horses": {
+      "name": "A trainer adds a horse; the same name is refused",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/horses.tsx",
+        "mobile/src/features/horses",
+        "mobile/src/lib/api/horses.ts",
+        "mobile/src/lib/data/horse-input.ts",
+        "mobile/src/lib/data/stable-horses.ts",
+        "backend/src/horses"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "edit-remove-horse": {
+      "name": "A trainer changes and removes a horse",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/horse",
+        "mobile/src/features/horses",
+        "mobile/src/lib/api/horses.ts",
+        "mobile/src/lib/api/edit-horse.ts",
+        "mobile/src/lib/api/remove-horse.ts",
+        "mobile/src/lib/data/horse-input.ts",
+        "backend/src/horses"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "trainer-races": {
+      "name": "A trainer adds, changes and removes a race",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/races.tsx",
+        "mobile/src/app/members/*/race",
+        "mobile/src/features/races",
+        "mobile/src/features/horses/horse-picker.tsx",
+        "mobile/src/lib/api/trainer-races.ts",
+        "mobile/src/lib/api/races.ts",
+        "mobile/src/lib/api/remove-race.ts",
+        "mobile/src/lib/data/trainer-races.ts",
+        "mobile/src/lib/data/race-days*",
+        "mobile/src/components/ui/popup-*",
+        "mobile/src/components/ui/dropdown-*",
+        "mobile/src/components/ui/select-field.tsx",
+        "mobile/src/components/ui/date-*",
+        "mobile/src/components/ui/wheel-*",
+        "mobile/src/components/ui/time-wheel.tsx",
+        "mobile/src/components/ui/year-*",
+        "mobile/src/components/ui/calendar-card.tsx",
+        "mobile/src/components/ui/month-year-*",
+        "mobile/src/components/ui/use-popup-anchor.ts",
+        "backend/src/race-entries",
+        "backend/src/race-days"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "trainer-wins": {
+      "name": "A trainer adds, changes and removes a win of a horse",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/horse",
+        "mobile/src/features/horse-wins",
+        "mobile/src/lib/api/horse-win*",
+        "mobile/src/lib/data/horse-win-input.ts",
+        "mobile/src/components/ui/popup-*",
+        "mobile/src/components/ui/dropdown-*",
+        "mobile/src/components/ui/select-field.tsx",
+        "mobile/src/components/ui/date-*",
+        "mobile/src/components/ui/wheel-*",
+        "mobile/src/components/ui/time-wheel.tsx",
+        "mobile/src/components/ui/year-*",
+        "mobile/src/components/ui/calendar-card.tsx",
+        "mobile/src/components/ui/month-year-*",
+        "mobile/src/components/ui/use-popup-anchor.ts",
+        "backend/src/horse-wins"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c",
+            "note": "sometimes needs a second run."
+          }
+        }
+      }
+    },
+    "reports": {
+      "name": "An owner reports an account and the admin closes the report",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/report",
+        "mobile/src/app/members/*/admin-report*",
+        "mobile/src/app/members/*/notifications.tsx",
+        "mobile/src/features/report",
+        "mobile/src/features/admin/report*",
+        "mobile/src/features/notifications",
+        "mobile/src/features/profile/profile-screen.tsx",
+        "mobile/src/lib/api/reports.ts",
+        "mobile/src/lib/api/admin-reports*",
+        "backend/src/reports",
+        "backend/src/notifications"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-20",
+            "commit": "15390123"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "report-comment": {
+      "name": "A trainer reports a comment and the admin removes it",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/report",
+        "mobile/src/app/members/*/admin-report*",
+        "mobile/src/features/report",
+        "mobile/src/features/admin/report*",
+        "mobile/src/lib/api/reports.ts",
+        "mobile/src/lib/api/admin-reports*",
+        "backend/src/reports",
+        "mobile/src/features/post/comment*",
+        "mobile/src/features/post/reply-view.ts",
+        "mobile/src/features/post/use-comment-box.ts",
+        "mobile/src/features/post/box-bars.tsx",
+        "mobile/src/app/members/*/comments",
+        "mobile/src/lib/api/comment*",
+        "backend/src/updates/update-comments*"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "admin": {
+      "name": "The admin's Members, a member's page, Correct name and Invite",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/admin-members.tsx",
+        "mobile/src/app/members/*/admin-member",
+        "mobile/src/app/members/*/admin-name",
+        "mobile/src/app/members/*/admin-invite.tsx",
+        "mobile/src/app/members/*/admin-delete",
+        "mobile/src/features/admin/admin-*",
+        "mobile/src/features/admin/member*",
+        "mobile/src/features/admin/name-sheet.tsx",
+        "mobile/src/features/admin/invite-sheet.tsx",
+        "mobile/src/features/admin/role-fields.tsx",
+        "mobile/src/features/admin/save-name.ts",
+        "mobile/src/features/admin/send-invite.ts",
+        "mobile/src/features/admin/remove-group.tsx",
+        "mobile/src/features/admin/delete-*",
+        "mobile/src/features/admin/after-delete.ts",
+        "mobile/src/features/admin/use-*",
+        "mobile/src/features/admin/sheet-frame.tsx",
+        "mobile/src/features/admin/choice-chips.tsx",
+        "mobile/src/features/admin/status-pill.tsx",
+        "mobile/src/features/settings/delete-account-page.tsx",
+        "mobile/src/features/settings/use-delete-form.ts",
+        "mobile/src/lib/api/members.ts",
+        "mobile/src/lib/api/invite-member.ts",
+        "mobile/src/lib/api/rename-member.ts",
+        "mobile/src/lib/api/remove-member.ts",
+        "mobile/src/lib/api/delete-member.ts",
+        "backend/src/profiles"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "unknown",
+            "note": "its server was older than the merged one."
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "unknown",
+            "note": "not certain which server version it ran on."
+          }
+        }
+      }
+    },
+    "admin-record": {
+      "name": "The Admin record: its lines and its filter",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/app/members/*/admin-record.tsx",
+        "mobile/src/features/admin/record-*",
+        "mobile/src/features/trainer-filter",
+        "mobile/src/lib/api/admin-record*",
+        "mobile/src/lib/api/record-filter.ts",
+        "mobile/src/lib/api/rename-member.ts",
+        "mobile/src/components/ui/month-year-*",
+        "backend/src/audit",
+        "backend/src/profiles/profiles.*"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-20",
+            "commit": "15390123"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "cms-trainers": {
+      "name": "Content, Trainers: search, the checks, hide and bring back",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/features/admin-content/trainers",
+        "mobile/src/features/admin-content/shared",
+        "mobile/src/features/admin-content/content-home*",
+        "mobile/src/app/members/*/admin-content*",
+        "mobile/src/lib/api/admin-content-trainers*",
+        "mobile/src/lib/api/admin-content-write.ts",
+        "mobile/src/lib/api/admin-content-counts.ts",
+        "backend/src/content/trainers",
+        "backend/src/content/*.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "cms-horses": {
+      "name": "Content, Horses: add, change, hide and bring back",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/features/admin-content/horses",
+        "mobile/src/features/admin-content/shared",
+        "mobile/src/features/admin-content/content-home*",
+        "mobile/src/app/members/*/admin-content*",
+        "mobile/src/lib/api/admin-content-horse*",
+        "mobile/src/lib/api/admin-content-write.ts",
+        "mobile/src/lib/api/admin-content-counts.ts",
+        "backend/src/content/horses",
+        "backend/src/content/*.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "cms-wins": {
+      "name": "Content, Wins: search, the checks, hide and bring back",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/features/admin-content/wins",
+        "mobile/src/features/admin-content/shared",
+        "mobile/src/features/admin-content/content-home*",
+        "mobile/src/app/members/*/admin-content*",
+        "mobile/src/lib/api/admin-content-wins*",
+        "mobile/src/lib/api/admin-content-write.ts",
+        "mobile/src/lib/api/admin-content-counts.ts",
+        "backend/src/content/wins",
+        "backend/src/content/*.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "cms-stable": {
+      "name": "Content, Stable numbers: change a figure and put it back",
+      "kind": "screen test",
+      "covers": [
+        "mobile/src/features/admin-content/stable-facts",
+        "mobile/src/features/admin-content/shared",
+        "mobile/src/features/admin-content/content-home*",
+        "mobile/src/app/members/*/admin-content*",
+        "mobile/src/lib/api/admin-content-stable*",
+        "mobile/src/lib/api/admin-content-write.ts",
+        "mobile/src/lib/api/admin-content-counts.ts",
+        "backend/src/content/stable-facts",
+        "backend/src/content/*.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9b39dd8c"
+          }
+        }
+      }
+    },
+    "game-turn": {
+      "name": "The game turns the phone sideways once, and back once on leaving",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/app/game.tsx",
+        "mobile/src/features/game",
+        "mobile/src/hooks/use-orientation-lock.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "860b90f6"
+          }
+        },
+        "ios27": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "860b90f6"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "860b90f6"
+          }
+        },
+        "real": {
+          "fail": {
+            "date": "2026-12-24",
+            "commit": "2bf849df",
+            "note": "an iPhone turned twice. The fix has not been tried on a real phone yet."
+          }
+        }
+      }
+    },
+    "game-lock": {
+      "name": "The unlock screen comes up over a running game",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/game",
+        "mobile/src/features/launch"
+      ],
+      "results": {
+        "ios27": {},
+        "android": {},
+        "real": {}
+      }
+    },
+    "video-turn": {
+      "name": "A full-screen video turns sideways and comes back",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/components/ui/update-video*",
+        "mobile/src/features/post/post-media.tsx",
+        "mobile/src/features/post/video-words.ts",
+        "mobile/src/hooks/use-orientation-lock.ts"
+      ],
+      "results": {
+        "ios26": {},
+        "ios27": {},
+        "android": {}
+      }
+    },
+    "unlock": {
+      "name": "Unlock with Face ID or a fingerprint: on opening, after a minute away, over open sheets and before a link",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/app/index.tsx",
+        "mobile/src/app/+native-intent.tsx",
+        "mobile/src/features/launch",
+        "mobile/src/lib/auth/biometric*",
+        "mobile/src/lib/auth/secure-storage.ts",
+        "mobile/src/lib/cover-passed.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-23",
+            "commit": "a2117c6c"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-23",
+            "commit": "f527735a"
+          }
+        },
+        "real": {
+          "pass": {
+            "date": "2026-12-23",
+            "commit": "e0db7574",
+            "note": "an iPhone, only the lock over open sheets."
+          }
+        }
+      }
+    },
+    "app-switcher": {
+      "name": "The picture of the app in the phone's app switcher",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/launch",
+        "mobile/src/app/_layout.tsx"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
+    },
+    "photo-place": {
+      "name": "Photos and videos leave the phone without the place where they were taken",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/lib/pick-photo.ts",
+        "mobile/src/lib/upload-file.ts",
+        "mobile/src/lib/change-photo.ts",
+        "mobile/src/lib/post-update.ts",
+        "mobile/src/hooks/use-photo-picker.ts",
+        "mobile/src/lib/place"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "c1fa1f13",
+            "content": "d3b003b367df",
+            "note": "HEIC, JPEG and MP4, looked into the files before and after Post."
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "c1fa1f13",
+            "content": "d3b003b367df",
+            "note": "two JPEG and one MP4, looked into the files before and after Post."
+          }
+        },
+        "real": {}
+      }
+    },
+    "push-arrives": {
+      "name": "A push arrives on the phone and a tap opens its page",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/lib/notifications",
+        "mobile/src/features/notifications/use-push-registration.ts",
+        "mobile/src/lib/api/devices.ts",
+        "mobile/src/lib/api/install-key.ts",
+        "backend/src/push",
+        "backend/src/push-sender",
+        "backend/src/devices",
+        "backend/src/notifications"
+      ],
+      "results": {
+        "real": {}
+      }
+    },
+    "push-question": {
+      "name": "The question and the card that turn notifications on",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/members/push-question.tsx",
+        "mobile/src/features/notifications/push-row.tsx",
+        "mobile/src/features/notifications/use-push-row.ts",
+        "mobile/src/lib/notifications/push-*",
+        "mobile/src/components/ui/confirm-dialog.tsx"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-22",
+            "commit": "5710becc"
+          }
+        }
+      }
+    },
+    "screen-reader": {
+      "name": "The main pages with the screen reader (VoiceOver, TalkBack)",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/components",
+        "mobile/src/features/home",
+        "mobile/src/features/members",
+        "mobile/src/features/post"
+      ],
+      "results": {
+        "android": {},
+        "real": {}
+      }
+    },
+    "arabic": {
+      "name": "Arabic runs from right to left when the phone is in Arabic, also after a restart",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/app/_layout.tsx",
+        "mobile/src/hooks/use-language-direction.ts",
+        "mobile/src/i18n",
+        "mobile/src/lib/language-choice.ts",
+        "mobile/src/features/settings/language-screen.tsx"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "49fdaff0"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "49fdaff0"
+          }
+        }
+      }
+    },
+    "words-not-allowed": {
+      "name": "A word that is not allowed is refused in a comment, update, horse, race and win, and what was typed stays",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/lib/api/client.ts",
+        "mobile/src/lib/api/save-problem.ts",
+        "mobile/src/components/ui/save-problem-text.tsx",
+        "backend/src/common/word*",
+        "backend/src/common/blocked-words.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "99dc5fb1"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "99dc5fb1"
+          }
+        }
+      }
+    },
+    "admin-deletes-account": {
+      "name": "The admin really deletes a made-up account",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/admin/delete-*",
+        "mobile/src/features/admin/after-delete.ts",
+        "mobile/src/features/admin/use-delete-member.ts",
+        "mobile/src/features/settings/delete-account-page.tsx",
+        "mobile/src/features/settings/use-delete-form.ts",
+        "mobile/src/lib/api/delete-member.ts",
+        "mobile/src/lib/auth/delete-account.ts",
+        "backend/src/profiles"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "unknown",
+            "note": "its server was older than the merged one."
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "unknown",
+            "note": "not certain which server version it ran on."
+          }
+        }
+      }
+    },
+    "own-account-deletion": {
+      "name": "A member really deletes their own made-up account",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/settings/delete-account*",
+        "mobile/src/features/settings/use-delete*",
+        "mobile/src/lib/auth/delete-account.ts",
+        "backend/src/profiles"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
+    },
+    "change-password": {
+      "name": "A password is really changed (use a throw-away one)",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/settings/change-password*",
+        "mobile/src/features/settings/password-check.ts",
+        "mobile/src/features/settings/use-change-password.ts",
+        "mobile/src/lib/auth/cognito-password.ts"
+      ],
+      "results": {
+        "real": {}
+      }
+    },
+    "invite": {
+      "name": "An invited person sets a password from the email and agrees to the rules",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/app/set-password.tsx",
+        "mobile/src/features/sign-in/set-password-form.tsx",
+        "mobile/src/features/sign-in/new-password-fields.tsx",
+        "mobile/src/features/community-rules",
+        "mobile/src/lib/auth/cognito.ts",
+        "backend/src/profiles"
+      ],
+      "results": {
+        "real": {}
+      }
+    },
+    "leave-while-saving": {
+      "name": "Cancel or Back while a form saves or sends a photo",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/hooks/use-close-page.ts",
+        "mobile/src/hooks/ask-leave.ts",
+        "mobile/src/features/horses/use-horse-form.ts",
+        "mobile/src/features/edit-update/use-edit-update.ts",
+        "mobile/src/features/new-post/use-post-update.ts",
+        "mobile/src/features/profile/edit-profile-screen.tsx"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
+    },
+    "popups": {
+      "name": "A choice, date or time card opens under its box and never over it",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/components/ui/popup-*",
+        "mobile/src/components/ui/dropdown-*",
+        "mobile/src/components/ui/select-field.tsx",
+        "mobile/src/components/ui/date-*",
+        "mobile/src/components/ui/wheel-*",
+        "mobile/src/components/ui/time-wheel.tsx",
+        "mobile/src/components/ui/year-*",
+        "mobile/src/components/ui/calendar-card.tsx",
+        "mobile/src/components/ui/month-year-*",
+        "mobile/src/components/ui/use-popup-anchor.ts"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {},
+        "real": {}
+      }
+    },
+    "members-menu": {
+      "name": "The members' menu shrinks while a page scrolls and is out of the way while typing",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/components/navigation",
+        "mobile/src/features/members/members-navigator.tsx",
+        "mobile/src/hooks/use-keyboard-open.ts"
+      ],
+      "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-16",
+            "commit": "3484ee63"
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-16",
+            "commit": "3484ee63"
+          }
+        },
+        "real": {
+          "pass": {
+            "date": "2026-12-16",
+            "commit": "3484ee63",
+            "note": "an iPhone."
+          }
+        }
+      }
+    },
+    "pull-down": {
+      "name": "Pulling a page down asks our server again, with one loading sign",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/components/ui/pull-down.tsx",
+        "mobile/src/components/ui/refreshing-pill.tsx",
+        "mobile/src/hooks/use-pull-refresh.ts",
+        "mobile/src/lib/refreshing.ts"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "878ce542",
+            "content": "3c096e6b9dc4",
+            "note": "the owner's Updates page, filmed."
+          }
+        }
+      }
+    },
+    "double-tap-like": {
+      "name": "A double tap on a photo likes the update",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/post/double-tap*",
+        "mobile/src/features/post/post-media.tsx"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
+    },
+    "reorder-trainers": {
+      "name": "The admin drags the trainers into a new order",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/admin-content/trainers/reorder-*",
+        "mobile/src/lib/api/admin-content-trainers-write.ts",
+        "backend/src/content/trainers"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
+    },
+    "no-horse-yet": {
+      "name": "Add race and New update for a trainer who has no horse yet",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/horses/horse-picker.tsx",
+        "mobile/src/features/new-post/horse-field.tsx"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
+    },
+    "release-build": {
+      "name": "The release build opens, also without internet, and a link, Arabic, dark and Share work",
+      "kind": "by hand",
+      "covers": [
+        "mobile/app.json",
+        "mobile/app.config.ts",
+        "mobile/eas.json",
+        "mobile/package.json",
+        "mobile/modules"
+      ],
+      "results": {
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "d98e38a8"
+          }
+        },
+        "real": {}
+      }
+    }
+  }
+}

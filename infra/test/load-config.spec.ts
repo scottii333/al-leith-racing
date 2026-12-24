@@ -47,12 +47,11 @@ describe('loadConfig', () => {
       loadConfig(sources({ env: name, account: DUMMY_ACCOUNT }));
 
     expect(settings('production')).toMatchObject({
-      databaseMultiZone: true,
+      databaseBackupDays: 14,
       keepDataOnDelete: true,
     });
     for (const name of ['development', 'preview']) {
       expect(settings(name)).toMatchObject({
-        databaseMultiZone: false,
         keepDataOnDelete: false,
       });
     }

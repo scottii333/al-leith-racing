@@ -2,6 +2,8 @@
 
 **State:** Accepted. Network and database are built in code (2026-12-20); nothing is deployed yet.   **Date:** 2026-12-20
 
+**Update 2026-12-24:** Production starts with `micro` and without a second copy ([0121](./0121-production-starts-small.md)).
+
 **Update 2026-12-23:** Production's database size is now `small` (db.t4g.small), not `medium` ([0098](./0098-server-as-code.md)). Preview was deployed on 2026-12-21.
 
 **In plain words:** each place (preview, production, and development for the later move) gets its own small private network on AWS, written as code in `infra/`. The database sits in rooms of that network that have no door to the internet, and only our server may knock, on one port. We leave out the one part that would cost about 33 US dollars a month for each place just to exist (the NAT Gateway).
