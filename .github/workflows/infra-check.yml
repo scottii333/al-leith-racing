@@ -1,7 +1,7 @@
-# In plain words: every push to main and every pull request that touches the AWS setup
-# (`infra/`, the deploy workflow, or the two sign-in emails it reads) runs the same checks as `npm run check` on this computer, then builds the
-# CloudFormation files for all three places with made-up account numbers and the AWS
-# security rules (cdk-nag). It never signs in to AWS and cannot create anything there.
+# In plain words: every push to main that touches the AWS setup, and every pull request that touches it, a
+# workflow, or a file of the server or the sign-in emails that its tests read, runs the same checks as
+# `npm run check` on this computer, then builds the CloudFormation files for all three places with made-up
+# account numbers and the AWS security rules (cdk-nag). It never signs in to AWS and cannot create anything there.
 # A red X on GitHub means something is broken and must be fixed before merging.
 name: Infra check
 

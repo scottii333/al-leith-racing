@@ -66,32 +66,91 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 **2. The Environment `preview`**
 - [x] The existing `Preview` is used as it is (no branch limit, so Vercel is not affected). It has no reviewer on purpose: preview deploys itself on every push to `main`, which is why the next block matters even more.
 
-**3. Rules for the `main` branch (Settings, Rules, Rulesets, or Branches)**
-- [ ] Require a pull request before merging, and the check **All checks** green. That one line covers Mobile, Backend and Infra ([decision 0119](./decisions/0119-one-check-before-a-merge.md)); do not require those one by one, or a pull request that does not touch a part waits for it forever.
-- [ ] Block force pushes and deleting `main`.
+**3. Rules for the `main` branch (Settings, Rulesets)**
+- [ ] Require a pull request before merging, and the check **All checks** green on a branch that is up to date; block force pushes and deleting `main`. The clicks, one by one: [Switch on the rules for `main`](#switch-on-the-rules-for-main-step-by-step-owner). That one line covers Mobile, Backend and Infra ([decision 0119](./decisions/0119-one-check-before-a-merge.md)).
 - [ ] Require review from Code Owners (the file `.github/CODEOWNERS` names the owner for `.github/workflows/`, `backend/Dockerfile`, `backend/package.json`, `backend/package-lock.json`, `infra/`, `.github/CODEOWNERS` and `.github/dependabot.yml`). **One-person caveat:** GitHub does not let someone approve their own pull request, so with this rule on and the owner as the only developer, every pull request would block. Either turn this rule on the day a second developer joins, or add the owner to the rule's bypass list. Until then the green checks and the owner's own reading of the pull request are the control, and the file already names who must review.
 - [ ] No bypass for administrators except the owner, if the bypass list is used.
 
 **4. Actions settings (Settings, Actions, General)**
 - [ ] "Workflow permissions": read only; "Allow GitHub Actions to create and approve pull requests" off (both already so).
 - [ ] "Require actions to be pinned to a full-length commit SHA" on. Every workflow already pins by commit id, so this only stops a future mistake.
-- [ ] "Approval for running workflows from outside collaborators": require approval for all.
+- [ ] "Approval for running fork pull request workflows from contributors": choose "Require approval for all external contributors" (on 2026-12-24 it is still "first-time contributors"). Until you approve, a stranger's pull request then runs nothing. Even when it runs, it can only read the code: GitHub gives it no secret and no way into AWS.
 
 **5. The owner's account**
 - [ ] Two-step sign-in on GitHub with a security key or an authenticator app; a stolen GitHub login is the most direct way into the deploy role.
 - [ ] Secret scanning, push protection and Dependabot alerts stay on (already on).
 
+## Switch on the rules for `main`, step by step (owner)
+
+**In plain words:** `main` is what goes live. Without these rules, GitHub accepts a change put straight on it, or a merge whose checks are red. These steps make GitHub itself refuse that. It takes about five minutes, costs nothing, and can be switched off again in one click. The steps follow GitHub's own guides, read on 2026-12-24 (a button may be worded a little differently on the screen: [making a ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository), [what each rule does](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)).
+
+**Before you start**
+- The pull request that adds `.github/workflows/checks.yml` is merged, and at least one pull request after it shows a green line **All checks**. Without that, GitHub waits for a line that never comes and nothing can be merged.
+- The repository is public. On GitHub's free plan a private repository does not get these rules.
+
+**The steps**
+1. Open the repository on GitHub and press **Settings** (the last tab at the top).
+2. In the left list, under "Code, planning, and automation", press **Rulesets** (the group may also be called "Rules"), then **Rulesets** again.
+3. Press **New ruleset**, then **New branch ruleset**.
+4. **Ruleset name:** type `Protect main`.
+5. **Enforcement status:** change "Disabled" to **Active**.
+6. **Bypass list:** leave it empty.
+7. **Target branches:** press **Add target**, then **Include default branch**. The page then shows that it applies to `main`.
+8. **Restrict deletions:** leave it ticked.
+9. **Require a pull request before merging:** tick it. In the settings that open under it, set **Required approvals** to `0`, leave the other boxes as they are, and in **Allowed merge methods** keep only **Squash**.
+10. **Require status checks to pass:** tick it. In the settings that open under it:
+    - tick **Require branches to be up to date before merging**;
+    - press **Add checks**, type `All checks`, and choose the line that has **GitHub Actions** next to it. If there is a plus sign, press it, so that `All checks` appears in the list.
+    - Add no other check: not Mobile, Backend, Infra or Vercel. A check that does not run for a change would block that change forever.
+11. **Block force pushes:** leave it ticked.
+12. Leave every other box empty and press **Create** at the bottom.
+13. Say "done". Claude reads the rules back (`gh api repos/scottii333/al-leith-racing/rules/branches/main`, read only) and says if anything differs from this list.
+
+**What each setting does**
+
+| Setting | What it does | Why we want it |
+|---|---|---|
+| Active | The rules work from the moment you press Create | "Disabled" only saves them |
+| Bypass list, empty | Nobody may skip the rules, the owner included | A hurried moment is exactly when a mistake gets in |
+| Restrict deletions | Nobody can delete `main` | `main` is our history and what goes live |
+| Require a pull request | Nothing goes straight to `main` | Every change is written down and checked first |
+| Required approvals: 0 | You can merge your own pull request | GitHub does not let you approve your own, so with 1 you could never merge. Change it to 1 the day a second developer joins |
+| Allowed merge methods: Squash | One tidy commit per pull request | This is how we already work, and it makes undoing a change easy |
+| Require status checks: `All checks` | The merge button stays closed until that line is green | A red change can no longer be merged, not even in a hurry |
+| GitHub Actions as the source | Only checks that ran on GitHub count | Another tool with access could otherwise report a line with the same name |
+| Up to date before merging | The change was tested together with the newest `main` | Two changes that are green apart can break together. The price: when another pull request was merged first, press **Update branch** and wait for the checks again |
+| Block force pushes | Nobody can rewrite the history of `main` | Finished work cannot vanish |
+
+**How to test it (nothing goes live)**
+1. **Straight to `main` is refused.** Open any file on `main`, press the pencil, add a space and press **Commit changes...**. GitHub must not let you commit to `main` itself and must point you to a new branch. Press **Cancel**.
+2. **Green can be merged.** Open a pull request that changes only a `.md` file. In about a minute "All checks" is green and the merge button works. The Mobile, Backend and Infra checks say "Skipped", which is right.
+3. **Red cannot be merged.** Ask Claude for a test pull request with a mistake on purpose. "All checks" turns red and the merge button stays closed. Close that pull request without merging it.
+
+**When a pull request stays blocked**
+
+| What you see | What it means | What to do |
+|---|---|---|
+| "All checks" is red | A part that changed failed its check | Open the red check above it, fix it on the same branch |
+| "This branch is out-of-date" | Another change reached `main` first | Press **Update branch** and wait for the checks |
+| "All checks", "Expected", waiting | The checks have not started for this pull request: it is older than these rules, was moved to `main` from another branch, has a conflict, or its last commit message says `[skip ci]` | Solve the conflict if there is one, press **Update branch**, or close and reopen the pull request |
+| "All checks" was green more than seven days ago | GitHub accepts a green line for seven days only | Press **Update branch**, or run the checks again |
+
+**How to undo it**
+- **For a moment** (for example GitHub's checks are down and a fix cannot wait): Settings, **Rulesets**, open `Protect main`, change **Active** to **Disabled**, press **Save changes** at the bottom. Put it back to **Active** right after.
+- **For good:** open `Protect main`, press the three dots next to its name, then **Delete ruleset**. Nothing else changes: the checks keep running, they only stop deciding.
+
 ## What the workflow does, in plain words
 
-1. Checks the settings exist and that the commit is already on `main` (`main` is not protected today, so this does not yet prove the code was reviewed).
-2. Gets a pass from AWS that lasts at most one hour. GitHub proves who it is with a short-lived token; AWS accepts it only for this repository, this workflow, the `main` branch and this place's GitHub Environment.
-3. Builds the server image from `backend/` and sends it to the place's image store, tagged with the commit id. A repeat run for the same commit reuses the image.
-4. Makes a new version of the server's definition that differs only in the image (the owner's own settings stay).
-5. Production only: copies the database.
-6. Makes a new version of the migration's own definition (`alr-<place>-migrate`, the only one with the owner's and master's database passwords) with the same image, runs it as a one-off task (it makes the two database users, then applies the change files) and stops if it fails.
-7. Moves the server to the new image and waits until AWS says it is steady, then asks the `/health` address once if one is set.
+1. Checks that the commit is already on `main` (as long as `main` is not protected, this does not yet prove the code was reviewed).
+2. Runs the Backend check on exactly that commit. Red stops here: nothing has touched AWS yet.
+3. Checks the settings exist, then gets a pass from AWS that lasts at most one hour. GitHub proves who it is with a short-lived token; AWS accepts it only for this repository, this workflow, the `main` branch and this place's GitHub Environment.
+4. Builds the server image from `backend/` and sends it to the place's image store, tagged with the commit id. A repeat run for the same commit reuses the image.
+5. Makes a new version of the server's definition that differs only in the image (the owner's own settings stay).
+6. Production only: copies the database.
+7. Makes a new version of the migration's own definition (`alr-<place>-migrate`, the only one with the owner's and master's database passwords) with the same image, runs it as a one-off task (it makes the two database users, then applies the change files) and stops if it fails.
+8. Moves the server to the new image and waits until AWS says it is steady, then asks the `/health` address once if one is set.
 
-Rolling back: deploy the previous good commit the same way. A database change is never undone by a rollback, so each migration must keep the previous version of the server working for one release (add first, remove later).
+Rolling back: deploy the previous good commit the same way (its check runs first, about 3 minutes). A database change is never undone by a rollback, so each migration must keep the previous version of the server working for one release (add first, remove later).
 
 ## Testers and reviewers: which environment they use
 

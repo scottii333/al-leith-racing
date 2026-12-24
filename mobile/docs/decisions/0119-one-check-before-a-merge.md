@@ -7,9 +7,10 @@
 ## What we decided
 
 - **One starting file for pull requests:** `.github/workflows/checks.yml`. It looks at which parts changed and calls only their checks: Mobile, Backend, Infra.
-- **One line at the end, "All checks".** It is green only when every part that changed is green, and it always runs, also for a change to words only.
-- **`main` is protected in GitHub:** no direct push, no force push, no deleting, and "All checks" must be green. The owner switches this on ([deploy-flow.md](../deploy-flow.md), "Rules for the `main` branch").
-- **The deploy checks first.** `deploy-backend.yml` runs the Backend check on the exact commit that goes out, and only then moves the server. The same holds for production.
+- **One line at the end, "All checks".** It is green only when every part that changed is green, and it always runs, also for a change to words only. A part may be skipped only when it did not change; a check that failed, was stopped or never ran turns the line red.
+- **`main` is protected in GitHub:** no direct push, no force push, no deleting, and "All checks" must be green on a branch that holds the newest `main`. The owner switches this on ([deploy-flow.md, step by step](../deploy-flow.md#switch-on-the-rules-for-main-step-by-step-owner)).
+- **A part's check also starts when a file its tests read changes in another part:** the app's content snapshot starts the Backend check, and the server's code and the sign-in emails start the Infra check. A test that starts to read a new file of another part adds it to `checks.yml`.
+- **The deploy checks first.** `deploy-backend.yml` first makes sure the commit is on `main`, runs the Backend check on that exact commit, and only then moves the server. The same holds for production.
 
 ## Pros (what we gain)
 
@@ -19,8 +20,10 @@
 
 ## Cons and risks (what it costs)
 
-- The server reaches Preview about 3 minutes later than before.
-- Two short extra jobs on every pull request ("What changed" and "All checks").
+- The server reaches Preview about 3 minutes later than before, and going back to an older version waits for the same check.
+- Two short extra jobs every time a pull request changes ("What changed" and "All checks"), also for words only. Free while the repository is public. In a private one GitHub counts each job as at least one minute, and with 449 pull requests in the first 24 days of December 2026 that would have been about 900 of the 2,000 free minutes a month.
+- When another pull request is merged first, the branch must be updated and checked again.
+- A pull request can also change the checks themselves, so a change in `.github/workflows/` is always read before it is merged, Dependabot's too.
 - If GitHub itself is down, nothing can be merged until it is back.
 
 ## Other options we turned down, and why
@@ -31,4 +34,4 @@
 
 ## Reconsider when
 
-A second developer joins (then also require a review), or the checks take longer than about 10 minutes.
+A second developer joins (then also require a review), the checks take longer than about 10 minutes, or the repository becomes private (GitHub's free plan then drops the rule for `main`, and the two extra jobs cost minutes).
