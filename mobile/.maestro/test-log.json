@@ -1403,8 +1403,7 @@
         "ios26": {
           "pass": {
             "date": "2026-12-24",
-            "commit": "650796b0",
-            "content": "fb1046396c3d"
+            "commit": "49fdaff0"
           }
         },
         "android": {
