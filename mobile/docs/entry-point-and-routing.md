@@ -11,6 +11,8 @@ Inside `src/app/`, **every file is a screen, and the file's name is its address.
 | `src/app/index.tsx` | `/` | The welcome screen: full-screen photos and one "Explore" button. See [welcome-screen.md](./welcome-screen.md). A person still signed in goes straight to the members' area instead ([decision 0044](./decisions/0044-language-switch-keeps-session.md)). |
 | `src/app/(tabs)/home.tsx` | `/home` | The public Home tab. See [home-screen.md](./home-screen.md). |
 | `src/app/(tabs)/team.tsx`, `achievements.tsx` | `/team`, `/achievements` | The Team and Wins tabs. See [team-screen.md](./team-screen.md) and [wins-screen.md](./wins-screen.md). |
+| `src/app/(tabs)/game-tab.tsx` | `/game-tab` | The Game tab: Play and how to play. See [navigation.md](./navigation.md). |
+| `src/app/game.tsx` | `/game` | The horse game itself, full screen and sideways, over the tabs. See [decision 0118](./decisions/0118-horse-game-in-the-app.md). |
 | `src/app/search.tsx` | `/search` | Search, opened from Home: the system's search bar and the matching wins and trainers. See [search-screen.md](./search-screen.md). |
 | `src/app/(tabs)/sign-in-tab.tsx` | (never shown) | The Sign in item in the public menu; a tap opens `/sign-in`. See [navigation.md](./navigation.md). |
 | `src/app/sign-in.tsx` | `/sign-in` | The sign-in screen. See [sign-in.md](./sign-in.md). |

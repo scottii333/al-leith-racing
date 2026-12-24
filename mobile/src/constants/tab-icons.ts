@@ -26,6 +26,10 @@ export const tabIcons = {
     require('../assets/icons/tabs/users-three.png'),
     require('../assets/icons/tabs/users-three-fill.png'),
   ),
+  game: pair(
+    require('../assets/icons/tabs/game-controller.png'),
+    require('../assets/icons/tabs/game-controller-fill.png'),
+  ),
   wins: pair(
     require('../assets/icons/tabs/trophy.png'),
     require('../assets/icons/tabs/trophy-fill.png'),
