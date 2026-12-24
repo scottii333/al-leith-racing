@@ -6,7 +6,7 @@
 
 ## What we decided
 
-- **One starting file for pull requests:** `.github/workflows/checks.yml`. It looks at which parts changed and calls only their checks: Mobile, Backend, Infra.
+- **One starting file for pull requests:** `.github/workflows/checks.yml`. It looks at which parts changed and calls only their checks: Mobile, Backend, Infra, and since the update below the Website.
 - **One line at the end, "All checks".** It is green only when every part that changed is green, and it always runs, also for a change to words only. A part may be skipped only when it did not change; a check that failed, was stopped or never ran turns the line red.
 - **`main` is protected in GitHub:** no direct push, no force push, no deleting, and "All checks" must be green on a branch that holds the newest `main`. The owner switches this on ([deploy-flow.md, step by step](../deploy-flow.md#switch-on-the-rules-for-main-step-by-step-owner)).
 - **A part's check also starts when a file its tests read changes in another part:** the app's content snapshot starts the Backend check, and the server's code and the sign-in emails start the Infra check. A test that starts to read a new file of another part adds it to `checks.yml`.
@@ -35,3 +35,7 @@
 ## Reconsider when
 
 A second developer joins (then also require a review), the checks take longer than about 10 minutes, or the repository becomes private (GitHub's free plan then drops the rule for `main`, and the two extra jobs cost minutes).
+
+## Update 2026-12-24: the website has a check too
+
+`.github/workflows/website-check.yml` runs the website's code rules and types, and Dependabot now proposes its updates. Until now nothing checked `client/` before a merge, and a merge there goes live at once. Vercel already builds the website, so the build is not repeated. The Playwright tests still run on this computer: they need about ten minutes and three browsers, and moving them to GitHub is its own step.
