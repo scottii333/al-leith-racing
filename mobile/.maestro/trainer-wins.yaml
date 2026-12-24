@@ -116,15 +116,14 @@ env:
 - tapOn:
     id: 'win-save'
 
-# Our server keeps it: the toast, then the win in the Record with its place and facts.
+# Our server keeps it: the toast, then the win in the Record with its place and facts. An iPhone reads the
+# whole win as one sentence, so the sentence is what both phones are asked for.
 - extendedWaitUntil:
     visible: 'Win added'
     timeout: 20000
 - extendedWaitUntil:
-    visible: ${output.raceName}
+    visible: '${output.raceName} at Meydan, .*1,600m · Turf · G2 · 1:36\.20'
     timeout: 10000
-- assertVisible: 'Meydan · .*'
-- assertVisible: '1,600m · Turf · G2 · 1:36.20'
 
 # Edit win: the same sheet, filled in, and Save stays off until a box changes.
 - tapOn:
@@ -153,9 +152,8 @@ env:
     visible: 'Win updated'
     timeout: 20000
 - extendedWaitUntil:
-    visible: ${output.newName}
+    visible: '${output.newName} at Meydan, .*1,600m · Turf · G2 · 1:36\.20'
     timeout: 10000
-- assertVisible: '1,600m · Turf · G2 · 1:36.20'
 
 # Remove win: the question first, then the Record is empty again.
 - tapOn:
@@ -170,7 +168,7 @@ env:
 - extendedWaitUntil:
     visible: 'No wins on record yet\.'
     timeout: 10000
-- assertNotVisible: ${output.newName}
+- assertNotVisible: '.*${output.newName}.*'
 
 # Remove the horse, so the flow leaves no horse behind.
 - tapOn:
