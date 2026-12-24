@@ -46,6 +46,18 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
+  # The website. Major versions (Next.js 17, Tailwind 5) are done by hand after reading their upgrade guides.
+  - package-ecosystem: npm
+    directory: /client
+    schedule:
+      interval: weekly
+    groups:
+      website:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   # Our API. Major versions (NestJS 13, Drizzle 2) are done by hand after reading their upgrade guides.
   - package-ecosystem: npm
     directory: /backend

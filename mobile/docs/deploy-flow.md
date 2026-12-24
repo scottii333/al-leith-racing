@@ -67,7 +67,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 - [x] The existing `Preview` is used as it is (no branch limit, so Vercel is not affected). It has no reviewer on purpose: preview deploys itself on every push to `main`, which is why the next block matters even more.
 
 **3. Rules for the `main` branch (Settings, Rulesets)**
-- [ ] Require a pull request before merging, and the check **All checks** green on a branch that is up to date; block force pushes and deleting `main`. The clicks, one by one: [Switch on the rules for `main`](#switch-on-the-rules-for-main-step-by-step-owner). That one line covers Mobile, Backend and Infra ([decision 0119](./decisions/0119-one-check-before-a-merge.md)).
+- [ ] Require a pull request before merging, and the check **All checks** green on a branch that is up to date; block force pushes and deleting `main`. The clicks, one by one: [Switch on the rules for `main`](#switch-on-the-rules-for-main-step-by-step-owner). That one line covers Mobile, Backend, Infra and Website ([decision 0119](./decisions/0119-one-check-before-a-merge.md)).
 - [ ] Require review from Code Owners (the file `.github/CODEOWNERS` names the owner for `.github/workflows/`, `backend/Dockerfile`, `backend/package.json`, `backend/package-lock.json`, `infra/`, `.github/CODEOWNERS` and `.github/dependabot.yml`). **One-person caveat:** GitHub does not let someone approve their own pull request, so with this rule on and the owner as the only developer, every pull request would block. Either turn this rule on the day a second developer joins, or add the owner to the rule's bypass list. Until then the green checks and the owner's own reading of the pull request are the control, and the file already names who must review.
 - [ ] No bypass for administrators except the owner, if the bypass list is used.
 
@@ -101,7 +101,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 10. **Require status checks to pass:** tick it. In the settings that open under it:
     - tick **Require branches to be up to date before merging**;
     - press **Add checks**, type `All checks`, and choose the line that has **GitHub Actions** next to it. If there is a plus sign, press it, so that `All checks` appears in the list.
-    - Add no other check: not Mobile, Backend, Infra or Vercel. A check that does not run for a change would block that change forever.
+    - Add no other check: not Mobile, Backend, Infra, Website or Vercel. A check that does not run for a change would block that change forever.
 11. **Block force pushes:** leave it ticked.
 12. Leave every other box empty and press **Create** at the bottom.
 13. Say "done". Claude reads the rules back (`gh api repos/scottii333/al-leith-racing/rules/branches/main`, read only) and says if anything differs from this list.
@@ -123,7 +123,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 
 **How to test it (nothing goes live)**
 1. **Straight to `main` is refused.** Open any file on `main`, press the pencil, add a space and press **Commit changes...**. GitHub must not let you commit to `main` itself and must point you to a new branch. Press **Cancel**.
-2. **Green can be merged.** Open a pull request that changes only a `.md` file. In about a minute "All checks" is green and the merge button works. The Mobile, Backend and Infra checks say "Skipped", which is right.
+2. **Green can be merged.** Open a pull request that changes only a `.md` file. In about a minute "All checks" is green and the merge button works. The Mobile, Backend, Infra and Website checks say "Skipped", which is right.
 3. **Red cannot be merged.** Ask Claude for a test pull request with a mistake on purpose. "All checks" turns red and the merge button stays closed. Close that pull request without merging it.
 
 **When a pull request stays blocked**
@@ -168,4 +168,4 @@ EAS builds are started by hand, after the owner's yes, and this stays so: no wor
 
 ## Checks that run before any of this
 
-`Infra check` (the AWS setup code and its security rules), `Backend check` (the server and its tests) and `Mobile check` run on every pull request that touches their part, and end in one line, `All checks`. The deploy workflow runs the `Backend check` again on the exact commit that goes out, and deploys only when it is green ([decision 0119](./decisions/0119-one-check-before-a-merge.md)). A workflow file itself is checked with `actionlint` (run locally with `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12`).
+`Infra check` (the AWS setup code and its security rules), `Backend check` (the server and its tests), `Mobile check` and `Website check` (the website's code rules and types) run on every pull request that touches their part, and end in one line, `All checks`. The deploy workflow runs the `Backend check` again on the exact commit that goes out, and deploys only when it is green ([decision 0119](./decisions/0119-one-check-before-a-merge.md)). A workflow file itself is checked with `actionlint` (run locally with `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12`).

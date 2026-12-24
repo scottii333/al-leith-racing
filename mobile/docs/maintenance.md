@@ -6,7 +6,7 @@
 
 | How often | What | How |
 |---|---|---|
-| **Every week** | Review the update proposals the robot (Dependabot) opens: the app and its docs (tools Expo does not manage), the server, the AWS code, the server's base image and the GitHub Actions | Merge only when the checks are green |
+| **Every week** | Review the update proposals the robot (Dependabot) opens: the app and its docs (tools Expo does not manage), the website, the server, the AWS code, the server's base image and the GitHub Actions | Merge only when the checks are green |
 | **Every month** | Full health check | `npm run deps:check`, then read `npm audit`. Update the known-issues note in [security.md](./security.md). |
 | **Every Expo release (a few times a year)** | Move to the new Expo version, which also moves React Native and its partners together | Use the Expo upgrade guide and `npx expo install --fix`. Do not fall more than one version behind: the app stores require recent versions. |
 | **Before every store release** | Last check | `npm audit`, `npm run deps:check`, and read [security.md](./security.md) "Before any release" |
