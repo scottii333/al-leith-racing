@@ -5,7 +5,7 @@ const BACKUP_DAYS = { development: 1, preview: 1, production: 14 };
 const SIZE = {
   development: 'db.t4g.micro',
   preview: 'db.t4g.micro',
-  production: 'db.t4g.small',
+  production: 'db.t4g.micro',
 };
 
 describe.each(ENVIRONMENT_NAMES)('data stack of %s', (place) => {
@@ -46,8 +46,8 @@ describe.each(ENVIRONMENT_NAMES)('data stack of %s', (place) => {
     expect(properties.BackupRetentionPeriod).toBe(BACKUP_DAYS[place]);
   });
 
-  it('has a second copy and deletion protection in production only', () => {
-    expect(properties.MultiAZ).toBe(production);
+  it('pays for no second copy yet, and has deletion protection in production only', () => {
+    expect(properties.MultiAZ).toBe(false);
     expect(properties.DeletionProtection).toBe(production);
     expect(database?.DeletionPolicy).toBe(production ? 'Retain' : 'Delete');
   });

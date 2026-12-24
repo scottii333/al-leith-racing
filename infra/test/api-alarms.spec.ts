@@ -111,7 +111,7 @@ describe.each(ENVIRONMENT_NAMES)('alarms of %s', (place) => {
   });
 
   it('warns about a nearly full disk by the disk the place starts with', () => {
-    const start = { development: 20, preview: 20, production: 50 }[place];
+    const start = 20;
     template.hasResourceProperties('AWS::CloudWatch::Alarm', {
       AlarmName: `alr-${place}-DatabaseLowDisk`,
       Threshold: start * 1024 ** 3 * 0.1,
