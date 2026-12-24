@@ -1301,7 +1301,8 @@
       "kind": "by hand",
       "covers": [
         "mobile/src/features/launch",
-        "mobile/src/app/_layout.tsx"
+        "mobile/src/app/_layout.tsx",
+        "mobile/modules/recents-cover"
       ],
       "results": {
         "ios26": {},

@@ -74,7 +74,8 @@ function emit() {
   listeners.forEach((listener) => listener());
 }
 
-function subscribe(listener: () => void) {
+/** Tells a listener outside the screens about every sign-in, sign-out and change of the person. */
+export function onSessionChange(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
@@ -112,5 +113,5 @@ export function getSession(): Session | undefined {
 
 /** Who is signed in, updated on screen when it changes. */
 export function useSession(): Session | undefined {
-  return useSyncExternalStore(subscribe, getSession);
+  return useSyncExternalStore(onSessionChange, getSession);
 }
