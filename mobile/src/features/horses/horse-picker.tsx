@@ -185,7 +185,7 @@ function HorseTile({
       accessibilityLabel={horse.name}
       accessibilityState={{ checked: on }}
       onPress={onPress}
-      className={`active:opacity-80 flex-1 overflow-hidden rounded-lg ${on ? 'border-2 border-primary' : 'border border-hairline'}`}
+      className={`flex-1 overflow-hidden rounded-lg active:opacity-70 ${on ? 'border-2 border-primary' : 'border border-hairline'}`}
       style={{ height: TILE_HEIGHT }}
     >
       <HorsePhoto horse={horse} circle={PICKER_CIRCLE} />

@@ -4,9 +4,9 @@
 
 ## What the person sees
 
-1. **Title** "Wins" and "29 since July 2025 · 22 with full race records". (Sign in is in the bottom menu since 2026-12-15.) Both numbers are explained below.
+1. **Title** "Wins" and "30 since July 2025 · 22 with full race records". (Sign in is in the bottom menu since 2026-12-15.) Both numbers are explained below.
 2. **Feature card:** the stable's latest win in the UAE, labelled "Latest win in the UAE" (today Al Laith's UAE Breeders' Cup at Abu Dhabi). It changes by itself when a newer UAE win is added (owner's choice, 14 December 2026; before, it was Miss Yechance's Group 1, the Prix de l'Abbaye de Longchamp). The label is gold only for a Group 1 win.
-3. **Results at a glance** (as on the website): 16 wins in the UAE from 82 runs plus 19 more placings, and AED 2,280,470 in UAE prize money, from the Emirates Racing Authority to 12 December 2026; 13 in France and the UK (8 and 5) plus 28 more placings, the owner's figures (October 2026).
+3. **Results at a glance** (as on the website): 16 wins in the UAE from 82 runs plus 19 more placings, and AED 2,280,470 in UAE prize money, from the Emirates Racing Authority to 12 December 2026; 14 in France and the UK (8 and 6) plus 28 more placings, the owner's figures (October 2026, plus the UK wins since).
 
 ## Where the UAE figures come from
 
@@ -17,9 +17,9 @@ Each UAE win's race report also shows the prize **to the winner** (the 1st share
 5. **2026 season** and **2025 season** as tidy lists: a small photo, the level (gold for Group 1, navy for Group 3), the horse, the race, and where and when.
 6. **A tapped win** opens its race report ([race-report.md](./race-report.md)).
 
-## Why two numbers (29 and 22)
+## Why two numbers (30 and 22)
 
-The owner counts 29 wins since July 2025: 23 in the October 2026 figures, plus Majd Al Leith at Meydan (20 November 2026), Mossoul at Abu Dhabi (26 November), Ezz Al Leith at Southwell (27 November), Al Leith Warrior at Jebel Ali (28 November), Al Leith Shadow at Meydan (4 December) and Al Laith at Abu Dhabi (12 December, his second UAE Breeders' Cup in a row). Public race records confirm 22 of them with full facts, and only those have a card and a report. The website shows the same two numbers (owner's decision, option A, 2026-11-06). When the owner gives the facts of the others, they are added to the list and the second number grows.
+The owner counts 30 wins since July 2025: 23 in the October 2026 figures, plus Majd Al Leith at Meydan (20 November 2026), Mossoul at Abu Dhabi (26 November), Ezz Al Leith at Southwell (27 November), Al Leith Warrior at Jebel Ali (28 November), Al Leith Shadow at Meydan (4 December), Al Laith at Abu Dhabi (12 December, his second UAE Breeders' Cup in a row) and Ezz Al Leith at Chelmsford City (17 December). In the app 22 wins have full facts, and only those have a card and a report; the website lists 23, because the Chelmsford win still has to be added here (Account, Admin, Content, Wins). Showing two numbers is the owner's decision (option A, 2026-11-06). When the owner gives the facts of the others, they are added to the list and the second number grows.
 
 ## Layout
 

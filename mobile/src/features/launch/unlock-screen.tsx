@@ -13,7 +13,7 @@ import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
 import { useBiometricName } from '@/hooks/use-biometric-name';
 import { useTheme } from '@/hooks/use-theme';
-import { useOpenScreen } from '@/hooks/use-open-screen';
+import { claimAppOpen, useOpenScreen } from '@/hooks/use-open-screen';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
@@ -22,6 +22,7 @@ import { useSession } from '@/lib/session';
 
 import { setAppCovered, setAppLocked, setSwitchingAccount } from './app-lock';
 import { dropHeldPage } from './held-page';
+import { landedAfterSignIn } from './start-up';
 import { unlockName } from './unlock-name';
 
 /** How long the Sign in page takes to slide over the unlock screen. */
@@ -39,12 +40,14 @@ export function UnlockScreen() {
 
 /** To the public Home without signing out: the members' area stays locked (decision 0113). */
 function browseAsVisitor() {
+  // Search sits in the same corner of Home, so a second quick tap must not open it.
+  if (!claimAppOpen()) return;
   // A link waiting behind the lock would only bring this screen back.
   dropHeldPage();
+  landedAfterSignIn();
   setAppLocked(true);
   // Sheets left open over the members' pages go too, so none stays above the public Home.
   if (router.canDismiss()) router.dismissAll();
-  // eslint-disable-next-line no-restricted-syntax
   router.replace('/home');
   setAppCovered(false);
 }
@@ -128,9 +131,7 @@ function UnlockLayout({ win, caption }: UnlockLayoutProps) {
       >
         <View className="w-full max-w-form gap-lg">
           <View className="gap-sm px-xs">
-            {caption ? (
-              <Eyebrow className="opacity-90 text-eyebrow text-hero-text">{caption}</Eyebrow>
-            ) : null}
+            {caption ? <Eyebrow className="text-eyebrow text-hero-text">{caption}</Eyebrow> : null}
             <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
               {t('signIn.welcome')}
             </Text>
@@ -146,7 +147,7 @@ function UnlockLayout({ win, caption }: UnlockLayoutProps) {
               accessibilityRole="button"
               accessibilityState={{ busy: usePassword.busy }}
               onPress={usePassword.press}
-              className="active:opacity-60 min-h-touch items-center justify-center"
+              className="min-h-touch items-center justify-center active:opacity-70"
             >
               {usePassword.busy ? (
                 <ActivityIndicator color={theme.primary} />

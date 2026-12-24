@@ -62,7 +62,7 @@ describe('the wins page lists', () => {
 describe('the numbers of Home', () => {
   it('shows the horse total with a plus because it is an "at least" figure', () => {
     expect(stableTiles(SNAPSHOT.stableFacts)).toEqual({
-      wins: '29',
+      wins: '30',
       small: [
         { key: 'horses', value: '103+' },
         { key: 'stables', value: '14' },
