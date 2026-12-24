@@ -1,6 +1,6 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FormScroll } from '@/components/ui/form-scroll';
+import { FormScroll, useScrollToLine } from '@/components/ui/form-scroll';
 import { PopupHost } from '@/components/ui/popup-host';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { SheetModal } from '@/components/ui/sheet-modal';
@@ -43,9 +43,10 @@ export function AddHorseForm({ horses, onClose }: Pick<AddHorseSheetProps, 'hors
 
 /** The form: Cancel and Add on top, then the boxes in the order of the canvas. */
 function SheetBody(props: ReturnType<typeof useHorseForm>) {
-  const { save, cancel, changed, editing } = props;
+  const { save, saveProblem, cancel, changed, editing } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const scroll = useScrollToLine(saveProblem);
 
   return (
     <PopupHost className="flex-1 bg-background">
@@ -59,6 +60,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
         actionOff={editing && !changed}
       />
       <FormScroll
+        ref={scroll}
         contentContainerClassName="gap-md self-center px-md pt-sm"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >

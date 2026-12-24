@@ -1,5 +1,5 @@
 import { cssInterop } from 'nativewind';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useEffect, useRef } from 'react';
 import {
   KeyboardAwareScrollView,
   type KeyboardAwareScrollViewRef,
@@ -15,7 +15,18 @@ cssInterop(KeyboardAwareScrollView, {
 });
 
 type FormScrollProps = ComponentProps<typeof KeyboardAwareScrollView>;
-export type FormScrollRef = KeyboardAwareScrollViewRef;
+
+/**
+ * Gives the form's scroll and brings the line above the boxes into view when it appears. Otherwise
+ * a person typing in a lower box taps Save and sees nothing happen.
+ */
+export function useScrollToLine(line: string | undefined) {
+  const scroll = useRef<KeyboardAwareScrollViewRef>(null);
+  useEffect(() => {
+    if (line) scroll.current?.scrollTo({ y: 0, animated: true });
+  }, [line]);
+  return scroll;
+}
 
 /**
  * The scrolling body of every form: it moves the box being typed in above the keyboard, the same

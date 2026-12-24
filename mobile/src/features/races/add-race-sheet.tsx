@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
-import { FormScroll, type FormScrollRef } from '@/components/ui/form-scroll';
+import { FormScroll, useScrollToLine } from '@/components/ui/form-scroll';
 import { Icon } from '@/components/ui/icon';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { PopupHost } from '@/components/ui/popup-host';
@@ -96,12 +96,7 @@ function SheetBody(props: SheetBodyProps) {
   const { editing, changed } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const scroll = useRef<FormScrollRef>(null);
-
-  // The line sits above the boxes, so on a small phone with the keyboard up it is brought into view.
-  useEffect(() => {
-    if (line) scroll.current?.scrollTo({ y: 0, animated: true });
-  }, [line]);
+  const scroll = useScrollToLine(line);
 
   if (picking) {
     return (
