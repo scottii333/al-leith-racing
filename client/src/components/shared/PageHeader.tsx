@@ -15,7 +15,7 @@ export function PageHeader({
   lead,
   photos,
 }: {
-  heading: string;
+  heading: React.ReactNode;
   lead: string;
   photos?: Photo[];
 }) {

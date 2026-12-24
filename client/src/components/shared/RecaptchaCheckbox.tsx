@@ -29,11 +29,9 @@ const BOX_WIDTH = 304;
 const BOX_HEIGHT = 78;
 
 /**
- * Google's "I'm not a robot" box for the Contact form. Google's script loads
- * only when this box appears (the Contact page), never on other pages. Changing
- * `resetKey` clears the tick, which is needed after every send because a tick
- * works once. On screens too narrow for Google's fixed-width box (320px
- * phones) it is shrunk to fit, so the page never scrolls sideways.
+ * Google's "I'm not a robot" box. Its script loads only where the box appears
+ * (the Contact and account deletion pages), and changing `resetKey` clears the
+ * tick, because a tick works only once.
  */
 export function RecaptchaCheckbox({
   siteKey,

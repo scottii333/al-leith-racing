@@ -38,6 +38,7 @@ const SHORT_ADDRESSES = [
   "/terms",
   "/privacy",
   "/cookies",
+  "/delete-account",
 ];
 
 for (const path of SHORT_ADDRESSES) {

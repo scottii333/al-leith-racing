@@ -103,6 +103,6 @@ The page is ready, but the address has to be connected before anyone can open it
 
 ## Not here yet
 
-- **The app's support page and account-deletion request page.** The website's Privacy Policy and Terms have covered the app since 20 December 2026 ([legal-pages.md](./legal-pages.md)); the two pages are still missing (issue #205).
+- **The app's support page.** The website's Privacy Policy and Terms have covered the app since 20 December 2026 ([legal-pages.md](./legal-pages.md)), and members can ask for their account to be deleted on the website ([delete-account-page.md](./delete-account-page.md)).
 - **Real store links.** The badges say "Coming soon" and are not links. When the app is in the stores, they become links to its App Store and Google Play pages.
 - **Search engine page list for the app address.** The website's `sitemap.xml` lists only the website. The app page is one page, so search engines find it through links and its structured data.

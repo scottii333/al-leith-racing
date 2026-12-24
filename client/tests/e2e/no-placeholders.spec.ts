@@ -12,6 +12,7 @@ const PAGES = [
   "/terms",
   "/privacy",
   "/cookies",
+  "/delete-account",
 ];
 
 // Words that would mean unfinished or made-up content reached a visitor.

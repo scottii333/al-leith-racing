@@ -645,7 +645,8 @@
   "legal": {
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
-    "cookies": "Cookies Policy"
+    "cookies": "Cookies Policy",
+    "delete-account": "Delete your account"
   },
   "search": {
     "label": "Search",
@@ -777,6 +778,67 @@
       }
     },
     "emailLine": "Prefer email? Write to"
+  },
+  "deleteAccountPage": {
+    "metaTitle": "Delete your Al Leith Racing account",
+    "metaDescription": "Delete your Al Leith Racing account in the app, or ask us with a form if you cannot open it. What is deleted, what stays, and how long backups are kept.",
+    "heading": "Delete your Al Leith Racing account",
+    "intro": "You can delete your account yourself in the Al Leith Racing app. If you cannot open the app, ask us with the form on this page.",
+    "app": {
+      "title": "In the app: the quickest way",
+      "steps": [
+        "Sign in and open the Account tab.",
+        "Trainers then tap the gear icon, Settings. For everyone else, the Account tab already shows the settings.",
+        "At the bottom, tap Delete account. Type your password and tap Delete account again."
+      ],
+      "after": "Your account is deleted at once. This cannot be undone.",
+      "noApp": "Cannot open the app? Go to the form"
+    },
+    "deleted": {
+      "title": "What is deleted",
+      "items": [
+        "Your sign-in, your name, your email address and your profile photo.",
+        "The updates you posted, with their photos and videos, and everyone's comments and likes on them.",
+        "Your comments, replies, likes and views on other people's updates, and the replies to your comments.",
+        "Your notifications, and the notification address of your phone.",
+        "For a trainer: your horses, your race entries and the wins you added to your horses."
+      ]
+    },
+    "stays": {
+      "title": "What stays, and why",
+      "items": [
+        {
+          "name": "The stable's public records",
+          "text": "The horses on the public pages, wins, results, race days and the Team page. They never belonged to your account."
+        },
+        {
+          "name": "Short notes in our admin record",
+          "text": "For example, that an account was deleted, and when. They hold no name or email address. We keep them for security."
+        },
+        {
+          "name": "Reports you sent, or about your account",
+          "text": "They point to a deleted account, not to your name. We keep them so that a report is not lost."
+        },
+        {
+          "name": "Copies that expire by themselves",
+          "text": "Database backups are kept for 14 days, removed photos and videos for 30 days, and server logs for 90 days. Backups are never used to bring back one person's data."
+        }
+      ],
+      "after": "A deleted account cannot be brought back. The stable can invite you again as a new account."
+    },
+    "form": {
+      "title": "Ask us to delete it",
+      "text": "For people who cannot open the app. We first check that it is really you: we write to the account's email address, and delete nothing until you answer.",
+      "email": "Email address of the account",
+      "note": "Note (optional)",
+      "notePlaceholder": "Anything that helps us find the account",
+      "noteHint": "Never send us your password.",
+      "privacy": "We handle what you send as our <link>Privacy Policy</link> says.",
+      "submit": "Send the request",
+      "sendError": "We couldn't send your request just now. Please try again, or write to {email}.",
+      "successTitle": "Request sent",
+      "successText": "If this email address belongs to an account, we will write to it to check that it is really you. Nothing is deleted before you answer."
+    }
   },
   "aboutPage": {
     "metaTitle": "About Al Leith Racing",
@@ -1156,7 +1218,7 @@
           "id": "collect",
           "title": "What we collect",
           "paragraphs": [
-            "Information you give us. If you use the contact form, we receive your full name, email address, mobile number (with its country), whether the number is on WhatsApp, the concern you choose and your message. If you write to us by email, WhatsApp or social media, we receive what you send and the account details that service shows us.",
+            "Information you give us. If you use the contact form, we receive your full name, email address, mobile number (with its country), whether the number is on WhatsApp, the concern you choose and your message. If you use the account deletion form, we receive your full name, the email address of the account and your note, if you write one. If you write to us by email, WhatsApp or social media, we receive what you send and the account details that service shows us.",
             "Information collected automatically. Like most websites, our hosting provider records technical details of each visit, such as the IP address, browser type, pages requested and the time, in server logs used to keep the site working and secure.",
             "Information stored on your device. We remember your light or dark theme, your language and your answer to the cookie banner (see our Cookies Policy).",
             "We do not use analytics or advertising trackers on this site at present, and we never ask for payment details."
@@ -1167,7 +1229,7 @@
           "title": "How we use it",
           "paragraphs": ["We use personal information to:"],
           "items": [
-            "read and reply to your enquiry;",
+            "read and reply to your enquiry, or act on your request to delete an account;",
             "arrange a visit or a call, or discuss buying, training, a partnership or media requests with you;",
             "keep the site secure and prevent abuse, for example by limiting how many messages one visitor can send;",
             "remember your settings on the site;",
@@ -1186,8 +1248,8 @@
           "title": "Who we share it with",
           "paragraphs": [
             "We do not sell your personal information.",
-            "Your message reaches us by email through Resend, an email delivery service, and is read by our team. Our hosting provider processes the technical data of visits. Both act on our behalf for those purposes only.",
-            "To protect the contact form from automated messages, it uses Google reCAPTCHA (the \"I'm not a robot\" box). When you use it, Google receives technical information from your browser, such as your IP address and how you interact with the box, and may set cookies. Google handles this under its own Privacy Policy and Terms.",
+            "Your message or deletion request reaches us by email through Resend, an email delivery service, and is read by our team. Our hosting provider processes the technical data of visits. Both act on our behalf for those purposes only.",
+            "To protect the contact form and the account deletion form from automated messages, they use Google reCAPTCHA (the \"I'm not a robot\" box). When you use it, Google receives technical information from your browser, such as your IP address and how you interact with the box, and may set cookies. Google handles this under its own Privacy Policy and Terms.",
             "We may disclose information if the law requires it, or to protect people, our rights or the security of the site."
           ]
         },
@@ -1202,14 +1264,14 @@
           "id": "keeping",
           "title": "How long we keep it",
           "paragraphs": [
-            "We keep an enquiry for as long as we need it to deal with it, and for a reasonable time afterwards in case you follow up. Then we delete it. Server logs are kept by the hosting provider for a short period under its own routines. Settings stored in your browser stay there until you clear them."
+            "We keep an enquiry or a deletion request for as long as we need it to deal with it, and for a reasonable time afterwards in case you follow up. Then we delete it. Server logs are kept by the hosting provider for a short period under its own routines. Settings stored in your browser stay there until you clear them."
           ]
         },
         {
           "id": "security",
           "title": "Keeping it safe",
           "paragraphs": [
-            "We use reasonable measures to protect personal information: an encrypted connection to the site and to the app, checking and limiting what the contact form and the app send us, and keeping our email service key on the server, never in your browser or on your phone. No method of sending or storing information is completely secure."
+            "We use reasonable measures to protect personal information: an encrypted connection to the site and to the app, checking and limiting what the site's forms and the app send us, and keeping our email service key on the server, never in your browser or on your phone. No method of sending or storing information is completely secure."
           ]
         },
         {
@@ -1253,10 +1315,14 @@
           "id": "app-delete",
           "title": "Deleting your account",
           "paragraphs": [
-            "A member can delete their own account in the app: Settings, then “Delete account”. It takes effect at once. Someone who cannot open the app can ask by writing to info@al-leithracing.com; we check that it is really them first.",
-            "We delete the sign-in; the name, email and photo; the updates, comments, replies and likes the member made, with their files; their views; for a trainer, their horses and race entries; and their notifications and notification address.",
-            "What stays: the stable's public records (wins, results, race days and the Team page), which never belonged to an account; a short note that an account was deleted and when, with no name or email; and backups, until they expire. A deleted account cannot be brought back. The stable can invite the person again as a new account."
-          ]
+            "A member can delete their own account in the app: Settings, then “Delete account”. It takes effect at once. Someone who cannot open the app can ask on this site's account deletion page, or by writing to info@al-leithracing.com; we check that it is really them first.",
+            "We delete the sign-in; the name, email and photo; the updates, comments, replies and likes the member made, with their files and the replies to their comments; their views; for a trainer, their horses, race entries and the wins they added to their horses; and their notifications and notification address.",
+            "What stays: the stable's public records (the horses on the public pages, wins, results, race days and the Team page), which never belonged to an account; short notes in our admin record, such as that an account was deleted and when, with no name or email; the reports the member sent, or about their account, which then point to a deleted account and not to their name; and backups, until they expire. A deleted account cannot be brought back. The stable can invite the person again as a new account."
+          ],
+          "link": {
+            "href": "/delete-account",
+            "label": "Ask for your account to be deleted"
+          }
         },
         {
           "id": "rights",
@@ -1309,6 +1375,8 @@
       "metaDescription": "Which cookies and browser storage the Al Leith Racing website uses, what each one is for, how long it lasts, and how to change your choice at any time.",
       "heading": "Cookies Policy",
       "intro": "This policy explains which cookies and similar browser storage the Al Leith Racing website uses, what each is for, and how you can change your choice.",
+      "updated": "Last updated 24 December 2026",
+      "modified": "2026-12-24",
       "sections": [
         {
           "id": "what",
@@ -1321,7 +1389,7 @@
           "id": "use",
           "title": "What this site uses",
           "paragraphs": [
-            "The table below lists everything the site saves on your device. All of it is essential or helps the site remember your choices; none of it tracks you across other websites. The reCAPTCHA box on the contact form is described under Third parties."
+            "The table below lists everything the site saves on your device. All of it is essential or helps the site remember your choices; none of it tracks you across other websites. The reCAPTCHA box on the contact and account deletion forms is described under Third parties."
           ]
         },
         {
@@ -1344,7 +1412,7 @@
           "title": "Third parties",
           "paragraphs": [
             "This site does not load advertising or social media scripts, and its fonts are served from the site itself. The links to WhatsApp, Instagram, TikTok and Facebook simply open those services, which may set their own cookies under their own policies.",
-            "The contact form uses Google reCAPTCHA (the \"I'm not a robot\" box) to stop automated messages. It loads only on the Contact page. There, Google may set cookies and read information from your browser, under Google's own policies. We do not control those cookies."
+            "The contact form and the account deletion form use Google reCAPTCHA (the \"I'm not a robot\" box) to stop automated messages. It loads only on those two pages. There, Google may set cookies and read information from your browser, under Google's own policies. We do not control those cookies."
           ]
         },
         {

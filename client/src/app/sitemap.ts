@@ -9,7 +9,7 @@ import { localePath } from "@/lib/locale-path";
 
 /**
  * Every built page in both languages, each pointing at its translation.
- * That includes the Terms, Privacy and Cookies pages.
+ * That includes the Terms, Privacy, Cookies and account deletion pages.
  */
 const PAGES = [
   "",

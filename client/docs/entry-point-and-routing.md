@@ -45,8 +45,9 @@ Every real page written without a language (`/contact`, `/achievements`, …, li
 | Terms & Conditions | `/en/terms` | `src/app/[locale]/terms/page.tsx` | Built — see [legal-pages.md](./legal-pages.md) |
 | Privacy Policy | `/en/privacy` | `src/app/[locale]/privacy/page.tsx` | Built — see [legal-pages.md](./legal-pages.md) |
 | Cookies Policy | `/en/cookies` | `src/app/[locale]/cookies/page.tsx` | Built — see [legal-pages.md](./legal-pages.md) |
+| Delete your account | `/en/delete-account` | `src/app/[locale]/delete-account/page.tsx` | Built — see [delete-account-page.md](./delete-account-page.md) |
 
-The first eight pages are linked from the header menu (see [header.md](./header.md)); the last three (Terms, Privacy, Cookies) are linked from the footer instead (see [footer.md](./footer.md)) — that's a deliberate, common pattern: legal pages don't need to compete for space in the main menu.
+The first eight pages are linked from the header menu (see [header.md](./header.md)); the last four (Terms, Privacy, Cookies, Delete your account) are linked from the footer instead (see [footer.md](./footer.md)) — that's a deliberate, common pattern: legal pages don't need to compete for space in the main menu.
 
 ## Other files that live outside the "every page" folder
 

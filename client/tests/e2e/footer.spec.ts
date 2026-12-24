@@ -67,6 +67,9 @@ test("shows legal links to the policy pages", async ({ page }) => {
   await expect(
     nav.getByRole("link", { name: "Cookies Policy" }),
   ).toHaveAttribute("href", "/en/cookies");
+  await expect(
+    nav.getByRole("link", { name: "Delete your account" }),
+  ).toHaveAttribute("href", "/en/delete-account");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await nav.getByRole("link", { name: "Privacy Policy" }).click();

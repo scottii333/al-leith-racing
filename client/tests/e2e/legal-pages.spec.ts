@@ -19,8 +19,8 @@ const PAGES = [
     path: "cookies",
     title: "Cookies Policy",
     sections: 7,
-    updated: "7 October 2026",
-    modified: "2026-10-07",
+    updated: "24 December 2026",
+    modified: "2026-12-24",
   },
 ] as const;
 
@@ -140,6 +140,23 @@ test("the Privacy Policy says what this site really does", async ({ page }) => {
   }
 });
 
+test("the Privacy Policy covers the account deletion form and links to it", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/privacy");
+  const text = await body(page);
+  expect(text).toContain(
+    "If you use the account deletion form, we receive your full name, the email address of the account and your note",
+  );
+  expect(text).toContain("We keep an enquiry or a deletion request");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Ask for your account to be deleted" })
+    .click();
+  await expect(page).toHaveURL(/\/en\/delete-account$/);
+});
+
 test("the Cookies Policy table matches what the site really stores", async ({
   page,
   context,
@@ -230,7 +247,7 @@ for (const { path, heading, table, updated } of [
     path: "cookies",
     heading: "سياسة ملفات تعريف الارتباط",
     table: true,
-    updated: "7 أكتوبر 2026",
+    updated: "24 ديسمبر 2026",
   },
 ]) {
   test(`/ar/${path} works in Arabic, right to left`, async ({ page }) => {
