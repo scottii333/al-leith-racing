@@ -5,7 +5,7 @@ import {
   MediaStorage,
   NoMediaStorage,
   S3MediaStorage,
-} from '../updates/media-storage.js';
+} from '../storage/media-storage.js';
 import { PhotoFiles } from './photo-files.js';
 
 // File storage is shared by updates, horses and members, so it is set up once here.

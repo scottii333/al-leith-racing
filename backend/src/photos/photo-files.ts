@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { MEDIA_TYPES } from '../updates/media-rules.js';
-import { MediaStorage, UPLOAD_LINK_SECONDS } from '../updates/media-storage.js';
+import { MEDIA_TYPES } from '../storage/media-types.js';
+import { MediaStorage, UPLOAD_LINK_SECONDS } from '../storage/media-storage.js';
 import {
   PHOTO_KEY,
   photoKeyPrefix,
@@ -9,7 +9,7 @@ import {
   photoTypeOfKey,
   type PhotoFolder,
 } from './photo-rules.js';
-import { matchesType } from '../updates/media-signature.js';
+import { matchesType } from '../storage/media-signature.js';
 import type { PhotoUpload } from './photos.schemas.js';
 
 // The one place that makes a photo's upload link, checks that it arrived, and turns it into a viewing link (decision 0089).

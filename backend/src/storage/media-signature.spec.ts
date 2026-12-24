@@ -1,4 +1,4 @@
-import { MEDIA_TYPES, type MediaContentType } from './media-rules.js';
+import { MEDIA_TYPES, type MediaContentType } from './media-types.js';
 import { matchesType, SIGNATURE_BYTES } from './media-signature.js';
 
 const bytes = (...values: number[]) => Uint8Array.from(values);

@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import type { MediaStorage, StoredFile } from '../updates/media-storage.js';
+import type { MediaStorage, StoredFile } from '../storage/media-storage.js';
 import { PhotoFiles } from './photo-files.js';
 
 const ID = '3f2b8c1e-5a47-4d6e-9b0a-1c2d3e4f5a6b';

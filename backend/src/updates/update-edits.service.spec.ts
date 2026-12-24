@@ -1,6 +1,6 @@
 import type { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
-import type { MediaStorage } from './media-storage.js';
+import type { MediaStorage } from '../storage/media-storage.js';
 import type { UpdateEditsRepository } from './update-edits.repository.js';
 import { UpdateEditsService } from './update-edits.service.js';
 import type { UpdatesRepository } from './updates.repository.js';

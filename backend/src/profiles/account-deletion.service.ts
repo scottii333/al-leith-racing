@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { SignedInMember } from '../auth/member.js';
-import { MediaStorage } from '../updates/media-storage.js';
+import { MediaStorage } from '../storage/media-storage.js';
 import {
   AccountDeletionRepository,
   LAST_ADMIN,

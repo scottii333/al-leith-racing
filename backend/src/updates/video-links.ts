@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { sampleClipsPlay } from '../config/app-env.js';
 import type { Env } from '../config/env.js';
 import { isMediaKey } from './media-rules.js';
-import { MediaStorage } from './media-storage.js';
+import { MediaStorage } from '../storage/media-storage.js';
 import { sampleClipLink } from './sample-clips.js';
 
 // Test clips play in development and preview, never in production. A real upload gets its link from the file storage (S3).
