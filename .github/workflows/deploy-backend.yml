@@ -148,6 +148,7 @@ jobs:
             echo "SERVICE=alr-$PLACE-api"
             echo "FAMILY=alr-$PLACE-api"
             echo "MIGRATE_FAMILY=alr-$PLACE-migrate"
+            echo "CLEANUP_FAMILY=alr-$PLACE-cleanup"
             echo "DATABASE=alr-$PLACE-database"
           } >> "$GITHUB_ENV"
 
@@ -239,6 +240,25 @@ jobs:
             echo "::error::The new server did not start, so AWS went back to the old one. Read the server's log in CloudWatch."
             exit 1
           fi
+
+      # The nightly clean-up (decision 0122) starts the newest copy of its own definition, so it gets the new image once the server runs it. A place that has no clean-up yet is skipped.
+      - name: Make a new version of the clean-up definition
+        run: |
+          if ! aws ecs describe-task-definition --task-definition "$CLEANUP_FAMILY" --query 'taskDefinition' > cleanup-current.json 2> cleanup-error.txt; then
+            if grep -q "Unable to describe task definition" cleanup-error.txt; then
+              echo "This place has no nightly clean-up yet." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            cat cleanup-error.txt
+            exit 1
+          fi
+          jq --arg image "$IMAGE" '
+            .containerDefinitions[0].image = $image
+            | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, volumes,
+               placementConstraints, requiresCompatibilities, cpu, memory, runtimePlatform,
+               ephemeralStorage, pidMode, ipcMode}
+            | with_entries(select(.value != null))' cleanup-current.json > cleanup-next.json
+          aws ecs register-task-definition --cli-input-json file://cleanup-next.json > /dev/null
 
       - name: Check the server answers
         if: env.HEALTH_URL != ''
