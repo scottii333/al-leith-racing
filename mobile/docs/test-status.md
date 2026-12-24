@@ -56,7 +56,7 @@
 | A full-screen video turns sideways and comes back | never | never | never | - |  |
 | Unlock with Face ID or a fingerprint: on opening, after a minute away, over open sheets and before a link | 2026-12-23 | - | 2026-12-23 | 2026-12-23 | Real phone: an iPhone, only the lock over open sheets. |
 | The picture of the app in the phone's app switcher | never | - | never | - |  |
-| Photos leave the phone without the place where they were taken | never | - | 2026-12-23 | never |  |
+| Photos and videos leave the phone without the place where they were taken | never | - | 2026-12-23 | never | Android: photos from the phone's own picker, not videos. |
 | A push arrives on the phone and a tap opens its page | - | - | - | never |  |
 | The question and the card that turn notifications on | 2026-12-22 | - | - | - |  |
 | The main pages with the screen reader (VoiceOver, TalkBack) | - | - | never | never |  |

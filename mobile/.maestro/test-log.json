@@ -1300,7 +1300,7 @@
       }
     },
     "photo-place": {
-      "name": "Photos leave the phone without the place where they were taken",
+      "name": "Photos and videos leave the phone without the place where they were taken",
       "kind": "by hand",
       "covers": [
         "mobile/src/lib/pick-photo.ts",
@@ -1314,7 +1314,8 @@
         "android": {
           "pass": {
             "date": "2026-12-23",
-            "commit": "9b39dd8c"
+            "commit": "9b39dd8c",
+            "note": "photos from the phone's own picker, not videos."
           }
         },
         "real": {}
