@@ -3,19 +3,22 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-/**
- * What a page of this site may load. Everything comes from our own address, except Google's "I am not a robot"
- * box on the contact page. Inline scripts stay allowed because Next.js writes its own into pages made ahead of time.
- */
+/** The only outside addresses a page may use: Google's "I'm not a robot" box, as Google's own guide lists them. */
+const RECAPTCHA = "https://www.google.com/recaptcha/";
+const RECAPTCHA_FILES = "https://www.gstatic.com/recaptcha/";
+const RECAPTCHA_FRAMES = "https://recaptcha.google.com/recaptcha/";
+
+/** What a page may load and run. Each line is explained in docs/security-headers.md. */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  // The development server rebuilds code in the browser, which needs eval; the live site never gets it.
-  `script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  // Next.js writes inline scripts into pages made ahead of time, and only its development server needs eval.
+  `script-src 'self' 'unsafe-inline' ${RECAPTCHA} ${RECAPTCHA_FILES}${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self' https://www.google.com",
-  "frame-src https://www.google.com https://recaptcha.google.com",
+  `connect-src 'self' ${RECAPTCHA}`,
+  `frame-src ${RECAPTCHA} ${RECAPTCHA_FRAMES}`,
+  // The thank-you confetti draws in a worker made in the browser.
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

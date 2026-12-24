@@ -115,4 +115,5 @@ So this map stays honest about what exists today, not just what's planned:
 - [legal-pages.md](./legal-pages.md) — the Terms, Privacy and Cookies pages
 - [contact-page.md](./contact-page.md) — the Contact page: the form, its checks, and what still needs connecting
 - [testing.md](./testing.md) — how we check nothing broke before calling a change "done"
+- [security-headers.md](./security-headers.md) — what a visitor's browser may load on our pages, and why
 - [config-files.md](./config-files.md) — behind-the-scenes settings files
