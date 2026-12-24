@@ -1,7 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, exists, inArray, isNull, type SQL } from 'drizzle-orm';
-import { ownTrainerOnly, type Member } from '../auth/member.js';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import type { Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
 import {
@@ -16,6 +16,7 @@ import {
   withinLastDay,
 } from '../notifications/flood-limit.js';
 import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
+import { horseVisibleTo } from './horse-visibility.js';
 import { horseSlug, type CreateHorse } from './horses.schemas.js';
 
 const horseColumns = {
@@ -57,34 +58,12 @@ export const HORSES_LIST_MAX = 500;
 export class HorsesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // R3 in the query itself: a trainer's horses are only those they train, so others are simply not found.
-  // A removed horse is never shown, to anyone.
-  private visibleTo(member: Member): SQL | undefined {
-    const trainerId = ownTrainerOnly(member);
-    return and(
-      isNull(horses.deletedAt),
-      trainerId
-        ? exists(
-            this.db
-              .select()
-              .from(horseTrainers)
-              .where(
-                and(
-                  eq(horseTrainers.horseId, horses.id),
-                  eq(horseTrainers.trainerId, trainerId),
-                ),
-              ),
-          )
-        : undefined,
-    );
-  }
-
   // One stable is a few hundred horses, so the list comes in one answer; the cap keeps it small if that ever grows.
   list(member: Member): Promise<HorseRow[]> {
     return this.db
       .select(horseColumns)
       .from(horses)
-      .where(this.visibleTo(member))
+      .where(horseVisibleTo(this.db, member))
       .orderBy(asc(horses.name))
       .limit(HORSES_LIST_MAX);
   }
@@ -96,7 +75,7 @@ export class HorsesRepository {
     const [row] = await this.db
       .select(horseColumns)
       .from(horses)
-      .where(and(eq(horses.slug, slug), this.visibleTo(member)));
+      .where(and(eq(horses.slug, slug), horseVisibleTo(this.db, member)));
     return row;
   }
 
@@ -104,7 +83,7 @@ export class HorsesRepository {
     const [row] = await this.db
       .select(horseColumns)
       .from(horses)
-      .where(and(eq(horses.id, id), this.visibleTo(member)));
+      .where(and(eq(horses.id, id), horseVisibleTo(this.db, member)));
     return row;
   }
 

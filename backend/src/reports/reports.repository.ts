@@ -15,7 +15,7 @@ import {
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { recordAudit } from '../audit/audit.repository.js';
-import { ownTrainerOnly, type Member } from '../auth/member.js';
+import type { Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import {
   pgConstraint,
@@ -32,6 +32,7 @@ import {
 import { notifyAdmins } from '../notifications/notifications.repository.js';
 import { removeAccess } from '../profiles/profiles.repository.js';
 import { hideComment } from '../updates/update-comments.repository.js';
+import { updateVisibleTo } from '../updates/update-visibility.js';
 import { hideUpdate } from '../updates/updates.repository.js';
 import type { ReportTarget } from './reports.policy.js';
 import {
@@ -72,15 +73,6 @@ export type ReportToClose = NonNullable<
 export class ReportsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // R3 in the query, as on the update's own page: another trainer's or a removed update is simply not found.
-  private visibleUpdates(member: Member) {
-    const own = ownTrainerOnly(member);
-    return and(
-      isNull(updates.deletedAt),
-      own ? eq(updates.trainerId, own) : undefined,
-    );
-  }
-
   // The thing to report, as the reporter sees it, or undefined when they cannot see it or it is the admin's.
   async findTarget(
     member: Member,
@@ -91,7 +83,7 @@ export class ReportsRepository {
       const [row] = await this.db
         .select({ trainerId: updates.trainerId, postedBy: updates.postedBy })
         .from(updates)
-        .where(and(eq(updates.id, id), this.visibleUpdates(member)));
+        .where(and(eq(updates.id, id), updateVisibleTo(member)));
       return row && { kind, ...row };
     }
     if (kind === 'comment') {
@@ -108,7 +100,7 @@ export class ReportsRepository {
             // A reply under a removed comment is gone from every read (decision 0086).
             isNull(parentComment.deletedAt),
             ne(profiles.role, 'system_admin'),
-            this.visibleUpdates(member),
+            updateVisibleTo(member),
           ),
         );
       return row && { kind, ...row };

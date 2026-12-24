@@ -44,6 +44,7 @@ flowchart TD
 | A change to the database | `drizzle/<date>_<what changed>/migration.sql`, written by Drizzle Kit | `drizzle/20261208082949_members_tables/` |
 | The code behind an address | `src/<feature>/`, named after its main table, in the plural | `GET /horses/:id` is in `src/horses/` |
 | A rule about who may do what | The feature's `*.service.ts` | `src/horses/horses.service.ts` |
+| Who may see a horse or an update (rule R3), as a condition inside the query | One file for each, used by every feature that asks | `src/horses/horse-visibility.ts` (also "does this trainer train this horse"), `src/updates/update-visibility.ts` |
 | A database query | The feature's `*.repository.ts`, never anywhere else | `src/horses/horses.repository.ts` |
 | An input check | The feature's `*.schemas.ts` (Zod) | `src/horses/horses.schemas.ts` |
 | A test of one piece | Beside it, ending in `.spec.ts` | `horses.service.spec.ts` |
