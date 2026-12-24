@@ -6,7 +6,7 @@ import { buildPlace, templateOf } from './helpers.js';
 const THROTTLE = {
   development: { rate: 20, burst: 40 },
   preview: { rate: 20, burst: 40 },
-  production: { rate: 100, burst: 200 },
+  production: { rate: 50, burst: 100 },
 };
 
 const apiTemplate = (context: Record<string, unknown>) =>
@@ -52,7 +52,7 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
     const open = {
       development: { rate: 5, burst: 10 },
       preview: { rate: 5, burst: 10 },
-      production: { rate: 40, burst: 80 },
+      production: { rate: 20, burst: 40 },
     }[place];
     expect(caps).toEqual({
       'GET /health': { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 4 },

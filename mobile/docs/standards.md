@@ -6,7 +6,7 @@
 
 | Area | Standard, in plain words | How we use it | State |
 |---|---|---|---|
-| Phone app security | **OWASP MASVS 2.0** and the **OWASP Mobile Top 10**: A public checklist of what a secure mobile app must do | Standard level for everything, stricter level for sign-in and personal data. Not targeting protection against reverse engineering. See [security.md](./security.md). | Partly (sign-in and server built; production not set up) |
+| Phone app security | **OWASP MASVS 2.1** and the **OWASP Mobile Top 10**: A public checklist of what a secure mobile app must do | Standard level for everything, stricter level for sign-in and personal data. Not targeting protection against reverse engineering. See [security.md](./security.md). | Partly (sign-in and server built; production not set up) |
 | Backend security | **OWASP ASVS** and **API Security Top 10**: The same idea for servers and APIs | Level 2 for the API. Status per item in [backend security](../../backend/docs/security.md). | Partly (sign-in, permissions and input checks built) |
 | How we build safely | **NIST SSDF (SP 800-218)**: A government guide to safe software habits: review, test, check dependencies, no secrets | Checks on every change, dependency checks, no secrets in code. See [maintenance.md](./maintenance.md). | Partly |
 | Code we depend on | **Lockfile, `npm audit`, Dependabot** (common supply-chain practice): Know exactly which outside code we use and be told when it has a known problem | Locked versions, weekly update proposals, audit before release. See [maintenance.md](./maintenance.md). | Built |

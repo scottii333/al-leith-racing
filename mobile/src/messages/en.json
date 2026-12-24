@@ -734,6 +734,7 @@
     "missing": "Enter your current password.",
     "wrongCurrent": "The current password is not right.",
     "changed": "Password changed",
+    "othersStay": "Your other phones may still be signed in. Change it again to sign them out.",
     "cantChange": "Password not changed",
     "rule": "At least {min} characters.",
     "show": "Show",

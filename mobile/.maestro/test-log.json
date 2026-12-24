@@ -1477,15 +1477,33 @@
       }
     },
     "change-password": {
-      "name": "A password is really changed (use a throw-away one)",
+      "name": "A password is really changed (use a throw-away one): this phone stays signed in, another one is signed out",
       "kind": "by hand",
       "covers": [
         "mobile/src/features/settings/change-password*",
         "mobile/src/features/settings/password-check.ts",
         "mobile/src/features/settings/use-change-password.ts",
-        "mobile/src/lib/auth/cognito-password.ts"
+        "mobile/src/lib/auth/cognito-password.ts",
+        "mobile/src/lib/auth/only-this-phone.ts",
+        "mobile/src/lib/api/lost-pass.ts"
       ],
       "results": {
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9066464b",
+            "content": "3bdfc5cd9c0e",
+            "note": "changed twice; the phone stayed signed in and its new pass was renewed at once."
+          }
+        },
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "9066464b",
+            "content": "3bdfc5cd9c0e",
+            "note": "as the other phone: signed out by itself at the first pull-down after its pass ran out."
+          }
+        },
         "real": {}
       }
     },

@@ -5,12 +5,15 @@
  */
 
 type ProtectOptions = { requireAuthentication?: boolean; authenticationPrompt?: string };
+type SaveOptions = ProtectOptions & { keychainAccessible: number };
 
 /** What the phone's secure store offers (expo-secure-store), passed in so it can be tested. */
 export type BiometricStoreApi = {
+  /** The iPhone setting that keeps a value out of every copy made for another phone. */
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: number;
   canUseBiometricAuthentication: () => boolean;
   getItemAsync: (key: string, options?: ProtectOptions) => Promise<string | null>;
-  setItemAsync: (key: string, value: string, options?: ProtectOptions) => Promise<void>;
+  setItemAsync: (key: string, value: string, options: SaveOptions) => Promise<void>;
   deleteItemAsync: (key: string, options?: ProtectOptions) => Promise<void>;
 };
 
@@ -48,17 +51,29 @@ const protect = (prompt: string): ProtectOptions => ({
   authenticationPrompt: prompt,
 });
 
-/** The profile id of the person who turned the unlock on, or nothing when it is off. */
-export async function biometricUnlockOwner(store: BiometricStoreApi): Promise<string | undefined> {
+/** Saves on this phone only: on another phone the person signs in and is asked about Face ID again. */
+const save = (store: BiometricStoreApi, key: string, value: string, options?: ProtectOptions) =>
+  store.setItemAsync(key, value, {
+    ...options,
+    keychainAccessible: store.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  });
+
+/** On without an owner means the phone could not read the switch. */
+export type BiometricSwitch = { on: false } | { on: true; owner?: string };
+
+/** Whether the unlock is on and whose it is (a profile id). */
+export async function readBiometricSwitch(store: BiometricStoreApi): Promise<BiometricSwitch> {
   try {
-    return (await store.getItemAsync(SWITCH_KEY)) || undefined;
+    const owner = await store.getItemAsync(SWITCH_KEY);
+    return owner ? { on: true, owner } : { on: false };
   } catch {
-    return undefined;
+    // A fault must not open a locked app, so it counts as on; Unlock reads it again, and the password always works.
+    return { on: true };
   }
 }
 
 export async function isBiometricUnlockOn(store: BiometricStoreApi): Promise<boolean> {
-  return (await biometricUnlockOwner(store)) !== undefined;
+  return (await readBiometricSwitch(store)).on;
 }
 
 export async function turnOffBiometricUnlock(store: BiometricStoreApi): Promise<void> {
@@ -66,6 +81,12 @@ export async function turnOffBiometricUnlock(store: BiometricStoreApi): Promise<
     store.deleteItemAsync(SWITCH_KEY).catch(() => undefined),
     store.deleteItemAsync(LOCKED_KEY, protect('')).catch(() => undefined),
   ]);
+}
+
+/** Turns the unlock off and forgets who was asked about it, as on a phone that never had the app. */
+export async function forgetBiometricUnlock(store: BiometricStoreApi): Promise<void> {
+  await turnOffBiometricUnlock(store);
+  await store.deleteItemAsync(ASKED_KEY).catch(() => undefined);
 }
 
 /** Saves the protected value, then reads it back once, so the person proves it works before it is on. */
@@ -76,17 +97,29 @@ export async function turnOnBiometricUnlock(
 ): Promise<TurnOnResult> {
   if (!store.canUseBiometricAuthentication()) return 'not-set-up';
   try {
-    await store.setItemAsync(LOCKED_KEY, LOCKED_VALUE, protect(prompt));
+    await save(store, LOCKED_KEY, LOCKED_VALUE, protect(prompt));
     if ((await store.getItemAsync(LOCKED_KEY, protect(prompt))) !== LOCKED_VALUE) {
       throw new Error('not readable');
     }
-    await store.setItemAsync(SWITCH_KEY, owner);
+    await save(store, SWITCH_KEY, owner);
     return 'on';
   } catch {
     // A cancelled prompt must not leave half a setting behind.
     await turnOffBiometricUnlock(store);
     return 'cancelled';
   }
+}
+
+/** Turns the unlock off when it is another person's; one that cannot be read may be, after a password sign-in. */
+export async function keepBiometricUnlockFor(
+  store: BiometricStoreApi,
+  profileId: string,
+  typedPassword: boolean,
+): Promise<void> {
+  const unlock = await readBiometricSwitch(store);
+  if (!unlock.on) return;
+  const someoneElses = unlock.owner ? unlock.owner !== profileId : typedPassword;
+  if (someoneElses) await turnOffBiometricUnlock(store);
 }
 
 /**
@@ -98,6 +131,8 @@ export async function unlockWithBiometrics(
   prompt: string,
   signOut: () => Promise<void>,
 ): Promise<UnlockResult> {
+  // Locked only because the switch could not be read before: now it can, and it is off.
+  if (!(await isBiometricUnlockOn(store))) return 'unlocked';
   let value: string | null;
   try {
     value = await store.getItemAsync(LOCKED_KEY, protect(prompt));
@@ -137,5 +172,17 @@ export async function markAskedAboutBiometrics(
 ): Promise<void> {
   const ids = await askedIds(store);
   if (ids === undefined || ids.includes(profileId)) return;
-  await store.setItemAsync(ASKED_KEY, [...ids, profileId].join(',')).catch(() => undefined);
+  await save(store, ASKED_KEY, [...ids, profileId].join(',')).catch(() => undefined);
+}
+
+/** True once per person, when this phone can do it and it is off; the person is then noted as asked. */
+export async function mayAskAboutBiometrics(
+  store: BiometricStoreApi,
+  profileId: string,
+): Promise<boolean> {
+  if (!store.canUseBiometricAuthentication()) return false;
+  if (await isBiometricUnlockOn(store)) return false;
+  if (await wasAskedAboutBiometrics(store, profileId)) return false;
+  await markAskedAboutBiometrics(store, profileId);
+  return true;
 }
