@@ -632,7 +632,8 @@
     "remove": "إزالة",
     "removed": "تمت إزالة التحديث",
     "cantRemove": "تعذّرت إزالة هذا التحديث",
-    "edited": "معدّل"
+    "edited": "معدّل",
+    "notLoadedNote": "الوسائط التي تعذّر تحميلها تبقى في التحديث."
   },
   "biometric": {
     "faceId": "Face ID",

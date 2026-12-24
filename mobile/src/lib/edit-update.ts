@@ -38,6 +38,11 @@ export function heldMedia(update: ServerUpdate): KeptMedia[] {
   }));
 }
 
+/** True while a file in the row has no link; the screen then says that it stays in the update. */
+export function someNotLoaded(media: readonly EditMedia[]): boolean {
+  return media.some((item) => !item.uri);
+}
+
 /** What the trainer chose, before any new file is sent. */
 export type EditDraft = {
   media: readonly EditMedia[];

@@ -10,7 +10,7 @@ import { usePressOnce } from '@/hooks/use-press-once';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format-number';
-import { type EditMedia, isKept } from '@/lib/edit-update';
+import { type EditMedia, isKept, someNotLoaded } from '@/lib/edit-update';
 import { mergeMedia, pickMedia } from '@/lib/pick-photo';
 
 /** The most photos and videos in one update. */
@@ -71,6 +71,7 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
             key={isKept(item) ? item.id : item.uri}
             accessibilityRole="button"
             accessibilityLabel={t('newPost.remove')}
+            accessibilityValue={item.uri ? undefined : { text: t('newPost.notLoaded') }}
             onPress={() => onChange(media.filter((_, at) => at !== index))}
             className="overflow-hidden rounded-lg active:opacity-70"
             style={{ width: THUMB, height: THUMB }}
@@ -101,6 +102,9 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
           max: formatNumber(MEDIA_MAX, language),
         })}
       </Text>
+      {someNotLoaded(media) ? (
+        <Text className="text-caption text-muted">{t('editUpdate.notLoadedNote')}</Text>
+      ) : null}
     </View>
   );
 }
@@ -115,7 +119,8 @@ function MediaTile({ item, size: side }: { item: EditMedia; size: number | undef
     : { width: '100%' as const, height: '100%' as const };
   // A file that cannot load keeps its place, so the trainer sees it is still in the update.
   if (!item.uri) {
-    return <NoMedia {...box} iconSize={side ? 22 : THUMB} label={t('newPost.notLoaded')} />;
+    const label = side ? undefined : t('newPost.notLoaded');
+    return <NoMedia {...box} iconSize={side ? 22 : THUMB} label={label} />;
   }
   if (item.kind === 'photo') {
     return (

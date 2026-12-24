@@ -1,6 +1,13 @@
 import { sampleBook, sampleId } from '@/lib/api/samples/sample-book';
 import { loadUpdate } from '@/lib/api/updates';
-import { editUpdate, heldMedia, isKept, type EditMedia, type KeptMedia } from '@/lib/edit-update';
+import {
+  editUpdate,
+  heldMedia,
+  isKept,
+  someNotLoaded,
+  type EditMedia,
+  type KeptMedia,
+} from '@/lib/edit-update';
 import type { PickedMedia } from '@/lib/pick-photo';
 
 import samples from '../../../backend/samples/updates.json';
@@ -117,6 +124,16 @@ describe('editUpdate', () => {
     expect(await editUpdate('u1', { media: [kept('m-1')] }, parts({ save }) as never)).toBe(
       expected,
     );
+  });
+});
+
+describe('someNotLoaded', () => {
+  const unloaded: KeptMedia = { id: 'm-9', kind: 'photo' };
+
+  it('is true only while a file with no link is in the row, so the note comes and goes with it', () => {
+    expect(someNotLoaded([kept('m-1'), unloaded, photo])).toBe(true);
+    expect(someNotLoaded([kept('m-1'), photo])).toBe(false);
+    expect(someNotLoaded([])).toBe(false);
   });
 });
 
