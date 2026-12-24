@@ -28,6 +28,7 @@ jobs:
       backend: ${{ steps.parts.outputs.backend }}
       infra: ${{ steps.parts.outputs.infra }}
       website: ${{ steps.parts.outputs.website }}
+      libraries: ${{ steps.parts.outputs.libraries }}
     steps:
       # GitHub checks out the pull request already joined with main, so the first parent is main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,6 +49,7 @@ jobs:
             echo "backend=$(touches '^backend/|^mobile/src/lib/content/snapshot\.json$|^\.github/workflows/(checks|backend-check|deploy-backend)\.yml$')"
             echo "infra=$(touches '^infra/|^backend/src/|^mobile/docs/emails/|^\.github/workflows/')"
             echo "website=$(touches '^client/|^\.github/workflows/(checks|website-check)\.yml$')"
+            echo "libraries=$(touches '(^|/)package-lock\.json$|^\.github/(scripts/|workflows/checks\.yml$)')"
           } | tee -a "$GITHUB_OUTPUT"
 
   mobile:
@@ -74,11 +76,32 @@ jobs:
     if: needs.changes.outputs.website == 'true'
     uses: ./.github/workflows/website-check.yml
 
+  # Not part of the checks above: the deploy runs those again, and a hole found today in an old library must
+  # not hold up an urgent repair of the server.
+  libraries:
+    name: Library check
+    needs: changes
+    if: needs.changes.outputs.libraries == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: The library check works
+        run: node --test '.github/scripts/*.test.mjs'
+      - name: No new high or critical hole
+        run: node .github/scripts/library-check.mjs HEAD^1
+
   # Always runs, because GitHub counts a skipped check as green. A part that changed must be green, and only
   # a part that did not change may be skipped, so a check that never ran cannot pass as green.
   all:
     name: All checks
-    needs: [changes, mobile, backend, infra, website]
+    needs: [changes, mobile, backend, infra, website, libraries]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -93,6 +116,7 @@ jobs:
             backend ${{ needs.changes.outputs.backend }}/${{ needs.backend.result }}
             infra ${{ needs.changes.outputs.infra }}/${{ needs.infra.result }}
             website ${{ needs.changes.outputs.website }}/${{ needs.website.result }}
+            libraries ${{ needs.changes.outputs.libraries }}/${{ needs.libraries.result }}
         run: |
           echo "$PARTS"
           if grep -vqE ' (true/success|false/skipped)$' <<< "$PARTS"; then
