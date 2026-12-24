@@ -1,15 +1,15 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { horseSlug } from '../../horses/horses.schemas.js';
-import { COMMUNITY_RULES_VERSION } from '../../profiles/community-rules.js';
-import { seedDevTestUpdates } from '../../updates/dev-test-updates.repository.js';
-import type { Database, Transaction } from '../database.js';
+import { horseSlug } from '../horses/horses.schemas.js';
+import { COMMUNITY_RULES_VERSION } from '../profiles/community-rules.js';
+import type { Database, Transaction } from '../database/database.js';
 import {
   horses,
   horseTrainers,
   horseWins,
   profiles,
   raceEntries,
-} from '../schema/index.js';
+} from '../database/schema/index.js';
+import { seedDevTestUpdates } from './dev-test-updates.repository.js';
 import {
   SAMPLE_EMAIL_DOMAIN,
   SAMPLE_HORSES,
