@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type EditedFile, saveUpdateEdit, type UpdateEdit } from '@/lib/api/edit-update';
 import { callApi } from '@/lib/api/our-api';
 import type { SaveProblem } from '@/lib/api/save-problem';
+import type { ServerUpdate } from '@/lib/api/updates';
 import type { Feeling } from '@/lib/data/update-feelings';
 import type { PickedMedia } from '@/lib/pick-photo';
 import { type Parts, sendFile } from '@/lib/post-update';
@@ -12,7 +13,8 @@ import { sizeOfFile, uploadFile } from '@/lib/upload-file';
 export type KeptMedia = {
   id: string;
   kind: 'photo' | 'video';
-  uri: string;
+  /** Nothing when our server could not give a link: the file cannot be shown, but it stays. */
+  uri?: string;
   poster?: string;
   seconds?: number;
 };
@@ -23,6 +25,22 @@ export type EditMedia = KeptMedia | PickedMedia;
 /** True for a file the update already holds; a chosen one has no id yet. */
 export function isKept(item: EditMedia): item is KeptMedia {
   return 'id' in item;
+}
+
+/** The files an edit starts from: all of them, because our server takes away any file the edit leaves out. */
+export function heldMedia(update: ServerUpdate): KeptMedia[] {
+  return update.media.map(({ id, kind, url, posterUrl, seconds }) => ({
+    id,
+    kind,
+    uri: url,
+    poster: posterUrl,
+    seconds,
+  }));
+}
+
+/** True while a file in the row has no link; the screen then says that it stays in the update. */
+export function someNotLoaded(media: readonly EditMedia[]): boolean {
+  return media.some((item) => !item.uri);
 }
 
 /** What the trainer chose, before any new file is sent. */

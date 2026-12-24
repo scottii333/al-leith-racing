@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { awayCommand, roomCommand, STEP_BACK } from '@/features/game/game-commands';
 import { loadGameMemory, saveGameMemory } from '@/features/game/game-memory';
 import { readMessage } from '@/features/game/game-messages';
-import { palette } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
 type GameViewProps = {
@@ -67,11 +66,14 @@ export function GameView({ file, shown, onClose, onStopped }: GameViewProps) {
       automaticallyAdjustContentInsets={false}
       bounces={false}
       scrollEnabled={false}
+      showsVerticalScrollIndicator={false}
+      showsHorizontalScrollIndicator={false}
       style={[styles.page, { opacity: shown ? 1 : 0 }]}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: palette.dark['hero-scrim'] },
+  // See-through, so the dark screen behind shows until the page has drawn; its own empty page is white.
+  page: { flex: 1, backgroundColor: 'transparent' },
 });

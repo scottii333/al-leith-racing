@@ -1,8 +1,8 @@
 # One-level replies to comments (docs/posts-notifications-settings.md, rule R27): a trainer writes a comment on
 # an update, taps Reply, sends a reply, sees it under "View 1 reply", changes it (it then says "edited") and
 # deletes it, then deletes the comment. Each run uses new words and removes what it made, so it can run again.
-# It needs the server with POST /updates/<id>/comments { parentId } and the replies list; it passed on
-# 2026-12-19. Development data only.
+# It needs the server with POST /updates/<id>/comments { parentId } and the replies list.
+# Development data only.
 #
 # Run (Maestro installed, our API and `npx expo start` running, the app open in a simulator), typing
 # the development password unseen:

@@ -1,6 +1,6 @@
 # 0121 — Production starts small: the cheapest setup that is still secure
 
-**State:** Proposed (waits for the owner's yes)   **Date:** 2026-12-24   **Updates:** [0098](./0098-server-as-code.md), [0094](./0094-network-and-database-as-code.md) and [0115](./0115-production-in-stockholm.md) (the size and the cost of production)
+**State:** Accepted (owner's yes, 2026-12-24)   **Date:** 2026-12-24   **Updates:** [0098](./0098-server-as-code.md), [0094](./0094-network-and-database-as-code.md) and [0115](./0115-production-in-stockholm.md) (the size and the cost of production)
 
 **In plain words:** production was written with two of everything: a second database that waits, a second server that runs, and a bigger database. That costs about 94 US dollars a month, for an app that starts with about 50 people. The owner asked for the cheapest setup that is still secure. So production starts with one of each, about 35 a month. Everything that protects the data stays exactly as it was.
 

@@ -27,12 +27,15 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [conventions.md](./conventions.md) | Before writing code: comments, functions, names, styling |
 | [security.md](./security.md) | Before touching sign-in, data, keys or packages |
 | [testing.md](./testing.md) | Before calling anything done |
+| [test-status.md](./test-status.md) | What was tested, on which phone and when (made by `node scripts/what-to-test.mjs`) |
 | [environments.md](./environments.md) | Before using a database or keys (development vs live) |
 | [aws-setup.md](./aws-setup.md) | Before changing or checking anything in AWS: every setting made by hand, and why |
 | [../../backend/docs/](../../backend/docs/architecture.md) | Before working on our API: how it is built, its security list and its tests |
 | [deploy-flow.md](./deploy-flow.md) | To see who presses what from this computer to the stores, and how testers and reviewers are kept on the right data |
+| [go-live.md](./go-live.md) | The road from today to both stores on one page: every step, who does it, how long others need, done or not |
 | [releasing.md](./releasing.md) | Before building for the stores |
 | [store-review-access.md](./store-review-access.md) | Which system testers and store reviewers use, the sign-in texts to paste in both stores, and how the systems are kept apart |
+| [store-listing.md](./store-listing.md) | The texts, form answers and screenshot list to paste in the App Store and Google Play, in English and Arabic, and what still waits for the owner |
 | [privacy-facts.md](./privacy-facts.md) | What the app collects, why, where and for how long: the facts behind the Privacy page and the store privacy forms |
 | [decisions/](./decisions/README.md) | Before proposing a different tool or structure |
 
@@ -117,6 +120,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | `npm run check` | Types, lint rules, formatting, comment length (`npm run comments:check`), short words said once (`npm run words:check`), the automatic tests and "is the generated map current". Run before saying "done". |
 | `npm run words:review` | Manual only, needs the OpenAI key: asks an AI whether the Arabic words match the English and writes a report to `.words-review/` ([words-review.md](./words-review.md)). Never part of `npm run check` |
 | `npm test` | Only the automatic logic tests |
+| `node scripts/what-to-test.mjs` | What to test again on a phone, and what is still good ([testing.md](./testing.md#before-you-test)) |
 | `npm run deps:check` | Are the packages the right versions, and any serious security findings? |
 | `npm run docs` | Open the documentation website with diagrams |
 | `npm run docs:generate` | Rebuild the generated screen and layer maps from the code |
