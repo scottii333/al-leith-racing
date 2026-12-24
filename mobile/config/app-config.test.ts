@@ -254,10 +254,11 @@ describe('goesToPhones', () => {
   );
 });
 
-describe('the photo access message in app.json', () => {
-  it('has an Arabic version, for iPhone only', () => {
+describe('the iPhone questions in app.json', () => {
+  it('have an Arabic version for Face ID and photos, for iPhone only', () => {
+    const arabic = expect.stringMatching(/[\u0600-\u06FF]/);
     expect(appJson.expo.locales.ar).toEqual({
-      ios: { NSPhotoLibraryUsageDescription: expect.stringMatching(/[\u0600-\u06FF]/) },
+      ios: { NSFaceIDUsageDescription: arabic, NSPhotoLibraryUsageDescription: arabic },
     });
   });
 });

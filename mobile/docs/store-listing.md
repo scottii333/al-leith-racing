@@ -15,7 +15,7 @@
 | 5 | **Copyright line:** `2026 Al Leith Racing` or `2026 MIDLINE INVESTMENT L.L.C` | Whoever owns the rights: ask the lawyer in item 2. Shown on the App Store page |
 | 6 | **Google's target age group** | 18 and over. See [Target audience](#target-audience-and-content) |
 | 7 | **Countries** where the app is offered | Leave out mainland China, where some apps need [a government number (ICP)](https://developer.apple.com/help/app-store-connect/reference/app-information). Ask the lawyer about Brazil and the United States first: Brazil, Texas and, from 1 January 2027, California have [laws on checking a user's age](https://developer.apple.com/support/age-assurance/), and our app asks for no age |
-| 8 | **A native Arabic speaker** reads the Arabic texts on this page | They were not checked by one |
+| 8 | **A native Arabic speaker** reads the Arabic texts on this page and the two iPhone questions in `mobile/app.json`. Face ID: "يُستخدم فقط لفتح التطبيق من دون كلمة المرور." Photos: "يُستخدم فقط عند اختيار صور أو مقاطع فيديو لملفك الشخصي أو لحصان أو لتحديث أو لانتصار أو لمدرّب." | They were not checked by one |
 | 9 | **An Arabic spelling of the name as a hidden search word** (`الليث`), yes or no | Left out, because the brand name is never translated. People who type the name in Arabic letters may not find the app |
 | 10 | **Pictures and Google's feature graphic:** approve them, and choose if Google's page may show the game | Leave the game out of Google's pictures. See [Pictures](#pictures) |
 

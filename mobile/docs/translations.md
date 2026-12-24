@@ -9,7 +9,7 @@ Every word the user sees lives in two files, and **both are always edited togeth
 - `src/messages/en.json` — English
 - `src/messages/ar.json` — Arabic
 
-The one other place is `locales` in `app.json`: the Arabic of the iPhone's photo access message, which the phone shows and not the app ([releasing.md](./releasing.md#store-answers-already-in-appjson)).
+The one other place is `locales` in `app.json`: the Arabic of the iPhone's Face ID and photo access messages, which the phone shows and not the app ([releasing.md](./releasing.md#store-answers-already-in-appjson)).
 
 No word is typed inside a screen or piece. The exception is the brand name "Al Leith Racing", which is the same in both languages.
 
