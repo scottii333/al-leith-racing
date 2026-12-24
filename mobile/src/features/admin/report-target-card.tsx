@@ -27,7 +27,11 @@ export function TargetCard({ target }: { target: ReportTarget }) {
         link={t('adminReports.openUpdate')}
         href={target.hidden ? undefined : `/members/post/${target.id}`}
       >
-        <Headed kind="update" eyebrow={t('adminReports.kinds.update')} title={target.horse}>
+        <Headed
+          kind="update"
+          eyebrow={t('adminReports.kinds.update')}
+          title={target.horse ?? t('newPost.noHorse')}
+        >
           {target.trainer.fullName}
         </Headed>
         {target.hidden ? <Pill text={t('adminReports.hidden')} /> : null}

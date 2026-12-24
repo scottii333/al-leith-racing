@@ -44,7 +44,7 @@ jobs:
           code=$(git diff --name-only --no-renames -z HEAD^1 HEAD -- ':(exclude)*.md' | tr '\0' '\n')
           touches() { if grep -qE "$1" <<< "$code"; then echo true; else echo false; fi; }
           {
-            echo "mobile=$(touches '^(mobile|game)/|^\.github/workflows/(checks|mobile-check)\.yml$')"
+            echo "mobile=$(touches '^(mobile|game|backend/samples)/|^\.github/workflows/(checks|mobile-check)\.yml$')"
             echo "backend=$(touches '^backend/|^mobile/src/lib/content/snapshot\.json$|^\.github/workflows/(checks|backend-check|deploy-backend)\.yml$')"
             echo "infra=$(touches '^infra/|^backend/src/|^mobile/docs/emails/|^\.github/workflows/')"
             echo "website=$(touches '^client/|^\.github/workflows/(checks|website-check)\.yml$')"

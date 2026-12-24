@@ -1,0 +1,438 @@
+{
+  "report an update": {
+    "request": {
+      "method": "POST",
+      "path": "/reports",
+      "body": {
+        "kind": "update",
+        "id": "00000000-0000-4000-8000-000000000021",
+        "reason": "spam"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000901"
+    }
+  },
+  "report the same update again": {
+    "request": {
+      "method": "POST",
+      "path": "/reports",
+      "body": {
+        "kind": "update",
+        "id": "00000000-0000-4000-8000-000000000021",
+        "reason": "spam"
+      }
+    },
+    "status": 409,
+    "answer": {
+      "message": "Already reported",
+      "error": "Conflict",
+      "statusCode": 409
+    }
+  },
+  "report a comment": {
+    "request": {
+      "method": "POST",
+      "path": "/reports",
+      "body": {
+        "kind": "comment",
+        "id": "00000000-0000-4000-8000-000000000031",
+        "reason": "other",
+        "details": "This is not about racing."
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000902"
+    }
+  },
+  "report a member": {
+    "request": {
+      "method": "POST",
+      "path": "/reports",
+      "body": {
+        "kind": "member",
+        "id": "00000000-0000-4000-8000-000000000001",
+        "reason": "abuse"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000903"
+    }
+  },
+  "the reports": {
+    "request": {
+      "method": "GET",
+      "path": "/reports?limit=20"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000903",
+          "kind": "member",
+          "reason": "abuse",
+          "details": null,
+          "createdAt": "2026-06-15T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "role": "owner",
+            "status": "active"
+          },
+          "closed": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000902",
+          "kind": "comment",
+          "reason": "other",
+          "details": "This is not about racing.",
+          "createdAt": "2026-06-15T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000031",
+            "updateId": "00000000-0000-4000-8000-000000000021",
+            "author": {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "fullName": "Tara Trainer"
+            },
+            "body": "A comment to report.",
+            "hidden": false
+          },
+          "closed": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "kind": "update",
+          "reason": "spam",
+          "details": null,
+          "createdAt": "2026-06-15T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "trainer": {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "fullName": "Thomas Trainer"
+            },
+            "horse": {
+              "id": "00000000-0000-4000-8000-000000000011",
+              "name": "Full Star"
+            },
+            "hidden": false
+          },
+          "closed": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "kind": "update",
+          "reason": "false",
+          "details": null,
+          "createdAt": "2026-05-18T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "fullName": "Tara Trainer"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000022",
+            "trainer": {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "fullName": "Thomas Trainer"
+            },
+            "horse": {
+              "id": null,
+              "name": null
+            },
+            "hidden": false
+          },
+          "closed": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "kind": "member",
+          "reason": "abuse",
+          "details": null,
+          "createdAt": "2026-05-17T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "fullName": "Tara Trainer",
+            "role": "trainer",
+            "status": "active"
+          },
+          "closed": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "kind": "comment",
+          "reason": "spam",
+          "details": null,
+          "createdAt": "2026-05-19T08:00:00.000Z",
+          "state": "closed",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "fullName": "Tara Trainer"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000031",
+            "updateId": "00000000-0000-4000-8000-000000000021",
+            "author": {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "fullName": "Tara Trainer"
+            },
+            "body": "A comment to report.",
+            "hidden": false
+          },
+          "closed": {
+            "action": "no_action",
+            "by": {
+              "id": "00000000-0000-4000-8000-000000000004",
+              "fullName": "Adam Admin"
+            },
+            "at": "2026-06-14T08:00:00.000Z"
+          }
+        }
+      ],
+      "next": null
+    }
+  },
+  "the reports, a page with more": {
+    "request": {
+      "method": "GET",
+      "path": "/reports?limit=1"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000903",
+          "kind": "member",
+          "reason": "abuse",
+          "details": null,
+          "createdAt": "2026-06-15T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "role": "owner",
+            "status": "active"
+          },
+          "closed": null
+        }
+      ],
+      "next": "open_00000000-0000-4000-8000-000000000903"
+    }
+  },
+  "the reports, the next page": {
+    "request": {
+      "method": "GET",
+      "path": "/reports?limit=20&after=open_00000000-0000-4000-8000-000000000903"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000902",
+          "kind": "comment",
+          "reason": "other",
+          "details": "This is not about racing.",
+          "createdAt": "2026-06-15T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000031",
+            "updateId": "00000000-0000-4000-8000-000000000021",
+            "author": {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "fullName": "Tara Trainer"
+            },
+            "body": "A comment to report.",
+            "hidden": false
+          },
+          "closed": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "kind": "update",
+          "reason": "spam",
+          "details": null,
+          "createdAt": "2026-06-15T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "trainer": {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "fullName": "Thomas Trainer"
+            },
+            "horse": {
+              "id": "00000000-0000-4000-8000-000000000011",
+              "name": "Full Star"
+            },
+            "hidden": false
+          },
+          "closed": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "kind": "update",
+          "reason": "false",
+          "details": null,
+          "createdAt": "2026-05-18T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "fullName": "Tara Trainer"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000022",
+            "trainer": {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "fullName": "Thomas Trainer"
+            },
+            "horse": {
+              "id": null,
+              "name": null
+            },
+            "hidden": false
+          },
+          "closed": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "kind": "member",
+          "reason": "abuse",
+          "details": null,
+          "createdAt": "2026-05-17T08:00:00.000Z",
+          "state": "open",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "fullName": "Tara Trainer",
+            "role": "trainer",
+            "status": "active"
+          },
+          "closed": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "kind": "comment",
+          "reason": "spam",
+          "details": null,
+          "createdAt": "2026-05-19T08:00:00.000Z",
+          "state": "closed",
+          "reporter": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "fullName": "Tara Trainer"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000031",
+            "updateId": "00000000-0000-4000-8000-000000000021",
+            "author": {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "fullName": "Tara Trainer"
+            },
+            "body": "A comment to report.",
+            "hidden": false
+          },
+          "closed": {
+            "action": "no_action",
+            "by": {
+              "id": "00000000-0000-4000-8000-000000000004",
+              "fullName": "Adam Admin"
+            },
+            "at": "2026-06-14T08:00:00.000Z"
+          }
+        }
+      ],
+      "next": null
+    }
+  },
+  "how many are open": {
+    "request": {
+      "method": "GET",
+      "path": "/reports/open-count"
+    },
+    "status": 200,
+    "answer": {
+      "count": 5
+    }
+  },
+  "close a report": {
+    "request": {
+      "method": "POST",
+      "path": "/reports/00000000-0000-4000-8000-000000000001/close",
+      "body": {
+        "action": "no_action"
+      }
+    },
+    "status": 200,
+    "answer": {
+      "closed": [
+        "00000000-0000-4000-8000-000000000001"
+      ]
+    }
+  },
+  "close it again": {
+    "request": {
+      "method": "POST",
+      "path": "/reports/00000000-0000-4000-8000-000000000001/close",
+      "body": {
+        "action": "no_action"
+      }
+    },
+    "status": 409,
+    "answer": {
+      "message": "Report already closed",
+      "error": "Conflict",
+      "statusCode": 409
+    }
+  },
+  "close a report that is gone": {
+    "request": {
+      "method": "POST",
+      "path": "/reports/00000000-0000-4000-8000-000000000009/close",
+      "body": {
+        "action": "remove_content"
+      }
+    },
+    "status": 404,
+    "answer": {
+      "message": "Report not found",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  }
+}

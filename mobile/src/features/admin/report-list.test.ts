@@ -83,6 +83,7 @@ describe('the words of a row', () => {
   it('names whose update or comment it is, or the account', () => {
     expect(reportOverline(update, say)).toBe('reportSheet.updateBy {"name":"Karl Burke"}');
     expect(reportHeadline(update, say)).toBe('Miss Yechance');
+    expect(reportHeadline({ ...update, horse: undefined }, say)).toBe('newPost.noHorse');
     expect(reportHeadline(comment, say)).toBe('adminReports.quote {"text":"First line…"}');
     expect(reportHeadline(member, say)).toBe('Karl Burke');
   });

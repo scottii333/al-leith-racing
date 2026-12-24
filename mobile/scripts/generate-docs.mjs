@@ -21,10 +21,11 @@ const files = listCode(srcDir).sort();
 const rel = (file) => relative(srcDir, file);
 const read = (file) => readFileSync(file, 'utf8');
 
-/** Finds the file an import points to, or nothing if it is an outside package. */
+/** Finds the file an import points to, or nothing if it is outside `src` (a package, a server sample). */
 function resolveImport(from, spec) {
   const base = spec.startsWith('@/') ? join(srcDir, spec.slice(2)) : join(dirname(from), spec);
   if (!spec.startsWith('@/') && !spec.startsWith('.')) return null;
+  if (!base.startsWith(srcDir)) return null;
   const candidates = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'].map((end) => base + end);
   return (
     candidates.find((candidate) => existsSync(candidate) && statSync(candidate).isFile()) ?? null

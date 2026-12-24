@@ -1,0 +1,494 @@
+{
+  "the feed": {
+    "request": {
+      "method": "GET",
+      "path": "/updates?limit=50"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000022",
+          "createdAt": "2026-06-14T08:00:00.000Z",
+          "editedAt": null,
+          "description": null,
+          "feeling": null,
+          "likeCount": 0,
+          "commentCount": 0,
+          "likedByMe": false,
+          "seenByMe": false,
+          "trainer": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer",
+            "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+          },
+          "horse": null,
+          "media": [
+            {
+              "id": "00000000-0000-4000-8000-000000000033",
+              "position": 1,
+              "kind": "photo",
+              "seconds": null,
+              "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000044.jpg?view",
+              "posterUrl": null
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000021",
+          "createdAt": "2026-06-12T08:00:00.000Z",
+          "editedAt": "2026-06-13T08:00:00.000Z",
+          "description": "Full Star worked well this morning.",
+          "feeling": "proud",
+          "likeCount": 2,
+          "commentCount": 1,
+          "likedByMe": true,
+          "seenByMe": true,
+          "trainer": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer",
+            "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+          },
+          "horse": {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "slug": "full-star",
+            "name": "Full Star"
+          },
+          "media": [
+            {
+              "id": "00000000-0000-4000-8000-000000000031",
+              "position": 1,
+              "kind": "video",
+              "seconds": 34,
+              "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000041.mp4?view",
+              "posterUrl": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000042.jpg?view"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000032",
+              "position": 2,
+              "kind": "photo",
+              "seconds": null,
+              "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000043.jpg?view",
+              "posterUrl": null
+            }
+          ]
+        }
+      ],
+      "next": null
+    }
+  },
+  "one trainer's updates": {
+    "request": {
+      "method": "GET",
+      "path": "/updates?trainerId=00000000-0000-4000-8000-000000000002&limit=50"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000022",
+          "createdAt": "2026-06-14T08:00:00.000Z",
+          "editedAt": null,
+          "description": null,
+          "feeling": null,
+          "likeCount": 0,
+          "commentCount": 0,
+          "likedByMe": false,
+          "seenByMe": false,
+          "trainer": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer",
+            "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+          },
+          "horse": null,
+          "media": [
+            {
+              "id": "00000000-0000-4000-8000-000000000033",
+              "position": 1,
+              "kind": "photo",
+              "seconds": null,
+              "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000044.jpg?view",
+              "posterUrl": null
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000021",
+          "createdAt": "2026-06-12T08:00:00.000Z",
+          "editedAt": "2026-06-13T08:00:00.000Z",
+          "description": "Full Star worked well this morning.",
+          "feeling": "proud",
+          "likeCount": 2,
+          "commentCount": 1,
+          "likedByMe": true,
+          "seenByMe": true,
+          "trainer": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer",
+            "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+          },
+          "horse": {
+            "id": "00000000-0000-4000-8000-000000000011",
+            "slug": "full-star",
+            "name": "Full Star"
+          },
+          "media": [
+            {
+              "id": "00000000-0000-4000-8000-000000000031",
+              "position": 1,
+              "kind": "video",
+              "seconds": 34,
+              "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000041.mp4?view",
+              "posterUrl": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000042.jpg?view"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000032",
+              "position": 2,
+              "kind": "photo",
+              "seconds": null,
+              "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000043.jpg?view",
+              "posterUrl": null
+            }
+          ]
+        }
+      ],
+      "next": null
+    }
+  },
+  "one update": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000021"
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "createdAt": "2026-06-12T08:00:00.000Z",
+      "editedAt": "2026-06-13T08:00:00.000Z",
+      "description": "Full Star worked well this morning.",
+      "feeling": "proud",
+      "likeCount": 2,
+      "commentCount": 1,
+      "likedByMe": true,
+      "seenByMe": true,
+      "trainer": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "fullName": "Thomas Trainer",
+        "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+      },
+      "horse": {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "slug": "full-star",
+        "name": "Full Star"
+      },
+      "media": [
+        {
+          "id": "00000000-0000-4000-8000-000000000031",
+          "position": 1,
+          "kind": "video",
+          "seconds": 34,
+          "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000041.mp4?view",
+          "posterUrl": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000042.jpg?view"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000032",
+          "position": 2,
+          "kind": "photo",
+          "seconds": null,
+          "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000043.jpg?view",
+          "posterUrl": null
+        }
+      ]
+    }
+  },
+  "an update that is gone": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000029"
+    },
+    "status": 404,
+    "answer": {
+      "message": "Update not found",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  },
+  "how many are new": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/unseen-count"
+    },
+    "status": 200,
+    "answer": {
+      "count": 2
+    }
+  },
+  "who liked it": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/likes?limit=30"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "fullName": "Adam Admin",
+          "role": "system_admin",
+          "likedAt": "2026-06-14T08:00:00.000Z",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000004/00000000-0000-4000-8000-000000000804.jpg?view"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "fullName": "Olivia Owner",
+          "role": "owner",
+          "likedAt": "2026-06-13T08:00:00.000Z",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000801.jpg?view"
+        }
+      ],
+      "next": null
+    }
+  },
+  "who liked it, a page with more": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/likes?limit=1"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "fullName": "Adam Admin",
+          "role": "system_admin",
+          "likedAt": "2026-06-14T08:00:00.000Z",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000004/00000000-0000-4000-8000-000000000804.jpg?view"
+        }
+      ],
+      "next": "2026-06-14T08:00:00.000Z_00000000-0000-4000-8000-000000000004"
+    }
+  },
+  "who liked it, the next page": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/likes?limit=30&after=2026-06-14T08%3A00%3A00.000Z_00000000-0000-4000-8000-000000000004"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "fullName": "Olivia Owner",
+          "role": "owner",
+          "likedAt": "2026-06-13T08:00:00.000Z",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000801.jpg?view"
+        }
+      ],
+      "next": null
+    }
+  },
+  "who watched it": {
+    "request": {
+      "method": "GET",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/views"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "fullName": "Adam Admin",
+          "lastSeenAt": "2026-06-14T08:00:00.000Z",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000004/00000000-0000-4000-8000-000000000804.jpg?view"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "fullName": "Olivia Owner",
+          "lastSeenAt": "2026-06-13T08:00:00.000Z",
+          "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000801.jpg?view"
+        }
+      ],
+      "next": null
+    }
+  },
+  "open Updates": {
+    "request": {
+      "method": "POST",
+      "path": "/updates/seen",
+      "body": {}
+    },
+    "status": 204
+  },
+  "press Play": {
+    "request": {
+      "method": "POST",
+      "path": "/updates/00000000-0000-4000-8000-000000000022/views",
+      "body": {}
+    },
+    "status": 204
+  },
+  "like": {
+    "request": {
+      "method": "PUT",
+      "path": "/updates/00000000-0000-4000-8000-000000000022/like"
+    },
+    "status": 204
+  },
+  "unlike": {
+    "request": {
+      "method": "DELETE",
+      "path": "/updates/00000000-0000-4000-8000-000000000022/like"
+    },
+    "status": 204
+  },
+  "ask where to send a video": {
+    "request": {
+      "method": "POST",
+      "path": "/updates/uploads",
+      "body": {
+        "contentType": "video/mp4",
+        "bytes": 5000000
+      }
+    },
+    "status": 201,
+    "answer": {
+      "key": "updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000901.mp4",
+      "uploadUrl": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000901.mp4?signed",
+      "headers": {
+        "Content-Type": "video/mp4"
+      },
+      "expiresInSeconds": 900
+    }
+  },
+  "ask where to send a photo": {
+    "request": {
+      "method": "POST",
+      "path": "/updates/uploads",
+      "body": {
+        "contentType": "image/jpeg",
+        "bytes": 1000
+      }
+    },
+    "status": 201,
+    "answer": {
+      "key": "updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000902.jpg",
+      "uploadUrl": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000902.jpg?signed",
+      "headers": {
+        "Content-Type": "image/jpeg"
+      },
+      "expiresInSeconds": 900
+    }
+  },
+  "post an update": {
+    "request": {
+      "method": "POST",
+      "path": "/updates",
+      "body": {
+        "clientId": "00000000-0000-4000-8000-000000000051",
+        "horseId": "00000000-0000-4000-8000-000000000011",
+        "feeling": "happy",
+        "description": "First gallop on the new track.",
+        "media": [
+          {
+            "key": "updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000901.mp4",
+            "seconds": 12
+          }
+        ]
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000903",
+      "createdAt": "2026-06-15T08:00:00.000Z",
+      "editedAt": null,
+      "description": "First gallop on the new track.",
+      "feeling": "happy",
+      "likeCount": 0,
+      "commentCount": 0,
+      "likedByMe": false,
+      "seenByMe": false,
+      "trainer": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "fullName": "Thomas Trainer",
+        "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+      },
+      "horse": {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "slug": "full-star",
+        "name": "Full Star"
+      },
+      "media": [
+        {
+          "id": "00000000-0000-4000-8000-000000000904",
+          "position": 1,
+          "kind": "video",
+          "seconds": 12,
+          "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000901.mp4?view",
+          "posterUrl": null
+        }
+      ]
+    }
+  },
+  "edit an update": {
+    "request": {
+      "method": "PATCH",
+      "path": "/updates/00000000-0000-4000-8000-000000000021",
+      "body": {
+        "horseId": null,
+        "feeling": null,
+        "description": null,
+        "media": [
+          {
+            "id": "00000000-0000-4000-8000-000000000032"
+          },
+          {
+            "key": "updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000902.jpg"
+          }
+        ]
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "createdAt": "2026-06-12T08:00:00.000Z",
+      "editedAt": "2026-06-15T08:00:00.000Z",
+      "description": null,
+      "feeling": null,
+      "likeCount": 2,
+      "commentCount": 1,
+      "likedByMe": false,
+      "seenByMe": false,
+      "trainer": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "fullName": "Thomas Trainer",
+        "photoUrl": "https://storage.test/profiles/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000802.jpg?view"
+      },
+      "horse": null,
+      "media": [
+        {
+          "id": "00000000-0000-4000-8000-000000000032",
+          "position": 1,
+          "kind": "photo",
+          "seconds": null,
+          "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000043.jpg?view",
+          "posterUrl": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000905",
+          "position": 2,
+          "kind": "photo",
+          "seconds": null,
+          "url": "https://storage.test/updates/00000000-0000-4000-8000-000000000002/00000000-0000-4000-8000-000000000902.jpg?view",
+          "posterUrl": null
+        }
+      ]
+    }
+  },
+  "remove an update": {
+    "request": {
+      "method": "DELETE",
+      "path": "/updates/00000000-0000-4000-8000-000000000022"
+    },
+    "status": 204
+  }
+}

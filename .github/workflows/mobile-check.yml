@@ -14,6 +14,7 @@ on:
     paths:
       - "mobile/**"
       - "game/**"
+      - "backend/samples/**"
       - "!mobile/**/*.md"
       - "!game/**/*.md"
       - ".github/workflows/mobile-check.yml"
