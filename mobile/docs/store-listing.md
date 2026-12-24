@@ -199,7 +199,7 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 | Name | A member's full name | App functionality | Yes | Yes | `backend/src/database/schema/people.ts` |
 | Email address | A member's email | App functionality | Yes | Yes | Same file |
 | User ID | The account's number | App functionality | Yes | Yes | Same file |
-| Photos or videos | Profile photo, horse photos, the photos and videos of an update | App functionality | Yes | Yes | `people.ts`, `stable.ts` and `updates.ts` in `backend/src/database/schema/` |
+| Photos or videos | Profile photo, horse photos, the photos and videos of an update, the system administrator's pictures of wins and trainers | App functionality | Yes | Yes | `people.ts`, `stable.ts`, `updates.ts` and `content.ts` in `backend/src/database/schema/` |
 | Other user content | Descriptions, feelings, comments, replies, reports, and a trainer's horses, races and wins | App functionality | Yes | Yes | `updates.ts`, `messages.ts`, `stable.ts` |
 | Product interaction | Likes, who has watched an update, when a member last opened Updates; and the names of the screens opened, sent to Expo with no name | App functionality, analytics | Yes | Yes | `updates.ts`, `people.ts`; `mobile/src/lib/observe.ts` |
 | Device ID | The iPhone's notification address, kept with a member's account or alone for a visitor; and Expo's random install number | App functionality, analytics | Yes | **Waits for owner item 1.** Without push the answer to "linked" is No | `messages.ts` (`devices`), `mobile/src/lib/notifications/push.ts` |
@@ -376,7 +376,9 @@ The only difference from Apple's description is the unlock line: Android uses th
 | Declaration | Answer | Why |
 |---|---|---|
 | Ads | **No**, the app has no ads | No advertising library in `mobile/package.json` |
-| Advertising ID, if asked | No | Same; the development build does not ask for that permission. Check the release build |
+| Advertising ID, if asked | No | Same; the finished release settings do not ask for that permission (checked 2026-12-24) |
+| Photo and video permissions | Nothing to declare | The app opens the phone's own picker and asks for no photo permission ([releasing.md](./releasing.md#store-answers-already-in-appjson)) |
+| Other permission forms (exact alarms, full-screen notifications, all files, list of installed apps, kinds of foreground service) | Nothing to declare | The release settings ask for none of them (checked 2026-12-24) |
 | News app | No | The category is Sports |
 | Financial features | "My app doesn't provide any financial features" | Nothing to pay, buy or invest in |
 | Health | "My app doesn't provide any health features" | Not in the app |
@@ -420,7 +422,7 @@ This form is about the Android app only. The Android app sends no notification a
 |---|---|---|---|---|
 | Name · Email address | A member's details, typed by the system administrator | Required | App functionality, account management | Yes |
 | User IDs | The account's number | Required | App functionality, account management | Yes |
-| Photos · Videos | What a member picks: profile photo, horse photo, update | Optional | App functionality | Yes |
+| Photos · Videos | What a member picks: profile photo, horse photo, update; the system administrator's pictures of wins and trainers | Optional | App functionality | Yes |
 | Other user-generated content | Descriptions, comments, replies, reports, horses, races, wins | Optional | App functionality | Yes |
 | Other actions | Likes | Optional | App functionality | Yes |
 | App interactions | Who has watched an update, when a member last opened Updates, names of the screens opened (Expo) | Required | App functionality, analytics | Yes |
@@ -502,7 +504,7 @@ Found on 2026-12-24 while writing this page. The answers above follow **the code
 | Push | Privacy policy | Name only Apple until Android push is built |
 | OpenAI | Privacy policy | Name it: it writes the Arabic of our public content ([privacy-facts.md](./privacy-facts.md)) |
 | Race days | Privacy policy and Terms | They are in the members' area, not on the app's public pages |
-| Photo permission message | `mobile/app.json` | Also name horse photos and photos in updates (needs a new build) |
+| Photo permission message | `mobile/app.json` | Also name horse photos, photos in updates and the system administrator's pictures (needs a new build of both apps) |
 | Privacy policy link | The app | Give visitors a link too; today it is in Settings, for members (Apple 5.1.1(i)) |
 | "The private app" | The website's app page (`membersApp` in `client/messages/en.json`) | Say it is a public listing with a private members' area |
 | Wins since July 2025 | The app's saved copy says 29 (5 in the UK), the website counts 30 (6 in the UK) | Correct the app ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |
