@@ -1345,6 +1345,7 @@
       "covers": [
         "mobile/src/lib/notifications",
         "mobile/src/features/launch/held-page.ts",
+        "mobile/src/lib/close-over-members.ts",
         "mobile/src/features/notifications/use-push-registration.ts",
         "mobile/src/lib/api/devices.ts",
         "mobile/src/lib/api/install-key.ts",

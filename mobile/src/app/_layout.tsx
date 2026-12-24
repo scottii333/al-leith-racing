@@ -2,7 +2,7 @@ import '../../global.css';
 
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
-import { type Href, Stack, ThemeProvider, useNavigationContainerRef } from 'expo-router';
+import { type Href, router, Stack, ThemeProvider, useNavigationContainerRef } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -51,8 +51,11 @@ function openTappedPage(path: string) {
   const page = linkInTab(path) as Href;
   if (mustWaitForUnlock()) return holdPage(page);
   // The lock only waits for Face ID when someone is signed in; otherwise the page opens (and asks to sign in).
-  if (isAppLocked() && getSession()) openWhenSignedIn(page);
-  else openFromOutside(page);
+  if (!isAppLocked() || !getSession()) return openFromOutside(page);
+  openWhenSignedIn(page);
+  // On the public pages with the app still locked, nothing would seem to happen; "/" asks for Face ID.
+  // eslint-disable-next-line no-restricted-syntax
+  router.navigate('/');
 }
 
 /** Every screen above the tabs, and how each one opens. */

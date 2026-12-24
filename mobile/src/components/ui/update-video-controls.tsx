@@ -58,7 +58,7 @@ export function UpdateVideoControls(props: ControlsProps) {
   });
   // The player gives its length only once the video has loaded, and this draws the time again then.
   const loaded = useEvent(player, 'sourceLoad');
-  const total = knownLength(player.duration, loaded?.duration, seconds);
+  const total = knownLength(player.duration, seconds, loaded?.duration);
   const started = currentTime > 0 || playing;
 
   return (

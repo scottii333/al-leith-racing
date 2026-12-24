@@ -24,5 +24,7 @@ export function knownLength(...lengths: readonly (number | null | undefined)[]):
 export function videoTime(current: number, total: number, started: boolean): string | undefined {
   const length = total > 0 ? formatClock(Math.max(1, Math.round(total))) : undefined;
   if (!started) return length;
-  return length ? `${formatClock(current)} / ${length}` : formatClock(current);
+  if (!length) return formatClock(current);
+  // A played time rounds down, so a video that ended would stop one second before its length.
+  return `${total - current < 0.5 ? length : formatClock(current)} / ${length}`;
 }

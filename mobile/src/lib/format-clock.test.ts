@@ -58,4 +58,10 @@ describe('videoTime', () => {
     expect(videoTime(3.2, 9.6, true)).toBe('0:03 / 0:10');
     expect(videoTime(3.2, 0, true)).toBe('0:03');
   });
+
+  it('reaches the full length at the end of the video', () => {
+    expect(videoTime(9.6, 9.6, true)).toBe('0:10 / 0:10');
+    expect(videoTime(9, 9.6, true)).toBe('0:09 / 0:10');
+    expect(videoTime(0.4, 0.4, true)).toBe('0:01 / 0:01');
+  });
 });

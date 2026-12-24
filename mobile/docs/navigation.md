@@ -85,7 +85,7 @@ How it works:
 | Delete account for a member `/members/admin-delete/<id>` (admin, since 2026-12-24) | The account's page. After a deletion both pages close, back to Members or the report | Account | (new page) |
 | Add race, Add horse, Filter sheets, the horse list in Add race | Close the sheet (the horse list returns to the form) | — | Android Back closed the whole Add race form from the horse list |
 
-**A tapped notification while the public pages are open from the globe (since 2026-12-24, #585):** the public pages close first (`openFromOutside` in `src/features/launch/held-page.ts`, the rule is in `src/lib/close-over-members.ts`), so its page opens in the members' area under them and Back stays there. A page kept for after the unlock opens the same way.
+**A tapped notification while the public pages are open from the globe (since 2026-12-24, #585):** the public pages close first (`openFromOutside` in `src/features/launch/held-page.ts`, the rule is in `src/lib/close-over-members.ts`), so its page opens in the members' area under them and Back stays there. A page kept for after the unlock opens the same way. Someone who looks at the public pages with Face ID still waiting is asked for it first, then lands on the page. A plain link into the members' area (not a notification) still opens above the public pages.
 
 **One known limit.** For a public page opened by a link (race report, visitor Notifications, a trainer's sheet), the Back button goes to Home or Team, but the phone's own gesture (Android Back, the iPhone edge swipe, or swiping the trainer's sheet down) still shows the Welcome screen, the page under it. That is the start of the public app, not another tab, and it leads to Home in one slide.
 
