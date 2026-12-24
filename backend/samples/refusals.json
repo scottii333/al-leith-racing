@@ -225,6 +225,22 @@
       "errorCode": "daily_upload_limit"
     }
   },
+  "daily_add_limit": {
+    "request": {
+      "method": "POST",
+      "path": "/horses",
+      "body": {
+        "name": "One Too Many"
+      }
+    },
+    "status": 429,
+    "answer": {
+      "statusCode": 429,
+      "error": "Too Many Requests",
+      "message": "Too many horses added today",
+      "errorCode": "daily_add_limit"
+    }
+  },
   "horse_hidden": {
     "request": {
       "method": "POST",
