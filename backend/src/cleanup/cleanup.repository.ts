@@ -1,12 +1,14 @@
 import {
   and,
   count,
+  eq,
   inArray,
   isNotNull,
   isNull,
   lt,
   lte,
   ne,
+  not,
   or,
   sql,
   type SQL,
@@ -18,6 +20,7 @@ import {
   horses,
   notifications,
   profiles,
+  reports,
   trainers,
   updateMedia,
   updates,
@@ -34,9 +37,12 @@ type FileColumn = {
   only?: SQL;
 };
 
+// The admin must still see what was reported, so an open report keeps the files of its update.
+const hasOpenReport = sql`exists (select 1 from ${reports} where ${reports.updateId} = ${updates.id} and ${reports.state} = 'open')`;
+
 const media = {
   table: updateMedia,
-  removedAt: sql`(select ${updates.deletedAt} from ${updates} where ${updates.id} = ${updateMedia.updateId})`,
+  removedAt: sql`(select ${updates.deletedAt} from ${updates} where ${updates.id} = ${updateMedia.updateId} and not ${hasOpenReport})`,
   only: ne(updateMedia.status, 'failed'),
 };
 
@@ -73,6 +79,16 @@ export async function filePointers(db: Database): Promise<FilePointer[]> {
   return lists.flat();
 }
 
+/** The folders of the trainers with an open report about one of their updates. */
+export async function reportedFolders(db: Database): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ trainerId: updates.trainerId })
+    .from(reports)
+    .innerJoin(updates, eq(updates.id, reports.updateId))
+    .where(eq(reports.state, 'open'));
+  return rows.map(({ trainerId }) => `updates/${trainerId}/`);
+}
+
 // Updates and horses removed before this day give up these files, so nothing is ever brought back with a file that is gone.
 // An update keeps its rows, marked as failed; a horse only loses its photo, because its races and wins still matter.
 export function letGo(db: Database, keys: string[], before: Date) {
@@ -88,6 +104,7 @@ export function letGo(db: Database, keys: string[], before: Date) {
       .where(
         and(
           lte(updates.deletedAt, before),
+          not(hasOpenReport),
           inArray(
             updates.id,
             tx

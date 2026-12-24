@@ -18,6 +18,7 @@ import {
   horses,
   notifications,
   profiles,
+  reports,
   trainers,
   updateMedia,
   updates,
@@ -322,6 +323,96 @@ describe('Nightly clean-up (e2e)', () => {
       );
       expect((await mediaOf(back.id)).status).toBe('ready');
       expect((await mediaOf(gone.id)).status).toBe('failed');
+    });
+
+    describe('with a report about the update', () => {
+      const report = async (updateId: string) => {
+        const [row] = await db
+          .insert(reports)
+          .values({
+            reporterId: s.accounts.owner.id,
+            kind: 'update',
+            updateId,
+            reason: 'spam',
+          })
+          .returning({ id: reports.id });
+        return row!.id;
+      };
+      // Closed through the address the admin uses.
+      const close = (id: string) =>
+        request(app.getHttpServer())
+          .post(`/reports/${id}/close`)
+          .set(as(s.token.admin))
+          .send({ action: 'no_action' });
+
+      it('keeps the files of a removed update until the report is closed', async () => {
+        const reported = await postedVideo(ago(40));
+        const other = await postedVideo(ago(40));
+        const id = await report(reported.id);
+        expect(await run()).toMatchObject({ removed: 2, unused: 0 });
+        expect(await run(true)).toMatchObject({ removed: 2, unused: 0 });
+        expect([...storage.files.keys()].sort()).toEqual(
+          [reported.mediaKey, reported.posterKey].sort(),
+        );
+        expect((await mediaOf(reported.id)).status).toBe('ready');
+        expect((await mediaOf(other.id)).status).toBe('failed');
+        await close(id).expect(200);
+        expect(await run(true)).toMatchObject({ removed: 2, unused: 0 });
+        expect(storage.files.size).toBe(0);
+      });
+
+      it('keeps a photo the trainer edited out until the report is closed', async () => {
+        const update = await postedVideo(null);
+        const id = await report(update.id);
+        const kept = stored(`updates/${s.accounts.one.id}`);
+        const [row] = await db
+          .insert(updateMedia)
+          .values({
+            updateId: update.id,
+            position: 2,
+            kind: 'photo',
+            status: 'ready',
+            mediaKey: kept,
+          })
+          .returning({ id: updateMedia.id });
+        await request(app.getHttpServer())
+          .patch(`/updates/${update.id}`)
+          .set(as(s.token.one))
+          .send({
+            horseId: null,
+            feeling: null,
+            description: null,
+            media: [{ id: row!.id }],
+          })
+          .expect(200);
+        expect(await run()).toMatchObject({ removed: 0, unused: 0 });
+        expect(await run(true)).toMatchObject({ removed: 0, unused: 0 });
+        expect(storage.deleted).toEqual([]);
+        await close(id).expect(200);
+        expect(await run(true)).toMatchObject({ removed: 0, unused: 2 });
+        expect([...storage.files.keys()]).toEqual([kept]);
+      });
+
+      it('takes nothing when the report arrives while the run is busy', async () => {
+        const update = await postedVideo(null);
+        const gone = await postedVideo(ago(40));
+        const editedOut = stored(`updates/${s.accounts.one.id}`);
+        const transaction = db.transaction.bind(db);
+        const ids: string[] = [];
+        // The files are let go in the first transaction, after the plan was made.
+        const spy = vi
+          .spyOn(db, 'transaction')
+          .mockImplementationOnce(async (work) => {
+            ids.push(await report(update.id), await report(gone.id));
+            return transaction(work);
+          });
+        expect(await run(true)).toMatchObject({ removed: 0, unused: 0 });
+        spy.mockRestore();
+        expect(storage.deleted).toEqual([]);
+        expect(storage.files.has(editedOut)).toBe(true);
+        expect((await mediaOf(gone.id)).status).toBe('ready');
+        for (const id of ids) await close(id).expect(200);
+      });
     });
 
     it('stops when the storage says no, never brings such an update back, and finishes the next night', async () => {

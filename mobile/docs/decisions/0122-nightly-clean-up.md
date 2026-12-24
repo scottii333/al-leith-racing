@@ -10,6 +10,7 @@
 - **What goes:** the files of an update or a horse removed more than **14 days** ago; files never posted, or replaced by another; notifications that are read and older than 90 days; the push address of a phone with no account that did not open the app for 90 days.
 - **14 + 14 days:** a removed thing can be brought back for 14 days. Then the file is deleted, and in production storage keeps a hidden copy for 14 more days, for a mistake of ours. Together that stays inside the promised 30.
 - **After its files are gone,** an update cannot be brought back: the server says so. A horse can, without its photo.
+- **An open report keeps the files:** while a member's report about an update is open, the photos and videos of that update stay, also when the trainer took one out or removed the update, so the system admin still sees what was reported. A photo taken out has no link to its update any more, so every file of that trainer that nothing uses waits too. When the report is closed, the normal days apply again, counted from the removal.
 - **What can never go:** a file something still uses, a file younger than 2 days, a file with a name we did not make, and the public team and win photos (only counted). At most 100 files a night; the rest wait for the next.
 - **Two locks on deleting:** the setting `cleanUpDeletes` in `infra/lib/config/environments.ts` is off, and while it is off the task has no permission to delete a file either.
 - **One line in the log** for each run, with numbers and never a name. An alarm mails when no run finished for two days.
@@ -26,6 +27,7 @@ About 12 US cents a month for each place: 2 for the task, 10 for the alarm.
 ## Cons and risks (what it costs)
 
 - A mistake in the rules would delete a real photo. That is why it starts with counting, has a nightly limit and, in production, the hidden copy.
+- A report that is never closed keeps its files for as long, so reports must be handled.
 - More than 100 files on one day take more than one night. The log line says how many wait.
 - After a `cdk deploy` that changes this task, the deploy workflow must run once more, as for the server.
 

@@ -24,7 +24,7 @@ const MEMBER_FILE = new RegExp(
 );
 
 export type StoredName = { key: string; uploadedAt: Date };
-/** A row that names a file, and when that row's update or horse was removed (null: it is still there). */
+/** A row that names a file, and when that row's update or horse was removed (null: it is still there, or an open report keeps it). */
 export type FilePointer = { key: string; removedAt: Date | null };
 
 export type FilePlan = {
@@ -41,10 +41,15 @@ export type FilePlan = {
   unusedPublic: number;
 };
 
+export const isIn = (folders: string[], key: string) =>
+  folders.some((folder) => key.startsWith(folder));
+
 export function planFiles(
   files: StoredName[],
   pointers: FilePointer[],
   now: Date,
+  /** Folders of trainers with an open report. A file edited out of the update has no row any more, so every file there that no row names waits. */
+  reportedFolders: string[] = [],
 ): FilePlan {
   const bringBackEnds = daysBefore(now, BRING_BACK_DAYS);
   const youngest = daysBefore(now, MIN_FILE_AGE_DAYS);
@@ -62,7 +67,9 @@ export function planFiles(
     .filter(() => named.size > 0)
     .filter(({ key, uploadedAt }) => uploadedAt <= youngest && !needed.has(key))
     .sort((a, b) => a.uploadedAt.getTime() - b.uploadedAt.getTime());
-  const may = free.filter(({ key }) => MEMBER_FILE.test(key));
+  const may = free
+    .filter(({ key }) => MEMBER_FILE.test(key))
+    .filter(({ key }) => named.has(key) || !isIn(reportedFolders, key));
   const go = may.slice(0, MAX_FILES).map(({ key }) => key);
   return {
     seen: members.length,

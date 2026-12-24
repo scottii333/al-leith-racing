@@ -8,10 +8,12 @@ import {
   deleteVisitorPhones,
   filePointers,
   letGo,
+  reportedFolders,
 } from './cleanup.repository.js';
 import {
   BRING_BACK_DAYS,
   daysBefore,
+  isIn,
   MEMBER_FOLDERS,
   planFiles,
   PUBLIC_FOLDER,
@@ -41,7 +43,12 @@ export async function runCleanUp(
     ),
   );
   // Read after the files, so a file posted in between is already named.
-  const plan = planFiles(files.flat(), await filePointers(db), now);
+  const plan = planFiles(
+    files.flat(),
+    await filePointers(db),
+    now,
+    await reportedFolders(db),
+  );
   const { removed, unused } = deletes
     ? await deleteFiles(parts, plan, now)
     : plan;
@@ -71,11 +78,12 @@ async function deleteFiles(
   now: Date,
 ) {
   await letGo(db, plan.removed, daysBefore(now, BRING_BACK_DAYS));
-  // Asked once more just before deleting: a file that any row names by now stays.
+  // Asked once more just before deleting: a file that any row names by now, or that was reported by now, stays.
   const named = new Set((await filePointers(db)).map(({ key }) => key));
+  const reported = await reportedFolders(db);
   const free = (key: string) => !named.has(key);
   const removed = plan.removed.filter(free);
-  const unused = plan.unused.filter(free);
+  const unused = plan.unused.filter((key) => free(key) && !isIn(reported, key));
   await storage.deleteMany([...removed, ...unused]);
   return { removed, unused };
 }

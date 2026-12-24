@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { PHOTO_KEY } from '../photos/photo-rules.js';
-import { isMediaKey } from '../updates/media-rules.js';
+import { isMediaKey, mediaKeyPrefix } from '../updates/media-rules.js';
 import {
   BRING_BACK_DAYS,
   daysBefore,
@@ -67,6 +67,19 @@ describe('planFiles', () => {
       ],
     );
     expect(result).toMatchObject({ removed: [old], unused: [] });
+  });
+
+  it('keeps every file no row names in the folder of a trainer with an open report, and only there', () => {
+    const trainer = randomUUID();
+    const editedOut = `updates/${trainer}/${randomUUID()}.jpg`;
+    const ofRemoved = `updates/${trainer}/${randomUUID()}.jpg`;
+    const elsewhere = key();
+    const files = [editedOut, ofRemoved, elsewhere].map((name) => file(name));
+    const pointers = [other, pointer(ofRemoved, ago(BRING_BACK_DAYS))];
+    expect(
+      planFiles(files, pointers, NOW, [mediaKeyPrefix(trainer)]),
+    ).toMatchObject({ removed: [ofRemoved], unused: [elsewhere] });
+    expect(planFiles(files, pointers, NOW).unused).toContain(editedOut);
   });
 
   it('keeps a file two rows name while one of them still needs it', () => {
