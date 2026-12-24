@@ -102,6 +102,23 @@ flowchart TD
 | `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
 
+## What may use what
+
+**In plain words:** two folders must never need each other, or a change in one can break the other in both directions. So the folders stand in a fixed order, and code only uses what stands below it. `npm run lint` (part of `npm run check`) refuses an import that breaks this; the rules are in `.oxlintrc.json`.
+
+| Group, from the bottom up | Folders | May use |
+|---|---|---|
+| Bottom | `config`, `database`, `storage`, `translation` | Only each other |
+| Shared by every feature | `auth`, `common`, `photos` | The bottom, and each other |
+| Features that other features use | `audit`, `notifications`, `profiles`, `horses` | Everything above in this table |
+| Features on their own | `content`, `devices`, `health`, `horse-wins`, `push`, `race-days`, `race-entries`, `reports`, `updates`, `seed` | Everything above in this table, never each other |
+
+- **One exception:** the queries of `reports` and `seed` may use `updates`: closing a report can hide an update, and the sample data uses the same list of test clips. Nothing in `updates` uses them back.
+- **The layers** are checked the same way: a controller cannot import a repository or the database, a service cannot import a controller or write a query, a repository cannot import a service or a controller.
+- **No circles between files** (`import/no-cycle`).
+- **Tests are free** (`*.spec.ts`): a test may compare two folders, like the first public content against the rule for an address.
+- **Not checked by the tool:** the order inside the third group. Only a circle between two files is caught there, so keep it in mind in a review: `audit` and `notifications`, then `profiles`, then `horses`.
+
 ## Adding a feature
 
 1. Read the rule in [spec.md](../../mobile/docs/spec.md) and the table in [database.md](../../mobile/docs/database.md). If a rule is missing, ask the owner first.
