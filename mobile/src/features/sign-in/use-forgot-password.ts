@@ -16,7 +16,10 @@ const CODE_ERRORS: Record<Exclude<ResetCodeAnswer, 'sent'>, MessageKey> = {
   unavailable: 'signIn.errors.unavailable',
 };
 
-const RESET_ERRORS: Record<Exclude<ResetAnswer, 'signed-in' | 'changed'>, MessageKey> = {
+/** The three ends of a reset after which the password is new; any other shows a message. */
+type Ended = 'signed-in' | 'others-stay' | 'changed';
+
+const RESET_ERRORS: Record<Exclude<ResetAnswer, Ended>, MessageKey> = {
   'wrong-code': 'forgotPassword.errors.wrongCode',
   'expired-code': 'forgotPassword.errors.expiredCode',
   'weak-password': 'setPassword.weak',
@@ -32,8 +35,9 @@ export function codeRequestError(answer: ResetCodeAnswer): MessageKey | undefine
 }
 
 /** Where a reset ends: signed in, changed but not signed in, or a message to show. */
-export function resetOutcome(answer: ResetAnswer): 'signed-in' | 'changed' | MessageKey {
-  return answer === 'signed-in' || answer === 'changed' ? answer : RESET_ERRORS[answer];
+export function resetOutcome(answer: ResetAnswer): Ended | MessageKey {
+  if (answer === 'signed-in' || answer === 'others-stay' || answer === 'changed') return answer;
+  return RESET_ERRORS[answer];
 }
 
 /**
@@ -43,13 +47,13 @@ export function resetOutcome(answer: ResetAnswer): 'signed-in' | 'changed' | Mes
 export async function afterReset(
   answer: ResetAnswer,
   finish: () => Promise<SessionProblem | undefined>,
-): Promise<'signed-in' | 'changed' | MessageKey> {
+): Promise<Ended | MessageKey> {
   const outcome = resetOutcome(answer);
-  if (outcome !== 'signed-in') return outcome;
-  return (await finish()) ? 'changed' : 'signed-in';
+  if (outcome !== 'signed-in' && outcome !== 'others-stay') return outcome;
+  return (await finish()) ? 'changed' : outcome;
 }
 
-type Finished = { onSignedIn: () => void; onChanged: () => void };
+type Finished = { onSignedIn: (othersStay: boolean) => void; onChanged: () => void };
 
 /** What Cognito is busy with: sending a code, or saving the new password. */
 export type ForgotWork = 'send' | 'save';
@@ -110,7 +114,8 @@ export function useForgotPassword({ onSignedIn, onChanged }: Finished) {
       afterReset(await resetPasswordAndSignIn(email, code, password), finishSignIn),
     );
     if (!outcome) return;
-    if (outcome === 'signed-in') return onSignedIn();
+    if (outcome === 'signed-in' || outcome === 'others-stay')
+      return onSignedIn(outcome === 'others-stay');
     if (outcome === 'changed') return onChanged();
     setError(outcome);
   };

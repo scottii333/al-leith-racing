@@ -20,12 +20,15 @@ describe('createApiClient', () => {
 
   it('calls nothing when nobody is signed in or the build has no API address', async () => {
     const send = answer(200);
+    const onNoPass = jest.fn(() => Promise.resolve());
     const signedOut = createApiClient({
       baseUrl: BASE,
       getPass: () => Promise.resolve(undefined),
       fetch: send,
+      onNoPass,
     });
     await expect(signedOut('/me')).resolves.toEqual({ ok: false, problem: 'no-pass' });
+    expect(onNoPass).toHaveBeenCalledTimes(1);
     const noAddress = createApiClient({ baseUrl: undefined, getPass: withPass, fetch: send });
     await expect(noAddress('/me')).resolves.toEqual({ ok: false, problem: 'unavailable' });
     expect(send).not.toHaveBeenCalled();
