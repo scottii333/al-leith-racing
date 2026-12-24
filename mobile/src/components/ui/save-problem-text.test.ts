@@ -29,6 +29,11 @@ describe('SAVE_PROBLEM_WORDS', () => {
     expect(wordsAt(en, SAVE_PROBLEM_WORDS['daily-files'])).toMatch(/tomorrow/i);
     expect(wordsAt(ar, SAVE_PROBLEM_WORDS['daily-files'])).toMatch(/غدًا/);
   });
+
+  it('tells a trainer who added the most horses or races of a day to come back tomorrow', () => {
+    expect(wordsAt(en, SAVE_PROBLEM_WORDS['daily-adds'])).toMatch(/tomorrow/i);
+    expect(wordsAt(ar, SAVE_PROBLEM_WORDS['daily-adds'])).toMatch(/غدًا/);
+  });
 });
 
 describe('photoLostWords', () => {
