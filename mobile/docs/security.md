@@ -4,7 +4,7 @@
 
 **Who should read it:** developers before touching sign-in, data, keys or packages. Managers can read [How we protect the app](./how-we-protect.md) (what someone could try and what stops it), the "In one page" table and "Before any release".
 
-We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standards.md)). That is a checklist we use, not a certificate. Word help: [glossary](./glossary.md).
+We follow the public standard **OWASP MASVS 2.1** (see [standards.md](./standards.md)). That is a checklist we use, not a certificate. Word help: [glossary](./glossary.md).
 
 ## In one page: what we protect and how
 
@@ -85,7 +85,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - No personal data in logs, analytics or error reports. The speed numbers (EAS Observe) never carry a route's `key`, which can name a member, and record no network addresses ([decision 0055](./decisions/0055-eas-observe.md)).
 - Before launch, a lawyer must confirm what the laws where our users live require.
 
-## Where we stand against OWASP MASVS 2.0
+## Where we stand against OWASP MASVS 2.1
 
 | MASVS area | In plain words | State |
 |---|---|---|
