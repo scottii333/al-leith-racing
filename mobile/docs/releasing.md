@@ -57,7 +57,7 @@ Not used: Xcode Cloud. EAS builds both phones, and GitHub Actions runs the check
 - A build waits in a low-priority queue (90 minutes or more at busy times) and stops after 45 minutes.
 - **Not counted:** `eas submit` to TestFlight or Google Play, quick fixes (`eas update`, 1,000 active users a month on Free), and development builds made on this Mac.
 - **So a new build only when it is needed:** a library with native code is added, or a native setting in `app.json` or `app.config.ts` changes. Changes to screens, words and images go as a quick fix to the matching channel (decision [0052](./decisions/0052-over-the-air-updates.md)).
-- Preview app builds so far (iPhone): build 4 (2026-12-21) and build 5 (2026-12-22), plus one `preview-simulator` build. No Android build yet.
+- Preview app builds so far: iPhone build 4 (2026-12-21) and build 5 (2026-12-22), one `preview-simulator` build, and Android build 2 (2026-12-24, an APK file, profile `preview-apk`). The Android build is tested on the emulator only, not yet on a real phone.
 
 ## Try it on your own iPhone
 
