@@ -1,16 +1,15 @@
 # Home screen
 
-**In plain words:** the first tab of the app, for any visitor (no sign-in needed). It opens on the latest race result as a big photo card, then the horse game, the latest wins, the stable in numbers, the team and a short story of the stable. Every win opens its race report. The design was approved by the owner on 2026-11-06 ([preview](https://claude.ai/artifact/BtKayhasnyp4nwrpm9oUW4)).
+**In plain words:** the first tab of the app, for any visitor (no sign-in needed). It opens on the latest race result as a big photo card, then the latest wins, the stable in numbers, the team and a short story of the stable. Every win opens its race report. The design was approved by the owner on 2026-11-06 ([preview](https://claude.ai/artifact/BtKayhasnyp4nwrpm9oUW4)).
 
 ## What the person sees, top to bottom
 
 1. **Header:** today's date in small capitals, "Al Leith Racing" in the display font (Fraunces), a round **bell** (Notifications: the stable's newest wins, see `posts-notifications-settings.md`) and a round **Search** button beside it (Liquid Glass on new iPhones; [search-screen.md](./search-screen.md)). Sign in is in the bottom menu since 2026-12-15. The header scrolls with the page; a strip behind the clock keeps the page from running under it.
 2. **Latest result:** the three newest wins **in the UAE** as big photo cards that **swipe sideways**, with lines that follow your finger and show which one is open ([decision 0031](./decisions/0031-page-dots.md)). Each card has a glass label ("Latest result · Group 3", gold for a Group 1), a **Share** button, the headline ("Al Laith wins at Abu Dhabi"), the race and date, and **Read the report**. Tapping anywhere on the card also opens the report.
-3. **The horse game:** a card with a picture from the game, "Ride Miss Yechance" and **Play**. Tapping anywhere on it opens the game full screen and sideways, for anyone, with no account and no internet ([decision 0118](./decisions/0118-horse-game-in-the-app.md)).
-4. **Latest wins:** the next five wins in the UAE as cards with the facts **written under the photo** (horse, race, racecourse and date). A sideways row. **See all** opens the Wins tab.
-5. **The stable in numbers:** a navy tile with the owner's 29 wins since July 2025, and smaller tiles for 103+ horses and 14 stables.
-6. **The team:** portrait cards with name and role. Any card, and **All 14**, opens the Team tab. No stories and no separate profile page (owner's choice).
-7. **Our story:** one photo, one sentence and the four countries, each with its flag. It is not a button, because there is no About page yet.
+3. **Latest wins:** the next five wins in the UAE as cards with the facts **written under the photo** (horse, race, racecourse and date). A sideways row. **See all** opens the Wins tab.
+4. **The stable in numbers:** a navy tile with the owner's 29 wins since July 2025, and smaller tiles for 103+ horses and 14 stables.
+5. **The team:** portrait cards with name and role. Any card, and **All 14**, opens the Team tab. No stories and no separate profile page (owner's choice).
+6. **Our story:** one photo, one sentence and the four countries, each with its flag. It is not a button, because there is no About page yet.
 
 ## Layout
 
@@ -23,7 +22,6 @@ Phones only ([decision 0082](./decisions/0082-phones-only.md)). One column as ab
 | The page | `src/app/(tabs)/home.tsx`, `src/features/home/home-feed.tsx` |
 | Header | `home-header.tsx` |
 | Latest result (big cards and dots) | `latest-results.tsx`, `latest-result-card.tsx` |
-| The horse game | `game-card.tsx`; the game's page is `src/app/game.tsx` with `src/features/game/`, and the game itself is made in the top folder `game/` |
 | Latest wins | `latest-wins.tsx`, `win-card.tsx` (photo card) |
 | Numbers | `stable-numbers.tsx` (the stable numbers of the public content, see below) |
 | Team | `team-row.tsx`, `team-card.tsx` (initials when a portrait is missing) |
@@ -47,7 +45,6 @@ flowchart LR
   home["Home"] --> search["Search button"] --> searchpage["Search"]
   home --> bell["Bell"] --> notices["Notifications (newest wins)"] --> report["Race report"]
   home --> result["Latest result card / Read the report"] --> report["Race report"]
-  home --> game["Ride Miss Yechance / Play"] --> race["The horse game, sideways"] --> close["X"] --> home
   home --> card["A win card"] --> report
   home --> share["Share"] --> menu["Phone's share menu"]
   home --> seeall["See all"] --> wins["Wins tab"]
@@ -61,7 +58,6 @@ flowchart LR
 | To... | Do this |
 |---|---|
 | Show more or fewer results in the big card | `RESULT_COUNT` in `latest-results.tsx` |
-| Change the game | Edit it in the top folder `game/`, then `npm run build` there; `game/README.md` |
 | Show more or fewer latest wins | `ROW_COUNT` in `latest-wins.tsx` |
 | Add or change a win, a trainer or the numbers | The system admin does it in the app (Account, Admin, Content). Nothing in the code changes |
 | Refresh the copy that ships in the app | `npm run content:snapshot -- <API address>` before a release |

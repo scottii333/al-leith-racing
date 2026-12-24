@@ -62,7 +62,7 @@
 | [0056](./0056-3d-tab-icons.md) | 3D icons in the bottom menus: grey, glossy navy when chosen (cream in dark mode), made in Blender from Phosphor's shapes | Replaced by 0058 |
 | [0057](./0057-cognito-sign-in-library.md) | The app signs in to Cognito with amazon-cognito-identity-js version 10 (SRP, pinned version), the pass kept in secure storage; Amplify is the fallback | Accepted, built (sign-in switched 2026-12-15) |
 | [0058](./0058-flat-tab-icons-again.md) | Flat Phosphor icons in the bottom menus again (outline, solid when chosen); the 3D pictures are removed | Accepted |
-| [0059](./0059-public-menu-sign-in-and-search.md) | Public menu is Home, Team, Wins, Sign in; Search moves to a button beside the bell on Home | Accepted, built |
+| [0059](./0059-public-menu-sign-in-and-search.md) | Public menu is Home, Team, Wins, Sign in; Search moves to a button beside the bell on Home | Accepted, built; Game added in the middle by 0118 |
 | [0060](./0060-invite-members-through-our-server.md) | Inviting members: the app asks our server, which asks Cognito with a borrowed role (no AWS key); account made quietly, saved, then emailed | Accepted, built; what Invite asks for updated by 0063 |
 | [0061](./0061-public-menu-shrinks-on-scroll.md) | Public menu is one app-drawn capsule on both phones (real glass on iPhone) that shrinks while scrolling, like Instagram; hold and slide to switch tabs | Accepted, built; updated by 0062 on iPhone with iOS 26 or newer, and by 0069 (members get it too) |
 | [0062](./0062-apple-tab-bar-on-its-own.md) | On iPhone with iOS 26 or newer the public menu is Apple's own tab bar, used on its own in our small module so every icon stays while it shrinks | Accepted, built |
@@ -121,7 +121,7 @@
 | [0115](./0115-production-in-stockholm.md) | Production runs in Stockholm, not in the damaged UAE region, in its own project on the Paid plan with a spend limit of 100 US dollars a month | Accepted |
 | [0116](./0116-word-filter.md) | Our server refuses rude words, in English and Arabic, in what members write for others: comments, updates, wins, horses and races | Accepted, built |
 | [0117](./0117-the-admin-deletes-an-account.md) | The system admin can delete a member's account for good, after typing their own password | Accepted, built |
-| [0118](./0118-horse-game-in-the-app.md) | The horse game: a card on the public Home, one packed file in Expo's own web view, no account and no internet | Accepted |
+| [0118](./0118-horse-game-in-the-app.md) | The horse game: a tab of its own in the public menu (a card on Home at first), one packed file in Expo's own web view, no account and no internet | Accepted, updated 2026-12-24 |
 | [0119](./0119-one-check-before-a-merge.md) | One line, "All checks", decides if a pull request may merge, and the server deploys only after its check is green | Accepted |
 | [0120](./0120-the-app-is-tested-on-the-servers-own-answers.md) | The server's tests save its real answers in `backend/samples/`, and the app's readers are tested on those files, so a change on one side only fails | Accepted |
 | [0123](./0123-photos-leave-without-their-place.md) | The app takes the place where a photo or video was taken out of the file, on the phone, before it is sent | Accepted, built |
