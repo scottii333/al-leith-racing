@@ -9,10 +9,11 @@ import { HomeHeader } from '@/features/home/home-header';
 import { LatestResults } from '@/features/home/latest-results';
 import { LatestWins } from '@/features/home/latest-wins';
 import { OurStory } from '@/features/home/our-story';
+import { PolicyLinks } from '@/features/home/policy-links';
 import { StableNumbers } from '@/features/home/stable-numbers';
 import { TeamRow } from '@/features/home/team-row';
 
-/** Home, top to bottom: header, latest result, latest wins, the numbers, the team, our story. */
+/** Home, top to bottom: header, latest result, latest wins, the numbers, the team, our story and the policy links. */
 export function HomeFeed() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -35,7 +36,11 @@ export function HomeFeed() {
         <LatestWins />
         <StableNumbers />
         <TeamRow />
-        <OurStory />
+        {/* Close together, so the links end the story instead of standing as a section of their own. */}
+        <View className="gap-sm">
+          <OurStory />
+          <PolicyLinks />
+        </View>
       </Animated.ScrollView>
       <StatusBarStrip />
     </View>

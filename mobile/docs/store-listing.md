@@ -171,7 +171,7 @@ Apple works out the rating from the answers. With these answers it is **13+**, b
 | Question | Answer | Why |
 |---|---|---|
 | Parental controls · Age assurance | No · No | The app has neither |
-| Unrestricted web access | No | The app opens only our own Privacy and Terms pages, and has no place to type a web address (`mobile/src/features/settings/settings-screen.tsx`) |
+| Unrestricted web access | No | The app opens only our own Privacy and Terms pages, and has no place to type a web address (`mobile/src/hooks/use-website-page.ts`) |
 | User-generated content | Yes | Members post photos, videos, comments and replies ([spec.md](./spec.md), R4, R6, R27) |
 | Social media | Yes | Members like and comment on updates in a feed. This gives 13+ |
 | Social media turned off for people under 13 | No | The app does not ask for an age |
@@ -503,7 +503,6 @@ Found on 2026-12-24 while writing this page. The answers above follow **the code
 | OpenAI | Privacy policy | Name it: it writes the Arabic of our public content ([privacy-facts.md](./privacy-facts.md)) |
 | Race days | Privacy policy and Terms | They are in the members' area, not on the app's public pages |
 | Photo permission message | `mobile/app.json` | Also name horse photos and photos in updates (needs a new build) |
-| Privacy policy link | The app | Give visitors a link too; today it is in Settings, for members (Apple 5.1.1(i)) |
 | "The private app" | The website's app page (`membersApp` in `client/messages/en.json`) | Say it is a public listing with a private members' area |
 | Wins since July 2025 | The app's saved copy says 30 (6 in the UK) since 2026-12-24, as the website counts. The numbers our server holds may still say 29 and 5 | The admin sets 30 and 6 (Account, Admin, Content, Stable numbers) ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |
 

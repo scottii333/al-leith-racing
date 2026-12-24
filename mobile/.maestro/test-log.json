@@ -56,7 +56,8 @@
         "mobile/src/components/navigation",
         "mobile/modules/glass-tab-bar",
         "mobile/src/features/public-content",
-        "mobile/src/lib/content"
+        "mobile/src/lib/content",
+        "mobile/src/hooks/use-website-page.ts"
       ],
       "results": {
         "ios26": {
@@ -687,7 +688,8 @@
         "backend/src/updates/updates.*",
         "backend/src/updates/update-visibility.ts",
         "backend/src/updates/video-links.ts",
-        "backend/src/notifications"
+        "backend/src/notifications",
+        "mobile/src/hooks/use-website-page.ts"
       ],
       "results": {
         "ios26": {
@@ -1415,6 +1417,19 @@
             "commit": "49fdaff0"
           }
         }
+      }
+    },
+    "visitor-policy": {
+      "name": "A visitor opens the privacy policy and the terms from the end of Home, once on a double tap, in English and Arabic",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/home/policy-links.tsx",
+        "mobile/src/hooks/use-website-page.ts",
+        "mobile/src/lib/data/contact.ts"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
       }
     },
     "words-not-allowed": {
