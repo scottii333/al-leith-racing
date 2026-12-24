@@ -1,0 +1,95 @@
+import {
+  and,
+  count,
+  isNotNull,
+  isNull,
+  lt,
+  ne,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
+import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
+import type { Database } from '../database/database.js';
+import {
+  devices,
+  horses,
+  notifications,
+  profiles,
+  trainers,
+  updateMedia,
+  updates,
+  wins,
+} from '../database/schema/index.js';
+import type { FilePointer } from './cleanup.rules.js';
+
+type FileColumn = {
+  table: PgTable;
+  key: PgColumn;
+  /** When the thing that owns the file was removed. Left out: its file stays as long as the row names it. */
+  removedAt?: SQL;
+  /** Rows that name a file no longer in storage do not count. */
+  only?: SQL;
+};
+
+const media = {
+  table: updateMedia,
+  removedAt: sql`(select ${updates.deletedAt} from ${updates} where ${updates.id} = ${updateMedia.updateId})`,
+  only: ne(updateMedia.status, 'failed'),
+};
+
+// Every column that names a stored file. A test fails when a table gets a new `_key` column that is not here, because its files would look unused.
+// Hidden public content can be brought back at any time, so its photos always count as needed.
+export const FILE_COLUMNS: FileColumn[] = [
+  { table: profiles, key: profiles.photoKey },
+  {
+    table: horses,
+    key: horses.photoKey,
+    removedAt: sql`${horses.deletedAt}`,
+  },
+  { ...media, key: updateMedia.mediaKey },
+  { ...media, key: updateMedia.posterKey },
+  { table: trainers, key: trainers.photoKey },
+  { table: wins, key: wins.photoKey },
+  { table: wins, key: wins.newsPhotoKey },
+];
+
+export async function filePointers(db: Database): Promise<FilePointer[]> {
+  const lists = await Promise.all(
+    FILE_COLUMNS.map(({ table, key, removedAt, only }) =>
+      db
+        .select({
+          key: sql<string>`${key}`,
+          removedAt: (removedAt ?? sql`null::timestamptz`).mapWith(
+            updates.deletedAt,
+          ) as SQL<Date | null>,
+        })
+        .from(table)
+        .where(and(isNotNull(key), only)),
+    ),
+  );
+  return lists.flat();
+}
+
+// Unread lines stay, so nobody loses news they have not seen.
+const readLongAgo = (before: Date) =>
+  and(isNotNull(notifications.readAt), lt(notifications.createdAt, before));
+
+// The app registers its phone again each time it is opened, so an old date means nobody uses it.
+const visitorsLongGone = (before: Date) =>
+  and(isNull(devices.profileId), lt(devices.lastSeenAt, before));
+
+export async function countReadNotifications(db: Database, before: Date) {
+  const [row] = await db
+    .select({ n: count() })
+    .from(notifications)
+    .where(readLongAgo(before));
+  return row!.n;
+}
+
+export async function countVisitorPhones(db: Database, before: Date) {
+  const [row] = await db
+    .select({ n: count() })
+    .from(devices)
+    .where(visitorsLongGone(before));
+  return row!.n;
+}

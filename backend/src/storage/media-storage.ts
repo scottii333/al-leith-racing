@@ -2,6 +2,7 @@ import {
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -16,6 +17,8 @@ export type StoredFile = {
   firstBytes?: Uint8Array;
 };
 
+export type ListedFile = { key: string; uploadedAt: Date };
+
 // The file storage (S3) is behind this door, so tests can swap in their own copy and never reach AWS.
 export abstract class MediaStorage {
   // A one-file, short-lived link the phone uploads to; it is only valid for this exact type and size.
@@ -29,6 +32,8 @@ export abstract class MediaStorage {
   // The first bytes of the stored file, to check what it really is and not only what the uploader declared.
   abstract peek(key: string): Promise<Uint8Array>;
   abstract downloadLink(key: string): Promise<string>;
+  // Every file whose name starts with this, for the nightly clean-up (decision 0122).
+  abstract list(prefix: string): Promise<ListedFile[]>;
   // Erases the files for good (account deletion, R21); a name that is already gone is not an error.
   abstract deleteMany(keys: string[]): Promise<void>;
 }
@@ -97,6 +102,25 @@ export class S3MediaStorage extends MediaStorage {
     );
   }
 
+  async list(prefix: string) {
+    const files: ListedFile[] = [];
+    let next: string | undefined;
+    do {
+      const page = await this.client.send(
+        new ListObjectsV2Command({
+          Bucket: this.bucket,
+          Prefix: prefix,
+          ContinuationToken: next,
+        }),
+      );
+      for (const { Key, LastModified } of page.Contents ?? [])
+        if (Key && LastModified)
+          files.push({ key: Key, uploadedAt: LastModified });
+      next = page.NextContinuationToken;
+    } while (next);
+    return files;
+  }
+
   async deleteMany(keys: string[]) {
     for (let i = 0; i < keys.length; i += DELETE_BATCH) {
       const answer = await this.client.send(
@@ -130,6 +154,9 @@ export class NoMediaStorage extends MediaStorage {
     return this.unavailable();
   }
   downloadLink(): Promise<string> {
+    return this.unavailable();
+  }
+  list(): Promise<ListedFile[]> {
     return this.unavailable();
   }
   // Without a bucket there are no files, so there is nothing to erase.
