@@ -3,7 +3,7 @@
 # a new made-up name, open its page and its Record, choose Add win, fill in the boxes, see the win in
 # the Record, "..." then Edit win (a new race name), see it, then "..." and Remove win, answer the
 # question with Remove and see the Record empty again, and finally remove the horse (rule R28,
-# decision 0088). It passed on 2026-12-19 (flaky: the first run of a batch failed once).
+# decision 0088).
 #
 # The flow adds its own horse and removes it again, so it leaves nothing behind in the horses list
 # (the win is hidden with it and cannot be erased). Development data only.
