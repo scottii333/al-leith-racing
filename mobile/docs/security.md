@@ -2,7 +2,7 @@
 
 **In plain words:** security comes first. If it ever clashes with speed, looks or convenience, security wins. The core idea is simple: **we never trust the phone.** Anyone can open the app file and read it, or send requests to our server by hand. So the **server** decides who may see or change what. The app only asks politely and shows the answer.
 
-**Who should read it:** developers before touching sign-in, data, keys or packages. Managers can read the "In one page" table and "Before any release".
+**Who should read it:** developers before touching sign-in, data, keys or packages. Managers can read [How we protect the app](./how-we-protect.md) (what someone could try and what stops it), the "In one page" table and "Before any release".
 
 We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standards.md)). That is a checklist we use, not a certificate. Word help: [glossary](./glossary.md).
 
