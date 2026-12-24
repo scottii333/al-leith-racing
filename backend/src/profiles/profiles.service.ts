@@ -49,7 +49,7 @@ export class ProfilesService {
 
   // Every member changes only their own photo, so no id comes from the request (decision 0089).
   requestPhotoUpload(member: Member, input: PhotoUpload) {
-    return this.photos.uploadLink('profiles', member.id, input);
+    return this.photos.uploadLink(member, 'profiles', member.id, input);
   }
 
   async setPhoto(member: Member, key: string) {

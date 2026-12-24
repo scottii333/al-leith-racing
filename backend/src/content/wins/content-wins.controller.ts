@@ -86,10 +86,11 @@ export class ContentWinsController {
   @Throttle(UPLOAD_LINK_LIMIT)
   @Can(AdminPolicy, 'manage')
   requestPhotoUpload(
+    @CurrentUser() member: Member,
     @WinId() id: string,
     @Body({ schema: photoUploadSchema }) body: PhotoUpload,
   ) {
-    return this.wins.requestPhotoUpload(id, 'photo', body);
+    return this.wins.requestPhotoUpload(member, id, 'photo', body);
   }
 
   @Put(':id/photo')
@@ -115,10 +116,11 @@ export class ContentWinsController {
   @Throttle(UPLOAD_LINK_LIMIT)
   @Can(AdminPolicy, 'manage')
   requestNewsPhotoUpload(
+    @CurrentUser() member: Member,
     @WinId() id: string,
     @Body({ schema: photoUploadSchema }) body: PhotoUpload,
   ) {
-    return this.wins.requestPhotoUpload(id, 'newsPhoto', body);
+    return this.wins.requestPhotoUpload(member, id, 'newsPhoto', body);
   }
 
   @Put(':id/news-photo')
