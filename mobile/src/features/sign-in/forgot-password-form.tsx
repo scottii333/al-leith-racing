@@ -29,7 +29,7 @@ function CardLink({ title, onPress }: { title: string; onPress: () => void }) {
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="active:opacity-60 min-h-touch justify-center self-center"
+      className="active:opacity-70 min-h-touch justify-center self-center"
     >
       <Text className="text-label text-primary">{title}</Text>
     </Pressable>

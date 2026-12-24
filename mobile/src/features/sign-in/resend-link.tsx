@@ -65,7 +65,7 @@ export function ResendLink({ sentAt, sending = false, disabled = false, onPress 
       }
       disabled={off}
       onPress={press}
-      className="active:opacity-60 min-h-touch flex-row items-center justify-center gap-sm self-center"
+      className="active:opacity-70 min-h-touch flex-row items-center justify-center gap-sm self-center"
     >
       {sending ? <ActivityIndicator size="small" color={theme.muted} /> : null}
       <Text
