@@ -58,7 +58,7 @@ export class ProfilesService {
     return this.me(member);
   }
 
-  // The old file stays in storage until the clean-up job (issue #376) removes unused files.
+  // The old file stays in storage until the nightly clean-up (decision 0122) deletes it.
   clearPhoto(member: Member) {
     return this.profiles.setPhoto(member.id, null);
   }

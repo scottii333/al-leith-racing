@@ -154,7 +154,7 @@ describe('Horse and member photos (e2e, decision 0089)', () => {
       expect(edited.body.photoUrl).toBe(VIEW(key));
     });
 
-    it('replaces the photo, leaving the old file in storage for the clean-up job (issue #376)', async () => {
+    it('replaces the photo, leaving the old file in storage for the nightly clean-up (decision 0122)', async () => {
       const [before] = await db
         .select({ photoKey: horses.photoKey })
         .from(horses)

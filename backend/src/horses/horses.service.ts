@@ -73,7 +73,7 @@ export class HorsesService {
     return this.savePhoto(member, id, key);
   }
 
-  // The old file stays in storage until the clean-up job (issue #376) removes unused files.
+  // The old file stays in storage until the nightly clean-up (decision 0122) deletes it.
   async clearPhoto(member: Member, id: string) {
     await this.ownHorse(member, id);
     await this.savePhoto(member, id, null);
