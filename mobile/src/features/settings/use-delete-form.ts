@@ -45,7 +45,11 @@ export function useDeleteForm(send: Send) {
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<DeleteProblem>();
   const [deleting, setDeleting] = useState(false);
-  const letGo = usePreventRemove(deleting, () => {});
+  const endHold = usePreventRemove(deleting, () => {});
+  const letGo = () => {
+    setDeleting(false);
+    endHold();
+  };
 
   const confirm = async () => {
     if (!password) return setProblem('missing');

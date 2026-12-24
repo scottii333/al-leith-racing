@@ -1,3 +1,4 @@
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { CognitoAuthError } from 'amazon-cognito-identity-js';
 
 import type { ApiAnswer, ApiProblem } from '@/lib/api/client';
@@ -14,7 +15,8 @@ jest.mock('@/lib/auth/cognito', () => ({
 jest.mock('react-native-get-random-values', () => ({}));
 jest.mock('expo-secure-store', () => ({}));
 
-const { deleteMember } = jest.requireActual<typeof import('./delete-member')>('./delete-member');
+const { deleteMember, forgetMember } =
+  jest.requireActual<typeof import('./delete-member')>('./delete-member');
 
 const ID = '01900000-0000-7000-8000-00000000000c';
 const ADMIN_EMAIL = 'admin@example.com';
@@ -81,9 +83,17 @@ describe('deleteMember', () => {
     [403, 'unavailable'],
     [429, 'unavailable'],
     [500, 'unavailable'],
+    [503, 'unavailable'],
   ])('never says deleted when our server answers %i', async (status, answer) => {
-    serverAnswers(status);
+    account = { ok: true, data: { id: ID } };
+    serverAnswers(status, { errorCode: 'recent_sign_in_required' });
     await expect(deleteMember(ID, 'x')).resolves.toBe(answer);
+  });
+
+  it('takes a refusal as it is, without asking for the account', async () => {
+    serverAnswers(403);
+    await expect(deleteMember(ID, 'x')).resolves.toBe('unavailable');
+    expect(mockCallApi).not.toHaveBeenCalledWith(`/members/${ID}`);
   });
 });
 
@@ -108,6 +118,13 @@ describe('when the answer to the removal is lost', () => {
   });
 });
 
+describe('when our server fails after the deletion', () => {
+  it('says deleted once our server no longer has the account', async () => {
+    serverAnswers(503);
+    await expect(deleteMember(ID, 'x')).resolves.toBe('deleted');
+  });
+});
+
 describe('when our server knows nothing to delete', () => {
   beforeEach(() => serverAnswers(404));
 
@@ -124,5 +141,38 @@ describe('when our server knows nothing to delete', () => {
   it('does not guess when it cannot ask', async () => {
     account = no('network');
     await expect(deleteMember(ID, 'x')).resolves.toBe('network');
+  });
+});
+
+describe('forgetMember', () => {
+  const OTHER = '01900000-0000-7000-8000-00000000000d';
+  const people = [{ id: ID }, { id: OTHER }];
+  const client = new QueryClient();
+  /** A saved list that a page on screen is showing. */
+  const show = (queryKey: string[], data: unknown) => {
+    client.setQueryData(queryKey, data);
+    const options = { queryKey, queryFn: () => Promise.resolve(data), staleTime: Infinity };
+    return new QueryObserver(client, options).subscribe(() => undefined);
+  };
+
+  afterEach(() => client.clear());
+
+  it('takes the person out of the lists of people on screen and leaves the others', () => {
+    const hide = [show(['members', 'admin'], people), show(['trainer-accounts', 'admin'], people)];
+    forgetMember(client, ID);
+    expect(client.getQueryData(['members', 'admin'])).toEqual([{ id: OTHER }]);
+    expect(client.getQueryData(['trainer-accounts', 'admin'])).toEqual([{ id: OTHER }]);
+    hide.forEach((stop) => stop());
+  });
+
+  it('drops every saved page that is not on screen, such as their profile or their updates', () => {
+    const hide = show(['updates', 'admin'], ['on screen']);
+    client.setQueryData(['members', 'admin', ID], { id: ID, email: 'karl@example.com' });
+    client.setQueryData(['updates', 'admin', 'one'], ['their update']);
+    forgetMember(client, ID);
+    expect(client.getQueryData(['members', 'admin', ID])).toBeUndefined();
+    expect(client.getQueryData(['updates', 'admin', 'one'])).toBeUndefined();
+    expect(client.getQueryData(['updates', 'admin'])).toEqual(['on screen']);
+    hide();
   });
 });

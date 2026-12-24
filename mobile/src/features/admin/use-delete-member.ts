@@ -1,7 +1,7 @@
 import { useDeleteForm } from '@/features/settings/use-delete-form';
 import { useCloseWithPageUnder } from '@/hooks/use-close-page';
 import { useTranslation } from '@/i18n';
-import { deleteMember, useReloadAll } from '@/lib/api/delete-member';
+import { deleteMember, useSavedLists } from '@/lib/api/delete-member';
 import { showToast } from '@/lib/toast';
 
 import { afterDelete } from './after-delete';
@@ -10,7 +10,7 @@ import { afterDelete } from './after-delete';
 export function useDeleteMember(id: string) {
   const { t } = useTranslation();
   const close = useCloseWithPageUnder('admin-member/[key]', 'admin-members');
-  const reload = useReloadAll();
+  const lists = useSavedLists();
   return useDeleteForm(async (password, letGo) => {
     const answer = await deleteMember(id, password);
     const leave = () => {
@@ -18,7 +18,7 @@ export function useDeleteMember(id: string) {
       close();
       showToast(t('deleteAccount.deleted'));
     };
-    afterDelete(answer, { leave, reload });
+    afterDelete(answer, { leave, forget: () => lists.forget(id), reload: lists.reload });
     return answer;
   });
 }

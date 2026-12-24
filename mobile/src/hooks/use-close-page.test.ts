@@ -63,10 +63,8 @@ describe('closing a page together with the page under it', () => {
     expect(close(stack('account', 'delete'))).toEqual({ type: 'GO_BACK', ...aim });
   });
 
-  it('puts the list in its place when nothing else is under the two', () => {
+  it('puts the list in its place when nothing is under it', () => {
     const list = { type: 'REPLACE', payload: { name: 'admin-members' }, ...aim };
-    expect(close(stack('member', 'delete'))).toEqual(list);
-    expect(close(stack('index', 'member', 'delete'))).toEqual(list);
     expect(close(stack('delete'))).toEqual(list);
   });
 

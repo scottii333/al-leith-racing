@@ -1,6 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 
-import type { ApiAnswer, ApiRequest } from '@/lib/api/client';
+import type { ApiAnswer, ApiProblem, ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
 import {
   type DeleteAccountAnswer,
@@ -10,12 +10,9 @@ import {
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
-/**
- * True when the answer does not tell whether the account is gone: it was lost on the way, or it was a
- * 404, which a retry gets but also a server that does not know this address yet.
- */
-const unsure = (sent: ApiAnswer) =>
-  !sent.ok && (sent.problem === 'not-found' || sent.problem === 'network');
+// The account may be gone after each of these: a lost answer, a server that failed after deleting, or
+// a 404, which a retry gets but also a server that does not know this address yet.
+const UNSURE: readonly ApiProblem[] = ['network', 'unavailable', 'not-found'];
 
 /**
  * Deletes a member's account for good after the system admin types their own password (decision
@@ -29,15 +26,31 @@ export async function deleteMember(
   const member = `/members/${encodeURIComponent(id)}`;
   const attempt = await removeAfterPassword(`${member}/account`, password);
   if ('answer' in attempt) return attempt.answer;
-  const answer = deleteAnswerFor(attempt.sent);
-  if (!unsure(attempt.sent)) return answer;
+  const { sent } = attempt;
+  const answer = deleteAnswerFor(sent);
+  if (sent.ok || !UNSURE.includes(sent.problem)) return answer;
   const now = await call(member);
   if (now.ok) return answer;
   return now.problem === 'not-found' ? 'deleted' : deleteAnswerFor(now);
 }
 
-/** Asks our server again for everything on screen: a member's posts, horses and likes are in most lists. */
-export function useReloadAll() {
+/**
+ * Takes a deleted person out of what this phone saved: their row in the lists of people, and every
+ * page not on screen now, which may show their posts, horses, comments or likes.
+ */
+export function forgetMember(client: QueryClient, id: string): void {
+  for (const list of ['members', 'trainer-accounts'])
+    client.setQueriesData<unknown>({ queryKey: [list] }, (saved: unknown) =>
+      Array.isArray(saved) ? saved.filter((person: { id: string }) => person.id !== id) : saved,
+    );
+  client.removeQueries({ type: 'inactive' });
+}
+
+/** What the phone does with its saved lists after a deletion: forget the person, and ask our server again. */
+export function useSavedLists() {
   const client = useQueryClient();
-  return () => void client.invalidateQueries();
+  return {
+    forget: (id: string) => forgetMember(client, id),
+    reload: () => void client.invalidateQueries(),
+  };
 }

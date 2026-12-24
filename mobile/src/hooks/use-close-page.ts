@@ -39,13 +39,8 @@ export function closeWithPageUnder(
   { under, parent }: { under: string; parent: ParentPage },
 ) {
   const at = state?.routes.findIndex((route) => route.key === page) ?? -1;
-  if (!state || at < 1 || state.routes[at - 1]?.name !== under)
-    return closeOnly(page, state, parent);
-  const aim = { source: page, target: state.key };
-  if (hasPageBehind({ ...state, index: at - 1 }))
-    return { type: 'POP', payload: { count: 2 }, ...aim };
-  // Nothing is under the two pages, so the list takes the place of this one.
-  return { type: 'REPLACE', payload: { name: parent }, ...aim };
+  if (!state || state.routes[at - 1]?.name !== under) return closeOnly(page, state, parent);
+  return { type: 'POP', payload: { count: 2 }, source: page, target: state.key };
 }
 
 /** Asks, after a wait, whether the page this is used in is still open. */
