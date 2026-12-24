@@ -493,19 +493,19 @@ Apple takes JPEG or PNG without transparency. Google takes JPEG or 24-bit PNG wi
 
 ## What does not match yet
 
-Found on 2026-12-24 while writing this page. The answers above follow **the code**. Each line needs a correction in the place named, before the first submission.
+Found on 2026-12-24 while writing this page. The answers above follow **the code**. Each line is done in the place named, before the first submission.
 
-| What | Says one thing | The code says another |
+| What | Where | To do |
 |---|---|---|
-| Location | The privacy policy says the app does not use location | The app never asks the phone, but Expo works out the country from the internet address and tells apps to declare it |
-| Internet addresses and visitors | The policy says we keep nothing about visitors on our server | Our server's log keeps the address of every call, 90 days in production (`infra/lib/stacks/api-gateway.ts`), and a visitor who turns notifications on has a notification address saved |
-| Push on Android | The policy says Apple and Google deliver notifications | Android push is not built |
-| OpenAI | The policy does not name it | The server sends it the English of public content, with people's names, to write the Arabic ([privacy-facts.md](./privacy-facts.md)) |
-| Race days | The policy and the Terms say race days are on the app's public pages | The app has no public race days page: races are in the members' area |
-| Photo permission message | "Used only when you pick a profile photo or a video to post." (`mobile/app.json`) | Horse photos, photos in updates and the administrator's content photos use it too |
-| Privacy policy link in the app | Apple 5.1.1(i) asks for a link that is easy to reach in the app | It is in Settings, which only signed-in members have. A visitor has no link to the policy or to Contact us |
-| "The private app" | The website's app page (`membersApp` in `client/messages/en.json`) | [releasing.md](./releasing.md) says the app is a public listing, not a private business app |
-| Wins since July 2025 | The website counts 30 (6 in the UK) | The app's saved copy says 29 (5 in the UK), so no total is written on this page. The home pages also differ on the countries ([#248](https://github.com/scottii333/al-leith-racing/issues/248)) |
+| Country | Privacy policy | Add that Expo works out the country from the internet address. The app itself never asks for the phone's location |
+| Visitors | Privacy policy | Name what a visit without an account leaves: the internet address in the server's log for 90 days, and a notification address if the visitor turns notifications on |
+| Push | Privacy policy | Name only Apple until Android push is built |
+| OpenAI | Privacy policy | Name it: it writes the Arabic of our public content ([privacy-facts.md](./privacy-facts.md)) |
+| Race days | Privacy policy and Terms | They are in the members' area, not on the app's public pages |
+| Photo permission message | `mobile/app.json` | Also name horse photos and photos in updates (needs a new build) |
+| Privacy policy link | The app | Give visitors a link too; today it is in Settings, for members (Apple 5.1.1(i)) |
+| "The private app" | The website's app page (`membersApp` in `client/messages/en.json`) | Say it is a public listing with a private members' area |
+| Wins since July 2025 | The app's saved copy says 29 (5 in the UK), the website counts 30 (6 in the UK) | Correct the app ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |
 
 ## Where the facts come from
 
