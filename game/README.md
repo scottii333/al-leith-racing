@@ -1,6 +1,6 @@
 # The horse game
 
-**In plain words:** a short 3D horse race that anyone can play in the app, from the card on the public Home. It is a small web page. One command packs it into a single file that ships inside the app, so it works without internet. Why it is built this way: [decision 0118](../mobile/docs/decisions/0118-horse-game-in-the-app.md).
+**In plain words:** a short 3D horse race that anyone can play in the app, from the Game tab of the public menu. It is a small web page. One command packs it into a single file that ships inside the app, so it works without internet. Why it is built this way: [decision 0118](../mobile/docs/decisions/0118-horse-game-in-the-app.md).
 
 ## Play it on this computer
 
@@ -17,7 +17,7 @@ python3 tools/serve.py --phone   # for a phone on the same Wi-Fi: http://<this c
 npm run build                    # writes mobile/src/assets/game/race-game.html
 ```
 
-`npm run check` in `mobile/` fails when this step was forgotten. Finish all changes first and pack once: every packed copy adds about 4 MB to the repository's history.
+`npm run check` in `mobile/` fails when this step was forgotten. It also fails when the words for the three moves or the race's facts differ between `js/words.js` and the app's Game tab (`mobile/src/messages/`). Finish all changes first and pack once: every packed copy adds about 4 MB to the repository's history.
 
 ## Where things are
 
@@ -33,6 +33,7 @@ npm run build                    # writes mobile/src/assets/game/race-game.html
 | Sound | `js/sound.js`, `assets/sound/` (made by our own code, no bought or copied music) |
 | Slower phones | `js/quality.js` (starts from what the phone can do, then lowers the picture if the race is not smooth) |
 | Talking to the app (language, saved best time, Close) | `js/host.js` on this side, `mobile/src/features/game/` on the app's side |
+| The Game tab in the app: Play, best time, how to play | `mobile/src/features/game/game-page.tsx` |
 | three.js, the 3D library, with its licence | `vendor/three/` |
 
 The Blender originals of the horse, the rider and the course are large and stay in a private repository.

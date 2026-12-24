@@ -1,6 +1,6 @@
 # 0059 — Public menu: Home, Team, Wins, Sign in; Search on Home
 
-**State:** Accepted, built (owner's choice, 2026-12-15). Updates the public tabs of [0014](./0014-bottom-navigation.md).   **Date:** 2026-12-15
+**State:** Accepted, built (owner's choice, 2026-12-15). Updates the public tabs of [0014](./0014-bottom-navigation.md). **Game is a fifth item since 2026-12-24** ([0118](./0118-horse-game-in-the-app.md)).   **Date:** 2026-12-15
 
 **In plain words:** the bottom menu for visitors is now four icons in one bar: Home, Team, Wins and Sign in (a person icon). Search is no longer in the menu, where on newer iPhones it was a separate round button; it is a round button beside the bell at the top of Home. The owner chose this from a preview on 2026-12-15, with an Instagram-like menu as the model.
 

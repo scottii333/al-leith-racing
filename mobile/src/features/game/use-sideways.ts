@@ -5,7 +5,7 @@ import { Platform, useWindowDimensions } from 'react-native';
 import { useAppCovered } from '@/features/launch/app-lock';
 import { turnSideways } from '@/hooks/use-orientation-lock';
 
-/** The game's dark screen has covered Home by then. */
+/** The game's dark screen has covered the page under it by then. */
 const FADE_MS = 300;
 /** Long enough for the phone's own turn; after this the app goes on even if the phone did not turn. */
 const TURN_MS = 900;

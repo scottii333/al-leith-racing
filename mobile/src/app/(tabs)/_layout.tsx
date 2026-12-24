@@ -19,6 +19,7 @@ import { useSession } from '@/lib/session';
 const PICTURES: Record<string, TabPicture> = {
   home: tabIcons.home,
   team: tabIcons.team,
+  'game-tab': tabIcons.game,
   achievements: tabIcons.wins,
   'sign-in-tab': tabIcons.account,
 };
@@ -52,6 +53,13 @@ export default function TabsLayout() {
           options={{
             tabBarAccessibilityLabel: t('tabs.team'),
             tabBarIcon: capsuleIcon(tabIcons.team),
+          }}
+        />
+        <Tabs.Screen
+          name="game-tab"
+          options={{
+            tabBarAccessibilityLabel: t('tabs.game'),
+            tabBarIcon: capsuleIcon(tabIcons.game),
           }}
         />
         <Tabs.Screen

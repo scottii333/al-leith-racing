@@ -222,10 +222,10 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 Al Leith Racing is the app of a horse racing stable. It has a public part and a private members' area.
 
 PUBLIC PART, NO ACCOUNT
-On the first screen, slide the button to enter. The bottom menu has four icons: Home, Team, Wins and Sign in. Search and the notifications list are at the top of Home. All public pages work without an account.
+On the first screen, slide the button to enter. The bottom menu has five icons: Home, Team, Game, Wins and Sign in. Search and the notifications list are at the top of Home. All public pages work without an account.
 
 HORSE GAME, NO ACCOUNT
-The second card on Home, "Ride Miss Yechance", opens a short 3D horse race against four rivals controlled by the phone. It turns the phone's picture sideways. The game is inside the app and works without internet. It has no betting, no odds, no coins and nothing to buy. The best time stays on the phone.
+Tap the middle icon of the bottom menu (Game), then Play. It opens a short 3D horse race against four rivals controlled by the phone. It turns the phone's picture sideways. The game is inside the app and works without internet. It has no betting, no odds, no coins and nothing to buy. The best time stays on the phone.
 
 MEMBERS' AREA, BY INVITATION ONLY
 There is no sign-up in the app. The stable's system administrator invites each person and gives the account its role.
@@ -388,7 +388,7 @@ Give `info@al-leithracing.com` or a company email. Google's public pages do not 
 
 | Subject | Answer | Why |
 |---|---|---|
-| Kind of app | Not a game: the short horse game is one card in an app about a stable. Not the social networking kind | Google keeps that kind for apps with little content beyond what users provide. Our public pages are our own content |
+| Kind of app | Not a game: the short horse game is one of the five tabs in an app about a stable. Not the social networking kind | Google keeps that kind for apps with little content beyond what users provide. Our public pages are our own content |
 | Can users interact or exchange content? | **Yes** | Members post, comment, reply and share photos |
 | Is the user's exact location shown to others? | No | The app never reads it |
 | Digital purchases | No | Nothing to buy |
@@ -437,7 +437,7 @@ Choose that part of the app is restricted, then add the instructions in English.
 Set 1, `Review Owner`, "Any other instructions":
 
 ```text
-Tap the last icon of the bottom menu (Sign in) and enter the email and password. Role: Owner. It sees the updates, races and horses of all trainers. If the Community rules show, scroll down and tap "I agree". If the app asks about fingerprint or face unlock, tap "Not now". No one-time code is asked for. There is no sign-up: the stable invites each member. Home, Team, Wins, Search and the horse game on Home are public and need no account.
+Tap the last icon of the bottom menu (Sign in) and enter the email and password. Role: Owner. It sees the updates, races and horses of all trainers. If the Community rules show, scroll down and tap "I agree". If the app asks about fingerprint or face unlock, tap "Not now". No one-time code is asked for. There is no sign-up: the stable invites each member. Home, Team, Game, Wins and Search are public and need no account.
 ```
 
 Set 2, `Review Trainer`:
@@ -456,7 +456,7 @@ In this order, in English and again in Arabic. At least one in dark mode.
 
 | # | Screen | Note |
 |---|---|---|
-| 1 | Home: the latest result | Public. Move the page so the game card does not show in Google's picture |
+| 1 | Home: the latest result | Public |
 | 2 | Wins: results at a glance and the season list | Public |
 | 3 | A race report: UAE Breeders' Cup for Arabian Purebreds, 12 December 2026 | Public. Pick a win **without** a starting price, so no picture shows one |
 | 4 | Team: the trainers by country | Public |
