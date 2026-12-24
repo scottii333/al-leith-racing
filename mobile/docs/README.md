@@ -26,6 +26,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [glossary.md](./glossary.md) | Any word you don't know |
 | [conventions.md](./conventions.md) | Before writing code: comments, functions, names, styling |
 | [security.md](./security.md) | Before touching sign-in, data, keys or packages |
+| [how-we-protect.md](./how-we-protect.md) | To see, in plain words, what someone could try against the app and what stops it. No technical background needed |
 | [testing.md](./testing.md) | Before calling anything done |
 | [test-status.md](./test-status.md) | What was tested, on which phone and when (made by `node scripts/what-to-test.mjs`) |
 | [environments.md](./environments.md) | Before using a database or keys (development vs live) |
