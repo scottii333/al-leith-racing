@@ -1,6 +1,6 @@
 # The system admin's tools (docs/admin.md): Members, a member's page, Correct name, the role shown read only,
-# Remove access, Delete account, Invite and the Admin record. Names and invites go through our server (no invite is
-# sent here).
+# Remove access, Delete account (nobody is deleted here), Invite and the Admin record. Names and invites go
+# through our server (no invite is sent here).
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running), typing the development password unseen:
@@ -84,17 +84,13 @@ env:
 - assertVisible: 'Their profile, updates, comments and likes are deleted.'
 - assertVisible: 'Their horses and races are deleted too.'
 - tapOn:
-    text: 'Delete account'
-    index: 1
+    id: 'delete-account-confirm'
 - assertVisible: 'Enter your password.'
-# The label and the box share one name: index 1 is the box.
 - tapOn:
-    text: 'Your password'
-    index: 1
+    id: 'delete-account-password'
 - inputText: 'Not-the-right-one-1'
 - tapOn:
-    text: 'Delete account'
-    index: 1
+    id: 'delete-account-confirm'
 - extendedWaitUntil:
     visible: 'The password is not right.'
     timeout: 30000

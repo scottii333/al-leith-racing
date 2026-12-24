@@ -46,6 +46,7 @@ export function DeleteAccountPage({ children, goes, passwordLabel, form }: Delet
         {children}
         <Consequences goes={goes} />
         <TextField
+          testID="delete-account-password"
           direction="ltr"
           label={passwordLabel}
           value={form.password}
@@ -62,6 +63,7 @@ export function DeleteAccountPage({ children, goes, passwordLabel, form }: Delet
           error={form.problem ? t(`deleteAccount.${form.problem}`) : undefined}
         />
         <Button
+          testID="delete-account-confirm"
           title={t('deleteAccount.confirm')}
           variant="danger"
           onPress={form.confirm}
