@@ -8,12 +8,13 @@ import { photoLink } from '@/lib/photo-url';
 import { FEELINGS, type Feeling } from '@/lib/data/update-feelings';
 import { type Session, useSession } from '@/lib/session';
 
-/** One photo or video of an update that can be shown: its link, and a video's still, come from our server. */
+/** One photo or video of an update: its link, and a video's still, come from our server. */
 type ServerMedia = {
   /** Our server's name for this file; an edit sends it to keep the file. */
   id: string;
   kind: 'photo' | 'video';
-  url: string;
+  /** Nothing when our server could not give a link: the file cannot be shown, but an edit still keeps it. */
+  url?: string;
   posterUrl?: string;
   seconds?: number;
 };
@@ -41,7 +42,7 @@ export type ServerUpdate = {
   likedByMe: boolean;
   /** True once this person's Play is kept on our server; drives the owners' Unseen filter. */
   seenByMe: boolean;
-  /** Only the photos and videos that can be shown, in their order. */
+  /** Every photo and video the update holds, in their order, also one that cannot be shown now. */
   media: ServerMedia[];
 };
 
@@ -69,17 +70,16 @@ const date = (value: unknown) => {
   return written && !Number.isNaN(Date.parse(written)) ? written : undefined;
 };
 
-/** A photo or video that can be shown, or nothing: a file without a link yet is left out. */
+/** One photo or video, also without a link: leaving it out here would make the next edit take it away. */
 function readOneMedia(value: unknown): (ServerMedia & { position: number }) | undefined {
   const row = record(value) ?? {};
-  const url = secureLink(row.url);
   const kind = oneOf(['photo', 'video'] as const, row.kind);
   const id = text(row.id);
-  if (!url || !kind || !id) return undefined;
+  if (!kind || !id) return undefined;
   return {
     id,
     kind,
-    url,
+    url: secureLink(row.url),
     posterUrl: secureLink(row.posterUrl),
     seconds: wholeNumber(row.seconds),
     position: wholeNumber(row.position) ?? 0,

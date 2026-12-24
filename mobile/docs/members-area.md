@@ -95,7 +95,7 @@ flowchart LR
 | Owner feed: choices, search, Unseen from `seenByMe` (with tests) | `src/features/members/use-owner-feed.ts`, `feed-filter.ts`, `updates-filter.tsx` (the bar and the sheet) | |
 | The search bar with Filter beside it, the one Filter sheet, its rows, and the line saying what is on (with tests); shared with Races and Horses | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts`) | |
 | Ticking trainers; every trainer or none means "every trainer" (with tests) | `src/lib/trainer-choice.ts` | |
-| Reading updates from our server (with tests) | `src/lib/api/updates.ts` | `GET /updates` and `GET /updates/<id>`; checks every field, drops bad rows and files with no link |
+| Reading updates from our server (with tests) | `src/lib/api/updates.ts` | `GET /updates` and `GET /updates/<id>`; checks every field and drops bad rows. A file with no link stays in what was read, so an edit keeps it; `feed-post.ts` leaves it out of what is shown |
 | A post, its author and the feed as posts (with tests) | `src/features/members/feed-post.ts` | Turns a server update into the card's shape; the trainer accounts for the Filter sheet |
 | One post | `src/features/members/post-card.tsx` | Author (photo or logo, name, "Trainer · date"), photos and videos, Like, Comment, horse, feeling and words (`post-caption.tsx`) |
 | The feed's loading shapes | `src/features/members/post-card-placeholder.tsx` | Shimmer while the feed or one update loads |

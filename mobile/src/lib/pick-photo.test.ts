@@ -145,6 +145,12 @@ describe('mergeMedia', () => {
     expect(merged.map((m) => m.uri).at(-1)).toBe('file:///a');
     expect(merged).toHaveLength(5);
   });
+
+  it('keeps every held file that has no link, since an edit would otherwise lose it', () => {
+    const held = [{ id: 'm-1' }, { id: 'm-2' }];
+    const merged = mergeMedia<{ uri?: string; id?: string }>(held, [item('a')], 5);
+    expect(merged).toEqual([...held, item('a')]);
+  });
 });
 
 describe('what the phone is asked for', () => {

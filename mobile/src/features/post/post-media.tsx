@@ -3,17 +3,16 @@ import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { GlassChip } from '@/components/ui/glass-chip';
-import { Icon } from '@/components/ui/icon';
 import { PageDots } from '@/components/ui/page-dots';
 import { UpdateVideo, type UpdateVideoHandle } from '@/components/ui/update-video';
 import { spacing } from '@/constants/theme';
 import type { FeedPost, PostMediaItem } from '@/features/members/feed-post';
 import { usePageProgress } from '@/hooks/use-page-progress';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useRecordView } from '@/lib/api/update-views';
 
 import { DoubleTapLike } from './double-tap-like';
+import { NoMedia } from './no-media';
 import { PostPhoto } from './post-photo';
 import { useVideoWords } from './video-words';
 
@@ -190,17 +189,14 @@ type NoVideoProps = { width: number; height: number; onOpen?: () => void };
 /** A still, plain block with the horse sign while the update's video is being prepared on our server. */
 function NoVideo({ width, height, onOpen }: NoVideoProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const notReady = t('members.post.videoNotReady');
   const block = (
-    <View
-      accessible={!onOpen}
-      accessibilityLabel={onOpen ? undefined : notReady}
-      className="items-center justify-center bg-tint"
-      style={{ width, height }}
-    >
-      <Icon name="horse" size={Math.round(width * 0.16)} color={theme.muted} />
-    </View>
+    <NoMedia
+      width={width}
+      height={height}
+      iconSize={Math.round(width * 0.16)}
+      label={onOpen ? undefined : notReady}
+    />
   );
   if (!onOpen) return block;
   return (

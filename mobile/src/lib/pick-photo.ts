@@ -138,7 +138,7 @@ export async function pickMedia(limit: number): Promise<MediaCheck[] | undefined
 }
 
 /** Adds new choices to the update's media: the same file twice is kept once, and no more than `max`. */
-export function mergeMedia<T extends { uri: string }>(
+export function mergeMedia<T extends { uri?: string }>(
   current: readonly T[],
   added: readonly T[],
   max: number,
