@@ -8,7 +8,7 @@
 - Settings › Language offers three choices: **Same as my phone** (the default), **English**, **العربية**.
 - The choice is saved with `expo-sqlite`'s simple key-value store (`src/lib/language-choice.ts`). It is not private, so it does not go in the secure store.
 - Changing it asks first, saves, sets the layout direction (`I18nManager.forceRTL`) and restarts the app with `reloadAppAsync()` from the `expo` package. The phone only flips the layout when the app starts.
-- When the app opens, `src/hooks/use-language-direction.ts` checks the layout matches the saved language, and restarts once if it does not.
+- When the app opens, `src/hooks/use-language-direction.ts` checks the layout matches the language in use, and restarts once if it does not. Since 2026-12-24 this includes "Same as my phone": an earlier choice stays saved in the phone's own layout switch, so Arabic words could show left to right. It never restarts twice in a row: a small note on the phone stops it until the layout fits, and if the restart did not help, the layout is asked for again at the next start.
 
 ## Pros (what we gain)
 - The owner's choice: members switch without leaving the app.

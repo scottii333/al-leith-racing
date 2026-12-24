@@ -5,9 +5,11 @@ import { I18nManager } from 'react-native';
 
 import { resolveLanguage } from '@/i18n';
 import {
+  forgetLayoutReload,
   getLanguageChoice,
   type LanguageChoice,
   markLanguageReload,
+  mayReloadForLayout,
   saveLanguageChoice,
 } from '@/lib/language-choice';
 
@@ -53,17 +55,18 @@ export async function switchLanguage(
 }
 
 /**
- * Keeps the layout's direction in step with the saved language when the app opens, for example
- * after the phone's own language changed. Restarts once only when they differ.
+ * Turns the layout around when it does not fit the language, also for "Same as my phone": an earlier
+ * choice stays saved in the phone. The app reloads for it once at most, never again and again.
  */
+export function matchLayoutToLanguage(phoneLanguage: string | null | undefined) {
+  const choice = getLanguageChoice();
+  if (!needsReload(I18nManager.isRTL, choice, phoneLanguage)) return forgetLayoutReload();
+  setLayoutDirection(wantsRightToLeft(choice, phoneLanguage));
+  if (mayReloadForLayout()) void reloadAppAsync('Match the layout to the language');
+}
+
+/** Checks the layout's direction when the app opens and when the phone's own language changes. */
 export function useLanguageDirection() {
   const phoneLanguage = useLocales()[0]?.languageCode;
-  useEffect(() => {
-    const choice = getLanguageChoice();
-    if (choice === 'phone') return;
-    const rightToLeft = wantsRightToLeft(choice, phoneLanguage);
-    if (I18nManager.isRTL === rightToLeft) return;
-    setLayoutDirection(rightToLeft);
-    void reloadAppAsync('Match the layout to the saved language');
-  }, [phoneLanguage]);
+  useEffect(() => matchLayoutToLanguage(phoneLanguage), [phoneLanguage]);
 }
