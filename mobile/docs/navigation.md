@@ -80,6 +80,7 @@ How it works:
 | A report `/members/admin-report/<id>` (admin) | The page it came from: Reports, or Notifications | Reports, in Account | Reports, even from Notifications |
 | A page that is not found (horse, race report, update, profile, trainer, account, report) | The page it came from | The page under it in its tab; Home or Team when nothing is | No Back at all |
 | An account's page `/members/admin-member/<id>` (admin) | The page it came from: Members, or the report's Open profile | Members, in Account | Members, even from a report |
+| Delete account for a member `/members/admin-delete/<id>` (admin, since 2026-12-24) | The account's page. After a deletion both pages close, back to Members or the report | Account | (new page) |
 | Add race, Add horse, Filter sheets, the horse list in Add race | Close the sheet (the horse list returns to the form) | — | Android Back closed the whole Add race form from the horse list |
 
 **Known limit (2026-12-21):** a tapped notification while the public pages are open from the globe opens its page on top of them, so Back goes to the public pages first. Issue #585.

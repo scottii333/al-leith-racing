@@ -1,4 +1,4 @@
-import { closeOnly } from './use-close-page';
+import { closeOnly, closeWithPageUnder } from './use-close-page';
 
 const page = (name: string) => ({ key: `${name}-1`, name });
 const stack = (...names: string[]) => ({
@@ -41,5 +41,35 @@ describe('closing a page once its save has ended', () => {
   it('does nothing when Back already closed the page', () => {
     expect(closeOnly('edit-update-1', stack('home'), 'home')).toBeUndefined();
     expect(closeOnly('edit-update-1', undefined, 'home')).toBeUndefined();
+  });
+});
+
+describe('closing a page together with the page under it', () => {
+  const pages = { under: 'member', parent: 'admin-members' } as const;
+  const close = (state: ReturnType<typeof stack> | undefined) =>
+    closeWithPageUnder('delete-1', state, pages);
+  const aim = { source: 'delete-1', target: 'stack-1' };
+
+  it('takes both away, back to the page they were opened from', () => {
+    expect(close(stack('account', 'admin-members', 'member', 'delete'))).toEqual({
+      type: 'POP',
+      payload: { count: 2 },
+      ...aim,
+    });
+    expect(close(stack('admin-report', 'member', 'delete'))).toMatchObject({ type: 'POP' });
+  });
+
+  it('closes only itself when another page is under it, as after opening a link', () => {
+    expect(close(stack('account', 'delete'))).toEqual({ type: 'GO_BACK', ...aim });
+  });
+
+  it('puts the list in its place when nothing is under it', () => {
+    const list = { type: 'REPLACE', payload: { name: 'admin-members' }, ...aim };
+    expect(close(stack('delete'))).toEqual(list);
+  });
+
+  it('does nothing when the page is gone already', () => {
+    expect(close(stack('account', 'admin-members'))).toBeUndefined();
+    expect(close(undefined)).toBeUndefined();
   });
 });

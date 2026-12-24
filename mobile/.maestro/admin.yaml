@@ -1,6 +1,6 @@
 # The system admin's tools (docs/admin.md): Members, a member's page, Correct name, the role shown read only,
-# Remove access, Invite and the Admin record. Names and invites go through our server (no invite is
-# sent here).
+# Remove access, Delete account (nobody is deleted here), Invite and the Admin record. Names and invites go
+# through our server (no invite is sent here).
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running), typing the development password unseen:
@@ -75,6 +75,30 @@ env:
 - tapOn: 'Remove access'
 - assertVisible: 'Remove Karl Burke.*access\?'
 - tapOn: 'Cancel'
+
+# Delete account names the person and asks for the admin's own password. Only an empty box and a WRONG
+# password are ever sent here: a right one would delete the shared development trainer (decision 0117).
+- tapOn: 'Delete account'
+- assertVisible: 'This cannot be undone.'
+- assertVisible: 'Karl Burke.*Trainer.*'
+- assertVisible: 'Their profile, updates, comments and likes are deleted.'
+- assertVisible: 'Their horses and races are deleted too.'
+- tapOn:
+    id: 'delete-account-confirm'
+- assertVisible: 'Enter your password.'
+- tapOn:
+    id: 'delete-account-password'
+- inputText: 'Not-the-right-one-1'
+- tapOn:
+    id: 'delete-account-confirm'
+- extendedWaitUntil:
+    visible: 'The password is not right.'
+    timeout: 30000
+- assertNotVisible: 'Account deleted'
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Remove access'
+    timeout: 5000
 
 # Back to Members, then Invite: empty boxes are refused with a reason each. No trainer list: an
 # account stands on its own, apart from the Team page (decision 0063).

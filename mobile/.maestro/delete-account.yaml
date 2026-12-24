@@ -29,17 +29,13 @@ env:
 - assertVisible: 'Your horses and races are deleted too.'
 # The red button with nothing typed asks for the password and sends nothing.
 - tapOn:
-    text: 'Delete account'
-    index: 1
+    id: 'delete-account-confirm'
 - assertVisible: 'Enter your password.'
-# The label and the box share one name: index 1 is the box.
 - tapOn:
-    text: 'Password'
-    index: 1
+    id: 'delete-account-password'
 - inputText: 'Not-the-right-one-1'
 - tapOn:
-    text: 'Delete account'
-    index: 1
+    id: 'delete-account-confirm'
 - extendedWaitUntil:
     visible: 'The password is not right.'
     timeout: 30000

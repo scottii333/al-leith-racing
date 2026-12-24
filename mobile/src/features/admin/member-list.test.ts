@@ -1,7 +1,14 @@
 import type { Account } from '@/lib/api/members';
 import type { Session } from '@/lib/session';
 
-import { filterMembers, isSelf, mayChange, memberView, sectionMembers } from './member-list';
+import {
+  filterMembers,
+  isSelf,
+  mayChange,
+  mayDelete,
+  memberView,
+  sectionMembers,
+} from './member-list';
 
 const admin: Account = {
   id: '01900000-0000-7000-8000-00000000000a',
@@ -86,6 +93,20 @@ describe('mayChange (name, role and access alike)', () => {
   it("refuses the admin's own account even when another admin is signed in elsewhere", () => {
     const otherAdmin: Session = { role: 'system_admin', userId: owner.id };
     expect(mayChange(admin, otherAdmin)).toBe(false);
+  });
+});
+
+describe('mayDelete', () => {
+  it('lets the admin delete owners and trainers, also after their access was removed', () => {
+    expect(mayDelete(owner, signedIn)).toBe(true);
+    expect(mayDelete(trainer, signedIn)).toBe(true);
+    expect(mayDelete({ ...trainer, status: 'removed' }, signedIn)).toBe(true);
+  });
+
+  it('never the admin themselves or another admin', () => {
+    expect(mayDelete(admin, signedIn)).toBe(false);
+    expect(mayDelete({ ...admin, id: owner.id }, signedIn)).toBe(false);
+    expect(mayDelete({ ...admin, id: owner.id, status: 'removed' }, signedIn)).toBe(false);
   });
 });
 

@@ -2,7 +2,7 @@ import { CognitoAuthError } from 'amazon-cognito-identity-js';
 
 import type { ApiAnswer } from '@/lib/api/client';
 
-const mockProof = { signIn: jest.fn(), fetchAuthSession: jest.fn() };
+const mockProof = { signIn: jest.fn(), fetchAuthSession: jest.fn(), signOut: jest.fn() };
 const mockCallApi = jest.fn();
 
 jest.mock('@/lib/api/our-api', () => ({ callApi: (...args: unknown[]) => mockCallApi(...args) }));
@@ -35,6 +35,7 @@ beforeEach(() => {
   sent = [];
   mockCallApi.mockResolvedValue({ ok: true, data: { email: EMAIL } } satisfies ApiAnswer);
   mockProof.signIn.mockResolvedValue({ isSignedIn: true });
+  mockProof.signOut.mockResolvedValue(undefined);
   mockProof.fetchAuthSession.mockResolvedValue({ tokens: { accessToken: 'fresh-pass' } });
   serverAnswers(204);
 });
@@ -48,6 +49,15 @@ describe('deleteOwnAccount', () => {
     expect(sent[0]!.init.method).toBe('DELETE');
     expect(sent[0]!.init.headers).toMatchObject({ Authorization: 'Bearer fresh-pass' });
     expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels the extra sign-in after the removal, and a failure there changes nothing', async () => {
+    mockProof.signOut.mockImplementation(() => {
+      expect(sent).toHaveLength(1);
+      return Promise.reject(new Error('offline'));
+    });
+    await expect(deleteOwnAccount('x', leave)).resolves.toBe('deleted');
+    expect(mockProof.signOut).toHaveBeenCalledTimes(1);
   });
 
   it('never sends the password to our server', async () => {

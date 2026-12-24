@@ -20,6 +20,7 @@ const TAB_OF_PAGE: Record<string, string> = {
   'admin-member': '(account)',
   'admin-invite': '(account)',
   'admin-name': '(account)',
+  'admin-delete': '(account)',
   'admin-record': '(account)',
   'admin-reports': '(account)',
   'admin-report': '(account)',

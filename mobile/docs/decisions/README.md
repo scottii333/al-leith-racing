@@ -120,7 +120,7 @@
 | [0114](./0114-phone-install-key.md) | Each install proves itself with its own key before its push address can be changed or forgotten | Accepted |
 | [0115](./0115-production-in-stockholm.md) | Production runs in Stockholm, not in the damaged UAE region, in its own project on the Paid plan with a spend limit of 100 US dollars a month | Accepted |
 | [0116](./0116-word-filter.md) | Our server refuses rude words, in English and Arabic, in what members write for others: comments, updates, wins, horses and races | Accepted; server built 2026-12-24, the app's part still to come |
-| [0117](./0117-the-admin-deletes-an-account.md) | The system admin can delete a member's account for good, after typing their own password | Accepted, server built |
+| [0117](./0117-the-admin-deletes-an-account.md) | The system admin can delete a member's account for good, after typing their own password | Accepted, built |
 | [0118](./0118-horse-game-in-the-app.md) | The horse game: a card on the public Home, one packed file in Expo's own web view, no account and no internet | Accepted |
 | [0119](./0119-one-check-before-a-merge.md) | One line, "All checks", decides if a pull request may merge, and the server deploys only after its check is green | Accepted |
 | [0120](./0120-the-app-is-tested-on-the-servers-own-answers.md) | The server's tests save its real answers in `backend/samples/`, and the app's readers are tested on those files, so a change on one side only fails | Accepted |
