@@ -29,7 +29,9 @@ export function feedPages(session: Session | undefined, call: Call = callApi) {
   const { key, on } = feedQuery(session);
   return infiniteQueryOptions({
     queryKey: key,
-    queryFn: ({ pageParam }) => loadFeedPage(pageParam, call),
+    // Reading `signal` makes a stopped refresh ask for no further page; without it every page is still asked for.
+    queryFn: ({ pageParam, signal }) =>
+      signal.aborted ? Promise.reject(signal.reason) : loadFeedPage(pageParam, call),
     initialPageParam: null as string | null,
     getNextPageParam: (last: FeedPage) => last.next,
     enabled: on,
