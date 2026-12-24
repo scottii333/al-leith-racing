@@ -4,15 +4,16 @@ type Step = () => Promise<unknown>;
 const LIMIT_MS = 3000;
 
 let before: Step | undefined;
-let after: (() => void) | undefined;
+const after = new Set<() => void>();
 
-/** One thing to do once the phone has no member, even one whose sign-in was never restored. */
-export function setAfterSignOut(step: (() => void) | undefined): void {
-  after = step;
+/** Something to do once the phone has no member, even one whose sign-in was never restored. */
+export function afterSignOut(step: () => void): () => void {
+  after.add(step);
+  return () => void after.delete(step);
 }
 
 export function runAfterSignOut(): void {
-  after?.();
+  after.forEach((step) => step());
 }
 
 /** One thing to do while the person is still signed in, such as telling our server to forget their phone. */
