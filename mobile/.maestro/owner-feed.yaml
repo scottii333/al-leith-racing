@@ -50,6 +50,8 @@ env:
       index: 0
     direction: DOWN
     timeout: 20000
+    # In the middle, or the tap lands on the floating menu at the bottom.
+    centerElement: true
 - tapOn:
     text: 'Play video'
     index: 0
