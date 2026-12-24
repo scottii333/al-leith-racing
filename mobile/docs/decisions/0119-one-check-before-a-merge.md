@@ -39,3 +39,11 @@ A second developer joins (then also require a review), the checks take longer th
 ## Update 2026-12-24: the website has a check too
 
 `.github/workflows/website-check.yml` runs the website's code rules and types, and Dependabot now proposes its updates. Until now nothing checked `client/` before a merge, and a merge there goes live at once. Vercel already builds the website, so the build is not repeated. The Playwright tests still run on this computer: they need about ten minutes and three browsers, and moving them to GitHub is its own step.
+
+## Update 2026-12-24: known holes in libraries, and a 3-day wait
+
+- **`Library check` is part of "All checks".** When a pull request changes a `package-lock.json`, our own small script (`.github/scripts/library-check.mjs`) asks npm which high and critical holes are known in it, and is red when the change brings one that `main` does not have. It is not part of the server's deploy: a hole found today in an old library must not hold up an urgent repair.
+- **A new library version waits 3 days** before npm installs it (`min-release-age` in `.npmrc`). Security fixes and `npm ci` are not held back. How both work day to day: [maintenance.md](../maintenance.md#a-new-version-waits-3-days).
+- **The database of the Backend check is one exact image**, renewed by hand every month.
+- **Pros:** no new tool, no cost, and an update is never blocked by an older hole. **Cons:** a few extra seconds per library change, npm must be reachable, a brand-new version is not available on its first days, and only holes that are already public are found.
+- **Turned down:** GitHub's ready-made dependency review action. It needs a paid plan once the repository is private, and it is one more outside tool. Plain `npm audit` was turned down too: it would block every update for as long as one old hole has no fix.
