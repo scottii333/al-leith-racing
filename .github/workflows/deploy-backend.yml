@@ -232,6 +232,13 @@ jobs:
           aws ecs update-service --cluster "$CLUSTER" --service "$SERVICE" \
             --task-definition "$TASK_DEFINITION" > /dev/null
           aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"
+          # AWS puts the old server back when the new one does not start, and "steady" is true for that one too.
+          running=$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" \
+            --query "services[0].deployments[?status=='PRIMARY'] | [0].taskDefinition" --output text)
+          if [ "$running" != "$TASK_DEFINITION" ]; then
+            echo "::error::The new server did not start, so AWS went back to the old one. Read the server's log in CloudWatch."
+            exit 1
+          fi
 
       - name: Check the server answers
         if: env.HEALTH_URL != ''
