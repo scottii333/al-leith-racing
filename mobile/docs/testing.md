@@ -96,6 +96,7 @@ The company's two apps are often open on this Mac at the same time, each with it
 | Android emulator | `Pixel_8_API_35_ALR` (emulator-5556) | `Pixel_8_API_35` (emulator-5554) |
 | Dev server (Metro) | `npx expo start --port 8082` | port 8081, and its API on 4000 |
 
+- **Also look on the newest iOS:** a change to turning, keyboards, sheets or the bottom menu is checked on an iOS 27 simulator too. The game's double turn (2026-12-24) did not show on iOS 26.5.
 - **Open the app on the 8082 server:** `alleithracing://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082`, after `adb -s emulator-5556 reverse tcp:8082 tcp:8082` on Android. Always name the device (`adb -s emulator-5556`, the simulator's ID). Never stop the other app's server or devices.
 - **A new route file** (for example a new `_layout.tsx`) is only seen after the dev server restarts with `--clear`. If a new file still "cannot be resolved", reset the file watcher for this folder: `watchman watch-del <repo>` then `watchman watch-project <repo>`.
 - **Maestro flows** open the 8082 server by default. To use another server, pass it in, URL-encoded: `maestro test -e DEV_SERVER=http%3A%2F%2Flocalhost%3A8081 .maestro/wins.yaml`. The welcome slide is dragged slowly (`start: 13%`, `end: 97%`, `duration: 1500`), which works on iPhone and on emulator-5556.
