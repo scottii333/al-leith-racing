@@ -16,7 +16,7 @@ import {
 
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(),
-  VideoExportPreset: {},
+  VideoExportPreset: { H264_1920x1080: 7 },
 }));
 jest.mock('@/lib/upload-file', () => ({ sizeOfFile: jest.fn() }));
 
@@ -53,6 +53,15 @@ describe('checkPhoto', () => {
       ok: false,
       problem: 'wrongType',
     });
+  });
+
+  it('refuses the kinds an iPhone hands over untouched and our server does not take', () => {
+    for (const kind of ['webp', 'avif', 'gif', 'tiff', 'bmp']) {
+      expect(checkPhoto({ ...photo, mimeType: `image/${kind}`, fileSize: 1000 })).toEqual({
+        ok: false,
+        problem: 'wrongType',
+      });
+    }
   });
 
   it('accepts a photo when the phone does not say its type or size (the server checks again)', () => {
@@ -141,6 +150,34 @@ describe('mergeMedia', () => {
     const held = [{ id: 'm-1' }, { id: 'm-2' }];
     const merged = mergeMedia<{ uri?: string; id?: string }>(held, [item('a')], 5);
     expect(merged).toEqual([...held, item('a')]);
+  });
+});
+
+describe('what the phone is asked for', () => {
+  beforeEach(() =>
+    jest.mocked(launchImageLibraryAsync).mockResolvedValue({ canceled: true } as never),
+  );
+
+  // Under full quality the phone writes the photo again, which leaves its notes behind on an iPhone.
+  it('asks for one photo, written again and without its notes', async () => {
+    expect(await pickPhoto()).toBeUndefined();
+    expect(launchImageLibraryAsync).toHaveBeenLastCalledWith({
+      mediaTypes: ['images'],
+      quality: 0.8,
+      exif: false,
+    });
+  });
+
+  it('asks for photos and videos the same way, with videos at most Full HD', async () => {
+    expect(await pickMedia(3)).toBeUndefined();
+    expect(launchImageLibraryAsync).toHaveBeenLastCalledWith({
+      mediaTypes: ['images', 'videos'],
+      allowsMultipleSelection: true,
+      selectionLimit: 3,
+      quality: 0.8,
+      exif: false,
+      videoExportPreset: 7,
+    });
   });
 });
 

@@ -185,6 +185,7 @@ sequenceDiagram
   loop each file, one after another
     A->>N: POST /updates/uploads (type and size)
     N-->>A: A short-lived link, under updates/<trainer id>/
+    A->>A: Takes the place where it was taken out of its copy
     A->>S: PUT the file with that link, streamed from the phone's storage
   end
   A->>N: POST /updates (file names, horse, feeling, words)
