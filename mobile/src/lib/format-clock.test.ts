@@ -1,4 +1,4 @@
-import { formatClock, playedShare } from '@/lib/format-clock';
+import { formatClock, knownLength, playedShare, videoTime } from '@/lib/format-clock';
 
 describe('formatClock', () => {
   it('shows minutes and two-digit seconds', () => {
@@ -23,5 +23,39 @@ describe('playedShare', () => {
   it('is 0 before the length is known', () => {
     expect(playedShare(5, 0)).toBe(0);
     expect(playedShare(5, Number.NaN)).toBe(0);
+  });
+});
+
+describe('knownLength', () => {
+  it("takes the player's own length, else the one the phone or our server gave", () => {
+    expect(knownLength(12.4, 0, 12)).toBe(12.4);
+    expect(knownLength(undefined, 0, 12)).toBe(12);
+    expect(knownLength(Number.NaN, 12)).toBe(12);
+  });
+
+  it('is 0 until a length is known', () => {
+    expect(knownLength(undefined, 0, undefined)).toBe(0);
+    expect(knownLength()).toBe(0);
+  });
+});
+
+describe('videoTime', () => {
+  it('is the length before the video plays', () => {
+    expect(videoTime(0, 65, false)).toBe('1:05');
+  });
+
+  it('says nothing before the length is known, never 0:00', () => {
+    expect(videoTime(0, 0, false)).toBeUndefined();
+  });
+
+  it('shows the same length before and after the video has loaded', () => {
+    expect(videoTime(0, 10, false)).toBe('0:10');
+    expect(videoTime(0, 9.6, false)).toBe('0:10');
+    expect(videoTime(0, 0.4, false)).toBe('0:01');
+  });
+
+  it('is how far the video is once it plays', () => {
+    expect(videoTime(3.2, 9.6, true)).toBe('0:03 / 0:10');
+    expect(videoTime(3.2, 0, true)).toBe('0:03');
   });
 });
