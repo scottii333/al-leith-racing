@@ -614,6 +614,7 @@
     "photoTooLarge": "A photo must be under 10 MB.",
     "count": "{count} of {max}",
     "photo": "Photo",
+    "notLoaded": "Could not load",
     "postFailed": "Could not post. Try again.",
     "posted": "Update posted",
     "leaveTitle": "Leave while posting?",

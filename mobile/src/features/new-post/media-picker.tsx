@@ -4,12 +4,13 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { UpdateVideo } from '@/components/ui/update-video';
 import { size } from '@/constants/theme';
+import { NoMedia } from '@/features/post/no-media';
 import { useVideoWords } from '@/features/post/video-words';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format-number';
-import type { EditMedia } from '@/lib/edit-update';
+import { type EditMedia, isKept } from '@/lib/edit-update';
 import { mergeMedia, pickMedia } from '@/lib/pick-photo';
 
 /** The most photos and videos in one update. */
@@ -67,7 +68,7 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
       <View className="flex-row flex-wrap gap-sm">
         {media.map((item, index) => (
           <Pressable
-            key={item.uri}
+            key={isKept(item) ? item.id : item.uri}
             accessibilityRole="button"
             accessibilityLabel={t('newPost.remove')}
             onPress={() => onChange(media.filter((_, at) => at !== index))}
@@ -112,6 +113,10 @@ function MediaTile({ item, size: side }: { item: EditMedia; size: number | undef
   const box = side
     ? { width: side, height: side }
     : { width: '100%' as const, height: '100%' as const };
+  // A file that cannot load keeps its place, so the trainer sees it is still in the update.
+  if (!item.uri) {
+    return <NoMedia {...box} iconSize={side ? 22 : THUMB} label={t('newPost.notLoaded')} />;
+  }
   if (item.kind === 'photo') {
     return (
       <Image
