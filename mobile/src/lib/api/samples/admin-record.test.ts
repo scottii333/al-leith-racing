@@ -21,7 +21,7 @@ const lines = [
   { action: 'rename', table: 'profiles', account, details: {} },
   { action: 'change_role', table: 'profiles', account, details: { role: 'owner' } },
   { action: 'remove', table: 'profiles', account, details: {} },
-  { action: 'delete_account', table: 'profiles', account, details: {} },
+  { action: 'delete_account', table: 'profiles', account, details: {}, byAdmin: true },
   {
     action: 'close_report',
     table: 'reports',

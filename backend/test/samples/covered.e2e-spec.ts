@@ -12,7 +12,6 @@ const NO_SAMPLE: Record<string, string> = {
   'POST /race-days': 'the app has no screen for it',
   'DELETE /race-days/{id}': 'the app has no screen for it',
   'POST /notifications/{id}/read': 'the app marks them all at once',
-  'DELETE /members/{id}/account': 'the app has no screen for it yet',
   'POST /updates/{id}/restore': 'the app has no button for it',
   'POST /updates/{updateId}/comments/{id}/restore':
     'the app has no button for it',

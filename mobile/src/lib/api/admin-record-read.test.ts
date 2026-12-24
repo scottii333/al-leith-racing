@@ -38,6 +38,14 @@ describe('readRecordEntry', () => {
     expect(entry?.account).toBeUndefined();
   });
 
+  it('tells an account deleted by the admin from one its owner deleted', () => {
+    const deleted = { ...invite, action: 'delete_account', details: {}, target: null };
+    expect(readRecordEntry(deleted)?.byAdmin).toBe(true);
+    const own = { ...deleted, actor: { id: KARL.id, fullName: 'Deleted account' } };
+    expect(readRecordEntry(own)).not.toHaveProperty('byAdmin');
+    expect(readRecordEntry({ ...deleted, targetId: null })).not.toHaveProperty('byAdmin');
+  });
+
   it('reads a closed report and a removed race day by their few facts', () => {
     const report = readRecordEntry({
       ...invite,

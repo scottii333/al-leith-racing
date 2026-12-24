@@ -1016,6 +1016,11 @@
       "cantRemove": "تعذّرت إزالة الوصول",
       "alreadyGone": "أزيل بالفعل، أو لم يعد موجودًا."
     },
+    "delete": {
+      "goes": "يتم حذف الملف الشخصي والتحديثات والتعليقات والإعجابات.",
+      "goesTrainer": "تُحذف الخيول والسباقات أيضًا.",
+      "password": "كلمة مرورك"
+    },
     "nameSheet": {
       "title": "تصحيح الاسم",
       "label": "الاسم الكامل",
@@ -1152,6 +1157,7 @@
       "renamed": "صحّح {who} اسم {name}",
       "removed": "أزال {who} وصول {name}",
       "accountDeleted": "تم حذف حساب",
+      "deletedAccount": "حذف {who} حسابًا",
       "closedReport": "أغلق {who} بلاغًا: {action}",
       "closedReportPlain": "أغلق {who} بلاغًا",
       "raceDayRemoved": "أزال {who} يوم سباق: {venue}",

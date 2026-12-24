@@ -23,6 +23,19 @@ describe('an account deleted by its owner in the admin record', () => {
     expect(recordEmail(deleted)).toBeUndefined();
   });
 
+  it('names the system admin when they deleted it, and still nothing of the person', () => {
+    const byAdmin: RecordEntry = {
+      ...deleted,
+      actor: { id: '01900000-0000-7000-8000-0000000000a1', fullName: 'Angel Scott' },
+      byAdmin: true,
+    };
+    expect(plainSentence(recordSentence(byAdmin, say('en')))).toBe(
+      'Angel Scott deleted an account',
+    );
+    expect(plainSentence(recordSentence(byAdmin, say('ar')))).toBe('حذف Angel Scott حسابًا');
+    expect(recordEmail(byAdmin)).toBeUndefined();
+  });
+
   it('has its own picture', () => {
     expect(recordIcon(deleted)).toBe('user-minus');
   });

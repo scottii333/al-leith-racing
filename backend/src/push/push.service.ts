@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PushSender, type PushResult } from './push-sender.js';
+import { PushSender, type PushResult } from '../push-sender/push-sender.js';
 import { pushWords } from './push-words.js';
 import {
   PushRepository,

@@ -1016,6 +1016,11 @@
       "cantRemove": "Could not remove access",
       "alreadyGone": "Already removed, or no longer here."
     },
+    "delete": {
+      "goes": "Their profile, updates, comments and likes are deleted.",
+      "goesTrainer": "Their horses and races are deleted too.",
+      "password": "Your password"
+    },
     "nameSheet": {
       "title": "Correct name",
       "label": "Full name",
@@ -1152,6 +1157,7 @@
       "renamed": "{who} corrected the name of {name}",
       "removed": "{who} removed access of {name}",
       "accountDeleted": "An account was deleted",
+      "deletedAccount": "{who} deleted an account",
       "closedReport": "{who} closed a report: {action}",
       "closedReportPlain": "{who} closed a report",
       "raceDayRemoved": "{who} removed a race day: {venue}",

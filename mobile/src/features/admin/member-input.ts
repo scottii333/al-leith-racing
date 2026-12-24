@@ -1,3 +1,5 @@
+import type { MessageKey } from '@/i18n';
+
 /** The roles the admin can give. A new system admin is made by Al Leith Racing, not in the app. */
 export const INVITE_ROLES = ['trainer', 'owner'] as const;
 export type InviteRole = (typeof INVITE_ROLES)[number];
@@ -18,6 +20,13 @@ const EMAIL =
   /^(?:[A-Za-z0-9_'+-]+\.)*[A-Za-z0-9_'+-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
 
 export type NameProblem = 'nameMissing' | 'nameInitials' | 'nameLetters' | 'nameLong';
+/** The words for each name problem, the same in every form that asks for a name. */
+export const NAME_PROBLEM_WORDS: Record<NameProblem, MessageKey> = {
+  nameMissing: 'admin.errors.nameMissing',
+  nameInitials: 'admin.errors.nameInitials',
+  nameLetters: 'admin.errors.nameLetters',
+  nameLong: 'admin.errors.nameLong',
+};
 export type EmailProblem = 'emailMissing' | 'emailWrong';
 export type InviteProblem = NameProblem | EmailProblem;
 

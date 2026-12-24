@@ -9,7 +9,8 @@ import {
   pgErrorCode,
   UNIQUE_VIOLATION,
 } from '../database/errors.js';
-import { devices, profiles } from '../database/schema/index.js';
+import { profiles } from '../database/schema/index.js';
+import { forgetPhones, type ForgottenPhone } from './forget-phones.js';
 import type { Invite } from './profiles.schemas.js';
 
 const accountColumns = {
@@ -30,21 +31,23 @@ const changeable = (id: string) =>
     ne(profiles.role, 'system_admin'),
   );
 
+export type RemovedAccess = { cognitoId: string; phones: ForgottenPhone[] };
+
 // The account stays for the admin record; its phones are forgotten so they stop getting members' news.
 // Takes the caller's transaction, so closing a report can remove access in its own step (decision 0075).
-// Answers the Cognito id, so the caller can end the account there once the transaction has committed.
+// Answers what the caller still has to end outside our database, once the transaction has committed.
 export async function removeAccess(
   tx: Transaction,
   actorId: string,
   id: string,
-): Promise<string | null> {
+): Promise<RemovedAccess | null> {
   const [row] = await tx
     .update(profiles)
     .set({ status: 'removed' })
     .where(changeable(id))
     .returning({ cognitoId: profiles.cognitoId });
   if (!row) return null;
-  await tx.delete(devices).where(eq(devices.profileId, id));
+  const phones = await forgetPhones(tx, id);
   await recordAudit(tx, {
     actorId,
     action: 'remove',
@@ -52,7 +55,7 @@ export async function removeAccess(
     targetId: id,
     details: {},
   });
-  return row.cognitoId;
+  return { cognitoId: row.cognitoId, phones };
 }
 
 @Injectable()
@@ -189,7 +192,7 @@ export class ProfilesRepository {
     });
   }
 
-  remove(member: Member, id: string): Promise<string | null> {
+  remove(member: Member, id: string): Promise<RemovedAccess | null> {
     return this.db.transaction((tx) => removeAccess(tx, member.id, id));
   }
 }

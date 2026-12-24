@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import {
   CreatePlatformEndpointCommand,
   DeleteEndpointCommand,
@@ -115,14 +116,33 @@ describe('SnsPushSender', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('deletes the phone address, and a failure is not an error', async () => {
+  it('deletes the phone address, and names one it could not delete without failing', async () => {
     const ok = make();
     await ok.sender.forget(ENDPOINT);
     const command = ok.send.mock.calls[0]![0] as DeleteEndpointCommand;
     expect(command).toBeInstanceOf(DeleteEndpointCommand);
     expect(command.input).toEqual({ EndpointArn: ENDPOINT });
 
-    const gone = make(failing('NotFoundException'));
-    await expect(gone.sender.forget(ENDPOINT)).resolves.toBeUndefined();
+    const logged = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    const down = make(failing('InternalErrorException'));
+    await expect(down.sender.forget(ENDPOINT)).resolves.toBeUndefined();
+    expect(logged).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining(ENDPOINT),
+    );
+  });
+
+  it('forgets every phone that has an address, and no other', async () => {
+    const { sender, send } = make();
+    await sender.forgetAll([
+      { snsEndpoint: 'e1' },
+      { snsEndpoint: null },
+      { snsEndpoint: 'e2' },
+    ]);
+    const asked = send.mock.calls.map(
+      ([command]) => (command as DeleteEndpointCommand).input.EndpointArn,
+    );
+    expect(asked).toEqual(['e1', 'e2']);
   });
 });

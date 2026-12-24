@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import {
   CreatePlatformEndpointCommand,
   DeleteEndpointCommand,
@@ -25,6 +26,7 @@ const nameOf = (error: unknown) => (error as { name?: string }).name;
 // The application (made by hand in SNS) holds Apple's key, so this code never sees it. AWS access comes from the task role.
 export class SnsPushSender extends PushSender {
   readonly configured = true;
+  private readonly logger = new Logger(SnsPushSender.name);
 
   constructor(
     private readonly applicationArn: string,
@@ -83,7 +85,10 @@ export class SnsPushSender extends PushSender {
         new DeleteEndpointCommand({ EndpointArn: endpoint }),
       );
     } catch {
-      // Cleanup only: the endpoint may be gone already, and a leftover one costs nothing.
+      // SNS keeps the phone's push address in it, and we promise that it goes with the account.
+      this.logger.error(
+        `SNS did not delete the endpoint ${endpoint}: delete it by hand`,
+      );
     }
   }
 }

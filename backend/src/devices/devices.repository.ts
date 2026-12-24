@@ -42,18 +42,21 @@ export class DevicesRepository {
     profileId: string | null,
     pushToken: string,
     installKeyHash: string | undefined,
-  ): Promise<void> {
-    await this.db.delete(devices).where(
-      and(
-        eq(devices.pushToken, pushToken),
-        // Forgetting never reaches another member's phone, key or no key.
-        mayChange(
-          profileId,
-          installKeyHash,
-          and(isNull(devices.installKeyHash), isNull(devices.profileId)),
+  ): Promise<{ snsEndpoint: string | null }[]> {
+    return this.db
+      .delete(devices)
+      .where(
+        and(
+          eq(devices.pushToken, pushToken),
+          // Forgetting never reaches another member's phone, key or no key.
+          mayChange(
+            profileId,
+            installKeyHash,
+            and(isNull(devices.installKeyHash), isNull(devices.profileId)),
+          ),
         ),
-      ),
-    );
+      )
+      .returning({ snsEndpoint: devices.snsEndpoint });
   }
 }
 

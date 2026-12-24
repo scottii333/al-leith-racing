@@ -24,6 +24,7 @@ import {
 import { as, asLongAgo, asUndated, createTestApp } from './support/test-app.js';
 import type { FakeMediaStorage } from './support/fake-media-storage.js';
 import type { FakeMemberAccounts } from './support/fake-member-accounts.js';
+import type { FakePushSender } from './support/fake-push-sender.js';
 import { seedStable } from './support/seed.js';
 
 // Every table with a column that points at an account. A new one must be handled by account deletion (R21) before it is added here.
@@ -50,13 +51,14 @@ describe('A member deletes their own account (e2e, R21)', () => {
   let db: Database;
   let accounts: FakeMemberAccounts;
   let storage: FakeMediaStorage;
+  let push: FakePushSender;
   let s: Awaited<ReturnType<typeof seedStable>>;
   const server = () => app.getHttpServer();
   const remove = (headers: Record<string, string>) =>
     request(server()).delete('/me').set(headers);
 
   beforeAll(async () => {
-    ({ app, db, accounts, storage } = await createTestApp());
+    ({ app, db, accounts, storage, push } = await createTestApp());
     s = await seedStable(db, 'acctdelete');
   });
   afterAll(() => app.close());
@@ -121,6 +123,7 @@ describe('A member deletes their own account (e2e, R21)', () => {
       profileId: one,
       platform: 'ios',
       pushToken: `token-${randomUUID()}`,
+      snsEndpoint: 'endpoint:deleted-trainer',
     });
     await db.insert(raceEntries).values({
       horseId: s.horseOne.id,
@@ -236,6 +239,8 @@ describe('A member deletes their own account (e2e, R21)', () => {
       storage.files.set(key, { bytes: 5, contentType: 'image/jpeg' });
 
     await remove(as(s.token.one)).expect(204);
+    // Amazon's copy of the phone's push address goes too, as our Privacy Policy says.
+    expect(push.forgotten).toEqual(['endpoint:deleted-trainer']);
 
     const [row] = await db.select().from(profiles).where(eq(profiles.id, one));
     expect(row).toMatchObject({

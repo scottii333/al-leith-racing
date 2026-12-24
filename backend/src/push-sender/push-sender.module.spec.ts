@@ -1,5 +1,5 @@
 import { NoPushSender, PushError } from './push-sender.js';
-import { pushSenderFor } from './push.module.js';
+import { pushSenderFor } from './push-sender.module.js';
 import { SnsPushSender } from './sns-push-sender.js';
 
 describe('pushSenderFor', () => {
@@ -12,9 +12,8 @@ describe('pushSenderFor', () => {
     await expect(
       sender.send('e', { title: 't', body: 'b', data: {} }),
     ).rejects.toMatchObject({ code: 'not_configured' });
-    await expect(sender.forget('e')).rejects.toMatchObject({
-      code: 'not_configured',
-    });
+    // Forgetting a phone must work on a server without push too.
+    await expect(sender.forget('e')).resolves.toBeUndefined();
   });
 
   it('uses SNS when the application is set', () => {

@@ -29,6 +29,20 @@ export function closeOnly(page: string, state: StackState | undefined, parent: P
   return { type: 'REPLACE', payload: { name: parent }, ...aim };
 }
 
+/**
+ * Closes one page together with the page under it, when that one is named `under`. For a deletion:
+ * the deleted thing's own page would only say "not found".
+ */
+export function closeWithPageUnder(
+  page: string,
+  state: StackState | undefined,
+  { under, parent }: { under: string; parent: ParentPage },
+) {
+  const at = state?.routes.findIndex((route) => route.key === page) ?? -1;
+  if (!state || state.routes[at - 1]?.name !== under) return closeOnly(page, state, parent);
+  return { type: 'POP', payload: { count: 2 }, source: page, target: state.key };
+}
+
 /** Asks, after a wait, whether the page this is used in is still open. */
 export function usePageOpen(): () => boolean {
   const navigation = useNavigation();
@@ -42,6 +56,16 @@ export function useClosePage(parent: ParentPage): () => void {
   const page = useRoute().key;
   return () => {
     const action = closeOnly(page, navigation.getState(), parent);
+    if (action) navigation.dispatch(action);
+  };
+}
+
+/** Closes this page and the one under it when that is named `under`, for the end of a deletion. */
+export function useCloseWithPageUnder(under: string, parent: ParentPage): () => void {
+  const navigation = useNavigation();
+  const page = useRoute().key;
+  return () => {
+    const action = closeWithPageUnder(page, navigation.getState(), { under, parent });
     if (action) navigation.dispatch(action);
   };
 }

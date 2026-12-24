@@ -179,7 +179,9 @@ export function SettingsSwitchRow({ label, icon, sub, value, onChange }: SwitchR
         <Text className="text-body text-foreground">{label}</Text>
         {sub ? <Text className="text-caption text-muted">{sub}</Text> : null}
       </View>
+      {/* React Native pins the iPhone's switch to the top of its row unless told otherwise. */}
       <Switch
+        className="self-center"
         accessibilityLabel={label}
         value={value}
         onValueChange={onChange}
