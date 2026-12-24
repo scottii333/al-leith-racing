@@ -45,10 +45,10 @@ Where `photoUrl` now appears: a horse and its trainers (`GET /horses`, `GET /hor
 
 ## Cons and risks (what it costs)
 
-- **Old files stay in storage.** Replacing or removing a photo only changes the name we keep; the old file stays in S3. Nothing shows it, and a clean-up job (issue #376) will remove files nothing points to. Until then it costs a few cents per GB.
+- **Old files stay in storage.** Replacing or removing a photo only changes the name we keep; the old file stays in S3. Nothing shows it, and the nightly clean-up ([0122](./0122-nightly-clean-up.md)) removes files nothing points to.
 - **No resizing yet.** A 10 MB photo is sent to every phone that shows it. A small job that makes thumbnails (a Lambda function, issue #375) will fix that; the stored name and the link stay the same, so the app does not change when it arrives.
 - **A member's photo link changes every hour.** The app must not keep a link for later; it asks again, as it does for an update's videos.
-- **A trainer who asks for a link and never attaches it** leaves an unused file. The bucket's clean-up rule only removes half-sent uploads; issue #376 covers whole ones.
+- **A trainer who asks for a link and never attaches it** leaves an unused file. The bucket's clean-up rule only removes half-sent uploads; the nightly clean-up covers whole ones.
 - **A real S3 policy change is needed** before the real upload works for these two folders: the server's permission lists only `updates/` today (`mobile/docs/aws-setup.md`, "Allow the media policy to use horses/ and profiles/"). Tests use the fake storage, so they do not need it.
 
 ## Other options we turned down, and why

@@ -195,7 +195,7 @@ Made by the owner in the AWS console, one click at a time, and checked read-only
 
 What each part means:
 
-- **`s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`** on the three folders: the server may make a link to upload a photo, a link to view it, and (later, for the clean-up job in issue #376) delete one. `/*` means "every file inside that folder".
+- **`s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`** on the three folders: the server may make a link to upload a photo, a link to view it, and delete one when an account is deleted (decision 0097). `/*` means "every file inside that folder".
 - **`s3:ListBucket`** with the three folder names: without it, when our server asks "is this file there?" and it is not, S3 answers "forbidden" instead of "not found", and the app would show a server error instead of "The photo did not arrive. Try again." It is allowed only for these three folders, so the server still cannot look in any other part of the bucket.
 - Nothing else changes: no other folder, no other action, no other bucket.
 6. If the console shows a yellow or red box under the text box, read it. A red error means the text was not pasted whole (a missing bracket): paste again. Warnings about "unused" or "broad" are not expected here.
@@ -451,7 +451,7 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 
 | Part | Name | Notes |
 |---|---|---|
-| Media bucket | `alr-<place>-media-<account number>` | Same as the hand-made one: all public access blocked, encrypted by S3, files owned by the account only, half-sent uploads removed after 1 day. New: plain HTTP and TLS older than 1.2 refused. Production also keeps old versions 30 days and keeps the bucket if the stack is deleted. |
+| Media bucket | `alr-<place>-media-<account number>` | Same as the hand-made one: all public access blocked, encrypted by S3, files owned by the account only, half-sent uploads removed after 1 day. New: plain HTTP and TLS older than 1.2 refused. Production also keeps old versions 14 days and keeps the bucket if the stack is deleted. |
 | Log bucket | `alr-<place>-media-logs-<account number>` | Who asked for which file; private, deleted after 90 days. |
 
 **What the owner will do later** (after the account exists and `cdk bootstrap` was run, each step small; Claude guides and checks read-only):
@@ -492,7 +492,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 
 ## Preview and production: the server as code (written 2026-12-20, decision 0098; preview deployed 2026-12-21, production not yet)
 
-**In plain words:** the server (our NestJS API) is written in `infra/` (the `api` stack): an image store, a small always-on container on Fargate, its logs, its secrets and the exact permissions it needs, and a separate one-off task for database changes (decision 0101). API Gateway in front of it and the alarms are in the same stack.
+**In plain words:** the server (our NestJS API) is written in `infra/` (the `api` stack): an image store, a small always-on container on Fargate, its logs, its secrets and the exact permissions it needs, a separate one-off task for database changes (decision 0101) and a small nightly clean-up (decision 0122, not deployed yet). API Gateway in front of it and the alarms are in the same stack.
 
 | Part | Name | Notes |
 |---|---|---|
@@ -501,8 +501,9 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 | Migration task | `alr-<place>-migrate`, container `migrate` | A separate definition for database changes: it alone has the owner's and the master's database passwords. The running server never does (decision 0101) |
 | Roles | `alr-<place>-api-task`, `alr-<place>-api-execution`; `alr-<place>-api-migrate-task`, `alr-<place>-api-migrate-execution` | The server's task role: six media folders (delete only in three) and four Cognito steps. Its execution role: pull the image, write logs, read its three secrets (origin, OpenAI key, database password) and open the database key for the last. The migration's task role has no permission; its execution role reads the three database passwords and opens the key for them |
 | Secrets | `alr/<place>/api/origin-secret`, `alr/<place>/api/openai-key`, `alr/<place>/database/server`, `alr/<place>/database/owner` | All made by Secrets Manager. The two database ones are encrypted with the database's own key. Nobody types or reads them (the master one, `alr/<place>/database/master`, is made by RDS in the data stack) |
-| Logs | `/alr/<place>/api`, `/alr/<place>/migrate`, `/alr/<place>/api-gateway` | Kept 14, 30 or 90 days |
-| Alarms | Topic `alr-<place>-alarms`, ten alarms named `alr-<place>-...` | Mail goes to the address given at deploy time; about 1 a month |
+| Nightly clean-up (not deployed yet) | `alr-<place>-cleanup`, container `cleanup` | Started by a schedule at 23:40 UTC. Three own roles; it may delete only where `cleanUpDeletes` is switched on (decision 0122) |
+| Logs | `/alr/<place>/api`, `/alr/<place>/migrate`, `/alr/<place>/cleanup`, `/alr/<place>/api-gateway` | Kept 14, 30 or 90 days |
+| Alarms | Topic `alr-<place>-alarms`, eleven alarms named `alr-<place>-...` | Mail goes to the address given at deploy time; about 1 a month |
 | Front door | HTTP API `alr-<place>-api` with a private connection (VPC link) | Created with the service (step 5 below). Adds the origin secret header; cap 20 calls a second in preview, 100 in production, and a smaller cap on each of the four open addresses (`/health`, `/ready`, `/content`, `POST /devices`) |
 
 **What the owner will do later** (after `network`, `data`, `auth` and `media` are deployed; Claude guides each step and checks read-only; Claude never runs these):
@@ -519,6 +520,15 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 9. First system admin: create the person in the Cognito pool, then run `alr-preview-migrate` once with the container override `{"containerOverrides":[{"name":"migrate","command":["node","dist/profiles/first-admin.command.js","--email","...","--name","...","--cognito-id","..."]}]}` (same `run-task` as step 4, details in `backend/docs/deploy.md`). The seed commands are run the same way.
 10. **Changing a database password (owner step, any time):** for the two new users, put the new value in `alr/<place>/database/server` (or `.../owner`) in Secrets Manager (`aws secretsmanager put-secret-value`, with a value you generate, never printed), then run the **Deploy backend** workflow once (or step 4 and a service restart): the migration sets it on the database user and the restarted server reads it. For the master user, change it in RDS and in `alr/<place>/database/master` together; nothing else holds a copy.
 11. **The OpenAI key (owner step, decision 0111):** the `api` stack makes the secret `alr/<place>/api/openai-key` with a throwaway value. After the deploy, in your own terminal (nothing is shown or kept in history): `read -rs KEY` and paste the key, then `aws secretsmanager put-secret-value --secret-id alr/<place>/api/openai-key --secret-string "$KEY" --region eu-north-1 --profile al-leith-racing-<place>`, then `unset KEY`. Restart the server so it reads the new value: `aws ecs update-service --cluster alr-<place>-api --service alr-<place>-api --force-new-deployment`. In OpenAI's settings, set a monthly spending limit for this key. Claude checks read-only: `aws secretsmanager describe-secret` (name, description and "has a value" only, never the value). Until it is done, saving a trainer or win says "Could not translate. Try again." and saves nothing.
+
+**Turning the nightly clean-up on (owner steps, decision 0122; not done yet):**
+
+1. After the pull request is merged, in `infra/`: `npx cdk diff -c env=preview alr-preview-media alr-preview-api` with the same `-c` addresses as in step 23. Expected: new things named `cleanup`, one new alarm, and the media bucket's old copies going from 30 to 14 days. Nothing of the server, the gateway or the database changes.
+2. The same line with `deploy` instead of `diff`. AWS keeps the old setup if anything fails.
+3. On GitHub, Actions, run **Deploy backend** once for preview, so the clean-up gets the current image. Before the first night one mail `alr-preview-CleanUpMissed` arrives; that is expected.
+4. The next morning: CloudWatch, Log groups, `/alr/preview/cleanup`. There must be one new line that starts with "Clean-up finished (report only, nothing was deleted)".
+5. Read it for a few nights: "Would be deleted" must be small and make sense next to "Files of members", "unknown name" and "over the limit" must be 0. Remove a test update and see that its files are counted only after 14 days.
+6. Only then deleting is switched on, in its own pull request: `cleanUpDeletes: true` for that place, then steps 1 and 2 again (step 3 is not needed). The next morning the line says "Deleted", and the photos in the app still show.
 
 **The origin secret can be read with `apigateway:GET`.** CloudFormation writes the secret's value into the gateway's connection settings, so any login or tool allowed `apigateway:GET` (also inside `ReadOnlyAccess`, `ViewOnlyAccess` or an admin policy) can read it without `secretsmanager:GetSecretValue`. Keep that action away from the read-only logins you give to tools, Claude and helpers: give them a custom read-only policy without it, or deny it. The owner's own login may have it. How to change the secret (owner steps) is in `infra/README.md`, section "The origin secret".
 

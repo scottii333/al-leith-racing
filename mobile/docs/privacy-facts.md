@@ -40,7 +40,7 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 | Thing | Where | How long |
 |---|---|---|
 | Account details, posts, comments, likes | Our database (Amazon RDS) on AWS. Today: Preview in Stockholm; production (not set up yet) will be in Stockholm, Sweden, too ([decision 0115](./decisions/0115-production-in-stockholm.md)) | Until the person deletes the account ([decision 0066](./decisions/0066-account-deletion.md), [0097](./decisions/0097-how-an-account-is-deleted.md)) |
-| Photos and videos | Our private storage (Amazon S3), reached by short-lived links (no CloudFront) | Until deleted. A removed or replaced file's old copy is dropped after **30 days** ([decision 0096](./decisions/0096-media-bucket-as-code.md)) |
+| Photos and videos | Our private storage (Amazon S3), reached by short-lived links (no CloudFront) | Until deleted. A removed or replaced file is gone within **30 days**: 14 days in which it can be brought back, then the nightly clean-up, then at most 14 days of a hidden copy in production ([decision 0122](./decisions/0122-nightly-clean-up.md); **written, but not deployed and not yet deleting**) |
 | Database backups | AWS automatic backups | **14 days** in production (`infra/lib/config/environments.ts`). Never restored for one person |
 | Server logs: the internet address, time, address asked for and result of each call, with no name or email. A rare error line can hold an account's number | CloudWatch | **90 days** in production (same file) |
 | Admin record | Our database | Kept. It holds no name or email, only which account ([decision 0066](./decisions/0066-account-deletion.md)) |
