@@ -8,7 +8,7 @@
 
 | Who | What we keep | Why | Source |
 |---|---|---|---|
-| A visitor (no account) | Nothing about the person. The app reads public pages; if the visitor turns notifications on, the server keeps the phone's push address (see "The phone") | Public content (team, horses, wins, race days) | [decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md) |
+| A visitor (no account) | No name, email or account. The app reads public pages, and the server's log keeps the internet address of each call (see "Server logs"); if the visitor turns notifications on, the server keeps the phone's push address (see "The phone") | Public content (team, horses, wins, race days) | [decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md) |
 | A member (owner, trainer, system admin) | Email, full name, role, an optional profile photo, the time they agreed to the community rules, and the time they last looked at updates | An account is by invitation only; the system admin invites everyone | `backend/src/database/schema/people.ts`, [admin.md](./admin.md) |
 | A member's sign-in | Password and sign-in codes are held by Amazon Cognito, never by our server or the app | Sign-in | [sign-in.md](./sign-in.md), [security.md](./security.md) |
 
@@ -27,11 +27,11 @@
 
 | What | Why | Note |
 |---|---|---|
-| Push address (the phone's notification code, the platform, the language and a random key made by this install) | To send a notification when the person turned them on | Saved only after the person says yes. Removed on sign-out and with the account. Built in the code on 2026-12-22 for iPhone, in the Preview app only; arrival on a phone not yet confirmed ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)); not in any store build yet. A phone with no account is saved too, with no person attached, to get new wins only |
+| Push address (the phone's notification code, the platform, the language and a random key made by this install) | To send a notification when the person turned them on | Saved only after the person says yes. Removed on sign-out and with the account. Built in the code on 2026-12-22 for every iPhone build; arrival on a phone not yet confirmed ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)); not in any store build yet. A phone with no account is saved too, with no person attached, to get new wins only |
 | Face ID or fingerprint | Opens the app without the password | Stays on the phone. We never receive it. Permission text: "Used only to open the app without your password." |
 | Photos and videos | Only what the person picks: a profile photo, a horse's photo, or photos and videos for an update (the admin also picks public content photos) | Permission text in `app.json`. No camera, no microphone, no contacts, and the app never asks where the phone is. A photo or video can hold the place where it was taken in its own notes: since 2026-12-24 the app takes that place out of its copy on the phone, before it is sent ([decision 0123](./decisions/0123-photos-leave-without-their-place.md)). The original in the phone's library stays as it is |
 | The horse game's best time, number of races and sound settings | So the game remembers them | Stays on the phone. We never receive it, and the game cannot reach the internet ([decision 0118](./decisions/0118-horse-game-in-the-app.md)) |
-| Random install ID, crash and speed numbers (`expo-updates`, `expo-observe`) | Quick fixes and finding crashes | Not linked to the person, not used for tracking ([releasing.md](./releasing.md), "Privacy answers") |
+| Random install ID, crash and speed numbers, the names of the screens opened, and the country Expo works out from the internet address (`expo-updates`, `expo-observe`) | Quick fixes, finding crashes and slow screens | Not linked to the person, not used for tracking ([releasing.md](./releasing.md), "Privacy answers") |
 
 We use no advertising, no tracking across other apps and no analytics tool that names a person.
 
@@ -42,7 +42,7 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 | Account details, posts, comments, likes | Our database (Amazon RDS) on AWS. Today: Preview in Stockholm; production (not set up yet) will be in Stockholm, Sweden, too ([decision 0115](./decisions/0115-production-in-stockholm.md)) | Until the person deletes the account ([decision 0066](./decisions/0066-account-deletion.md), [0097](./decisions/0097-how-an-account-is-deleted.md)) |
 | Photos and videos | Our private storage (Amazon S3), reached by short-lived links (no CloudFront) | Until deleted. A removed or replaced file's old copy is dropped after **30 days** ([decision 0096](./decisions/0096-media-bucket-as-code.md)) |
 | Database backups | AWS automatic backups | **14 days** in production (`infra/lib/config/environments.ts`). Never restored for one person |
-| Server logs | CloudWatch | **90 days** in production (same file) |
+| Server logs: the internet address, time, address asked for and result of each call, with no name or email. A rare error line can hold an account's number | CloudWatch | **90 days** in production (same file) |
 | Admin record | Our database | Kept. It holds no name or email, only which account ([decision 0066](./decisions/0066-account-deletion.md)) |
 
 ## Deleting an account
@@ -56,12 +56,12 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 | Company | For what |
 |---|---|
 | Amazon Web Services | Sign-in (Cognito), database, storage, servers, logs, push to iPhones (SNS), email |
-| Expo | App updates and speed numbers (random install ID only) |
+| Expo | App updates, crash and speed numbers, screen names and country (random install ID only) |
 | OpenAI | Writing the Arabic of public content: when the admin saves a trainer or a win, the server sends the English words (which include people's names) to OpenAI. No member account data is sent. Used only when the server has an OpenAI key |
 | Apple and Google | Apple delivers notifications to iPhones (Android push is not built); store accounts |
 
-**Still to confirm before the policy is final:** that the policy says members' data is kept in Sweden ([decision 0115](./decisions/0115-production-in-stockholm.md)); whether real push is in the first release ([releasing.md](./releasing.md) says it is not; the policy's "only if you say yes" line is removed if so); a lawyer's reading of the Privacy Policy and the Terms, and a native Arabic speaker's reading of the Arabic.
+**Still to confirm before the policy is final:** that the policy says members' data is kept in Sweden ([decision 0115](./decisions/0115-production-in-stockholm.md)); whether real push is in the first release (owner item 1 in [store-listing.md](./store-listing.md#what-still-waits-for-the-owner); if it is not, the policy's "only if you say yes" line is removed); the places where the policy and the code differ ([list](./store-listing.md#what-does-not-match-yet)); a lawyer's reading of the Privacy Policy and the Terms, and a native Arabic speaker's reading of the Arabic.
 
 ## How to change it
 
-Edit this page in the same pull request that changes what the app collects. Then update the Privacy page, Apple's App Privacy answers and Google's Data safety form so all four say the same.
+Edit this page in the same pull request that changes what the app collects. Then update the Privacy page and the two tables in [store-listing.md](./store-listing.md) (Apple's App Privacy, Google's Data safety), and the forms in both stores, so all say the same.
