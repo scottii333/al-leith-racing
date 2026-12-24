@@ -1,10 +1,15 @@
 import { Logger } from '@nestjs/common';
 import type { MediaStorage, StoredFile } from '../storage/media-storage.js';
+import type { Member } from '../auth/member.js';
+import type { DailyUploadsRepository } from './daily-uploads.repository.js';
 import { PhotoFiles } from './photo-files.js';
+import { UploadLinks } from './upload-links.js';
 
 const ID = '3f2b8c1e-5a47-4d6e-9b0a-1c2d3e4f5a6b';
 const OTHER = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 const FILE = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+
+const member: Member = { id: 'm1', fullName: 'Member', role: 'trainer' };
 
 const JPEG_START = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0]);
 
@@ -15,13 +20,19 @@ function setUp(stored?: StoredFile, firstBytes: Uint8Array = JPEG_START) {
     inspect: vi.fn().mockResolvedValue(stored),
     downloadLink: vi.fn().mockResolvedValue('https://storage.test/view'),
   };
-  return { storage, files: new PhotoFiles(storage as unknown as MediaStorage) };
+  const days = { count: vi.fn().mockResolvedValue(true) };
+  const media = storage as unknown as MediaStorage;
+  const uploads = new UploadLinks(
+    media,
+    days as unknown as DailyUploadsRepository,
+  );
+  return { storage, days, files: new PhotoFiles(media, uploads) };
 }
 
 describe('PhotoFiles.uploadLink', () => {
   it('names the file inside the owner folder, with the ending of its type', async () => {
     const { files, storage } = setUp();
-    const link = await files.uploadLink('horses', ID, {
+    const link = await files.uploadLink(member, 'horses', ID, {
       contentType: 'image/png',
       bytes: 5000,
     });
@@ -36,6 +47,19 @@ describe('PhotoFiles.uploadLink', () => {
       'image/png',
       5000,
     );
+  });
+
+  it('counts the file for the member who asked, and gives no link once their day is full', async () => {
+    const { files, days, storage } = setUp();
+    const photo = { contentType: 'image/png', bytes: 5000 } as const;
+    await files.uploadLink(member, 'horses', ID, photo);
+    expect(days.count).toHaveBeenCalledExactlyOnceWith('m1', 5000);
+
+    days.count.mockResolvedValue(false);
+    await expect(
+      files.uploadLink(member, 'horses', ID, photo),
+    ).rejects.toMatchObject({ status: 429 });
+    expect(storage.uploadLink).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -119,7 +143,7 @@ describe('PhotoFiles.url', () => {
 describe('PhotoFiles for public content photos', () => {
   it('names the file under content/<kind>/<id>/ and checks it only in that folder', async () => {
     const { files } = setUp({ bytes: 100, contentType: 'image/jpeg' });
-    const link = await files.uploadLink('content-wins', ID, {
+    const link = await files.uploadLink(member, 'content-wins', ID, {
       contentType: 'image/jpeg',
       bytes: 5000,
     });

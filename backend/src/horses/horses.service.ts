@@ -63,7 +63,7 @@ export class HorsesService {
   // The app asks for a link; the name is made under this horse's own folder.
   async requestPhotoUpload(member: Member, id: string, input: PhotoUpload) {
     await this.ownHorse(member, id);
-    return this.photos.uploadLink('horses', id, input);
+    return this.photos.uploadLink(member, 'horses', id, input);
   }
 
   // The photo is kept only when it really is in storage, in this horse's folder, with its type and size (decision 0089).

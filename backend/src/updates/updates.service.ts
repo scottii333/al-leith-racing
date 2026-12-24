@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   Injectable,
@@ -9,8 +8,8 @@ import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
 import { requireAllowedWords } from '../common/words-allowed.js';
 import { PhotoFiles } from '../photos/photo-files.js';
-import { MediaStorage, UPLOAD_LINK_SECONDS } from '../storage/media-storage.js';
-import { MEDIA_TYPES } from '../storage/media-types.js';
+import { UploadLinks } from '../photos/upload-links.js';
+import { MediaStorage } from '../storage/media-storage.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
 import { VideoLinks } from './video-links.js';
@@ -35,6 +34,7 @@ export class UpdatesService {
     private readonly links: VideoLinks,
     private readonly storage: MediaStorage,
     private readonly photos: PhotoFiles,
+    private readonly uploads: UploadLinks,
   ) {}
 
   async feed(member: Member, query: Feed) {
@@ -187,14 +187,8 @@ export class UpdatesService {
   }
 
   // A trainer asks for a link to upload one file; its name is made here, under their own folder.
-  async requestUpload(member: Member, { contentType, bytes }: UploadRequest) {
-    const key = `${mediaKeyPrefix(member.id)}${randomUUID()}.${MEDIA_TYPES[contentType].ext}`;
-    return {
-      key,
-      uploadUrl: await this.storage.uploadLink(key, contentType, bytes),
-      headers: { 'Content-Type': contentType },
-      expiresInSeconds: UPLOAD_LINK_SECONDS,
-    };
+  requestUpload(member: Member, input: UploadRequest) {
+    return this.uploads.make(member, mediaKeyPrefix(member.id), input);
   }
 
   // The update is made only when every file really is in storage, is the trainer's own and fits its limit (R4).
