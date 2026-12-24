@@ -2,22 +2,44 @@
 
 **In plain words:** this page holds every text and every form answer the two stores ask for before the first review, in English and Arabic, ready to copy. The grey boxes are the texts to paste. Next to each one is its real length and the store's limit. The texts state only facts found in the app's code or on our own pages, and each form answer says where it comes from or why.
 
-**State (2026-12-24):** first draft for issue [#208](https://github.com/scottii333/al-leith-racing/issues/208). Nothing has been typed into a store yet. The limits, sizes and questions were read on Apple's and Google's own pages on 2026-12-24 ([Sources](#sources)); read them again before the first submission. Neither store shows its forms publicly in full, so a question in the form may be worded a little differently from this page. When each step is done: [go-live.md](./go-live.md).
+**State (2026-12-24):** ready to paste for issue [#208](https://github.com/scottii333/al-leith-racing/issues/208), once the owner's answers below are in. Nothing has been typed into a store yet. **Every Arabic text on this page is still to be read by a native reader** (owner item 8). The limits, sizes and questions were read on Apple's and Google's own pages on 2026-12-24 ([Sources](#sources)); read them again before the first submission. Neither store shows its forms publicly in full, so a question in the form may be worded a little differently from this page. When each step is done: [go-live.md](./go-live.md).
+
+## What blocks the first submission
+
+In this order. "Time" is written only where the store or the service states it. The steps themselves are in [go-live.md](./go-live.md).
+
+| # | What must be done first | Who | Time |
+|---|---|---|---|
+| 1 | The live server exists and holds the public content: reviewers use the real app on it ([go-live.md](./go-live.md#b-production-on-aws), group B) | Owner clicks, lead prepares and checks | Email service (SES): first answer [within 96 hours](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) |
+| 2 | The privacy policy says what the app does ([list](#what-does-not-match-yet)) and a lawyer has read it with the Terms | Lead writes, lawyer reads, owner approves | Not known |
+| 3 | A Privacy policy link in the app for visitors. Both stores ask for it inside the app; today only members find it, in Settings | Lead | |
+| 4 | The nightly clean-up really deletes on the live server, because the policy promises 30 days ([decision 0122](./decisions/0122-nightly-clean-up.md)) | Owner says yes, lead switches it on | |
+| 5 | Written permission for every photo and video (owner item 3) | Owner | |
+| 6 | Push on a real iPhone proven, or left out of the first release (owner item 1) | Owner | |
+| 7 | All Arabic read: this page, the two iPhone questions, the community rules, the policy and the Terms (owner item 8) | Native Arabic reader | Not known |
+| 8 | Apple's newest agreement accepted, the app made in both stores, then one store build of each. The first Android file is uploaded by hand | Owner, lead guides | |
+| 9 | The two review accounts with sample posts, and a contact person ([store-review-access.md](./store-review-access.md)) | Owner | |
+| 10 | The pictures and Google's feature graphic ([Pictures](#pictures)) | Lead makes, owner approves | |
+| 11 | The forms on this page typed in, the countries and Google's trader answer chosen | Owner, lead guides | |
+
+**Then the stores:** Apple reviews "at least 50% of submissions in less than 24 hours and 90% in less than 48 hours" ([App Review](https://developer.apple.com/distribute/app-review/)). Google can take [up to 7 days, or longer in exceptional cases](https://support.google.com/googleplay/android-developer/answer/9859751). After the owner's release click, an app can take [up to 24 hours](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option) to appear at Apple. **Not needed:** Google's test with 12 testers for 14 days, which is only for new personal accounts; ours is an organization ([releasing.md](./releasing.md#accounts)).
 
 ## What still waits for the owner
 
 | # | To decide or do | Advice, and why it matters |
 |---|---|---|
 | 1 | **Are notifications to a locked phone (push) part of the first release?** | Yes on iPhone, once one has arrived on a real phone in Preview. Android later: it is not built. It changes one Apple privacy answer (Device ID) and the privacy policy |
-| 2 | **The privacy policy:** name the company MIDLINE INVESTMENT L.L.C in it or not ([#566](https://github.com/scottii333/al-leith-racing/issues/566)), then a lawyer's reading | Yes, name it: Apple shows that company as the seller. The policy and both stores' answers must say the same |
+| 2 | **The privacy policy:** name the company MIDLINE INVESTMENT L.L.C in it or not ([#566](https://github.com/scottii333/al-leith-racing/issues/566)), then a lawyer's reading | Yes, name it: Apple shows that company as the seller, and Google wants the company of the store page, or the app, named in the policy. The policy and both stores' answers must say the same |
 | 3 | **Rights to every photo and video** in the app and in the pictures. Known open question: Spareo's photo carries the photographer's signature (`client/docs/achievements-data.md`) | Ask in writing, or replace the photo. Apple 2.3.9 and the Content Rights question |
 | 4 | **A name, phone number and email** for the reviewers, and the two review accounts ([store-review-access.md](./store-review-access.md)) | A person who answers the same day. Without a working sign-in the app is refused |
 | 5 | **Copyright line:** `2026 Al Leith Racing` or `2026 MIDLINE INVESTMENT L.L.C` | Whoever owns the rights: ask the lawyer in item 2. Shown on the App Store page |
 | 6 | **Google's target age group** | 18 and over. See [Target audience](#target-audience-and-content) |
-| 7 | **Countries** where the app is offered | Leave out mainland China, where some apps need [a government number (ICP)](https://developer.apple.com/help/app-store-connect/reference/app-information). Ask the lawyer about Brazil and the United States first: Brazil, Texas and, from 1 January 2027, California have [laws on checking a user's age](https://developer.apple.com/support/age-assurance/), and our app asks for no age |
-| 8 | **A native Arabic speaker** reads the Arabic texts on this page | They were not checked by one |
+| 7 | **Countries** where the app is offered | Leave out mainland China, where some apps need [a government number (ICP)](https://developer.apple.com/help/app-store-connect/reference/app-information). Ask the lawyer about Brazil and the United States first: Brazil, Texas and, from 1 January 2027, California have [laws on checking a user's age](https://developer.apple.com/support/age-assurance/), and our app asks for no age. Since 2026-12-23 Apple's page also says that rules for Apple Accounts "will soon apply" in Indonesia and the United Arab Emirates |
+| 8 | **A native Arabic speaker** reads the Arabic texts on this page and the two iPhone questions in `mobile/app.json`. Face ID: "يُستخدم فقط لفتح التطبيق من دون كلمة المرور." Photos: "يُستخدم فقط عند اختيار صور أو مقاطع فيديو لملفك الشخصي أو لحصان أو لتحديث أو لانتصار أو لمدرّب." | They were not checked by one |
 | 9 | **An Arabic spelling of the name as a hidden search word** (`الليث`), yes or no | Left out, because the brand name is never translated. People who type the name in Arabic letters may not find the app |
 | 10 | **Pictures and Google's feature graphic:** approve them, and choose if Google's page may show the game | Leave the game out of Google's pictures. See [Pictures](#pictures) |
+| 11 | **Crash and speed numbers go to Expo without a question first.** Apple 5.1.1(ii) wants a yes for usage data, "even if such data is considered to be anonymous", or a legitimate interest under European law | Keep it for the first release, name it clearly in the policy, and let the lawyer in item 2 confirm. The other way is a switch in Settings: a small change in the code |
+| 12 | **A postal address and phone number on the website's Contact page.** Apple says the support page must lead to a "legal address, email address, telephone number", "as may be required by local law" | Add the company's address if the lawyer says so. Today the page has the email and a WhatsApp number |
 
 ## Apple: App Store Connect
 
@@ -147,7 +169,9 @@ Arabic (98 of 100 bytes):
 
 An Arabic letter counts as 2 bytes, so the Arabic list is shorter. Words are separated by a comma with no space. Apple asks not to repeat words from the name, the subtitle or the category, and not to use brand names or names of famous people, so no trainer, horse or race name is in the list.
 
-**What's New** is not asked for the first version.
+#### What's New
+
+Apple does not show this field for the first version, and asks for it on every later one (up to 4000 characters). Write then what changed, in both languages. The first text for Google is [below](#release-notes).
 
 ### Other fields
 
@@ -163,6 +187,13 @@ An Arabic letter counts as 2 bytes, so the Arabic list is shorter. Words are sep
 | Privacy policy address | English: `https://al-leithracing.com/en/privacy` · Arabic: `https://al-leithracing.com/ar/privacy` | Both opened on 2026-12-24; the same addresses as in the app (`mobile/src/lib/data/contact.ts`) |
 | Content rights | The app shows photos and race facts. Answer after owner item 3 | `mobile/src/lib/content/seed-photos.ts` lists the photos |
 | Devices | iPhone only | `supportsTablet: false` in `mobile/app.json` |
+| SKU (our own code for the app, shown to nobody) | `al-leith-racing` | Free to choose, and it can never change |
+| License agreement | Apple's standard one | Our Terms are on the website; Apple's applies when we give no other |
+| Accessibility labels | Leave empty for the first release | Voluntary today. Each one is a promise, so test each feature on a phone first ([Apple's page](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels)) |
+| Trader (European Union) | Yes, already declared | [releasing.md](./releasing.md#accounts) |
+| Papers for China, Vietnam, South Korea or medical apps | None | They are asked of games, casino apps and health apps; our category is Sports. Mainland China is left out (owner item 7) |
+| Encryption | Nothing to answer | `usesNonExemptEncryption: false` in `mobile/app.json` |
+| Release | "Manually release this version" | Approval then does not publish by itself |
 
 ### Age rating
 
@@ -175,7 +206,7 @@ Apple works out the rating from the answers. With these answers it is **13+**, b
 | User-generated content | Yes | Members post photos, videos, comments and replies ([spec.md](./spec.md), R4, R6, R27) |
 | Social media | Yes | Members like and comment on updates in a feed. This gives 13+ |
 | Social media turned off for people under 13 | No | The app does not ask for an age |
-| Messaging and chat | No | There are no private messages, only comments and replies under an update. A Yes would not change the rating |
+| Messaging and chat | **Yes** | Apple's meaning includes "public posting", and members comment and reply under an update. There are no private messages. It does not change the rating |
 | Shared location (new question) | No | The app never shows where a person is |
 | Dating and relationships (new question) | None | Not in the app |
 | Advertising | No | [privacy-facts.md](./privacy-facts.md), "The phone" |
@@ -199,20 +230,24 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 | Name | A member's full name | App functionality | Yes | Yes | `backend/src/database/schema/people.ts` |
 | Email address | A member's email | App functionality | Yes | Yes | Same file |
 | User ID | The account's number | App functionality | Yes | Yes | Same file |
-| Photos or videos | Profile photo, horse photos, the photos and videos of an update | App functionality | Yes | Yes | `people.ts`, `stable.ts` and `updates.ts` in `backend/src/database/schema/` |
+| Photos or videos | Profile photo, horse photos, the photos and videos of an update, the system administrator's pictures of wins and trainers | App functionality | Yes | Yes | `people.ts`, `stable.ts`, `updates.ts` and `content.ts` in `backend/src/database/schema/` |
 | Other user content | Descriptions, feelings, comments, replies, reports, and a trainer's horses, races and wins | App functionality | Yes | Yes | `updates.ts`, `messages.ts`, `stable.ts` |
 | Product interaction | Likes, who has watched an update, when a member last opened Updates; and the names of the screens opened, sent to Expo with no name | App functionality, analytics | Yes | Yes | `updates.ts`, `people.ts`; `mobile/src/lib/observe.ts` |
 | Device ID | The iPhone's notification address, kept with a member's account or alone for a visitor; and Expo's random install number | App functionality, analytics | Yes | **Waits for owner item 1.** Without push the answer to "linked" is No | `messages.ts` (`devices`), `mobile/src/lib/notifications/push.ts` |
 | Coarse location | The country, which Expo works out from the internet address. The app never asks for the phone's location | Analytics | No | Yes | [Expo's page for Observe](https://docs.expo.dev/eas/observe/reference/store-privacy-declarations/). Expo's own privacy file in the app does not list it, so tick it by hand |
 | Crash data | Errors and crashes, sent to Expo | App functionality | No | Yes | Same page; [decision 0055](./decisions/0055-eas-observe.md) |
 | Performance data | Opening times, sent to Expo | App functionality | No | Yes | Same |
-| Other diagnostic data | Phone model and system version, sent to Expo; and the internet address in our own server's log, kept 90 days in production | App functionality | No | Yes. Apple says to declare an internet address by its use and names diagnostics as one choice | Same; `infra/lib/stacks/api-gateway.ts`, `infra/lib/config/environments.ts` |
+| Other diagnostic data | Phone model, system version, battery, heat and connection state, sent to Expo; and the internet address in our own server's log, kept 90 days in production | App functionality | No | Yes. Apple says to declare an internet address by its use and names diagnostics as one choice | Same; `infra/lib/stacks/api-gateway.ts`, `infra/lib/config/environments.ts` |
 
 **Not collected:** exact location, contacts, phone number, payment details, purchases, health, web history. What people type in Search stays on the phone (`mobile/src/features/search/search-results.ts`), and so do the horse game's best time, number of races and sound settings, so Apple's "Gameplay content" is not collected ([decision 0118](./decisions/0118-horse-game-in-the-app.md)). Check this line again on the code of the release build. Face ID stays on the phone. Passwords go only to Amazon Cognito, our sign-in service ([sign-in.md](./sign-in.md)).
 
+**The trainers and jockeys on the public pages are not users of the app**, so their names are not in this table. The server sends those names, with the English words around them, to OpenAI for the Arabic (`backend/src/translation/openai-translator.ts`). Nothing from a member's account, updates or comments goes there. The privacy policy must say so (Apple 5.1.2(i)).
+
+**Privacy file in the build** (the list of reasons Apple wants for some phone functions): nothing to add. The libraries bring their own, and Expo's iPhone project joins them into one. Not yet seen on a finished upload: Apple sends an email if a reason is missing.
+
 ### Review notes
 
-2795 of 4000 bytes. English only. Fill in the three places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md).
+3462 of 4000 bytes. English only. Fill in the four places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md). Apple refuses notes that miss what the app is for, the tested phones, the services it uses or a working account ([Apple's list](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)). If push is left out (owner item 1), take out "Apple notifications" and "or notifications".
 
 - **Sign-in required:** on.
 - **User name:** `[REVIEW OWNER EMAIL - OWNER TO FILL IN]`
@@ -221,11 +256,14 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 ```text
 Al Leith Racing is the app of a horse racing stable. It has a public part and a private members' area.
 
+WHAT IT IS FOR
+The public part shows the stable's wins, race reports and trainers to anyone who follows horse racing, and has a short horse game. In the members' area the stable's trainers post updates about the horses for the horses' owners. The app is free, sells nothing and has no advertising.
+
 PUBLIC PART, NO ACCOUNT
-On the first screen, slide the button to enter. The bottom menu has five icons: Home, Team, Game, Wins and Sign in. Search and the notifications list are at the top of Home. All public pages work without an account.
+On the first screen, slide the button to enter. The bottom menu has five icons: Home, Team, Game, Wins and Sign in. Search and the notifications list are at the top of Home.
 
 HORSE GAME, NO ACCOUNT
-Tap the middle icon of the bottom menu (Game), then Play. It opens a short 3D horse race against four rivals controlled by the phone. It turns the phone's picture sideways. The game is inside the app and works without internet. It has no betting, no odds, no coins and nothing to buy. The best time stays on the phone.
+Tap the middle icon of the bottom menu (Game), then Play. It is a short 3D horse race against four rivals controlled by the phone, and it turns the picture sideways. It is inside the app and works without internet. It has no betting, no coins and nothing to buy. The best time stays on the phone.
 
 MEMBERS' AREA, BY INVITATION ONLY
 There is no sign-up in the app. The stable's system administrator invites each person and gives the account its role.
@@ -233,17 +271,19 @@ There is no sign-up in the app. The stable's system administrator invites each p
 2. Enter the email and password from the sign-in fields of this page. This account has the role Owner.
 3. If the Community rules show, scroll down and tap "I agree".
 4. If the app asks about Face ID or notifications, tap "Not now". Both are optional.
-The members' area opens on Updates. The icons of the bottom menu are: Updates, Races, Trainers, Horses, Account.
+It opens on Updates. The icons of the bottom menu are: Updates, Races, Trainers, Horses, Account.
 
 SECOND ACCOUNT, ROLE TRAINER
 Email: [REVIEW TRAINER EMAIL - OWNER TO FILL IN]
 Password: [FROM THE COMPANY PASSWORD MANAGER - TYPE IT ONLY IN APP STORE CONNECT]
 A trainer sees only their own updates, races and horses. The + in the bottom menu posts an update with photos or videos.
 
+These two accounts see each other's posts and are kept apart from the members' private posts. Every feature works the same.
+
 No one-time code is asked for. The server stays on during the whole review.
 
 THE THIRD ROLE
-The system administrator invites and removes members, edits the public pages and acts on reports. We do not give this account because it changes live data.
+The system administrator invites and removes members, edits the public pages and acts on reports. We do not give this account because it changes live data. We can send a video of its screens.
 
 CONTENT MADE BY MEMBERS
 - Each member agrees to the community rules before entering the members' area.
@@ -253,9 +293,13 @@ CONTENT MADE BY MEMBERS
 - Contact details: Account, Contact us (owner), or Account, Settings, Contact us (trainer).
 
 DELETE ACCOUNT
-Owner: Account, Delete account. Trainer: Account, Settings, Delete account. It asks for the password and deletes the account at once. If you try it, please tell us in the review messages and we will invite the account again.
+Owner: Account, Delete account. Trainer: Account, Settings, Delete account. It asks for the password and deletes the account at once. If you try it, please tell us and we will invite the account again.
 
-The app has no purchases and no advertising. Some race reports show the starting price: it is a fact from the race record. Nothing in the app can be bet on or paid for.
+GOOD TO KNOW
+- Some race reports show the starting price under "Odds". It is a fact from the race record. Nothing can be bet on.
+- The app works the same in every country, in English and Arabic.
+- Services we use: Amazon Web Services (sign-in, server, files), Expo (app updates, crash and speed numbers), Apple notifications, and OpenAI (our server uses it to write the Arabic of the public pages).
+- Tested on: [IPHONE MODELS AND IOS VERSIONS - TO FILL IN]
 
 Contact for this review: [NAME, PHONE WITH COUNTRY CODE, EMAIL - OWNER TO FILL IN]
 ```
@@ -280,17 +324,19 @@ Al Leith Racing
 
 #### Short description
 
-English (74 of 80 characters):
+English (73 of 80 characters):
 
 ```text
-Race wins, race reports and trainers of Al Leith Racing, and a horse game.
+Race wins, race reports and trainers of Al Leith Racing, and a horse game
 ```
 
-Arabic (69 of 80 characters):
+Arabic (68 of 80 characters):
 
 ```text
-انتصارات Al Leith Racing وتقارير السباقات والمدربون، ولعبة خيل قصيرة.
+انتصارات Al Leith Racing وتقارير السباقات والمدربون، ولعبة خيل قصيرة
 ```
+
+Google wants no full stop when this text is one sentence.
 
 #### Full description
 
@@ -358,6 +404,32 @@ Al Leith Racing إسطبل سباق خيل مملوك لليبيين. تتساب
 
 The only difference from Apple's description is the unlock line: Android uses the phone's fingerprint or face. Notifications are described only as the list inside the app, because messages to a locked Android phone are not built.
 
+#### Release notes
+
+Google shows these as "What's new". Up to 500 characters for each language, and no advertising words. In the console, each text goes between the tags of its language, which already stand in the box.
+
+English (368 of 500 characters):
+
+```text
+The first version of the Al Leith Racing app.
+- The stable's wins by season, with race reports.
+- The trainers by country, and the horses each one trains.
+- A short 3D horse game that works without internet.
+- A private members' area with updates from the trainers, upcoming races and a page for each horse.
+- In English and Arabic, with a light and a dark appearance.
+```
+
+Arabic (315 of 500 characters):
+
+```text
+النسخة الأولى من تطبيق Al Leith Racing.
+- انتصارات الإسطبل حسب الموسم، مع تقارير السباقات.
+- المدربون حسب البلد، والخيول التي يدربها كل منهم.
+- لعبة خيل قصيرة ثلاثية الأبعاد تعمل دون إنترنت.
+- منطقة خاصة للأعضاء، فيها تحديثات المدربين والسباقات القادمة وصفحة لكل حصان.
+- بالعربية والإنجليزية، بمظهر فاتح ومظهر داكن.
+```
+
 ### Other fields
 
 | Field | Answer | Where it comes from |
@@ -370,17 +442,21 @@ The only difference from Apple's description is the unlock line: Android uses th
 | Phone (optional, public) | Leave empty, or `+971 55 734 7459` | The WhatsApp number the app and website show |
 | Privacy policy | `https://al-leithracing.com/en/privacy` | Same address as in the app |
 | Devices | Phones only: leave tablets out in the device catalog | [decision 0082](./decisions/0082-phones-only.md) |
+| Trader | Yes, for the account and then for the app. Google also asks for the app's terms: `https://al-leithracing.com/en/terms` | Same answer as at Apple. Due by 1 February 2027 ([Google's page](https://support.google.com/googleplay/android-developer/answer/17594752)) |
+| Shown to everyone about an organization | Legal name, D-U-N-S number, legal address, developer email and developer phone number | [Google's page](https://support.google.com/googleplay/android-developer/answer/13628312). Check that each is right before the release |
 
 ### App content: the short answers
 
 | Declaration | Answer | Why |
 |---|---|---|
 | Ads | **No**, the app has no ads | No advertising library in `mobile/package.json` |
-| Advertising ID, if asked | No | Same; the development build does not ask for that permission. Check the release build |
+| Advertising ID, if asked | No | Same; the finished release settings do not ask for that permission (checked 2026-12-24) |
+| Photo and video permissions | Nothing to declare | The app opens the phone's own picker and asks for no photo permission ([releasing.md](./releasing.md#store-answers-already-in-appjson)) |
+| Other permission forms (exact alarms, full-screen notifications, all files, list of installed apps, kinds of foreground service) | Nothing to declare | The release settings ask for none of them (checked 2026-12-24) |
 | News app | No | The category is Sports |
 | Financial features | "My app doesn't provide any financial features" | Nothing to pay, buy or invest in |
 | Health | "My app doesn't provide any health features" | Not in the app |
-| AI-made pictures (asked for each store picture) | No, if the pictures are real screenshots and photos | Answer again for each picture |
+| AI-made pictures (a box to tick for each store picture) | Leave it empty, if the pictures are real screenshots and photos | Tick it for a picture that AI made or changed, the feature graphic too |
 
 ### Content rating
 
@@ -403,24 +479,26 @@ Give `info@al-leithracing.com` or a company email. Google's public pages do not 
 
 ### Data safety
 
-This form is about the Android app only. The Android app sends no notification address, so none is listed (`mobile/src/lib/notifications/push.ts`). Add it to "Device or other IDs" when Android push is built.
+Not needed for the internal test, needed for every other track. This form is about the Android app only. The Android app sends no notification address, so none is listed (`mobile/src/lib/notifications/push.ts`). Add it to "Device or other IDs" when Android push is built.
 
 | Question | Answer | Why |
 |---|---|---|
 | Does the app collect or share the listed kinds of data? | Yes | The table below |
 | Is all of it encrypted on the way? | Yes | A store build stops if our server's address is not https (`mobile/app.config.ts`); files, sign-in and Expo use https too |
-| Can people create an account in the app? | No. The stable's system administrator invites each person | [spec.md](./spec.md), R14. **Not sure** how the form words an account made outside the app: read its choices |
-| Can people ask for their data to be deleted? | Yes | In the app: Settings, Delete account ([spec.md](./spec.md), R21) |
+| Can people create an account in the app? | No. The stable's system administrator invites each person, and the app does not send anyone to a sign-up page | [spec.md](./spec.md), R14. **Not sure** how the form words an account made outside the app: read its choices |
+| Can people ask for their data to be deleted? | Yes | In the app: Delete account ([spec.md](./spec.md), R21). Google asks this only of apps with a sign-up; ours has it anyway |
 | Link to ask for account deletion | `https://al-leithracing.com/en/delete-account` (Arabic: `/ar/delete-account`) | Both opened on 2026-12-24 |
 | What stays after a deletion (Google wants people told) | A note that an account was deleted, with no name or email; reports the member sent; backups for 14 days; server logs for 90 days | [decision 0097](./decisions/0097-how-an-account-is-deleted.md), `infra/lib/config/environments.ts` |
 
-**Shared with other companies: No for every line.** Amazon Web Services and Expo handle the data for us, which Google counts as collecting, not sharing.
+**Shared with other companies: No for every line.** Amazon Web Services and Expo handle the data for us, which Google counts as collecting, not sharing. OpenAI gets only the words of the public pages.
+
+**Optional or required:** Google calls data optional when a person "can use the app without providing it". The public pages and the game need no account, so what only a member gives is optional. What Expo gets from every phone is required.
 
 | Google's name | What it is here | Required or optional | Used for | Sure? |
 |---|---|---|---|---|
-| Name · Email address | A member's details, typed by the system administrator | Required | App functionality, account management | Yes |
-| User IDs | The account's number | Required | App functionality, account management | Yes |
-| Photos · Videos | What a member picks: profile photo, horse photo, update | Optional | App functionality | Yes |
+| Name · Email address | A member's details, typed by the system administrator | Optional | App functionality, account management | Yes |
+| User IDs | The account's number | Optional | App functionality, account management | Yes |
+| Photos · Videos | What a member picks: profile photo, horse photo, update; the system administrator's pictures of wins and trainers | Optional | App functionality | Yes |
 | Other user-generated content | Descriptions, comments, replies, reports, horses, races, wins | Optional | App functionality | Yes |
 | Other actions | Likes | Optional | App functionality | Yes |
 | App interactions | Who has watched an update, when a member last opened Updates, names of the screens opened (Expo) | Required | App functionality, analytics | Yes |
@@ -437,7 +515,7 @@ Choose that part of the app is restricted, then add the instructions in English.
 Set 1, `Review Owner`, "Any other instructions":
 
 ```text
-Tap the last icon of the bottom menu (Sign in) and enter the email and password. Role: Owner. It sees the updates, races and horses of all trainers. If the Community rules show, scroll down and tap "I agree". If the app asks about fingerprint or face unlock, tap "Not now". No one-time code is asked for. There is no sign-up: the stable invites each member. Home, Team, Game, Wins and Search are public and need no account.
+Tap the last icon of the bottom menu (Sign in) and enter the email and password. Role: Owner. It sees the updates, races and horses of the Review Trainer account; the members' private posts are kept apart. If the Community rules show, scroll down and tap "I agree". If the app asks about fingerprint or face unlock, tap "Not now". No one-time code is asked for. There is no sign-up: the stable invites each member. Home, Team, Game, Wins and Search are public and need no account.
 ```
 
 Set 2, `Review Trainer`:
@@ -452,60 +530,80 @@ Set 3 is optional: a separate account for Google's automatic test before launch 
 
 ### Which screens
 
-In this order, in English and again in Arabic. At least one in dark mode.
+In this order, in English and again in Arabic. The caption is one short line above the screen, on at most a fifth of the picture. All captions in Arabic are to be read by a native reader.
 
-| # | Screen | Note |
-|---|---|---|
-| 1 | Home: the latest result | Public |
-| 2 | Wins: results at a glance and the season list | Public |
-| 3 | A race report: UAE Breeders' Cup for Arabian Purebreds, 12 December 2026 | Public. Pick a win **without** a starting price, so no picture shows one |
-| 4 | Team: the trainers by country | Public |
-| 5 | A trainer's sheet with the horses | Public |
-| 6 | Updates | Members' area |
-| 7 | A race on its own page | Members' area |
-| 8 | A horse's page | Members' area |
-| 9 | The horse game during a race | Public. **Apple only.** The picture is sideways, so width and height change places |
+| # | Screen | Mode | Caption, English | Caption, Arabic | Note |
+|---|---|---|---|---|---|
+| 1 | Home: the latest result | Light | The latest result | آخر نتيجة | Public |
+| 2 | Wins: results at a glance and the season list | Light | Wins by season | الانتصارات حسب الموسم | Public |
+| 3 | A race report: UAE Breeders' Cup for Arabian Purebreds, 12 December 2026 | Light | The facts of each race | حقائق كل سباق | Public. Pick a win **without** a starting price, so no picture shows one |
+| 4 | Team: the trainers by country | Dark | Trainers by country | المدربون حسب البلد | Public |
+| 5 | A trainer's sheet with the horses | Light | The horses each one trains | الخيول التي يدربها كل منهم | Public |
+| 6 | Updates | Light | For members: updates from the trainers | للأعضاء: تحديثات المدربين | Members' area |
+| 7 | A race on its own page | Light | For members: upcoming races | للأعضاء: السباقات القادمة | Members' area |
+| 8 | A horse's page | Dark | For members: a page for each horse | للأعضاء: صفحة لكل حصان | Members' area |
+| 9 | The horse game during a race | - | A short 3D horse game | لعبة خيل قصيرة ثلاثية الأبعاد | Public. **Apple only.** The picture is sideways, so width and height change places |
 
 - Pictures 6 to 8 use the review accounts with made-up names: Apple asks for "fictional account information instead of data from a real person" (2.3.9).
 - Never the first screen, the sign-in screen or the launch picture (Apple 2.3.3). No Android phone in Apple's pictures (2.3.10).
-- No words such as "best" or "number one", and no phone frame around Google's pictures.
+- No words such as "best", "new" or "number one", no "download now", and no phone frame around Google's pictures.
+- A full battery and full signal at the top of the screen, and no other app's notifications (Google).
 - Take picture 6 signed in as the review owner. "Seen by" shows only to the trainer who posted.
+
+**Words for people who cannot see the picture (Google, up to 140 characters each):**
+
+| # | English | Arabic |
+|---|---|---|
+| 1 | Home screen with the stable's latest race result | الشاشة الرئيسية وفيها آخر نتيجة سباق للإسطبل |
+| 2 | Wins screen with the results at a glance and the wins by season | شاشة الانتصارات وفيها ملخص النتائج والانتصارات حسب الموسم |
+| 3 | Race report with the racecourse, date and trainer of one win | تقرير سباق فيه مضمار السباق والتاريخ والمدرب لأحد الانتصارات |
+| 4 | Team screen with the trainers listed by country | شاشة الفريق وفيها المدربون حسب البلد |
+| 5 | A trainer's sheet with the horses in training | صفحة مدرب وفيها الخيول التي يدربها |
+| 6 | Members' updates screen with a trainer's post | شاشة التحديثات للأعضاء وفيها منشور من مدرب |
+| 7 | Members' race page with the horse, racecourse and date | صفحة سباق للأعضاء فيها الحصان ومضمار السباق والتاريخ |
+| 8 | Members' horse page with its details and record of wins | صفحة حصان للأعضاء فيها تفاصيله وسجل انتصاراته |
+
+The icon and the feature graphic need such a line too: write it when they are made.
 
 ### How many
 
 | Store | The least the store accepts today | Our plan | Phone to take them on |
 |---|---|---|---|
-| Apple | 1 for each of the two iPhone sizes | 9 screens × 2 sizes × 2 languages = 36 | iPhone 17 Pro (1206 × 2622) and iPhone 17 Pro Max (1320 × 2868) |
-| Google | 2 phone screenshots, 1 icon, 1 feature graphic | 8 screens × 2 languages = 16, 1 icon, 1 feature graphic | Pixel 8 (1080 × 2400) |
+| Apple | 1, for the medium iPhone size | 9 screens × 2 sizes × 2 languages = 36 | iPhone 17 Pro (1206 × 2622) and iPhone 17 Pro Max (1320 × 2868) |
+| Google | 2 phone screenshots, 1 icon, 1 feature graphic | 8 screens × 2 languages = 16, 1 icon, 1 feature graphic | Pixel 8 (1080 × 2400), placed under the caption in a picture of 1080 × 1920 |
 
 ### Sizes
 
 | Store | Picture | Size in pixels | How many |
 |---|---|---|---|
-| Apple | iPhone with Dynamic Island, medium (iPhone 18 Pro, 17 Pro, 17) | 1206 × 2622 or 1179 × 2556 | 1 to 10 for each language. **Required** |
-| Apple | iPhone with Dynamic Island, large (iPhone 18 Pro Max, 17 Pro Max) | 1320 × 2868, 1290 × 2796 or 1260 × 2736 | 1 to 10 for each language. **Required**, or the older 1284 × 2778 in its place |
+| Apple | iPhone with Dynamic Island, medium (iPhone 18 Pro, 17 Pro, 17) | 1206 × 2622 or 1179 × 2556 | 1 to 10 for each language. **Required:** Apple names this size on its list |
+| Apple | iPhone with Dynamic Island, large (iPhone 18 Pro Max, 17 Pro Max) | 1320 × 2868, 1290 × 2796 or 1260 × 2736 | 1 to 10 for each language. Give them: lower on the page Apple calls the older large size (1284 × 2778 or 1242 × 2688) required when these are missing |
 | Apple | iPhone Duo | Outer 1398 × 2034, inner 2007 × 2853 | Not needed now. Required from April 2027 for apps built with the iOS 27.1 tools or later, and [Expo builds ours with those](https://docs.expo.dev/build-reference/infrastructure/) |
-| Google | Phone screenshots | Each side 320 to 3840, the long side at most 2.3 times the short one. Use at least 1080 wide, for example 1080 × 2400 | 2 to 8. Four or more to be eligible for Google's recommendations |
-| Google | App icon | 512 × 512, PNG, up to 1 MB | 1, made from `mobile/assets/images/icon.png` |
-| Google | Feature graphic | 1024 × 500, JPEG or PNG without transparency | 1. **Not made yet** |
+| Google | Phone screenshots | Each side 320 to 3840, the long side at most 2.3 times the short one. Ours: 1080 × 1920 | 2 to 8. For Google's recommendations it wants four or more, in the shape 9:16, at least 1080 × 1920 |
+| Google | App icon | 512 × 512, 32-bit PNG, up to 1 MB | 1, made from `mobile/assets/images/icon.png` |
+| Google | Feature graphic | 1024 × 500, JPEG or 24-bit PNG without transparency | 1. **Not made yet.** The important part in the middle, no phone in it, no plain white, black or dark grey, and not simply the app icon again |
 
 Apple takes JPEG or PNG without transparency. Google takes JPEG or 24-bit PNG without transparency, up to 8 MB each. No iPad or tablet pictures ([decision 0082](./decisions/0082-phones-only.md)).
 
 ## What does not match yet
 
-Found on 2026-12-24 while writing this page. The answers above follow **the code**. Each line is done in the place named, before the first submission.
+Found on 2026-12-24 while writing this page. The answers above follow **the code**. Each line is done in the place named, before the first submission. The sentences in quotes are proposals for the lawyer (owner item 2); the Arabic ones follow, and a native reader checks them.
 
 | What | Where | To do |
 |---|---|---|
-| Country | Privacy policy | Add that Expo works out the country from the internet address. The app itself never asks for the phone's location |
-| Visitors | Privacy policy | Name what a visit without an account leaves: the internet address in the server's log for 90 days, and a notification address if the visitor turns notifications on |
-| Push | Privacy policy | Name only Apple until Android push is built |
-| OpenAI | Privacy policy | Name it: it writes the Arabic of our public content ([privacy-facts.md](./privacy-facts.md)) |
+| Visitors: the policy says "we keep nothing about them on our server" | Privacy policy | "Without an account we do not know who you are. Our server's log keeps the internet address, the time and the page asked for, for 90 days. If you turn on notifications, we keep your phone's notification address, its type and its language." |
+| Expo: only "crash and speed figures" are named | Privacy policy | "A random install code, the names of the screens opened, errors, speed figures, the phone's model and system, and the internet address go to Expo, which works out the country from it. Expo keeps the measurements for about 90 days. They are not linked to your name and not used for tracking." |
+| OpenAI is not named | Privacy policy | "When the system admin saves the words about a trainer or a win for the public pages, our server sends the English words, which can include the names of trainers and jockeys, to OpenAI, which writes them in Arabic. Nothing from a member's account, updates or comments is sent." |
+| Photos: only "a profile photo or a video to post" are named | Privacy policy | "Only the photos and videos you pick: for your profile, a horse or an update (and, for the system admin, a win or a trainer). The app takes out the place where they were taken before it sends them." |
+| Notifications: "Apple and Google deliver" | Privacy policy | "Apple delivers notifications to iPhones." Add Google when Android push is built |
+| Storage: "dropped from storage after 30 days" | Privacy policy | "A photo or video that is removed or replaced is gone from storage within 30 days. The files of an update with an open report stay until the report is closed." True only once the clean-up deletes ([decision 0122](./decisions/0122-nightly-clean-up.md)) |
+| Trainers: the wins they add are not in the list of what we keep | Privacy policy | "for a trainer, their horses, race entries and the wins they add to their horses" |
+| The country where the data is kept | Privacy policy | "in Stockholm, Sweden" |
+| The company | Privacy policy | "The app is published by MIDLINE INVESTMENT L.L.C, Business Bay, Dubai, United Arab Emirates." Owner item 2 |
 | Race days | Privacy policy and Terms | They are in the members' area, not on the app's public pages |
-| Photo permission message | `mobile/app.json` | Also name horse photos and photos in updates (needs a new build) |
 | Privacy policy link | The app | Give visitors a link too; today it is in Settings, for members (Apple 5.1.1(i)) |
 | "The private app" | The website's app page (`membersApp` in `client/messages/en.json`) | Say it is a public listing with a private members' area |
-| Wins since July 2025 | The app's saved copy says 29 (5 in the UK), the website counts 30 (6 in the UK) | Correct the app ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |
+| Wins since July 2025 | The app's saved copy says 30 (6 in the UK) since 2026-12-24, as the website counts. The numbers our server holds may still say 29 and 5 | The admin sets 30 and 6 (Account, Admin, Content, Stable numbers) ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |
 
 ## Where the facts come from
 
@@ -526,8 +624,8 @@ Found on 2026-12-24 while writing this page. The answers above follow **the code
 
 All read on 2026-12-24.
 
-- **Apple:** [app information](https://developer.apple.com/help/app-store-connect/reference/app-information) (name, subtitle) · [version information](https://developer.apple.com/help/app-store-connect/reference/platform-version-information) (promotional text, description, keywords, support address, copyright, review notes) · [search](https://developer.apple.com/app-store/search/) (keywords) · [categories](https://developer.apple.com/app-store/categories/) · [languages](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations) · [screenshots](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications) · [age ratings](https://developer.apple.com/help/app-store-connect/reference/age-ratings-values-and-definitions) · [App Privacy](https://developer.apple.com/app-store/app-privacy-details/) · [new age questions](https://developer.apple.com/news/?id=yxkh08us) · [laws on age checks](https://developer.apple.com/support/age-assurance/) (updated by Apple on 2026-12-23) · [account deletion](https://developer.apple.com/support/offering-account-deletion-in-your-app/) · [review guidelines](https://developer.apple.com/app-store/review/guidelines/) (last updated by Apple on 2026-10-16)
-- **Google:** [store texts](https://support.google.com/googleplay/android-developer/answer/9859152) · [pictures](https://support.google.com/googleplay/android-developer/answer/9866151) · [rules for texts](https://support.google.com/googleplay/android-developer/answer/9898842) · [categories and tags](https://support.google.com/googleplay/android-developer/answer/9859673) · [App content](https://support.google.com/googleplay/android-developer/answer/9859455) · [sign-in details](https://support.google.com/googleplay/android-developer/answer/15748846) · [content rating](https://support.google.com/googleplay/android-developer/answer/9859655) and its [help topics](https://support.google.com/googleplay/android-developer/topic/6181287) · [target audience](https://support.google.com/googleplay/android-developer/answer/9867159) · [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) · [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) · [content made by users](https://support.google.com/googleplay/android-developer/answer/9876937) · [financial features](https://support.google.com/googleplay/android-developer/answer/13849271) · [health](https://support.google.com/googleplay/android-developer/answer/14738291) · [AI-made pictures](https://support.google.com/googleplay/android-developer/answer/17262077) · [gambling](https://support.google.com/googleplay/android-developer/answer/9877032)
+- **Apple:** [app information](https://developer.apple.com/help/app-store-connect/reference/app-information) (name, subtitle) · [version information](https://developer.apple.com/help/app-store-connect/reference/platform-version-information) (promotional text, description, keywords, support address, copyright, review notes) · [search](https://developer.apple.com/app-store/search/) (keywords) · [categories](https://developer.apple.com/app-store/categories/) · [languages](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations) · [screenshots](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications) · [age ratings](https://developer.apple.com/help/app-store-connect/reference/age-ratings-values-and-definitions) · [App Privacy](https://developer.apple.com/app-store/app-privacy-details/) · [privacy file of libraries](https://developer.apple.com/support/third-party-SDK-requirements/) · [what a complete review needs](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/) · [review times](https://developer.apple.com/distribute/app-review/) · [new age questions](https://developer.apple.com/news/?id=yxkh08us) · [laws on age checks](https://developer.apple.com/support/age-assurance/) (updated by Apple on 2026-12-23) · [account deletion](https://developer.apple.com/support/offering-account-deletion-in-your-app/) · [review guidelines](https://developer.apple.com/app-store/review/guidelines/) (last updated by Apple on 2026-10-16)
+- **Google:** [store texts](https://support.google.com/googleplay/android-developer/answer/9859152) · [pictures](https://support.google.com/googleplay/android-developer/answer/9866151) · [rules for texts](https://support.google.com/googleplay/android-developer/answer/9898842) · [categories and tags](https://support.google.com/googleplay/android-developer/answer/9859673) · [App content](https://support.google.com/googleplay/android-developer/answer/9859455) · [sign-in details](https://support.google.com/googleplay/android-developer/answer/15748846) · [release notes](https://support.google.com/googleplay/android-developer/answer/9859348) · [developer account details](https://support.google.com/googleplay/android-developer/answer/13628312) · [trader status](https://support.google.com/googleplay/android-developer/answer/17594752) · [tests for new personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465) · [photo permissions](https://support.google.com/googleplay/android-developer/answer/16935362) · [user data](https://support.google.com/googleplay/android-developer/answer/10144311) · [content rating](https://support.google.com/googleplay/android-developer/answer/9859655) and its [help topics](https://support.google.com/googleplay/android-developer/topic/6181287) · [target audience](https://support.google.com/googleplay/android-developer/answer/9867159) · [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) · [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) · [content made by users](https://support.google.com/googleplay/android-developer/answer/9876937) · [financial features](https://support.google.com/googleplay/android-developer/answer/13849271) · [health](https://support.google.com/googleplay/android-developer/answer/14738291) · [AI-made pictures](https://support.google.com/googleplay/android-developer/answer/17262077) · [gambling](https://support.google.com/googleplay/android-developer/answer/9877032)
 - **Expo:** [what Observe sends](https://docs.expo.dev/eas/observe/reference/store-privacy-declarations/) · [what updates send](https://docs.expo.dev/eas-update/store-privacy-declarations/) · [the build machines](https://docs.expo.dev/build-reference/infrastructure/)
 
 ## How to change it
