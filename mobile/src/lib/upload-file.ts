@@ -36,20 +36,34 @@ function withoutPlace(file: File): boolean {
 }
 
 /**
+ * Storage's answer when it already has the file of this link. The phone itself sends again when the
+ * connection drops before the answer, so it means our file arrived.
+ */
+const ALREADY_THERE = 412;
+/** Storage's answer when something else happened to the same name at that moment; it asks for the file again. */
+const SEND_AGAIN = 409;
+
+const arrived = (status: number) => (status >= 200 && status < 300) || status === ALREADY_THERE;
+
+/**
  * Sends one file to the place our server signed, straight from the phone's storage so a long video
- * never sits in memory. True only when storage answers with a success.
+ * never sits in memory. True only when storage holds the file.
  */
 export async function uploadFile(uri: string, link: UploadLink): Promise<boolean> {
   try {
     const file = new File(uri);
     // Every file leaves the app here, so this one line covers all photos and videos.
     if (!withoutPlace(file)) return false;
-    const result = await file.upload(link.uploadUrl, {
-      httpMethod: 'PUT',
-      uploadType: UploadType.BINARY_CONTENT,
-      headers: link.headers,
-    });
-    return result.status >= 200 && result.status < 300;
+    const send = async () => {
+      const { status } = await file.upload(link.uploadUrl, {
+        httpMethod: 'PUT',
+        uploadType: UploadType.BINARY_CONTENT,
+        headers: link.headers,
+      });
+      return status;
+    };
+    const first = await send();
+    return arrived(first === SEND_AGAIN ? await send() : first);
   } catch {
     return false;
   }
