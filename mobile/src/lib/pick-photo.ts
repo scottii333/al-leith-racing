@@ -67,7 +67,7 @@ export async function pickPhoto(): Promise<PhotoCheck | undefined> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     quality: 0.8,
-    // The picture's location data is never read or kept by the app.
+    // The place where it was taken is never read here; `uploadFile` takes it out of the file before it is sent.
     exif: false,
   });
   const asset = result.canceled ? undefined : result.assets[0];
