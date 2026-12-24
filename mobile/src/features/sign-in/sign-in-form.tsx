@@ -101,7 +101,7 @@ export function SignInForm({ onSubmit, busy = false, error, onForgot, onEdit }: 
         accessibilityState={{ disabled: busy }}
         disabled={busy}
         onPress={openForgot}
-        className="active:opacity-70 min-h-touch justify-center self-end"
+        className="min-h-touch justify-center self-end active:opacity-70"
       >
         <Text className="text-label text-primary">{t('signIn.forgot')}</Text>
       </Pressable>

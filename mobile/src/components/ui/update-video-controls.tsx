@@ -107,7 +107,7 @@ function PlayButton({ label, onPress }: { label: string; onPress: () => void }) 
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={onPress}
-        className="active:opacity-70 items-center justify-center rounded-full bg-hero-logo-tile"
+        className="items-center justify-center rounded-full bg-hero-logo-tile active:opacity-70"
         style={{ width: BIG, height: BIG }}
       >
         <Icon name="play" size={28} color={theme.primary} filled />
