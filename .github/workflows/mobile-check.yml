@@ -13,12 +13,16 @@ on:
     branches: [main]
     paths:
       - "mobile/**"
+      - "game/**"
       - "!mobile/**/*.md"
+      - "!game/**/*.md"
       - ".github/workflows/mobile-check.yml"
   pull_request:
     paths:
       - "mobile/**"
+      - "game/**"
       - "!mobile/**/*.md"
+      - "!game/**/*.md"
       - ".github/workflows/mobile-check.yml"
 
 # Only read access to the code: this job cannot change the repository.

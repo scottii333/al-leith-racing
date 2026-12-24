@@ -12,6 +12,7 @@ flowchart LR
   n_home["/home"]
   n_home --> n_achievements
   n_home --> n_team
+  n_home --> n_game
   n_home --> n_notifications
   n_home --> n_search
   n_sign_in_tab["/sign-in-tab"]
@@ -20,6 +21,7 @@ flowchart LR
   n_forgot_password --> n_
   n_forgot_password --> n_members_home
   n_forgot_password --> n_sign_in
+  n_game["/game"]
   n_["/"]
   n_ --> n_home
   n_ --> n_sign_in
@@ -147,10 +149,11 @@ flowchart LR
 | Address | File | Opens |
 |---|---|---|
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
-| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/search` |
+| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/game`, `/notifications`, `/search` |
 | `/sign-in-tab` | `src/app/(tabs)/sign-in-tab.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
+| `/game` | `src/app/game.tsx` | — |
 | `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
 | `/members/account` | `src/app/members/(home,races,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/delete-account`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/report/[key]`, `/members/settings` |
 | `/members/admin-content-horse-new` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horse-new.tsx` | — |
@@ -216,6 +219,7 @@ flowchart TD
   napp["app"] --> nfeatures_community["features/community"]
   napp["app"] --> nfeatures_community_rules["features/community-rules"]
   napp["app"] --> nfeatures_edit_update["features/edit-update"]
+  napp["app"] --> nfeatures_game["features/game"]
   napp["app"] --> nfeatures_home["features/home"]
   napp["app"] --> nfeatures_horses["features/horses"]
   napp["app"] --> nfeatures_launch["features/launch"]
@@ -284,6 +288,12 @@ flowchart TD
   nfeatures_edit_update["features/edit-update"] --> nhooks["hooks"]
   nfeatures_edit_update["features/edit-update"] --> ni18n["i18n"]
   nfeatures_edit_update["features/edit-update"] --> nlib["lib"]
+  nfeatures_game["features/game"] --> nassets["assets"]
+  nfeatures_game["features/game"] --> ncomponents_ui["components/ui"]
+  nfeatures_game["features/game"] --> nconstants["constants"]
+  nfeatures_game["features/game"] --> nfeatures_launch["features/launch"]
+  nfeatures_game["features/game"] --> nhooks["hooks"]
+  nfeatures_game["features/game"] --> ni18n["i18n"]
   nfeatures_home["features/home"] --> ncomponents_navigation["components/navigation"]
   nfeatures_home["features/home"] --> ncomponents_ui["components/ui"]
   nfeatures_home["features/home"] --> ncomponents_wins["components/wins"]

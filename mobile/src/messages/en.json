@@ -6,6 +6,11 @@
     "readReport": "Read the report",
     "share": "Share",
     "resultOf": "Result {current} of {total}",
+    "game": {
+      "label": "Game",
+      "title": "Ride Miss Yechance",
+      "play": "Play"
+    },
     "latestWins": "Latest wins",
     "seeAll": "See all",
     "numbers": {
@@ -25,6 +30,9 @@
       "heading": "A Libyan stable, from Libya to the UAE, the UK and France.",
       "imageAlt": "The jockey in blue silks and the winning team hold up trophy plates at the presentation at Abu Dhabi"
     }
+  },
+  "game": {
+    "problem": "Could not open the game"
   },
   "signIn": {
     "email": {
