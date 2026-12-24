@@ -614,6 +614,7 @@
     "photoTooLarge": "A photo must be under 10 MB.",
     "count": "{count} of {max}",
     "photo": "Photo",
+    "notLoaded": "Could not load",
     "postFailed": "Could not post. Try again.",
     "posted": "Update posted",
     "leaveTitle": "Leave while posting?",
@@ -631,7 +632,8 @@
     "remove": "Remove",
     "removed": "Update removed",
     "cantRemove": "Could not remove this update",
-    "edited": "edited"
+    "edited": "edited",
+    "notLoadedNote": "Media that could not load stays in the update."
   },
   "biometric": {
     "faceId": "Face ID",
@@ -714,6 +716,7 @@
     "missing": "Enter your current password.",
     "wrongCurrent": "The current password is not right.",
     "changed": "Password changed",
+    "othersStay": "Your other phones may still be signed in. Change it again to sign them out.",
     "cantChange": "Password not changed",
     "rule": "At least {min} characters.",
     "show": "Show",

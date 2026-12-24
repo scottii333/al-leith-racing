@@ -1,18 +1,17 @@
 import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 
-import type { ApiAnswer, ApiProblem } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
+import { setPassChecker } from '@/lib/api/lost-pass';
 import { setAccountReader } from '@/lib/api/rules-refusal';
 import { type SaveProblem, saveProblemFor } from '@/lib/api/save-problem';
 import {
-  biometricUnlockOwner,
   isBiometricUnlockOn,
-  markAskedAboutBiometrics,
+  keepBiometricUnlockFor,
+  mayAskAboutBiometrics,
   turnOffBiometricUnlock,
   turnOnBiometricUnlock,
   unlockWithBiometrics,
-  wasAskedAboutBiometrics,
   type TurnOnResult,
   type UnlockResult,
 } from '@/lib/auth/biometric-unlock';
@@ -28,6 +27,7 @@ import { deleteOwnAccount, type DeleteAccountAnswer } from '@/lib/auth/delete-ac
 import { withoutEarlierInstall } from '@/lib/auth/new-install';
 import { sessionFromProfile } from '@/lib/auth/profile';
 import { runAfterSignOut, runBeforeSignOut } from '@/lib/auth/sign-out-steps';
+import { askWhoThisIs, sessionProblemFor } from '@/lib/auth/who-is-this';
 import {
   endSession,
   getSession,
@@ -80,12 +80,6 @@ function forgetSession() {
   runAfterSignOut();
 }
 
-/** Face ID opens the app only for the person who turned it on; anyone else's session turns it off. */
-async function keepFaceIdOnlyFor(profileId: string): Promise<void> {
-  const owner = await biometricUnlockOwner(SecureStore);
-  if (owner && owner !== profileId) await turnOffBiometricUnlock(SecureStore);
-}
-
 /** Goes up at each sign-out and new sign-in, so an answer from our API already on its way is dropped. */
 let round = 0;
 
@@ -100,21 +94,6 @@ function takeIfNewest(ask: number, session: Session) {
   startSession(session);
 }
 
-/** Asks `GET /me`; a first 401 is asked once more, since a clock slip or a deploy can cause one alone. */
-async function askWhoThisIs(): Promise<ApiAnswer> {
-  const first = await callApi('/me');
-  return !first.ok && first.problem === 'signed-out' ? callApi('/me') : first;
-}
-
-/** Why `GET /me` gave no account: only a missing account or a pass refused twice means no access. */
-function sessionProblemFor(problem: ApiProblem): SessionProblem {
-  if (problem === 'not-found' || problem === 'signed-out') return 'no-access';
-  // No internet, or a pass that could not be renewed offline: try again later.
-  if (problem === 'network' || problem === 'no-pass') return 'network';
-  // A busy server, a gateway refusal or a bad request says nothing about this person's access.
-  return 'unavailable';
-}
-
 /** Asks our API who this is and fills the session; `stale` when a sign-out or sign-in came first. */
 async function loadSession(started = round): Promise<SessionProblem | 'stale' | undefined> {
   const ask = ++asked;
@@ -124,7 +103,7 @@ async function loadSession(started = round): Promise<SessionProblem | 'stale' | 
   const result = sessionFromProfile(answer.data);
   if (result.kind === 'no-access') return 'no-access';
   // Before the session starts, so a lock already on screen can never open it with another face.
-  await keepFaceIdOnlyFor(result.profileId);
+  await keepBiometricUnlockFor(SecureStore, result.profileId, faceIdQuestionDue);
   if (started !== round) return 'stale';
   takeIfNewest(ask, result.session);
   leftOnPurpose = false;
@@ -168,9 +147,24 @@ export async function setNewPassword(password: string): Promise<NewPasswordResul
   return (await finishSignIn()) ? 'saved' : undefined;
 }
 
-/** Changes the password of the person signed in. They stay signed in, with the same pass. */
-export const changePassword = (current: string, next: string): Promise<ChangePasswordAnswer> =>
-  changePasswordWithCognito(current, next);
+/** True while a new password gives this phone a new pass, so the cancelled old one ends no session. */
+let changingPassword = false;
+
+/** Changes the password of the person signed in. Their other phones are signed out, this one is not. */
+export async function changePassword(current: string, next: string): Promise<ChangePasswordAnswer> {
+  const person = signedInAs;
+  // An answer about the old pass that is still on its way is dropped.
+  round += 1;
+  changingPassword = true;
+  try {
+    const answer = await changePasswordWithCognito(current, next);
+    // Signed out meanwhile: the new pass must not bring the person back.
+    if (signedInAs !== person) await signOutOfCognito();
+    return answer;
+  } finally {
+    changingPassword = false;
+  }
+}
 
 /** Deletes the account of the person signed in, after their password is typed again (decision 0097). */
 export const deleteAccount = (
@@ -244,8 +238,17 @@ export async function agreeToCommunityRules(version: number): Promise<RulesProbl
   return saveProblemFor(answer);
 }
 
+/** A pass Cognito cancelled (a new password on another phone) ends the session at once; offline changes nothing. */
+setPassChecker(async () => {
+  if (changingPassword || !signedInAs) return;
+  const started = round;
+  const kept = await keptSignIn();
+  if (started === round && kept.kind === 'signed-out') forgetSession();
+});
+
 /** Fills the session from the pass kept on the phone; a removed account is signed out. */
 async function signInFromPhone(): Promise<void> {
+  if (changingPassword) return;
   const started = round;
   const found = await keptSignIn();
   // Someone who signed in meanwhile has a new pass, which must not be thrown away.
@@ -291,11 +294,7 @@ export async function takeFaceIdQuestion(): Promise<boolean> {
   const profileId = signedInAs;
   if (!faceIdQuestionDue || !profileId) return false;
   faceIdQuestionDue = false;
-  if (!SecureStore.canUseBiometricAuthentication()) return false;
-  if (await isBiometricUnlockOn(SecureStore)) return false;
-  if (await wasAskedAboutBiometrics(SecureStore, profileId)) return false;
-  await markAskedAboutBiometrics(SecureStore, profileId);
-  return true;
+  return mayAskAboutBiometrics(SecureStore, profileId);
 }
 export const turnOffBiometricUnlockHere = () => turnOffBiometricUnlock(SecureStore);
 export const unlockHere = (prompt: string) => unlockWithBiometrics(SecureStore, prompt, signOut);

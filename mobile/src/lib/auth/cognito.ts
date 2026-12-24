@@ -150,12 +150,12 @@ const PASS_REFUSED = new Set([
   'PasswordResetRequiredException',
 ]);
 
-/** Reads the pass kept on the phone, renewing it when it is about to run out. */
-export async function keptSignIn(): Promise<KeptSignIn> {
+/** Reads the pass kept on the phone, renewing it when it is about to run out, or always with `renew`. */
+export async function keptSignIn(renew = false): Promise<KeptSignIn> {
   const cognito = getAuth();
   if (!cognito) return { kind: 'signed-out' };
   try {
-    const { tokens, userSub } = await cognito.fetchAuthSession();
+    const { tokens, userSub } = await cognito.fetchAuthSession({ forceRefresh: renew });
     if (!tokens || !userSub) return { kind: 'signed-out' };
     const typed = tokens.accessToken.payload.auth_time;
     const passwordTypedAt = typeof typed === 'number' ? typed * 1000 : undefined;

@@ -1,5 +1,5 @@
 import {
-  biometricUnlockOwner,
+  readBiometricSwitch,
   isBiometricUnlockOn,
   turnOffBiometricUnlock,
   markAskedAboutBiometrics,
@@ -18,6 +18,7 @@ function fakeStore({ canUse = true } = {}) {
   let face: Face = 'match';
   let prompts = 0;
   const api: BiometricStoreApi = {
+    WHEN_UNLOCKED_THIS_DEVICE_ONLY: 5,
     canUseBiometricAuthentication: () => canUse,
     getItemAsync: async (key, options) => {
       if (options?.requireAuthentication) {
@@ -47,7 +48,7 @@ describe('biometric unlock', () => {
   it('remembers whose unlock it is, and still counts an older switch without a name as on', async () => {
     const store = fakeStore();
     await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');
-    expect(await biometricUnlockOwner(store.api)).toBe('p1');
+    expect(await readBiometricSwitch(store.api)).toEqual({ on: true, owner: 'p1' });
     store.values.set('biometric-unlock.on', 'yes');
     expect(await isBiometricUnlockOn(store.api)).toBe(true);
   });
