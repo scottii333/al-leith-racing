@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AdminPolicy } from '../common/admin.policy.js';
 import { PhotosModule } from '../photos/photos.module.js';
+import { PushSenderModule } from '../push-sender/push-sender.module.js';
 import type { Env } from '../config/env.js';
 import { AccountDeletion } from './account-deletion.service.js';
 import { AccountDeletionRepository } from './account-deletion.repository.js';
@@ -13,7 +14,7 @@ import { ProfilesService } from './profiles.service.js';
 import { TrainerAccountsController } from './trainer-accounts.controller.js';
 
 @Module({
-  imports: [PhotosModule],
+  imports: [PhotosModule, PushSenderModule],
   controllers: [ProfilesController, TrainerAccountsController],
   providers: [
     ProfilesService,

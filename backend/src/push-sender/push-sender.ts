@@ -32,8 +32,14 @@ export abstract class PushSender {
   abstract endpointFor(pushToken: string): Promise<string>;
   // Never throws for a failed delivery: the saved notification is the true record, a push is a courtesy.
   abstract send(endpoint: string, message: PushMessage): Promise<PushResult>;
-  // Cleanup only: a phone that is already gone is not an error.
+  // Cleanup after the phone itself is forgotten. Never throws, so it cannot undo what the person asked for.
   abstract forget(endpoint: string): Promise<void>;
+
+  // A phone that never got a push has no address there, so there is nothing to forget.
+  async forgetAll(phones: { snsEndpoint: string | null }[]): Promise<void> {
+    const endpoints = phones.flatMap((phone) => phone.snsEndpoint ?? []);
+    await Promise.all(endpoints.map((endpoint) => this.forget(endpoint)));
+  }
 }
 
 // Used when no application is set, so the server still starts in development and tests.
@@ -48,7 +54,7 @@ export class NoPushSender extends PushSender {
     return Promise.reject(new PushError('not_configured'));
   }
 
-  forget(): Promise<never> {
-    return Promise.reject(new PushError('not_configured'));
+  forget(): Promise<void> {
+    return Promise.resolve();
   }
 }

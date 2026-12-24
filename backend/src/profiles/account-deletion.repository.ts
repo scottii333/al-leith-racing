@@ -4,7 +4,6 @@ import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
-  devices,
   horses,
   horseTrainers,
   horseWins,
@@ -22,12 +21,14 @@ import {
   deletedCognitoId,
   deletedEmail,
 } from './account-deletion.rules.js';
+import { forgetPhones, type ForgottenPhone } from './forget-phones.js';
 import type { AccountTarget } from './profiles.policy.js';
 
 export type ErasedAccount = {
   cognitoId: string;
   // Files to erase from storage once the database change has committed.
   fileKeys: string[];
+  phones: ForgottenPhone[];
 };
 
 // What the database says when the account cannot go: it is the only system admin left.
@@ -57,6 +58,7 @@ export class AccountDeletionRepository {
         .for('update');
       if (!own) return undefined;
       const fileKeys = await filesOf(tx, member.id, own.photoKey);
+      const phones = await forgetPhones(tx, member.id);
       await eraseWhatTheyMade(tx, member.id);
       await emptyTheProfile(tx, member.id);
       await recordAudit(tx, {
@@ -66,7 +68,7 @@ export class AccountDeletionRepository {
         targetId: member.id,
         details: {},
       });
-      return { cognitoId: own.cognitoId, fileKeys };
+      return { cognitoId: own.cognitoId, fileKeys, phones };
     });
   }
 }
@@ -125,7 +127,6 @@ async function eraseWhatTheyMade(tx: Transaction, id: string) {
   await tx
     .delete(notifications)
     .where(or(eq(notifications.profileId, id), eq(notifications.actorId, id)));
-  await tx.delete(devices).where(eq(devices.profileId, id));
   await tx
     .delete(raceEntries)
     .where(
