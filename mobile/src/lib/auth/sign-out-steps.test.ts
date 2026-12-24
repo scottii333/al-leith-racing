@@ -1,7 +1,7 @@
 import {
+  afterSignOut,
   runAfterSignOut,
   runBeforeSignOut,
-  setAfterSignOut,
   setBeforeSignOut,
 } from './sign-out-steps';
 
@@ -40,13 +40,18 @@ describe('runBeforeSignOut', () => {
 });
 
 describe('runAfterSignOut', () => {
-  it('runs the step that is set, and nothing once it is taken away', () => {
-    const step = jest.fn();
-    setAfterSignOut(step);
+  it('runs every step, and none that was taken away', () => {
+    const forgetPhone = jest.fn();
+    const forgetPhotos = jest.fn();
+    const stopPhone = afterSignOut(forgetPhone);
+    const stopPhotos = afterSignOut(forgetPhotos);
     runAfterSignOut();
-    setAfterSignOut(undefined);
+    stopPhone();
+    runAfterSignOut();
+    stopPhotos();
     runAfterSignOut();
 
-    expect(step).toHaveBeenCalledTimes(1);
+    expect(forgetPhone).toHaveBeenCalledTimes(1);
+    expect(forgetPhotos).toHaveBeenCalledTimes(2);
   });
 });

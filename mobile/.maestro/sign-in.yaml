@@ -237,6 +237,7 @@ env:
       visible: 'Save Password\?'
     commands:
       - tapOn: 'Not Now'
+- runFlow: shared/dismiss-push-question.yaml
 - extendedWaitUntil:
     visible: 'Account|Community rules'
     timeout: 30000

@@ -1,5 +1,6 @@
 import {
   appOpener,
+  claimAppOpen,
   createOpener,
   createOpenLock,
   guardLinkPress,
@@ -130,5 +131,17 @@ describe('the app-wide lock', () => {
     now.mockReturnValue(50_000 + 100);
     appOpener(navigator)('/members/post/a');
     expect(navigator.push).not.toHaveBeenCalled();
+  });
+
+  it('is shared by a switch of tab: the second tap opens no page in the tab it lands on', () => {
+    const now = jest.spyOn(performance, 'now').mockReturnValue(90_000);
+    const second = { preventDefault: jest.fn() };
+    expect(claimAppOpen()).toBe(true);
+    now.mockReturnValue(90_000 + 200);
+    guardLinkPress(second);
+    expect(second.preventDefault).toHaveBeenCalledTimes(1);
+    expect(claimAppOpen()).toBe(false);
+    now.mockReturnValue(90_000 + OPEN_LOCK_MS);
+    expect(claimAppOpen()).toBe(true);
   });
 });

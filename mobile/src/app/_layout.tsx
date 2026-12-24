@@ -2,7 +2,7 @@ import '../../global.css';
 
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
-import { type Href, router, Stack, ThemeProvider } from 'expo-router';
+import { Stack, ThemeProvider, useNavigationContainerRef } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -12,17 +12,16 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { RefreshingPill } from '@/components/ui/refreshing-pill';
 import { ToastHost } from '@/components/ui/toast';
 import { themeVariables } from '@/constants/theme';
-import { isAppLocked } from '@/features/launch/app-lock';
 import { guardAlerts } from '@/features/launch/guard-alerts';
-import { holdPage } from '@/features/launch/held-page';
-import { mustWaitForUnlock } from '@/features/launch/relock';
+import { setAppScreens } from '@/features/launch/held-page';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
 import { HiddenWhenCovered, LockCover } from '@/features/launch/lock-cover';
-import { linkInTab } from '@/features/launch/link-tab';
 import { hideFromRecentsWhileSignedIn } from '@/features/launch/recents-cover';
-import { openWhenSignedIn, startUp } from '@/features/launch/start-up';
+import { startUp } from '@/features/launch/start-up';
 import { SwitcherCover } from '@/features/launch/switcher-cover';
+import { openTappedPage } from '@/features/launch/tapped-page';
 import { LoadPublicContent } from '@/features/public-content/load-public-content';
+import { useForgetMember } from '@/hooks/use-forget-member';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
 import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
@@ -33,7 +32,6 @@ import { usePushRegistration } from '@/features/notifications/use-push-registrat
 import { useNotificationTaps } from '@/lib/notifications';
 import { showPushWhileOpen } from '@/lib/notifications/foreground';
 import { withObserve } from '@/lib/observe';
-import { getSession } from '@/lib/session';
 
 // Keep the launch picture up until the title font is ready and sign-in is restored, so nothing flashes.
 void SplashScreen.preventAutoHideAsync();
@@ -49,18 +47,6 @@ showPushWhileOpen();
 
 // Screens opened by a link (such as /sign-in) still have the welcome screen underneath.
 export const unstable_settings = { anchor: 'index' };
-
-/** The page is already checked to be one of the app's own (src/lib/notifications). */
-function openTappedPage(path: string) {
-  // The same tab as a link from outside the app, so Back stays in that tab.
-  const page = linkInTab(path) as Href;
-  if (mustWaitForUnlock()) return holdPage(page);
-  // The lock only waits for Face ID when someone is signed in; otherwise the page opens (and asks to sign in).
-  if (isAppLocked() && getSession()) openWhenSignedIn(page);
-  // A tap on a phone notification happens outside the app, so the in-app tap lock must not drop it.
-  // eslint-disable-next-line no-restricted-syntax
-  else router.push(page);
-}
 
 /** Every screen above the tabs, and how each one opens. */
 function RootStack() {
@@ -135,10 +121,13 @@ function RootLayout() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
+  const screens = useNavigationContainerRef();
+  useEffect(() => setAppScreens(screens), [screens]);
   // Tapping a notification opens its page (members' pages still check sign-in themselves).
   useNotificationTaps(openTappedPage, ready);
   // Keeps our server's copy of this iPhone right once the person said yes to push.
   usePushRegistration(ready);
+  useForgetMember(ready);
 
   // Sign-in is restored before the first screen, so a signed-in person never sees Welcome first.
   useEffect(() => {

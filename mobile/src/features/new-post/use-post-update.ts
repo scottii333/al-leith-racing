@@ -11,6 +11,19 @@ import { showToast } from '@/lib/toast';
 
 import { problemAlert } from './problem-words';
 
+type Ending = { stopHolding: () => void; allowLeaving: () => void; close: () => void };
+
+/**
+ * Ends a post that was kept. The hold on Back is taken off before it is let go: the toast redraws
+ * the page at once, and expo-router warns when Back is let go while the page still asks to hold it.
+ */
+export function endPosted(words: string, { stopHolding, allowLeaving, close }: Ending) {
+  stopHolding();
+  allowLeaving();
+  showToast(words);
+  close();
+}
+
 /**
  * Posts the update and closes the page with a toast; a failure keeps what the member chose, and a
  * retry keeps one send id. Back while the files go up asks first, and a Leave lets the upload finish.
@@ -39,10 +52,12 @@ export function usePostUpdate(onPosted: () => void) {
       Alert.alert(t(title), text && t(text), [{ text: t('newPost.ok') }]);
       return;
     }
-    showToast(t('newPost.posted'));
     // After a Leave the page is already gone, and closing it again does nothing.
-    allowLeaving();
-    onPosted();
+    endPosted(t('newPost.posted'), {
+      stopHolding: () => setSending(false),
+      allowLeaving,
+      close: onPosted,
+    });
   };
 
   const post = async (draft: Draft) => {

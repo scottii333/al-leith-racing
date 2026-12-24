@@ -54,12 +54,12 @@ The pool and app client IDs below are public values (the app ships them as `EXPO
 
 ### Emails Cognito sends
 
-Cognito sends two emails; our server sends none. Both use the same design (option A on the design canvas, page "Invite email (16 Dec)"), chosen by the owner on 2026-12-16 and pasted by the owner in the console (Message templates) the same day. The exact text lives in [`emails/`](./emails/): when an email changes, change the file first, then paste it in the console, so the two always match.
+Cognito sends two emails; our server sends none. Both use the same design (option A on the design canvas, page "Invite email (16 Dec)"), chosen by the owner on 2026-12-16 and pasted by the owner in the console (Message templates) the same day. The exact text lives in [`emails/`](https://github.com/scottii333/al-leith-racing/tree/main/mobile/docs/emails): when an email changes, change the file first, then paste it in the console, so the two always match.
 
 | Email | When | Subject | File | Placeholders |
 |---|---|---|---|---|
-| Invitation message | The system admin invites someone | "Your invitation to Al Leith Racing" | [`emails/cognito-invite.html`](./emails/cognito-invite.html) | `{username}` (their email) and `{####}` (the temporary password, 7 days) |
-| Verification message (Code) | Someone taps Forgot password | "Your Al Leith Racing code" | [`emails/cognito-code.html`](./emails/cognito-code.html) | `{####}` (the code, 1 hour) |
+| Invitation message | The system admin invites someone | "Your invitation to Al Leith Racing" | [`emails/cognito-invite.html`](https://github.com/scottii333/al-leith-racing/blob/main/mobile/docs/emails/cognito-invite.html) | `{username}` (their email) and `{####}` (the temporary password, 7 days) |
+| Verification message (Code) | Someone taps Forgot password | "Your Al Leith Racing code" | [`emails/cognito-code.html`](https://github.com/scottii333/al-leith-racing/blob/main/mobile/docs/emails/cognito-code.html) | `{####}` (the code, 1 hour) |
 
 - **Works in every email app:** tables and inline styles, so Gmail, Outlook and Apple Mail show the same layout. Email apps in dark mode get dark colours. Titles use Georgia: email apps do not load our own fonts. Line spacing grows with the text, because some apps make the text larger (on 2026-12-16 the footer lines overlapped before this fix).
 - **Logo** loads from `https://al-leithracing.com/images/email/al-leith-racing-logo-tile.png` (in `client/public/images/email/`): the crest on its cream tile in one picture, because some email apps darken a coloured box in their own dark mode but never a picture. Moving or renaming that file breaks the emails' logo. If pictures are blocked, the words and the password still read right.
