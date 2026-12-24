@@ -22,11 +22,12 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 |---|---|---|---|
 | `mobile/` | The phone app (Expo, React Native) | `mobile/CLAUDE.md`, `mobile/AGENTS.md` | **Current focus** |
 | `client/` | The website (Next.js) | `client/CLAUDE.md`, `client/AGENTS.md` | Reference only for now |
+| `game/` | The horse game (three.js), packed into one file that ships in the app | `game/README.md`, `mobile/docs/decisions/0118-horse-game-in-the-app.md` | First playable race; the Blender originals of the models are in a private repository |
 | `infra/` | The AWS setup written as code (AWS CDK) | `infra/CLAUDE.md` | Stacks written as code, with tags, security checks, tests and CI; Preview deployed 2026-12-21, production not created |
 | `backend/` | Our NestJS API on AWS (ECS Fargate), with its database migrations | `backend/CLAUDE.md`, `backend/AGENTS.md` | Members' tables and their addresses built (horses, races, updates, wins, race days, notifications, phones, team, accounts, admin tools); Cognito sign-in built; runs on this computer and on AWS Preview (decisions 0049, 0050) |
 | `.github/` | Automatic checks (CI) and Dependabot | This file, DevOps section | Mobile, backend and infra checks built; `deploy-backend.yml` deploys the server to Preview |
 
-- All new work goes in `mobile/` unless the owner asks for the website.
+- All new work goes in `mobile/` unless the owner asks for the website or the game.
 - `client/` is the reference for brand and facts only: its tokens (`client/src/app/globals.css`), data (`client/src/lib/`) and copy (`client/messages/`). Do not edit it unless asked. Its tools (Next.js, Playwright, Lighthouse, GSAP, shadcn) do not apply to the app.
 
 ## Working rules (set by the project owner)

@@ -1,0 +1,448 @@
+{
+ "about": "Made by play/tools/sound/build.py. Seconds everywhere; gain is a starting point for the mix, 0 to 1.",
+ "sync": "music-race and music-race-final share tempo, key and chords. Final position = loopStart + (race position - loopStart) % (16 bars). Any moment fits; a bar line sounds best.",
+ "sounds": [
+  {
+   "peakDb": -4.0,
+   "lufs": -18.4,
+   "name": "music-race",
+   "file": "music-race.mp3",
+   "seconds": 53.5333,
+   "loop": true,
+   "gain": 0.6,
+   "channels": 2,
+   "loopStart": 0.098639,
+   "loopEnd": 53.431973,
+   "bpm": 144,
+   "bars": 32,
+   "barSeconds": 1.666667,
+   "key": "D (Hijaz)"
+  },
+  {
+   "peakDb": -4.0,
+   "lufs": -16.4,
+   "name": "music-race-final",
+   "file": "music-race-final.mp3",
+   "seconds": 26.8667,
+   "loop": true,
+   "gain": 0.72,
+   "channels": 2,
+   "loopStart": 0.098639,
+   "loopEnd": 26.765306,
+   "bpm": 144,
+   "bars": 16,
+   "barSeconds": 1.666667,
+   "key": "D (Hijaz)"
+  },
+  {
+   "peakDb": -3.7,
+   "lufs": -18.4,
+   "name": "music-menu",
+   "file": "music-menu.mp3",
+   "seconds": 42.8667,
+   "loop": true,
+   "gain": 0.6,
+   "channels": 2,
+   "loopStart": 0.094263,
+   "loopEnd": 42.76093,
+   "bpm": 90,
+   "bars": 16,
+   "barSeconds": 2.666667,
+   "key": "D major"
+  },
+  {
+   "peakDb": -4.6,
+   "lufs": -12.5,
+   "name": "sting-win",
+   "file": "sting-win.mp3",
+   "seconds": 3.7,
+   "loop": false,
+   "gain": 0.8,
+   "channels": 2
+  },
+  {
+   "peakDb": -5.9,
+   "lufs": -13.4,
+   "name": "sting-finish",
+   "file": "sting-finish.mp3",
+   "seconds": 2.1,
+   "loop": false,
+   "gain": 0.75,
+   "channels": 2
+  },
+  {
+   "peakDb": -5.6,
+   "lufs": -13.5,
+   "name": "sting-ready",
+   "file": "sting-ready.mp3",
+   "seconds": 1.7,
+   "loop": false,
+   "gain": 0.75,
+   "channels": 2
+  },
+  {
+   "peakDb": -3.4,
+   "lufs": -15.6,
+   "name": "hoof-1",
+   "file": "hoof-1.mp3",
+   "seconds": 0.27,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.4,
+   "lufs": -15.6,
+   "name": "hoof-2",
+   "file": "hoof-2.mp3",
+   "seconds": 0.27,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.3,
+   "lufs": -15.6,
+   "name": "hoof-3",
+   "file": "hoof-3.mp3",
+   "seconds": 0.27,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.4,
+   "lufs": -15.5,
+   "name": "hoof-4",
+   "file": "hoof-4.mp3",
+   "seconds": 0.27,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.3,
+   "lufs": -15.6,
+   "name": "hoof-5",
+   "file": "hoof-5.mp3",
+   "seconds": 0.27,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.5,
+   "lufs": -15.4,
+   "name": "hoof-6",
+   "file": "hoof-6.mp3",
+   "seconds": 0.27,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.5,
+   "lufs": -13.4,
+   "name": "hoof-land",
+   "file": "hoof-land.mp3",
+   "seconds": 0.62,
+   "loop": false,
+   "gain": 0.8,
+   "channels": 1
+  },
+  {
+   "peakDb": -9.3,
+   "lufs": -22.4,
+   "name": "crowd-loop",
+   "file": "crowd-loop.mp3",
+   "seconds": 10.44,
+   "loop": true,
+   "gain": 0.7,
+   "channels": 2,
+   "loopStart": 0.093696,
+   "loopEnd": 10.333696
+  },
+  {
+   "peakDb": -5.9,
+   "lufs": -14.4,
+   "name": "crowd-cheer",
+   "file": "crowd-cheer.mp3",
+   "seconds": 3.9,
+   "loop": false,
+   "gain": 0.55,
+   "channels": 2
+  },
+  {
+   "peakDb": -4.0,
+   "lufs": -14.4,
+   "name": "crowd-ooh",
+   "file": "crowd-ooh.mp3",
+   "seconds": 1.7,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 2
+  },
+  {
+   "peakDb": -4.8,
+   "lufs": -13.5,
+   "name": "count-beep",
+   "file": "count-beep.mp3",
+   "seconds": 0.42,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.1,
+   "lufs": -11.5,
+   "name": "count-go",
+   "file": "count-go.mp3",
+   "seconds": 1.15,
+   "loop": false,
+   "gain": 0.8,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.5,
+   "lufs": -13.4,
+   "name": "gate-open",
+   "file": "gate-open.mp3",
+   "seconds": 1.2,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -4.4,
+   "lufs": -14.4,
+   "name": "bell",
+   "file": "bell.mp3",
+   "seconds": 1.5,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -4.1,
+   "lufs": -14.4,
+   "name": "boost",
+   "file": "boost.mp3",
+   "seconds": 1.15,
+   "loop": false,
+   "gain": 0.65,
+   "channels": 1
+  },
+  {
+   "peakDb": -6.3,
+   "lufs": -14.5,
+   "name": "ring",
+   "file": "ring.mp3",
+   "seconds": 1.0,
+   "loop": false,
+   "gain": 0.6,
+   "channels": 1
+  },
+  {
+   "peakDb": -7.7,
+   "lufs": -14.4,
+   "name": "carrot",
+   "file": "carrot.mp3",
+   "seconds": 0.98,
+   "loop": false,
+   "gain": 0.65,
+   "channels": 1
+  },
+  {
+   "peakDb": -6.4,
+   "lufs": -14.5,
+   "name": "shoe-1",
+   "file": "shoe-1.mp3",
+   "seconds": 0.75,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -7.1,
+   "lufs": -14.4,
+   "name": "shoe-2",
+   "file": "shoe-2.mp3",
+   "seconds": 0.75,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -5.5,
+   "lufs": -14.4,
+   "name": "shoe-3",
+   "file": "shoe-3.mp3",
+   "seconds": 0.75,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -7.9,
+   "lufs": -14.4,
+   "name": "shoe-4",
+   "file": "shoe-4.mp3",
+   "seconds": 0.75,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -6.2,
+   "lufs": -14.4,
+   "name": "shoe-5",
+   "file": "shoe-5.mp3",
+   "seconds": 0.75,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -4.6,
+   "lufs": -13.4,
+   "name": "boost-full",
+   "file": "boost-full.mp3",
+   "seconds": 1.5,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.4,
+   "lufs": -12.4,
+   "name": "big-boost",
+   "file": "big-boost.mp3",
+   "seconds": 2.1,
+   "loop": false,
+   "gain": 0.8,
+   "channels": 1
+  },
+  {
+   "peakDb": -4.0,
+   "lufs": -16.5,
+   "name": "jump",
+   "file": "jump.mp3",
+   "seconds": 0.72,
+   "loop": false,
+   "gain": 0.6,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.7,
+   "lufs": -15.5,
+   "name": "clip",
+   "file": "clip.mp3",
+   "seconds": 0.46,
+   "loop": false,
+   "gain": 0.65,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.3,
+   "lufs": -14.4,
+   "name": "hit-hay",
+   "file": "hit-hay.mp3",
+   "seconds": 0.68,
+   "loop": false,
+   "gain": 0.75,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.4,
+   "lufs": -13.4,
+   "name": "hit-barrel",
+   "file": "hit-barrel.mp3",
+   "seconds": 0.95,
+   "loop": false,
+   "gain": 0.7,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.6,
+   "lufs": -15.5,
+   "name": "mud",
+   "file": "mud.mp3",
+   "seconds": 0.62,
+   "loop": false,
+   "gain": 0.65,
+   "channels": 1
+  },
+  {
+   "peakDb": -8.8,
+   "lufs": -20.4,
+   "name": "lane",
+   "file": "lane.mp3",
+   "seconds": 0.28,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -7.4,
+   "lufs": -15.4,
+   "name": "overtake",
+   "file": "overtake.mp3",
+   "seconds": 0.36,
+   "loop": false,
+   "gain": 0.45,
+   "channels": 1
+  },
+  {
+   "peakDb": -3.6,
+   "lufs": -18.4,
+   "name": "tap",
+   "file": "tap.mp3",
+   "seconds": 0.11,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -9.4,
+   "lufs": -16.4,
+   "name": "pause",
+   "file": "pause.mp3",
+   "seconds": 0.5,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -7.8,
+   "lufs": -16.4,
+   "name": "resume",
+   "file": "resume.mp3",
+   "seconds": 0.5,
+   "loop": false,
+   "gain": 0.5,
+   "channels": 1
+  },
+  {
+   "peakDb": -5.2,
+   "lufs": -16.4,
+   "name": "horse-snort",
+   "file": "horse-snort.mp3",
+   "seconds": 1.05,
+   "loop": false,
+   "gain": 0.6,
+   "channels": 1
+  },
+  {
+   "peakDb": -9.2,
+   "lufs": -22.3,
+   "name": "wind-loop",
+   "file": "wind-loop.mp3",
+   "seconds": 4.04,
+   "loop": true,
+   "gain": 0.6,
+   "channels": 1,
+   "loopStart": 0.094626,
+   "loopEnd": 3.934626
+  }
+ ]
+}

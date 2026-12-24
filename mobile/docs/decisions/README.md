@@ -119,6 +119,7 @@
 | [0113](./0113-browse-as-visitor-from-unlock.md) | The unlock screen has an X that opens the public pages without signing out; the members' area stays locked | Accepted |
 | [0114](./0114-phone-install-key.md) | Each install proves itself with its own key before its push address can be changed or forgotten | Accepted |
 | [0115](./0115-production-in-stockholm.md) | Production runs in Stockholm, not in the damaged UAE region, in its own project on the Paid plan with a spend limit of 100 US dollars a month | Accepted |
+| [0118](./0118-horse-game-in-the-app.md) | The horse game: a card on the public Home, one packed file in Expo's own web view, no account and no internet | Accepted |
 
 ## Template for a new decision
 
