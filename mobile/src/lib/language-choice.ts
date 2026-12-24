@@ -7,6 +7,8 @@ export type LanguageChoice = 'phone' | 'en' | 'ar';
 const KEY = 'language';
 // Set just before the app reloads to turn the layout around, so it reopens on the Language screen.
 const RELOAD_KEY = 'language-reload';
+// Set just before the app reloads by itself to turn the layout around, and gone once the layout fits.
+const LAYOUT_RELOAD_KEY = 'layout-reload';
 let cached: LanguageChoice | undefined;
 const listeners = new Set<() => void>();
 
@@ -67,5 +69,28 @@ export function takeLanguageReload(now = Date.now()): boolean {
     return age >= 0 && age <= RELOAD_NOTE_LASTS_MS;
   } catch {
     return false;
+  }
+}
+
+/**
+ * True once, until the layout fits the language again. A phone that never takes the new direction
+ * would otherwise reload the app forever; without a saved note there is no reload at all.
+ */
+export function mayReloadForLayout(): boolean {
+  try {
+    if (Storage.getItemSync(LAYOUT_RELOAD_KEY) !== null) return false;
+    Storage.setItemSync(LAYOUT_RELOAD_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The layout fits, so the next time it does not, the app may reload once again. */
+export function forgetLayoutReload(): void {
+  try {
+    if (Storage.getItemSync(LAYOUT_RELOAD_KEY) !== null) Storage.removeItemSync(LAYOUT_RELOAD_KEY);
+  } catch {
+    // The note stays, so the worst case is a layout that turns at the next start instead of now.
   }
 }

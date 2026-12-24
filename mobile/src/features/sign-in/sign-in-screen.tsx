@@ -130,8 +130,9 @@ function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: P
           contentContainerStyle={{ ...scroll, paddingTop: spacing.lg }}
         >
           <View className="w-full max-w-form gap-lg">
-            {/* While typing only the card shows, so nothing slides up to the logo and Close. */}
-            {keyboardOpen ? null : (
+            {/* The words wait until the page has its place under the top bar, else they can stay behind
+                while fading in, under the card. While typing only the card shows. */}
+            {keyboardOpen || topBarHeight === 0 ? null : (
               <PhotoHeading caption={caption} title={title} subtitle={subtitle} />
             )}
             <View className="rounded-hero bg-surface p-edge">{children}</View>
