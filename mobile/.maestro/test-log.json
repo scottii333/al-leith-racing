@@ -61,16 +61,18 @@
       "results": {
         "ios26": {
           "pass": {
-            "date": "2026-12-20",
-            "commit": "ba283b7d"
+            "date": "2026-12-24",
+            "commit": "650796b0",
+            "content": "47f08cba0a3f",
+            "note": "one of four runs lost a tap of the test tool; five cold starts with quick taps were fine."
           }
         },
         "ios27": {},
         "android": {
           "pass": {
             "date": "2026-12-24",
-            "commit": "d98e38a8",
-            "note": "tried on the release build."
+            "commit": "650796b0",
+            "content": "47f08cba0a3f"
           }
         }
       }
@@ -198,13 +200,16 @@
         "ios26": {
           "pass": {
             "date": "2026-12-24",
-            "commit": "860b90f6"
+            "commit": "650796b0",
+            "content": "259b0e2ca992",
+            "note": "a whole race too: the best time shows on the tab after it."
           }
         },
         "android": {
           "pass": {
             "date": "2026-12-24",
-            "commit": "860b90f6"
+            "commit": "650796b0",
+            "content": "259b0e2ca992"
           }
         }
       }
@@ -1210,7 +1215,9 @@
         "ios27": {
           "pass": {
             "date": "2026-12-24",
-            "commit": "860b90f6"
+            "commit": "650796b0",
+            "content": "7ac857052929",
+            "note": "filmed from the Game tab: one turn when it opens, one when it closes."
           }
         },
         "android": {
@@ -1396,7 +1403,8 @@
         "ios26": {
           "pass": {
             "date": "2026-12-24",
-            "commit": "49fdaff0"
+            "commit": "650796b0",
+            "content": "fb1046396c3d"
           }
         },
         "android": {
