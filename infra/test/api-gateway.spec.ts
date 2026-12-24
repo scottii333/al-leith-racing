@@ -41,6 +41,7 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
       'GET /health',
       'GET /ready',
       'POST /devices',
+      'POST /devices/unregister',
     ]);
   });
 
@@ -65,6 +66,10 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
         ThrottlingRateLimit: open.rate,
         ThrottlingBurstLimit: open.burst,
       },
+      'POST /devices/unregister': {
+        ThrottlingRateLimit: open.rate,
+        ThrottlingBurstLimit: open.burst,
+      },
     });
     for (const cap of Object.values(caps) as {
       ThrottlingRateLimit: number;
@@ -78,7 +83,13 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
       template.findResources('AWS::ApiGatewayV2::Stage'),
     );
     const depends = JSON.stringify(stage?.DependsOn);
-    for (const id of ['Health', 'Ready', 'Content', 'Devices']) {
+    for (const id of [
+      'Health',
+      'Ready',
+      'Content',
+      'Devices',
+      'ForgetDevice',
+    ]) {
       expect(depends).toContain(id);
     }
   });

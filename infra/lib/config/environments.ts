@@ -30,7 +30,7 @@ export interface EnvironmentSettings {
   gatewayThrottle: {
     ratePerSecond: number;
     burst: number;
-    /** Own cap for the addresses open without sign-in that people really use (the public content, a phone registering). */
+    /** Own cap for the addresses open without sign-in that people really use (the public content, a phone registering or being forgotten). */
     publicPerSecond: number;
     publicBurst: number;
   };

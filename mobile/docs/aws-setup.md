@@ -503,7 +503,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 | Secrets | `alr/<place>/api/origin-secret`, `alr/<place>/api/openai-key`, `alr/<place>/database/server`, `alr/<place>/database/owner` | All made by Secrets Manager. The two database ones are encrypted with the database's own key. Nobody types or reads them (the master one, `alr/<place>/database/master`, is made by RDS in the data stack) |
 | Logs | `/alr/<place>/api`, `/alr/<place>/migrate`, `/alr/<place>/api-gateway` | Kept 14, 30 or 90 days |
 | Alarms | Topic `alr-<place>-alarms`, ten alarms named `alr-<place>-...` | Mail goes to the address given at deploy time; about 1 a month |
-| Front door | HTTP API `alr-<place>-api` with a private connection (VPC link) | Created with the service (step 5 below). Adds the origin secret header; cap 20 calls a second in preview, 100 in production, and a smaller cap on each of the four open addresses (`/health`, `/ready`, `/content`, `POST /devices`) |
+| Front door | HTTP API `alr-<place>-api` with a private connection (VPC link) | Created with the service (step 5 below). Adds the origin secret header; cap 20 calls a second in preview, 100 in production, and a smaller cap on each of the five open addresses (`/health`, `/ready`, `/content`, `POST /devices`, `POST /devices/unregister`) |
 
 **What the owner will do later** (after `network`, `data`, `auth` and `media` are deployed; Claude guides each step and checks read-only; Claude never runs these):
 
