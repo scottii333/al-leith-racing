@@ -8,10 +8,11 @@ export type ChangeProblem = PasswordProblem | 'wrongCurrent' | 'notAccepted';
 
 /** What the screen does after Cognito answers. */
 export type ChangeOutcome =
-  | { kind: 'changed' }
+  | { kind: 'changed'; note?: MessageKey }
   | { kind: 'field'; problem: ChangeProblem }
   | { kind: 'alert'; text: MessageKey }
-  | { kind: 'signed-out' };
+  | { kind: 'signed-out' }
+  | { kind: 'sign-in-again' };
 
 /**
  * A wrong current password and a new one that was refused or too short are the person's to fix, so they show under the
@@ -21,6 +22,10 @@ export function changeOutcome(answer: ChangePasswordAnswer): ChangeOutcome {
   switch (answer) {
     case 'changed':
       return { kind: 'changed' };
+    case 'others-stay':
+      return { kind: 'changed', note: 'password.othersStay' };
+    case 'sign-in-again':
+      return { kind: 'sign-in-again' };
     case 'wrong-current':
       return { kind: 'field', problem: 'wrongCurrent' };
     case 'weak':

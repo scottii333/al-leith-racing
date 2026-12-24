@@ -18,10 +18,16 @@ export default function ForgotPasswordRoute() {
   const router = useRouter();
   const { t } = useTranslation();
   const flow = useForgotPassword({
-    onSignedIn: () => {
-      // The session was just rebuilt from this person's own pass, so Face ID is not asked for.
-      setAppLocked(false);
-      router.replace('/members/home');
+    onSignedIn: (othersStay) => {
+      const open = () => {
+        // The session was just rebuilt from this person's own pass, so Face ID is not asked for.
+        setAppLocked(false);
+        router.replace('/members/home');
+      };
+      if (!othersStay) return open();
+      // Shown before this page leaves, because an iPhone closes an alert together with its page.
+      const ok = { text: t('forgotPassword.ok'), onPress: open };
+      Alert.alert(t('password.changed'), t('password.othersStay'), [ok]);
     },
     onChanged: () =>
       Alert.alert(t('forgotPassword.changed'), undefined, [

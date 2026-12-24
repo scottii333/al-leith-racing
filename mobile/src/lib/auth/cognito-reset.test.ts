@@ -9,11 +9,15 @@ import {
 
 const mockCognito = { resetPassword: jest.fn(), confirmResetPassword: jest.fn() };
 const mockSignIn = jest.fn();
+const mockOnlyHere = jest.fn();
 
 jest.mock('@/lib/auth/cognito', () => ({
   ...jest.requireActual<object>('./cognito'),
   getAuth: () => mockCognito,
   signInWithCognito: (...args: unknown[]) => mockSignIn(...args),
+}));
+jest.mock('@/lib/auth/only-this-phone', () => ({
+  signInOnlyHere: (...args: unknown[]) => mockOnlyHere(...args),
 }));
 jest.mock('react-native-get-random-values', () => ({}));
 jest.mock('expo-secure-store', () => ({}));
@@ -59,7 +63,9 @@ describe('sendResetCode', () => {
 });
 
 describe('resetPasswordAndSignIn', () => {
-  it('sets the new password, then signs in with it', async () => {
+  beforeEach(() => mockOnlyHere.mockResolvedValue('signed-in'));
+
+  it('sets the new password, then signs in with it on this phone only', async () => {
     mockCognito.confirmResetPassword.mockResolvedValue(undefined);
     mockSignIn.mockResolvedValue('signed-in');
     await expect(resetPasswordAndSignIn('a@example.com', '123456', 'new-pass-word')).resolves.toBe(
@@ -71,6 +77,18 @@ describe('resetPasswordAndSignIn', () => {
       newPassword: 'new-pass-word',
     });
     expect(mockSignIn).toHaveBeenCalledWith('a@example.com', 'new-pass-word');
+    expect(mockOnlyHere).toHaveBeenCalledWith('a@example.com', 'new-pass-word');
+  });
+
+  it('says so when other phones may still be signed in, or when this one must sign in', async () => {
+    mockCognito.confirmResetPassword.mockResolvedValue(undefined);
+    mockSignIn.mockResolvedValue('signed-in');
+    mockOnlyHere.mockResolvedValue('others-stay');
+    await expect(resetPasswordAndSignIn('a@example.com', '123456', 'x')).resolves.toBe(
+      'others-stay',
+    );
+    mockOnlyHere.mockResolvedValue('signed-out');
+    await expect(resetPasswordAndSignIn('a@example.com', '123456', 'x')).resolves.toBe('changed');
   });
 
   it('says the password changed when the sign-in after it does not finish', async () => {
@@ -79,6 +97,7 @@ describe('resetPasswordAndSignIn', () => {
     await expect(resetPasswordAndSignIn('a@example.com', '123456', 'new-pass-word')).resolves.toBe(
       'changed',
     );
+    expect(mockOnlyHere).not.toHaveBeenCalled();
   });
 
   it('names a wrong or expired code, a refused password and the network', async () => {
