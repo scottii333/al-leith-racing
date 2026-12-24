@@ -15,6 +15,7 @@ const tokens = JSON.parse(readFileSync('src/constants/tokens.json', 'utf8'));
 const TABS = [
   'house',
   'users-three',
+  'game-controller',
   'trophy',
   'play-circle',
   'calendar-blank',

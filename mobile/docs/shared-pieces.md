@@ -240,7 +240,7 @@ The Report sheet's lock note (`LockNote`, `src/features/admin/sheet-frame.tsx`) 
 
 ## Strip behind the clock — `src/components/ui/status-bar-strip.tsx`
 
-`StatusBarStrip` is a band in the page's colour behind the clock and battery, so words do not scroll under them. It comes after the page's list. Home, Team and Wins use it on both phones. The members' and admin pages use `AndroidStatusBarStrip`, because iPhone shows the pull-down spinner in that space. Pages with a photo or navy top (a horse, a profile) have none.
+`StatusBarStrip` is a band in the page's colour behind the clock and battery, so words do not scroll under them. It comes after the page's list. Home, Team and Wins use it on both phones. The members' and admin pages use `AndroidStatusBarStrip`, because iPhone shows the pull-down spinner in that space. Pages with a photo or navy top (a horse, a profile) have none; the Game tab shows it only once its picture has scrolled away.
 
 ## Focused status bar — `src/components/ui/focused-status-bar.tsx`
 

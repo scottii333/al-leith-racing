@@ -8,12 +8,12 @@
 
 | What | iPhone, iOS 26 | iPhone, iOS 27 | Android | Real phone | Note |
 |---|---|---|---|---|---|
-| Welcome, the bottom menu and opening Search | 2026-12-20 | never | 2026-12-24 | - | Android: tried on the release build. |
+| Welcome, the bottom menu and opening Search | 2026-12-24 | never | 2026-12-24 | - | iPhone, iOS 26: one of four runs lost a tap of the test tool; five cold starts with quick taps were fine. |
 | Team: the countries, and a trainer's sheet | 2026-12-18 | - | 2026-12-24 | - | Android: tried on the release build. |
 | Wins: the results, the filters and a win's report | 2026-12-18 | - | 2026-12-24 | - | Android: tried on the release build. |
 | Home's latest result opens its race report | 2026-12-18 | - | 2026-12-24 | - | Android: tried on the release build. |
 | Search: quick picks, typing, the chips and no results | 2026-12-24 | - | 2026-12-24 | - | Android: tried on the release build. |
-| The horse game: open it, race, pause and leave | 2026-12-24 | - | 2026-12-24 | - |  |
+| The horse game: open it, race, pause and leave | 2026-12-24 | - | 2026-12-24 | - | iPhone, iOS 26: a whole race too: the best time shows on the tab after it. |
 | A signed-in person visits the public pages and comes back | 2026-12-21 | - | 2026-12-24 | - |  |
 | Pages opened from a link, and where Back goes | 2026-12-18 | - | 2026-12-24 | - |  |
 | Sign in: the form, its messages, and a real sign-in | 2026-12-24 | - | 2026-12-24 | - |  |
@@ -51,7 +51,7 @@
 
 | What | iPhone, iOS 26 | iPhone, iOS 27 | Android | Real phone | Note |
 |---|---|---|---|---|---|
-| The game turns the phone sideways once, and back once on leaving | 2026-12-24 | 2026-12-24 | 2026-12-24 | **failed 2026-12-24** | Real phone: an iPhone turned twice. The fix has not been tried on a real phone yet. |
+| The game turns the phone sideways once, and back once on leaving | 2026-12-24 | 2026-12-24 | 2026-12-24 | **failed 2026-12-24** | iPhone, iOS 27: filmed from the Game tab: one turn when it opens, one when it closes. Real phone: an iPhone turned twice. The fix has not been tried on a real phone yet. |
 | The unlock screen comes up over a running game | - | never | never | never |  |
 | A full-screen video turns sideways and comes back | never | never | never | - |  |
 | Unlock with Face ID or a fingerprint: on opening, after a minute away, over open sheets and before a link | 2026-12-23 | - | 2026-12-23 | 2026-12-23 | Real phone: an iPhone, only the lock over open sheets. |

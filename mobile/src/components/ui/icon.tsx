@@ -1,6 +1,7 @@
 import { ArrowLeftIcon } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
 import { ArrowsDownUpIcon } from 'phosphor-react-native/src/icons/ArrowsDownUp';
+import { ArrowsLeftRightIcon } from 'phosphor-react-native/src/icons/ArrowsLeftRight';
 import { ArrowsOutIcon } from 'phosphor-react-native/src/icons/ArrowsOut';
 import { ArrowUpIcon } from 'phosphor-react-native/src/icons/ArrowUp';
 import { ArrowUpRightIcon } from 'phosphor-react-native/src/icons/ArrowUpRight';
@@ -35,6 +36,7 @@ import { GridNineIcon } from 'phosphor-react-native/src/icons/GridNine';
 import { HeartIcon } from 'phosphor-react-native/src/icons/Heart';
 import { HorseIcon } from 'phosphor-react-native/src/icons/Horse';
 import { InstagramLogoIcon } from 'phosphor-react-native/src/icons/InstagramLogo';
+import { LightningIcon } from 'phosphor-react-native/src/icons/Lightning';
 import { LockIcon } from 'phosphor-react-native/src/icons/Lock';
 import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
@@ -75,6 +77,7 @@ import { XIcon } from 'phosphor-react-native/src/icons/X';
 const icons = {
   'arrow-left': ArrowLeftIcon,
   'arrow-right': ArrowRightIcon,
+  'arrows-sideways': ArrowsLeftRightIcon,
   'arrow-up': ArrowUpIcon,
   'arrow-up-right': ArrowUpRightIcon,
   badge: IdentificationBadgeIcon,
@@ -119,6 +122,7 @@ const icons = {
   heart: HeartIcon,
   horse: HorseIcon,
   instagram: InstagramLogoIcon,
+  lightning: LightningIcon,
   lock: LockIcon,
   'map-pin': MapPinIcon,
   more: DotsThreeIcon,
