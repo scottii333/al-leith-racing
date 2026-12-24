@@ -6,11 +6,6 @@
     "readReport": "اقرأ تقرير السباق",
     "share": "مشاركة",
     "resultOf": "النتيجة {current} من {total}",
-    "game": {
-      "label": "لعبة",
-      "title": "اركب Miss Yechance",
-      "play": "العب"
-    },
     "latestWins": "أحدث الانتصارات",
     "seeAll": "عرض الكل",
     "numbers": {
@@ -32,6 +27,28 @@
     }
   },
   "game": {
+    "title": "اركب Miss Yechance",
+    "imageAlt": "Miss Yechance وراكبها يقفزان فوق حاجز في اللعبة",
+    "play": "العب",
+    "best": "أفضل وقت {time}",
+    "distance": "600 م",
+    "surface": "عشب",
+    "runners": "5 خيول",
+    "how": "طريقة اللعب",
+    "steps": {
+      "lane": {
+        "title": "غيّر المسار",
+        "note": "بالأسهم، أو اسحب يمينًا ويسارًا"
+      },
+      "jump": {
+        "title": "اقفز",
+        "note": "فوق الحواجز والقش، أو اسحب للأعلى"
+      },
+      "boost": {
+        "title": "سرعة",
+        "note": "8 حدوات تملؤها"
+      }
+    },
     "problem": "تعذّر فتح اللعبة"
   },
   "signIn": {
@@ -109,6 +126,7 @@
   "tabs": {
     "home": "الرئيسية",
     "team": "الفريق",
+    "game": "اللعبة",
     "achievements": "الانتصارات",
     "search": "بحث",
     "signIn": "تسجيل الدخول"

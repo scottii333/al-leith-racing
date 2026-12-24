@@ -191,7 +191,7 @@
       "covers": [
         "mobile/src/app/game.tsx",
         "mobile/src/features/game",
-        "mobile/src/features/home/game-card.tsx",
+        "mobile/src/app/(tabs)/game-tab.tsx",
         "mobile/src/assets/game"
       ],
       "results": {

@@ -31,7 +31,7 @@ function GameProblem({ onRetry, onClose }: { onRetry: () => void; onClose: () =>
 
 /** The horse game, full screen and sideways. Anyone can play; it needs no account and no internet. */
 export function GameScreen() {
-  const { shown, leave } = useSideways(useBack('/home'));
+  const { shown, leave } = useSideways(useBack('/game-tab'));
   const [file, setFile] = useState<string>();
   const [stopped, setStopped] = useState(false);
   // A new number opens the page again from the start.

@@ -1,5 +1,5 @@
-# The horse game: a visitor opens it from the card on Home, starts a race, pauses, leaves with the X
-# and is back on Home. No account and no server are needed.
+# The horse game: a visitor opens it from the Game tab, starts a race, pauses, leaves with the X
+# and is back on the Game tab. No account and no server are needed.
 #
 # Run (Maestro installed, the app open in a simulator, `npx expo start` running):
 #   maestro --device <simulator-id> test .maestro/game.yaml
@@ -40,14 +40,20 @@ env:
 - extendedWaitUntil:
     visible: 'Latest result.*'
     timeout: 20000
-- scrollUntilVisible:
-    element:
-      id: 'game-card'
-    centerElement: true
-- takeScreenshot: game-card
+- tapOn: 'Game'
+- extendedWaitUntil:
+    visible: 'Ride Miss Yechance'
+    timeout: 5000
+- assertVisible: 'How to play'
+- assertVisible: 'Change lane.*'
+- takeScreenshot: game-tab
 - tapOn:
-    id: 'game-card'
-# The words below are inside the game's own page.
+    id: 'game-play'
+# The tab says "How to play" too, so wait until it is gone; the words below are inside the game's own page.
+- extendedWaitUntil:
+    notVisible:
+      id: 'game-play'
+    timeout: 10000
 - extendedWaitUntil:
     visible: 'How to play'
     timeout: 30000
@@ -108,6 +114,6 @@ env:
       - tapOn: 'Close'
 - extendedWaitUntil:
     visible:
-      id: 'game-card'
+      id: 'game-play'
     timeout: 10000
-- takeScreenshot: game-back-home
+- takeScreenshot: game-back-on-tab
