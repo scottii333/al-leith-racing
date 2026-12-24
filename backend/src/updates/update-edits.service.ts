@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
+import { requireAllowedWords } from '../common/words-allowed.js';
 import { checkedMedia, fileInUse } from './media-check.js';
 import { MediaStorage } from './media-storage.js';
 import type { EditedFile } from './update-edit-plan.js';
@@ -28,6 +29,7 @@ export class UpdateEditsService {
   async edit(member: Member, id: string, input: EditUpdate) {
     const update = await this.updates.findVisible(member, id);
     await this.authorization.authorize(UpdatePolicy, 'edit', member, update);
+    requireAllowedWords(input);
     if (
       input.horseId &&
       !(await this.updatesRepository.ownsHorse(member.id, input.horseId))

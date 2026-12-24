@@ -110,6 +110,21 @@ describe('Editing an update: who may and what is refused (e2e, decision 0085)', 
     expect(await stored(made.id)).toHaveLength(1);
   });
 
+  it('refuses words with a blocked word and leaves the update as it was (decision 0116)', async () => {
+    const made = await post(1, { description: 'Morning gallop' });
+    const res = await patch(made.id, {
+      ...whole,
+      description: 'What a shitty morning',
+      media: keep(made.media),
+    }).expect(400);
+    expect(res.body.errorCode).toBe('words_not_allowed');
+    const [row] = await db
+      .select({ description: updates.description, editedAt: updates.editedAt })
+      .from(updates)
+      .where(eq(updates.id, made.id));
+    expect(row).toEqual({ description: 'Morning gallop', editedAt: null });
+  });
+
   it('asks a trainer who has not agreed to the community rules to do so first', async () => {
     const other = await seedStable(db, 'editingrules', { rulesAgreed: false });
     const [row] = await db

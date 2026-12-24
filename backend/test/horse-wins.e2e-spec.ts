@@ -320,6 +320,21 @@ describe("A trainer's wins of their horses (e2e, decision 0088)", () => {
     expect(after!.n).toBe(before!.n);
   });
 
+  it('refuses a report with a blocked word on adding and editing, and saves nothing (decision 0116)', async () => {
+    const rude = win(16, { report: 'A shitty start, then he won' });
+    const refused = await add(s.token.one, s.horseOne.id, rude).expect(400);
+    expect(refused.body.errorCode).toBe('words_not_allowed');
+    // The refused win was not kept, so the same race can be added.
+    const { id } = await added(16, { report: 'Led all the way.' });
+    const edited = await edit(s.token.one, id, rude).expect(400);
+    expect(edited.body.errorCode).toBe('words_not_allowed');
+    const [row] = await db
+      .select({ report: horseWins.report })
+      .from(horseWins)
+      .where(eq(horseWins.id, id));
+    expect(row).toEqual({ report: 'Led all the way.' });
+  });
+
   it('keeps the horse name once it has a win, even a removed one, and lets a name stay as it is', async () => {
     const horse = (
       await request(server())

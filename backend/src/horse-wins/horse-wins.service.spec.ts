@@ -74,6 +74,28 @@ describe('HorseWinsService (decision 0088)', () => {
     }
   });
 
+  it('refuses a blocked word in any box on adding and editing, and saves nothing (decision 0116)', async () => {
+    const { service, wins } = setUp();
+    const rude = {
+      ...input,
+      jockey: 'Test wanker',
+      report: 'A shitty start, then he won',
+    };
+    for (const save of [
+      () => service.create(trainer, 'h1', rude),
+      () => service.update(trainer, 'w1', rude),
+    ])
+      await expect(save()).rejects.toMatchObject({
+        status: 400,
+        response: expect.objectContaining({
+          errorCode: 'words_not_allowed',
+          fields: ['jockey', 'report'],
+        }),
+      });
+    expect(wins.create).not.toHaveBeenCalled();
+    expect(wins.update).not.toHaveBeenCalled();
+  });
+
   it('edits and removes only for the trainer who added the horse, 404 for a win nobody can see', async () => {
     const { service, wins } = setUp();
     await service.update(trainer, 'w1', input);

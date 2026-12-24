@@ -7,6 +7,7 @@ import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { writeDateCursor } from '../common/date-cursor.js';
 import { toPage } from '../common/paging.js';
+import { requireAllowedWords } from '../common/words-allowed.js';
 import { HorseWinPolicy } from './horse-wins.policy.js';
 import { HorseWinsRepository } from './horse-wins.repository.js';
 import {
@@ -52,6 +53,7 @@ export class HorseWinsService {
     const horse = await this.wins.findHorse(member, { id: horseId });
     if (!horse) throw new NotFoundException('Horse not found');
     await this.authorization.authorize(HorseWinPolicy, 'write', member, horse);
+    requireAllowedWords(input);
     // No notification: nothing in the rules asks for one (decision 0088).
     const saved = await this.wins.create(member.id, horse.id, input);
     if (saved === 'horse-not-found')
@@ -72,6 +74,7 @@ export class HorseWinsService {
     await this.authorization.authorize(HorseWinPolicy, 'write', member, {
       addedBy: win.horseAddedBy,
     });
+    requireAllowedWords(input);
     const saved = await this.wins.update(member.id, id, input);
     if (saved === 'not-found') throw new NotFoundException('Win not found');
     if (saved !== 'updated') refuse(saved);

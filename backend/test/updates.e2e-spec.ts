@@ -4,6 +4,7 @@ import type { App } from 'supertest/types.js';
 import { eq, sql } from 'drizzle-orm';
 import type { Database } from '../src/database/database.js';
 import {
+  updateComments,
   updateLikes,
   updates,
   updateMedia,
@@ -15,6 +16,15 @@ import {
 } from '../src/updates/sample-clips.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
+
+// The exact answer the app recognises (decision 0116).
+const WORDS_NOT_ALLOWED = {
+  statusCode: 400,
+  error: 'Bad Request',
+  message: 'Some words are not allowed. Change them and try again.',
+  errorCode: 'words_not_allowed',
+  fields: ['body'],
+};
 
 describe('Updates (e2e)', () => {
   let app: INestApplication<App>;
@@ -384,6 +394,48 @@ describe('Updates (e2e)', () => {
       .set(as(s.token.owner))
       .send({ body: 'Bad\u0000text' })
       .expect(400);
+  });
+
+  it('refuses a blocked word in a new or edited comment, for every role, and saves nothing (decision 0116)', async () => {
+    const comments = `/updates/${updateId}/comments`;
+    const saved = () =>
+      db
+        .select({ id: updateComments.id, body: updateComments.body })
+        .from(updateComments)
+        .where(eq(updateComments.updateId, updateId))
+        .orderBy(updateComments.id);
+    const { body: mine } = await request(server())
+      .post(comments)
+      .set(as(s.token.owner))
+      .send({ body: 'The filly from Scunthorpe' })
+      .expect(201);
+    const before = await saved();
+    for (const [token, body] of [
+      [s.token.owner, 'What a $hitty ride'],
+      [s.token.one, 'fuuuck'],
+      [s.token.admin, 'يا شَرموطة'],
+    ] as const) {
+      const res = await request(server())
+        .post(comments)
+        .set(as(token))
+        .send({ body })
+        .expect(400);
+      expect(res.body).toEqual(WORDS_NOT_ALLOWED);
+    }
+    const edited = await request(server())
+      .patch(`${comments}/${mine.id}`)
+      .set(as(s.token.owner))
+      .send({ body: 'What a shitty ride' })
+      .expect(400);
+    expect(edited.body).toEqual(WORDS_NOT_ALLOWED);
+    expect(await saved()).toEqual(before);
+
+    // Someone who cannot see the update still learns nothing from the answer.
+    await request(server())
+      .post(comments)
+      .set(as(s.token.two))
+      .send({ body: 'fuck' })
+      .expect(404);
   });
 
   it('counts only owners and the admin in "Seen by", shown only to the trainer who posted (R5)', async () => {
