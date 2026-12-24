@@ -19,9 +19,10 @@ env:
 - tapOn: 'Account'
 - tapOn: 'Content.*'
 - extendedWaitUntil:
-    visible: 'Trainers.*'
+    visible: 'Trainers, \d+'
     timeout: 15000
-- tapOn: 'Trainers.*'
+# With its count, as the bottom menu has a Trainers tab too.
+- tapOn: 'Trainers, \d+'
 
 # The list comes from our server, in groups by country; search narrows it.
 - extendedWaitUntil:
@@ -75,6 +76,7 @@ env:
     element: 'Hide trainer'
     speed: 95
     timeout: 60000
+    centerElement: true
 - tapOn: 'Hide trainer'
 - assertVisible: 'Hide Karl Burke?'
 - tapOn:

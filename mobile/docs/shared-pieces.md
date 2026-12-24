@@ -238,6 +238,10 @@ The top of a form sheet, like the phone's own: Cancel, the title, and the main a
 
 The Report sheet's lock note (`LockNote`, `src/features/admin/sheet-frame.tsx`) is 40 high with one line and 60 with two, as drawn. A list of choices such as the Report reasons uses `SettingsRow` with `choice`: a 48 high row that screen readers hear as a radio button, checked or not. Rows that open a page stay 56 high.
 
+## Strip behind the clock — `src/components/ui/status-bar-strip.tsx`
+
+`StatusBarStrip` is a band in the page's colour behind the clock and battery, so words do not scroll under them. It comes after the page's list. Home, Team and Wins use it on both phones. The members' and admin pages use `AndroidStatusBarStrip`, because iPhone shows the pull-down spinner in that space. Pages with a photo or navy top (a horse, a profile) have none.
+
 ## Focused status bar — `src/components/ui/focused-status-bar.tsx`
 
 Sets the colour of the clock and battery while its screen is showing, and gives it back when the screen is left or closed. Use it on screens with a photo or navy top (Sign in, a profile, a horse's page). The members' area sets the dark clock for every other page (`src/app/members/_layout.tsx`). See the Android rules in [responsive.md](./responsive.md).
@@ -274,7 +278,11 @@ When a screen could not load: a tinted card with a short title (each screen give
 - **use-trainer-list.ts** — `useTrainerList()` gives the trainer accounts from our server (owners and the admin only) and where they stand (shimmer, problem, ready), for the Trainers row, the Trainers tab and a trainer's profile.
 
 - **use-theme.ts** — `useScheme()` says light or dark; `useTheme()` gives the colours to plain code that cannot use a class (spinner colour, hint colour). Components otherwise use classes. See [design-system.md](./design-system.md).
-- **use-page-progress.ts** — follows a sideways list while the finger moves: gives the page as a fraction (for the page dots) and the nearest whole page (for "1/2" and screen readers). The rounding rule is in `src/lib/page-at.ts`, with tests.
+- **use-page-progress.ts** — follows a sideways list while the finger moves: gives the page as a fraction (for the page dots) and the nearest whole page (for "1/2" and screen readers). The rounding rule is in `src/lib/page-at.ts`, with tests, and so is counting from the right in Arabic, where the first page is on the right.
+- **use-close-page.ts** — `useClosePage(parent)` closes the page it is used in and no other; when nothing is under it, `parent` (Updates, Races, Horses, Account…) takes its place. `usePageOpen()` says whether the page is still open. `useHeldSave(parent, save)` makes the phone's Back ask "Leave while saving?" until a save ends. For anything that closes a page after waiting for our server. Tested.
+- **ask-leave.ts** — `askLeave(t, title, onLeave)` is that question, with Keep waiting and Leave. New update, Edit update and Edit profile share it.
+- **use-sheet-bottom.ts** — `useSheetBottom()`, the room a form leaves at its end so the floating menu never covers its last box.
+- **use-input-colors.ts** — `useInputColors()`, the hint, cursor and marking colours of every box people type in. Android would paint them teal.
 - **use-cover-passed.ts** — follows a page's scroll and says when its top photo has gone behind `ScrollHeader`'s bar. The rule is in `src/lib/cover-passed.ts`, with tests.
 - **use-back.ts** — `useBack(parent)`, the Back of every page: goes back to the page under it in the same stack, otherwise puts `parent` in its place, so Back never jumps to another tab or to Welcome. Used by `PageHeader` too. Tested; see [where Back goes](./navigation.md#where-back-goes).
 - **use-navigation-theme.ts** — makes the title bar and back button use the brand colors too. Without it the title stays black on the dark page. It is used once, in `src/app/_layout.tsx`.

@@ -96,6 +96,11 @@ env:
 - tapOn:
     id: 'add-horse-save'
 # Our server keeps the horse: the sheet closes and the list shows its card.
+# The form closes by itself once our server answers. A finger still on it at that moment costs the next tap on Android.
+- extendedWaitUntil:
+    notVisible:
+      id: 'add-horse-save'
+    timeout: 40000
 - scrollUntilVisible:
     element: 'Open ${output.horseName}'
     direction: DOWN
@@ -109,7 +114,8 @@ env:
     timeout: 5000
 - assertVisible: 'Colt'
 - assertVisible: 'Arabian'
-- assertVisible: 'Dark bay'
+# The page has seven rows and no Colour row, as the canvas draws it.
+- assertNotVisible: 'Dark bay'
 - tapOn: 'Back'
 # The list comes back where it was scrolled to, so go up to its title.
 - scrollUntilVisible:

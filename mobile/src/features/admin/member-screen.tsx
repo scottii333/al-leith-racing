@@ -6,6 +6,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup, SettingsInfoRow, SettingsRow } from '@/features/settings/settings-rows';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -71,19 +72,22 @@ function MemberPage({ children, pull }: { children: ReactNode; pull?: PullDown }
   const insets = useSafeAreaInsets();
   const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   return (
-    <ScrollView
-      className="bg-background"
-      refreshControl={pullDownControl(pull)}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-    >
-      {children}
-    </ScrollView>
+    <>
+      <ScrollView
+        className="bg-background"
+        refreshControl={pullDownControl(pull)}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="gap-lg self-center"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+      >
+        {children}
+      </ScrollView>
+      <AndroidStatusBarStrip />
+    </>
   );
 }
 

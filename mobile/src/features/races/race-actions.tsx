@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MoreMenu, type MoreAction } from '@/components/ui/more-menu';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { spacing } from '@/constants/theme';
-import { useBack } from '@/hooks/use-back';
+import { useClosePage } from '@/hooks/use-close-page';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
@@ -14,7 +14,6 @@ import { useRemoveRace } from '@/lib/api/remove-race';
 import { showToast } from '@/lib/toast';
 
 import { AddRaceSheet } from './add-race-sheet';
-import { RACES_TAB } from './race-back';
 import { formOfRace } from './race-form-values';
 import { useHorsesToPick } from './use-horses-to-pick';
 import type { RaceEditing } from './use-race-form';
@@ -25,7 +24,7 @@ export function RaceActions({ race }: { race: UpcomingRace }) {
   const insets = useSafeAreaInsets();
   const { paddingRight } = useSafePadding({ side: spacing.md });
   const removeRace = useRemoveRace();
-  const back = useBack(RACES_TAB);
+  const close = useClosePage('races');
   const removing = useRef(false);
   const today = useToday();
   const pick = useHorsesToPick();
@@ -38,7 +37,7 @@ export function RaceActions({ race }: { race: UpcomingRace }) {
     const result = await removeRace(race.key);
     removing.current = false;
     if (result === 'removed') {
-      back();
+      close();
       showToast(t('race.removed'));
       return;
     }

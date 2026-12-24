@@ -50,6 +50,8 @@ env:
       index: 0
     direction: DOWN
     timeout: 20000
+    # In the middle, or the tap lands on the floating menu at the bottom.
+    centerElement: true
 - tapOn:
     text: 'Play video'
     index: 0
@@ -91,7 +93,7 @@ env:
 - inputText: 'Burke'
 - extendedWaitUntil:
     visible:
-      text: "Open Karl Burke's profile"
+      text: "Open Karl Burke's profile.*"
       index: 0
     timeout: 5000
 - eraseText: 10
@@ -99,4 +101,4 @@ env:
 - extendedWaitUntil:
     visible: 'No updates match your choice.'
     timeout: 5000
-- assertNotVisible: "Open Karl Burke's profile"
+- assertNotVisible: "Open Karl Burke's profile.*"

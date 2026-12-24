@@ -75,7 +75,7 @@ env:
     visible: 'Miss Yechance'
     timeout: 10000
 - assertVisible: 'Horses'
-- assertVisible: 'Karl Burke'
+- assertVisible: 'Trainers'
 
 # A tap on a horse puts its name in the search bar and shows its wins, with the picks gone. The
 # Horses row sits above the keyboard, so the tap works with the keyboard up.

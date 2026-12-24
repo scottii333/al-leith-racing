@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormScroll } from '@/components/ui/form-scroll';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { SheetHeader } from '@/components/ui/sheet-header';
-import { DISPLAY_MAX_SCALE, size, spacing } from '@/constants/theme';
+import { DISPLAY_MAX_SCALE, size } from '@/constants/theme';
 import { ChoiceChips } from '@/features/admin/choice-chips';
+import { useSheetBottom } from '@/hooks/use-sheet-bottom';
 import { useTranslation } from '@/i18n';
 import {
   type ContentTrainer,
@@ -40,7 +40,7 @@ type FormProps = { trainers: readonly ContentTrainer[]; reload: () => Promise<un
 
 function ReorderForm({ trainers, reload }: FormProps) {
   const { t, language } = useTranslation();
-  const insets = useSafeAreaInsets();
+  const bottom = useSheetBottom();
   const writes = useTrainerWrites();
   const [orders, setOrders] = useState<Orders>(() => ordersOf(trainers));
   const [saved, setSaved] = useState<Orders>(orders);
@@ -85,7 +85,7 @@ function ReorderForm({ trainers, reload }: FormProps) {
       <FormScroll
         scrollEnabled={!dragging}
         contentContainerClassName="gap-lg self-center px-md pt-sm"
-        contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
+        contentContainerStyle={{ width: '100%', paddingBottom: bottom }}
       >
         <ContentProblemNote problem={form.problem} kind="trainer" onReload={reload} />
         <ChoiceChips

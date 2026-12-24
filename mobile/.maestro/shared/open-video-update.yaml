@@ -8,6 +8,7 @@ appId: com.alleithracing.app
       text: 'Open update'
       index: 0
     timeout: 10000
+- evalScript: ${output.tile = 0}
 - tapOn:
     text: 'Open update'
     index: 0
@@ -15,26 +16,20 @@ appId: com.alleithracing.app
     visible: 'Play video'
     timeout: 5000
     optional: true
-- runFlow:
-    when:
+- repeat:
+    times: 8
+    while:
       notVisible: 'Play video'
     commands:
       - tapOn: 'Back'
+      - evalScript: ${output.tile = output.tile + 1}
       - tapOn:
           text: 'Open update'
-          index: 1
+          index: ${output.tile}
       - extendedWaitUntil:
           visible: 'Play video'
           timeout: 5000
           optional: true
-- runFlow:
-    when:
-      notVisible: 'Play video'
-    commands:
-      - tapOn: 'Back'
-      - tapOn:
-          text: 'Open update'
-          index: 2
 - extendedWaitUntil:
     visible:
       text: 'Play video'

@@ -99,10 +99,17 @@ env:
     timeout: 5000
 - assertVisible: 'Not added yet'
 # Every detail has its line, even when it is empty.
-- assertVisible: 'Colour'
 - assertVisible: 'Sire'
 - assertVisible: 'Dam'
+# The last lines start behind the floating menu on a shorter phone; a tall phone reaches the end of
+# the page before this line can be centred, so the page is only scrolled down.
+- scroll
 - assertVisible: 'Karl Burke'
+- assertNotVisible: 'Colour'
+- scrollUntilVisible:
+    element: 'Record'
+    direction: UP
+    timeout: 10000
 - tapOn: 'Record'
 - assertVisible: 'No wins on record yet.'
 - tapOn: 'Back'
@@ -119,8 +126,21 @@ env:
 # Updates (owner): the Trainers row (was Community) and no Next race; search, and a trainer's profile
 # with Back and More, not Edit profile.
 # The tab may carry a red number ("Updates, 3 new"); opening Updates clears it (issue #296).
-# The search keyboard can stay up after the horse pages and cover the tab bar.
-- hideKeyboard
+# The search keyboard can stay up after the horse pages and cover the tab bar. On iPhone the title closes it
+# (hideKeyboard fails there when no keyboard is showing).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Horses'
+          above:
+            text: 'Search horses or trainers'
 - tapOn: 'Updates(, .+ new)?'
 - extendedWaitUntil:
     visible: 'Trainers'
@@ -171,6 +191,7 @@ env:
 - extendedWaitUntil:
     visible: 'Overview'
     timeout: 5000
+- scroll
 - assertVisible: 'Karl Burke'
 
 # Back returns to the Trainers list, still inside the Trainers tab (no Back there).

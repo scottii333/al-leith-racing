@@ -33,19 +33,24 @@ env:
     timeout: 5000
 - assertVisible: 'Your name is set by Al Leith Racing.'
 
-# The phone's own picker: the sample photo of 9 Aug 2012 (named by its date, so it does not move). It answers on the tap, with no crop step.
+# Save with nothing changed simply closes the screen.
 - tapOn:
-    id: 'edit-profile-change-photo'
+    id: 'edit-profile-save'
+- extendedWaitUntil:
+    notVisible:
+      id: 'edit-profile-save'
+    timeout: 8000
 - waitForAnimationToEnd:
     timeout: 4000
+- tapOn: 'Edit profile'
+- extendedWaitUntil:
+    visible: 'Change profile photo'
+    timeout: 5000
+
+# The phone's own picker.
 - tapOn:
-    text: 'Photo, August 09, 2012, 1:55.*'
-- tapOn:
-    text: 'Choose'
-    optional: true
-- tapOn:
-    text: 'Done'
-    optional: true
+    id: 'edit-profile-change-photo'
+- runFlow: shared/pick-one-photo.yaml
 - extendedWaitUntil:
     visible:
       id: 'edit-profile-remove-photo'
@@ -98,16 +103,7 @@ env:
     timeout: 5000
 - tapOn:
     id: 'horse-photo-add'
-- waitForAnimationToEnd:
-    timeout: 4000
-- tapOn:
-    text: 'Photo, August 09, 2012, 1:55.*'
-- tapOn:
-    text: 'Choose'
-    optional: true
-- tapOn:
-    text: 'Done'
-    optional: true
+- runFlow: shared/pick-one-photo.yaml
 - extendedWaitUntil:
     visible:
       id: 'horse-photo-remove'
@@ -118,6 +114,11 @@ env:
 - inputText: ${output.horseName}
 - tapOn:
     id: 'add-horse-save'
+# The form closes by itself once our server answers. A finger still on it at that moment costs the next tap on Android.
+- extendedWaitUntil:
+    notVisible:
+      id: 'add-horse-save'
+    timeout: 90000
 - scrollUntilVisible:
     element: 'Open ${output.horseName}'
     direction: DOWN
@@ -126,7 +127,7 @@ env:
 - assertNotVisible: 'Saved, but the photo did not arrive\.'
 - tapOn: 'Open ${output.horseName}'
 - extendedWaitUntil:
-    visible: 'Trainer'
+    visible: 'Overview'
     timeout: 8000
 
 # Edit horse shows the kept photo with Change photo and Remove photo; remove it and Save.

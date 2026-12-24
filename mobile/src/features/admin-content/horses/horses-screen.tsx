@@ -8,6 +8,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl } from '@/components/ui/pull-down';
 import { SearchBar } from '@/components/ui/search-bar';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { ChoiceChips } from '@/features/admin/choice-chips';
 import { MemberPlaceholders } from '@/features/admin/member-placeholders';
@@ -53,54 +54,57 @@ export function HorsesScreen() {
   const shown = filterHorses(horses, filter, query);
 
   return (
-    <ScrollView
-      className="bg-background"
-      keyboardShouldPersistTaps="handled"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-      refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
-    >
-      <PageHeader
-        title={t('adminContent.horses.title')}
-        backLabel={t('admin.back')}
-        fallback="/members/(account)/admin-content"
-      />
-      {state === 'problem' ? (
-        <LoadProblem title={t('horses.cantLoad')} onRetry={server.reload} />
-      ) : (
-        <>
-          <SearchBar
-            placeholder={t('adminContent.horses.search')}
-            value={query}
-            onChangeText={setQuery}
-          />
-          <ChoiceChips
-            label={t('adminContent.horses.show')}
-            choices={HORSE_FILTERS}
-            value={filter}
-            wordOf={(choice) => t(FILTER_WORDS[choice])}
-            onChange={setFilter}
-          />
-          <CountRow
-            count={state === 'ready' ? shown.length : undefined}
-            all={horses.length === 0}
-          />
-          {state === 'ready' && server.failed ? (
-            <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
-          ) : null}
-          {state === 'ready' ? (
-            <Horses horses={shown} none={horses.length === 0} />
-          ) : state === 'shimmer' ? (
-            <MemberPlaceholders />
-          ) : null}
-        </>
-      )}
-    </ScrollView>
+    <>
+      <ScrollView
+        className="bg-background"
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="gap-lg self-center"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+        refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
+      >
+        <PageHeader
+          title={t('adminContent.horses.title')}
+          backLabel={t('admin.back')}
+          fallback="/members/(account)/admin-content"
+        />
+        {state === 'problem' ? (
+          <LoadProblem title={t('horses.cantLoad')} onRetry={server.reload} />
+        ) : (
+          <>
+            <SearchBar
+              placeholder={t('adminContent.horses.search')}
+              value={query}
+              onChangeText={setQuery}
+            />
+            <ChoiceChips
+              label={t('adminContent.horses.show')}
+              choices={HORSE_FILTERS}
+              value={filter}
+              wordOf={(choice) => t(FILTER_WORDS[choice])}
+              onChange={setFilter}
+            />
+            <CountRow
+              count={state === 'ready' ? shown.length : undefined}
+              all={horses.length === 0}
+            />
+            {state === 'ready' && server.failed ? (
+              <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
+            ) : null}
+            {state === 'ready' ? (
+              <Horses horses={shown} none={horses.length === 0} />
+            ) : state === 'shimmer' ? (
+              <MemberPlaceholders />
+            ) : null}
+          </>
+        )}
+      </ScrollView>
+      <AndroidStatusBarStrip />
+    </>
   );
 }
 

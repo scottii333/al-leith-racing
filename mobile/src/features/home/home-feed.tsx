@@ -3,6 +3,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
+import { StatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { HomeHeader } from '@/features/home/home-header';
 import { LatestResults } from '@/features/home/latest-results';
@@ -36,12 +37,7 @@ export function HomeFeed() {
         <TeamRow />
         <OurStory />
       </Animated.ScrollView>
-      {/* A strip behind the clock and battery, so the page does not scroll under them. */}
-      <View
-        pointerEvents="none"
-        className="absolute inset-x-0 top-0 bg-background"
-        style={{ height: insets.top }}
-      />
+      <StatusBarStrip />
     </View>
   );
 }

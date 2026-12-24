@@ -13,6 +13,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { pullDownControl } from '@/components/ui/pull-down';
 import { SearchBar } from '@/components/ui/search-bar';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { guardLinkPress } from '@/hooks/use-open-screen';
@@ -49,33 +50,36 @@ export function CommunityScreen() {
   const pull = usePullRefresh(reloadTogether([list.reload, reloadHorses]), false);
 
   return (
-    <Animated.FlatList
-      ref={scrollRef}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      className="bg-background"
-      data={shown}
-      keyExtractor={(trainer) => trainer.id}
-      renderItem={({ item }) => <TrainerRow trainer={item} horses={horses} />}
-      ItemSeparatorComponent={() => <View className="h-hair bg-hairline" />}
-      ListHeaderComponent={<CommunityHeader query={query} onQuery={setQuery} list={list} />}
-      ListFooterComponent={shown.length > 0 ? <View className="h-hair bg-hairline" /> : undefined}
-      ListEmptyComponent={<NoTrainers list={list} />}
-      refreshControl={pullDownControl(list.state === 'ready' ? pull : undefined)}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="self-center"
-      contentContainerStyle={{
-        width: '100%',
-        // Lets an empty block fill the free space and sit in its middle.
-        flexGrow: 1,
-        paddingTop: edges.paddingTop,
-        paddingLeft: edges.paddingLeft,
-        paddingRight: edges.paddingRight,
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-    />
+    <>
+      <Animated.FlatList
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        className="bg-background"
+        data={shown}
+        keyExtractor={(trainer) => trainer.id}
+        renderItem={({ item }) => <TrainerRow trainer={item} horses={horses} />}
+        ItemSeparatorComponent={() => <View className="h-hair bg-hairline" />}
+        ListHeaderComponent={<CommunityHeader query={query} onQuery={setQuery} list={list} />}
+        ListFooterComponent={shown.length > 0 ? <View className="h-hair bg-hairline" /> : undefined}
+        ListEmptyComponent={<NoTrainers list={list} />}
+        refreshControl={pullDownControl(list.state === 'ready' ? pull : undefined)}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="self-center"
+        contentContainerStyle={{
+          width: '100%',
+          // Lets an empty block fill the free space and sit in its middle.
+          flexGrow: 1,
+          paddingTop: edges.paddingTop,
+          paddingLeft: edges.paddingLeft,
+          paddingRight: edges.paddingRight,
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+      />
+      <AndroidStatusBarStrip />
+    </>
   );
 }
 

@@ -1,7 +1,6 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormScroll } from '@/components/ui/form-scroll';
 import { PopupHost } from '@/components/ui/popup-host';
@@ -14,7 +13,8 @@ import { MediaPicker } from '@/features/new-post/media-picker';
 import { NewPostHeader } from '@/features/new-post/new-post-header';
 import type { FeedPost } from '@/features/members/feed-post';
 import { useVisiblePost } from '@/features/post/visible-post';
-import { usePressOnce } from '@/hooks/use-press-once';
+import { useHeldSave } from '@/hooks/use-close-page';
+import { useSheetBottom } from '@/hooks/use-sheet-bottom';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
 import type { Feeling } from '@/lib/data/update-feelings';
@@ -49,16 +49,16 @@ export function EditUpdateScreen({ updateKey }: { updateKey: string | undefined 
 function EditUpdateForm({ post }: { post: FeedPost }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const bottom = useSheetBottom();
   const [media, setMedia] = useState<EditMedia[]>(post.media);
   const [horse, setHorse] = useState(post.horseId);
   const [feeling, setFeeling] = useState<Feeling | undefined>(post.feeling);
   const [description, setDescription] = useState(post.description ?? '');
   // An update keeps at least one photo or video (rule R4), so Save waits while none is left.
   const ready = media.length > 0;
-  const save = useSaveEdit(post.key, () => router.back());
-  const submit = usePressOnce(() =>
-    save({ media, horseId: horse, feeling, description: description.trim() || undefined }),
+  const save = useSaveEdit(post.key);
+  const submit = useHeldSave('home', (leave) =>
+    save({ media, horseId: horse, feeling, description: description.trim() || undefined }, leave),
   );
 
   return (
@@ -75,7 +75,7 @@ function EditUpdateForm({ post }: { post: FeedPost }) {
       <FormScroll
         contentContainerClassName={`gap-lg self-center px-md pt-sm ${submit.busy ? 'opacity-70' : ''}`}
         pointerEvents={submit.busy ? 'none' : 'auto'}
-        contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
+        contentContainerStyle={{ width: '100%', paddingBottom: bottom }}
       >
         <MediaPicker
           media={media}

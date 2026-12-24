@@ -62,7 +62,7 @@ export function TrainerRaceCard({ race, trainer }: TrainerRaceCardProps) {
         className="flex-row items-center gap-compact rounded-card border border-hairline bg-surface p-compact active:opacity-70"
       >
         <View className="min-w-touch items-center rounded-tile bg-tint px-xs py-xs">
-          <Eyebrow spacing="wider" className="text-month text-muted">
+          <Eyebrow spacing="wider" className="overflow-visible text-month text-muted">
             {month}
           </Eyebrow>
           <Text className="font-display text-section-lg text-foreground">{day}</Text>

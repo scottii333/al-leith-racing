@@ -8,6 +8,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl } from '@/components/ui/pull-down';
 import { SearchBar } from '@/components/ui/search-bar';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { ChoiceChips } from '@/features/admin/choice-chips';
 import { pluralForm } from '@/features/races/race-text';
@@ -50,51 +51,54 @@ export function WinsScreen() {
   const shown = server.data ? filterWins(server.data.wins, server.data.horses, filter, query) : [];
 
   return (
-    <ScrollView
-      className="bg-background"
-      keyboardShouldPersistTaps="handled"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-      refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
-    >
-      <PageHeader
-        title={t('adminContent.wins.title')}
-        backLabel={t('admin.back')}
-        fallback="/members/(account)/admin-content"
-      />
-      {state === 'problem' ? (
-        <LoadProblem title={t('horseWins.cantLoad')} onRetry={server.reload} />
-      ) : (
-        <>
-          <SearchBar
-            placeholder={t('adminContent.wins.search')}
-            value={query}
-            onChangeText={setQuery}
-          />
-          <ChoiceChips
-            label={t('adminContent.wins.show')}
-            choices={WIN_FILTERS}
-            value={filter}
-            wordOf={(choice) => t(FILTER_WORDS[choice])}
-            onChange={setFilter}
-          />
-          <CountRow count={state === 'ready' ? shown.length : undefined} />
-          {state === 'ready' && server.failed ? (
-            <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
-          ) : null}
-          {state === 'ready' && server.data ? (
-            <Seasons wins={shown} data={server.data} />
-          ) : state === 'shimmer' ? (
-            <WinListShapes />
-          ) : null}
-        </>
-      )}
-    </ScrollView>
+    <>
+      <ScrollView
+        className="bg-background"
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="gap-lg self-center"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+        refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
+      >
+        <PageHeader
+          title={t('adminContent.wins.title')}
+          backLabel={t('admin.back')}
+          fallback="/members/(account)/admin-content"
+        />
+        {state === 'problem' ? (
+          <LoadProblem title={t('horseWins.cantLoad')} onRetry={server.reload} />
+        ) : (
+          <>
+            <SearchBar
+              placeholder={t('adminContent.wins.search')}
+              value={query}
+              onChangeText={setQuery}
+            />
+            <ChoiceChips
+              label={t('adminContent.wins.show')}
+              choices={WIN_FILTERS}
+              value={filter}
+              wordOf={(choice) => t(FILTER_WORDS[choice])}
+              onChange={setFilter}
+            />
+            <CountRow count={state === 'ready' ? shown.length : undefined} />
+            {state === 'ready' && server.failed ? (
+              <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
+            ) : null}
+            {state === 'ready' && server.data ? (
+              <Seasons wins={shown} data={server.data} />
+            ) : state === 'shimmer' ? (
+              <WinListShapes />
+            ) : null}
+          </>
+        )}
+      </ScrollView>
+      <AndroidStatusBarStrip />
+    </>
   );
 }
 

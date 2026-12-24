@@ -60,7 +60,10 @@ env:
 - tapOn:
     id: 'content-horse-name'
 - inputText: ${output.horseName}
-- tapOn: 'Save'
+# The message stays 2.5 seconds, so the taps before one do not wait for the screen to come to rest.
+- tapOn:
+    text: 'Save'
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 'Horse added'
     timeout: 20000
@@ -89,7 +92,9 @@ env:
     timeout: 3000
 - tapOn:
     id: 'option-IRE'
-- tapOn: 'Save'
+- tapOn:
+    text: 'Save'
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 'Horse saved'
     timeout: 20000
@@ -111,6 +116,7 @@ env:
 - tapOn:
     text: 'Hide horse'
     below: 'It is no longer shown to anyone\. You can restore it\.'
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 'Horse hidden'
     timeout: 20000
@@ -140,6 +146,7 @@ env:
 - tapOn:
     text: 'Hide horse'
     below: 'It is no longer shown to anyone\. You can restore it\.'
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 'Horse hidden'
     timeout: 20000

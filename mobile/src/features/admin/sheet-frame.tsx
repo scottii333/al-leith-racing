@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormScroll } from '@/components/ui/form-scroll';
 import { Icon } from '@/components/ui/icon';
 import { SheetHeader } from '@/components/ui/sheet-header';
-import { spacing } from '@/constants/theme';
+import { useSheetBottom } from '@/hooks/use-sheet-bottom';
 import { useTheme } from '@/hooks/use-theme';
 
 type SheetFrameProps = {
@@ -21,13 +20,13 @@ type SheetFrameProps = {
 
 /** The admin's form sheets: Cancel, the title and the action on top, the boxes below. */
 export function SheetFrame({ children, ...header }: SheetFrameProps) {
-  const insets = useSafeAreaInsets();
+  const bottom = useSheetBottom();
   return (
     <View className="flex-1 bg-background">
       <SheetHeader {...header} />
       <FormScroll
         contentContainerClassName="gap-lg self-center px-md pt-sm"
-        contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
+        contentContainerStyle={{ width: '100%', paddingBottom: bottom }}
       >
         {children}
       </FormScroll>

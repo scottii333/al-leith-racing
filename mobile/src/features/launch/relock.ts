@@ -1,3 +1,4 @@
+import { setStatusBarStyle } from 'expo-status-bar';
 import { Keyboard, AppState, type AppStateStatus } from 'react-native';
 
 import { biometricUnlockIsOn } from '@/lib/auth';
@@ -69,6 +70,8 @@ export function startRelockWatch() {
     cover: () => {
       // A keyboard left open would stay above the unlock screen.
       Keyboard.dismiss();
+      // On Android the cover is its own window and copies the clock's colour as it opens, so it turns white first.
+      setStatusBarStyle('light');
       setAppCovered(true);
     },
     release: releaseHeldPage,

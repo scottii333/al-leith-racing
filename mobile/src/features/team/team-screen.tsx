@@ -3,6 +3,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
+import { StatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { featuredMember, TEAM_COUNTRIES } from '@/features/public-content/select-public';
 import { usePublicContent } from '@/features/public-content/use-public-content';
@@ -66,11 +67,7 @@ export function TeamScreen() {
         {featured ? <TeamFeature member={featured} onPress={() => open(featured.key)} /> : null}
         <Sections onOpen={open} />
       </Animated.ScrollView>
-      <View
-        pointerEvents="none"
-        className="absolute inset-x-0 top-0 bg-background"
-        style={{ height: insets.top }}
-      />
+      <StatusBarStrip />
     </View>
   );
 }

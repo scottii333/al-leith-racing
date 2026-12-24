@@ -6,6 +6,7 @@ import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { pullDownControl } from '@/components/ui/pull-down';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -107,6 +108,7 @@ export function OwnerRacesScreen() {
           loaded ? <NoRaces filtered={races.filtered} /> : <NotLoaded server={server} slow={slow} />
         }
       />
+      <AndroidStatusBarStrip />
       <RacesFilterSheet races={races} />
     </>
   );

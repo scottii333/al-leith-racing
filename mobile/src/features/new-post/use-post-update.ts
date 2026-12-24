@@ -2,6 +2,8 @@ import { usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { askLeave } from '@/hooks/ask-leave';
+import { usePageOpen } from '@/hooks/use-close-page';
 import { useTranslation } from '@/i18n';
 import { type Draft, usePostUpdateAndRefresh } from '@/lib/post-update';
 import { newClientId } from '@/lib/new-id';
@@ -18,10 +20,11 @@ export function usePostUpdate(onPosted: () => void) {
   const { t } = useTranslation();
   const attempt = useRef<{ id: string; draft: string }>(undefined);
   const [sending, setSending] = useState(false);
-  const left = useRef(false);
+  const stillOpen = usePageOpen();
   const allowLeaving = usePreventRemove(sending, ({ repeat }) =>
-    askLeave(t, () => {
-      left.current = true;
+    askLeave(t, 'newPost.leaveTitle', () => {
+      // The update may have been posted while the question was up; Back would then close another page.
+      if (!stillOpen()) return;
       setSending(false);
       repeat();
     }),
@@ -39,8 +42,7 @@ export function usePostUpdate(onPosted: () => void) {
       return;
     }
     showToast(t('newPost.posted'));
-    // After a Leave the page is already gone, so a second Back would close the wrong page.
-    if (left.current) return;
+    // After a Leave the page is already gone, and closing it again does nothing.
     allowLeaving();
     onPosted();
   };
@@ -55,12 +57,4 @@ export function usePostUpdate(onPosted: () => void) {
   };
 
   return { post };
-}
-
-/** Asks before leaving while the files go up; "Keep waiting" stays, Leave goes. */
-function askLeave(t: ReturnType<typeof useTranslation>['t'], onLeave: () => void) {
-  Alert.alert(t('newPost.leaveTitle'), undefined, [
-    { text: t('newPost.keepWaiting'), style: 'cancel' },
-    { text: t('newPost.leave'), style: 'destructive', onPress: onLeave },
-  ]);
 }

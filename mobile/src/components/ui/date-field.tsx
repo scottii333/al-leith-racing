@@ -128,6 +128,7 @@ function AndroidDialog({
   onClose,
 }: DateFieldProps & { onClose: () => void }) {
   const theme = useTheme();
+  const { t } = useTranslation();
   if (Platform.OS !== 'android') return null;
   return (
     <DateTimePicker
@@ -137,6 +138,8 @@ function AndroidDialog({
       maximumDate={maximumDate}
       is24Hour
       accentColor={theme.primary}
+      positiveButton={{ label: t('common.ok') }}
+      negativeButton={{ label: t('common.cancel') }}
       onValueChange={(_, date) => {
         onClose();
         onChange(date);

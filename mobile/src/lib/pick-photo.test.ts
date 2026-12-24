@@ -1,3 +1,8 @@
+import { launchImageLibraryAsync } from 'expo-image-picker';
+import { Platform } from 'react-native';
+
+import { sizeOfFile } from '@/lib/upload-file';
+
 import {
   checkMedia,
   checkPhoto,
@@ -5,9 +10,15 @@ import {
   MAX_VIDEO_BYTES,
   mergeMedia,
   type PickedMedia,
+  pickMedia,
+  pickPhoto,
 } from './pick-photo';
 
-jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn(),
+  VideoExportPreset: {},
+}));
+jest.mock('@/lib/upload-file', () => ({ sizeOfFile: jest.fn() }));
 
 const photo = { uri: 'file:///photo.jpg', width: 1200, height: 1200 };
 
@@ -124,5 +135,47 @@ describe('mergeMedia', () => {
     const merged = mergeMedia<{ uri: string; id?: string }>(held, [item('a'), item('b')], 5);
     expect(merged.map((m) => m.uri).at(-1)).toBe('file:///a');
     expect(merged).toHaveLength(5);
+  });
+});
+
+describe('what is really sent', () => {
+  const picks = (...assets: object[]) =>
+    jest.mocked(launchImageLibraryAsync).mockResolvedValue({ canceled: false, assets } as never);
+  const original = { ...photo, type: 'image', fileSize: 12_000_000 };
+
+  beforeEach(() => jest.mocked(sizeOfFile).mockReturnValue(3_000_000));
+  afterEach(() => jest.restoreAllMocks());
+
+  it('on Android, sends the size and type of the smaller copy, not of the original', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    picks({ ...original, uri: 'file:///cache/a.jpeg', mimeType: 'image/heic' });
+    expect(await pickPhoto()).toMatchObject({
+      ok: true,
+      photo: { mimeType: 'image/jpeg', bytes: 3_000_000 },
+    });
+
+    picks({ ...original, uri: 'file:///cache/b.png', mimeType: 'image/png' });
+    expect(await pickMedia(1)).toMatchObject([
+      { ok: true, media: { kind: 'photo', mimeType: 'image/png', bytes: 3_000_000 } },
+    ]);
+  });
+
+  it('on Android, still refuses a copy that is over the limit', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.mocked(sizeOfFile).mockReturnValue(MAX_PHOTO_BYTES + 1);
+    picks({ ...original, mimeType: 'image/jpeg' });
+    expect(await pickPhoto()).toEqual({ ok: false, problem: 'tooLarge' });
+  });
+
+  it('keeps what the phone says for a video on Android and for any photo on iPhone', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    picks({ ...photo, type: 'video', mimeType: 'video/mp4', fileSize: 5_000_000 });
+    expect(await pickMedia(1)).toMatchObject([{ media: { bytes: 5_000_000 } }]);
+
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    picks({ ...original, mimeType: 'image/heic', fileSize: 2_000_000 });
+    expect(await pickPhoto()).toMatchObject({
+      photo: { mimeType: 'image/heic', bytes: 2_000_000 },
+    });
   });
 });

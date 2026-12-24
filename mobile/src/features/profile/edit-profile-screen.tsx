@@ -2,13 +2,13 @@ import { Image } from 'expo-image';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPill } from '@/components/ui/glass-pill';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { size, spacing } from '@/constants/theme';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
-import { usePressOnce } from '@/hooks/use-press-once';
+import { useHeldSave } from '@/hooks/use-close-page';
+import { useSheetBottom } from '@/hooks/use-sheet-bottom';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
 import { useChangeOwnPhoto } from '@/lib/change-photo';
@@ -33,21 +33,21 @@ const AVATAR = size.thumbLarge;
 export function EditProfileScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const bottom = useSheetBottom();
   const top = useSheetTop(spacing.sm);
   const name = useSignedInName();
   const kept = useSession()?.photoUrl;
   const [choice, setChoice] = useState<PhotoChoice>();
   const change = useChangeOwnPhoto();
-  const save = async () => {
-    if (!hasPhotoChange(choice)) return router.back();
+  const save = async (leave: () => void) => {
+    if (!hasPhotoChange(choice)) return leave();
     const result = await change(choice);
-    if (typeof result !== 'string' || result === 'removed') return router.back();
+    if (typeof result !== 'string' || result === 'removed') return leave();
     // The canvas shows a failed photo as the phone's own alert, like a photo that is too big.
     Alert.alert(result === 'upload-failed' ? t('photo.notSent') : t(SAVE_PROBLEM_WORDS[result]));
   };
   const pickPhoto = usePhotoPicker((photo) => setChoice({ kind: 'set', photo }));
-  const { busy, press: pressSave } = usePressOnce(save);
+  const { busy, press: pressSave } = useHeldSave('account', save);
 
   return (
     <View className="flex-1 bg-background">
@@ -76,7 +76,7 @@ export function EditProfileScreen() {
       </View>
       <ScrollView
         contentContainerClassName="gap-lg"
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}
+        contentContainerStyle={{ paddingBottom: bottom }}
         keyboardShouldPersistTaps="handled"
       >
         <View className="mt-md items-center gap-sm">

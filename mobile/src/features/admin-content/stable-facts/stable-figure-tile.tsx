@@ -3,6 +3,7 @@ import { I18nManager, Text, TextInput, View } from 'react-native';
 
 import { fieldBoxStyle } from '@/components/ui/field-box';
 import { figureText } from '@/constants/theme';
+import { useInputColors } from '@/hooks/use-input-colors';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format-number';
@@ -44,6 +45,7 @@ export function StableFigureTile({
 }: StableFigureTileProps) {
   const { language } = useTranslation();
   const theme = useTheme();
+  const inputColors = useInputColors();
   const [focused, setFocused] = useState(false);
   const edge = edgeOf(invalid, focused, changed);
   return (
@@ -69,7 +71,7 @@ export function StableFigureTile({
           autoCorrect={false}
           selectTextOnFocus
           placeholder="0"
-          placeholderTextColor={theme.muted}
+          {...inputColors}
           className="min-h-touch flex-1 text-foreground"
           style={[figureText, { textAlign: I18nManager.isRTL ? 'left' : 'right' }]}
         />

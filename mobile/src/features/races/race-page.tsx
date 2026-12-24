@@ -2,6 +2,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing, withAlpha } from '@/constants/theme';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -69,6 +70,7 @@ export function RacePage({ race, showTrainer, pull }: RacePageProps) {
           </View>
         </View>
       </ScrollView>
+      <AndroidStatusBarStrip />
       <RaceBack />
     </View>
   );

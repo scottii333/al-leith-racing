@@ -1,0 +1,26 @@
+# Shared steps: take one photo in the phone's own picker, which has just been opened. Android closes
+# the picker on the tap; some iPhone versions ask Choose or Done first.
+appId: com.alleithracing.app
+---
+- waitForAnimationToEnd:
+    timeout: 4000
+# The sample photo of 9 Aug 2012, named by its date, so it does not move.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Photo, August 09, 2012, 1:55.*'
+      - tapOn:
+          text: 'Choose'
+          optional: true
+      - tapOn:
+          text: 'Done'
+          optional: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: 'Photo taken on.*'
+          index: 0

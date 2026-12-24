@@ -27,6 +27,12 @@ env:
     element: 'Open Sample Star'
     direction: DOWN
 
+# Back up to the list's top, where the button is.
+- scrollUntilVisible:
+    element: 'Filter and sort'
+    direction: UP
+    timeout: 20000
+
 # The Filter and sort sheet: Name Z–A and the first trainer (Karl Burke in development), then Show.
 - tapOn: 'Filter and sort'
 - extendedWaitUntil:

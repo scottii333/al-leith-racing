@@ -8,6 +8,7 @@ import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Logo } from '@/components/ui/logo';
 import { pullDownControl } from '@/components/ui/pull-down';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
 import { showTrainersRow } from '@/features/community/trainers-row';
@@ -107,6 +108,7 @@ export function MembersHome() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       />
+      <AndroidStatusBarStrip />
       {trainer ? null : <UpdatesFilterSheet feed={feed} />}
     </>
   );

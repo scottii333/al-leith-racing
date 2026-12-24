@@ -34,7 +34,10 @@ env:
 - assertVisible: 'Enter a whole number in every figure.'
 - inputText: '104'
 - assertNotVisible: 'Enter a whole number in every figure.'
-- tapOn: 'Save'
+# The message stays 2.5 seconds, so the taps before one do not wait for the screen to come to rest.
+- tapOn:
+    text: 'Save'
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 'Numbers saved'
     timeout: 10000
@@ -51,7 +54,9 @@ env:
     id: 'stable-horsesTotal'
 - eraseText: 8
 - inputText: '103'
-- tapOn: 'Save'
+- tapOn:
+    text: 'Save'
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: 'Numbers saved'
     timeout: 10000

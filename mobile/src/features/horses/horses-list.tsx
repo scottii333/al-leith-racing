@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { pullDownControl } from '@/components/ui/pull-down';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -42,34 +43,37 @@ export function HorsesList(props: HorsesListProps) {
   const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<StableHorse>>();
 
   return (
-    <Animated.FlatList
-      ref={scrollRef}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      className="bg-background"
-      data={horses}
-      keyExtractor={(horse) => horse.key}
-      contentContainerClassName="gap-compact"
-      renderItem={({ item }) => (
-        <Animated.View entering={fadeIn ? appear : undefined}>
-          <HorseCard horse={item} height={cardHeight} />
-        </Animated.View>
-      )}
-      ListHeaderComponent={header}
-      ListEmptyComponent={empty ?? undefined}
-      refreshControl={pullDownControl(pull)}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{
-        // Lets an empty block fill the free space and sit in its middle.
-        flexGrow: 1,
-        paddingTop: insets.top + spacing.sm,
-        // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-        paddingLeft: edges.paddingLeft,
-        paddingRight: edges.paddingRight,
-      }}
-    />
+    <>
+      <Animated.FlatList
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        className="bg-background"
+        data={horses}
+        keyExtractor={(horse) => horse.key}
+        contentContainerClassName="gap-compact"
+        renderItem={({ item }) => (
+          <Animated.View entering={fadeIn ? appear : undefined}>
+            <HorseCard horse={item} height={cardHeight} />
+          </Animated.View>
+        )}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty ?? undefined}
+        refreshControl={pullDownControl(pull)}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{
+          // Lets an empty block fill the free space and sit in its middle.
+          flexGrow: 1,
+          paddingTop: insets.top + spacing.sm,
+          // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+          paddingLeft: edges.paddingLeft,
+          paddingRight: edges.paddingRight,
+        }}
+      />
+      <AndroidStatusBarStrip />
+    </>
   );
 }

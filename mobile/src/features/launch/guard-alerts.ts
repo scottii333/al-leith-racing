@@ -1,4 +1,4 @@
-import { Alert, type AlertButton } from 'react-native';
+import { Alert, type AlertButton, type AlertOptions } from 'react-native';
 
 import { isAppCovered, isAppLocked } from './app-lock';
 
@@ -14,6 +14,19 @@ export function guardButtons(buttons: AlertButton[] | undefined): AlertButton[] 
   }));
 }
 
+/**
+ * Android ignores Back and a tap outside an alert unless told otherwise. Both now mean Cancel, and run
+ * what Cancel runs, so a question that waits for its answer always gets one.
+ */
+export function closableOptions(
+  buttons: AlertButton[] | undefined,
+  options: AlertOptions | undefined,
+): AlertOptions | undefined {
+  const cancel = buttons?.find(({ style }) => style === 'cancel');
+  if (options || !cancel) return options;
+  return { cancelable: true, onDismiss: () => cancel.onPress?.() };
+}
+
 let guarded = false;
 
 /** Puts the guard on every alert, once, so no screen has to remember it. */
@@ -21,6 +34,8 @@ export function guardAlerts() {
   if (guarded) return;
   guarded = true;
   const show = Alert.alert.bind(Alert);
-  Alert.alert = (title, message, buttons, options) =>
-    show(title, message, guardButtons(buttons), options);
+  Alert.alert = (title, message, buttons, options) => {
+    const safe = guardButtons(buttons);
+    show(title, message, safe, closableOptions(safe, options));
+  };
 }

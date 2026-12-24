@@ -1,3 +1,5 @@
+const plugin = require('tailwindcss/plugin');
+
 const tokens = require('./src/constants/tokens.json');
 
 // All design values come from tokens.json. Ordinary Tailwind values such as `p-4`
@@ -30,7 +32,7 @@ module.exports = {
       px(size),
       { lineHeight: px(lineHeight), fontWeight: weight },
     ]),
-    // Titles use Fraunces (weights live in the font file, so the size tokens above keep weight 400).
+    // Titles use Fraunces, which is bold already. Its sizes still ask for 700, or Android sets Arabic titles thin.
     fontFamily: mapValues(tokens.fonts, (name) => [name]),
     minHeight: {
       control: px(tokens.size.control),
@@ -45,4 +47,8 @@ module.exports = {
     maxWidth: { form: px(tokens.size.form) },
     extend: {},
   },
+  plugins: [
+    // Fraunces reaches below its line, and Android cuts what leaves the line: the bottom of a "g" was gone.
+    plugin(({ addUtilities }) => addUtilities({ '.font-display': { overflow: 'visible' } })),
+  ],
 };

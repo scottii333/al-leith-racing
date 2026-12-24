@@ -79,6 +79,7 @@ env:
     element: 'Hide win'
     speed: 95
     timeout: 60000
+    centerElement: true
 - tapOn: 'Hide win'
 - assertVisible: 'Hide this win\?'
 # The row at the bottom and the question's button share the words "Hide win"; the button is the upper one.
@@ -101,6 +102,7 @@ env:
     element: 'Bring back win'
     speed: 95
     timeout: 60000
+    centerElement: true
 - tapOn: 'Bring back win'
 - assertVisible: 'Bring back this win\?'
 - tapOn: 'Bring back'

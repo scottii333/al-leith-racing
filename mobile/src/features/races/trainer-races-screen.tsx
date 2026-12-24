@@ -8,6 +8,7 @@ import { AddPill } from '@/components/ui/add-pill';
 import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { pullDownControl } from '@/components/ui/pull-down';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { addPlace } from '@/features/members/add-place';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -108,6 +109,7 @@ export function TrainerRacesScreen() {
           )
         }
       />
+      <AndroidStatusBarStrip />
       <AddRaceSheet
         visible={adding}
         horses={pick.horses}

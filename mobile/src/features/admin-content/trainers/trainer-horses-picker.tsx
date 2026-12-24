@@ -1,12 +1,11 @@
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useMemo, useState } from 'react';
+import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { SearchBar } from '@/components/ui/search-bar';
 import { SheetHeader } from '@/components/ui/sheet-header';
-import { spacing } from '@/constants/theme';
+import { useSheetBottom } from '@/hooks/use-sheet-bottom';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -34,7 +33,7 @@ type PickerProps = {
 /** Pick the horses a trainer trains from the stable's shown horses; the first ones ticked stay first. */
 export function TrainerHorsesPicker({ chosen, onDone, onCancel }: PickerProps) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
+  const bottom = useSheetBottom();
   const server = usePickableHorses(true);
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: server.horses !== undefined, slow, failed: server.failed });
@@ -42,6 +41,15 @@ export function TrainerHorsesPicker({ chosen, onDone, onCancel }: PickerProps) {
   const [query, setQuery] = useState('');
   // Fixed when the horses arrive, so a row never jumps away from the finger while it is ticked.
   const order = useMemo(() => pickerOrder(server.horses ?? [], chosen), [server.horses, chosen]);
+
+  // The picker takes the form's place without a page of its own, so Android's Back would close the form.
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      onCancel();
+      return true;
+    });
+    return () => back.remove();
+  }, [onCancel]);
 
   return (
     <View className="flex-1 bg-background">
@@ -55,7 +63,7 @@ export function TrainerHorsesPicker({ chosen, onDone, onCancel }: PickerProps) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-lg self-center px-md pt-sm"
-        contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
+        contentContainerStyle={{ width: '100%', paddingBottom: bottom }}
       >
         {state === 'problem' ? (
           <LoadProblem title={t('horses.cantLoad')} onRetry={server.reload} />

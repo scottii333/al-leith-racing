@@ -109,7 +109,10 @@
     "loading": "Loading",
     "close": "Close",
     "hour": "Hour",
-    "minute": "Minute"
+    "minute": "Minute",
+    "leaveSaving": "Leave while saving?",
+    "ok": "OK",
+    "cancel": "Cancel"
   },
   "loadProblem": {
     "note": "Check your connection, then try again.",
@@ -633,7 +636,8 @@
     "otherAccount": "Use another account",
     "browse": "Browse as visitor",
     "prompt": "Open Al Leith Racing",
-    "changed": "Faces or fingerprints changed. Sign in, then turn unlock back on in Settings.",
+    "changed": "Faces or fingerprints changed.",
+    "changedNext": "Sign in, then turn unlock back on in Settings.",
     "ok": "OK",
     "lockedOut": "Too many tries. Try again later.",
     "usePassword": "Use password",

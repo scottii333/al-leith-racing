@@ -11,6 +11,7 @@ import {
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle, type FieldRadius } from '@/components/ui/field-box';
 import { inputText, multilineInputText } from '@/constants/theme';
+import { useInputColors } from '@/hooks/use-input-colors';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Words for the show/hide control. They come from src/messages via the caller. */
@@ -59,6 +60,7 @@ export function TextField({
   ...inputProps
 }: TextFieldProps) {
   const theme = useTheme();
+  const inputColors = useInputColors();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
 
@@ -75,7 +77,7 @@ export function TextField({
       ref={ref}
       accessibilityLabel={note ? `${label} ${note}` : label}
       accessibilityHint={error}
-      placeholderTextColor={theme.muted}
+      {...inputColors}
       secureTextEntry={passwordToggle ? hidden : false}
       className="flex-1 py-sm text-foreground"
       style={inputProps.multiline ? multilineInputText : inputText}

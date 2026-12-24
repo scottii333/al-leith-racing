@@ -2,14 +2,11 @@ import { useRef } from 'react';
 import { Alert } from 'react-native';
 
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
-import { useBack } from '@/hooks/use-back';
+import { useClosePage } from '@/hooks/use-close-page';
 import { useTranslation } from '@/i18n';
 import { useRemoveHorse } from '@/lib/api/remove-horse';
 import { runOnce } from '@/lib/run-once';
 import { showToast } from '@/lib/toast';
-
-/** The Horses list, named with its tab, so Back lands in Horses and not in the Updates tab. */
-const HORSES_TAB = '/members/(horses)/horses';
 
 /**
  * Asks "Remove this horse?" and, on Remove, removes it: back to the Horses list with a toast when
@@ -18,7 +15,7 @@ const HORSES_TAB = '/members/(horses)/horses';
 export function useConfirmRemoveHorse(id: string) {
   const { t } = useTranslation();
   const removeHorse = useRemoveHorse();
-  const back = useBack(HORSES_TAB);
+  const close = useClosePage('horses');
   const removing = useRef(false);
 
   const remove = async () => {
@@ -26,7 +23,7 @@ export function useConfirmRemoveHorse(id: string) {
     const result = await runOnce(removing, () => removeHorse(id));
     if (result === undefined) return;
     if (result === 'removed') {
-      back();
+      close();
       showToast(t('horseActions.removed'));
       return;
     }

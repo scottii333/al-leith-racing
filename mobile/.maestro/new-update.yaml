@@ -1,5 +1,5 @@
 # A trainer's New update (development build only, signed in as Karl Burke, the local API with MEDIA_BUCKET set,
-# the AWS profile signed in, and the simulator's photo library holding at least two photos): choose two photos,
+# the AWS profile signed in, and the simulator's or emulator's photo library holding at least two photos): choose two photos,
 # a feeling and words, Post, and see the update in the feed (decision 0085).
 #
 # Our server and S3 keep every post, so each run adds one with new words. Development data only.
@@ -28,20 +28,40 @@ env:
     id: 'new-post-submit'
     enabled: false
 
-# The phone's own picker: the first two photos in the first row, then its check mark.
+# The phone's own picker: the first two photos, then its check mark (iPhone) or its Add button (Android).
 - tapOn: 'Add media'
-- extendedWaitUntil:
-    visible: 'Select up to 5 items.'
-    timeout: 8000
-# The picker slides up and loads its pictures first; taps during that are lost.
-- waitForAnimationToEnd:
-    timeout: 4000
-- tapOn:
-    point: 50%, 27%
-- tapOn:
-    point: 83%, 27%
-- tapOn:
-    point: 90%, 15%
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: 'Select up to 5 items.'
+          timeout: 8000
+      # The picker slides up and loads its pictures first; taps during that are lost.
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          point: 50%, 27%
+      - tapOn:
+          point: 83%, 27%
+      - tapOn:
+          point: 90%, 15%
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: 'Photo taken on.*'
+          timeout: 8000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: 'Photo taken on.*'
+          index: 0
+      - tapOn:
+          text: 'Photo taken on.*'
+          index: 1
+      - tapOn: 'Add \(2\)'
 - extendedWaitUntil:
     visible: '2 of 5'
     timeout: 8000

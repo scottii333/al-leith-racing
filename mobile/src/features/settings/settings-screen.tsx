@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { AdminGroup } from '@/features/admin/admin-group';
 import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
@@ -38,76 +39,88 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
   const { ref: scrollRef, onScroll } = useTabPageScroll(asTab);
   const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   const faceId = useFaceIdSwitch();
-  const openPage = (page: 'privacy' | 'terms') =>
-    void WebBrowser.openBrowserAsync(websitePage(language, page));
 
   return (
-    <Animated.ScrollView
-      ref={scrollRef}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      className="bg-background"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-edge self-center"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-    >
-      <SettingsTitle asTab={asTab} />
-      <ProfileCard onPress={() => openScreen('/members/edit-profile')} />
-      <AdminGroup />
-      <SettingsGroup title={t('settings.signIn')}>
-        <SettingsRow
-          label={t('settings.changePassword')}
-          icon="lock"
-          onPress={() => openScreen('/members/change-password')}
-        />
-        <SettingsSwitchRow
-          label={t('settings.faceId', { type: faceId.name })}
-          icon={faceId.kind === 'face-id' || faceId.kind === 'face' ? 'face-scan' : 'fingerprint'}
-          value={faceId.on}
-          onChange={faceId.change}
-        />
-      </SettingsGroup>
-      <SettingsGroup title={t('settings.app')}>
-        <SettingsRow
-          label={t('settings.notifications')}
-          sub={t('settings.notificationsSub')}
-          icon="bell"
-          kind="external"
-          onPress={() => void Linking.openSettings()}
-        />
-        <SettingsRow
-          label={t('settings.language')}
-          value={t(`language.${language}`)}
-          icon="globe"
-          onPress={() => openScreen('/members/language')}
-        />
-      </SettingsGroup>
-      <SettingsGroup title={t('settings.help')}>
-        <SettingsRow
-          label={t('settings.contact')}
-          icon="chats"
-          onPress={() => openScreen('/members/contact')}
-        />
-        <SettingsRow
-          label={t('settings.privacy')}
-          icon="shield"
-          kind="external"
-          onPress={() => openPage('privacy')}
-        />
-        <SettingsRow
-          label={t('settings.terms')}
-          icon="file-text"
-          kind="external"
-          onPress={() => openPage('terms')}
-        />
-      </SettingsGroup>
-      <AccountActions />
-      <Version />
-    </Animated.ScrollView>
+    <>
+      <Animated.ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        className="bg-background"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="gap-edge self-center"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+      >
+        <SettingsTitle asTab={asTab} />
+        <ProfileCard onPress={() => openScreen('/members/edit-profile')} />
+        <AdminGroup />
+        <SettingsGroup title={t('settings.signIn')}>
+          <SettingsRow
+            label={t('settings.changePassword')}
+            icon="lock"
+            onPress={() => openScreen('/members/change-password')}
+          />
+          <SettingsSwitchRow
+            label={t('settings.faceId', { type: faceId.name })}
+            icon={faceId.kind === 'face-id' || faceId.kind === 'face' ? 'face-scan' : 'fingerprint'}
+            value={faceId.on}
+            onChange={faceId.change}
+          />
+        </SettingsGroup>
+        <SettingsGroup title={t('settings.app')}>
+          <SettingsRow
+            label={t('settings.notifications')}
+            sub={t('settings.notificationsSub')}
+            icon="bell"
+            kind="external"
+            onPress={() => void Linking.openSettings()}
+          />
+          <SettingsRow
+            label={t('settings.language')}
+            value={t(`language.${language}`)}
+            icon="globe"
+            onPress={() => openScreen('/members/language')}
+          />
+        </SettingsGroup>
+        <HelpGroup />
+        <AccountActions />
+        <Version />
+      </Animated.ScrollView>
+      <AndroidStatusBarStrip />
+    </>
+  );
+}
+
+/** Contact, and the privacy policy and terms, which open on our website inside the app. */
+function HelpGroup() {
+  const { t, language } = useTranslation();
+  const openScreen = useOpenScreen();
+  const openPage = (page: 'privacy' | 'terms') =>
+    void WebBrowser.openBrowserAsync(websitePage(language, page));
+  return (
+    <SettingsGroup title={t('settings.help')}>
+      <SettingsRow
+        label={t('settings.contact')}
+        icon="chats"
+        onPress={() => openScreen('/members/contact')}
+      />
+      <SettingsRow
+        label={t('settings.privacy')}
+        icon="shield"
+        kind="external"
+        onPress={() => openPage('privacy')}
+      />
+      <SettingsRow
+        label={t('settings.terms')}
+        icon="file-text"
+        kind="external"
+        onPress={() => openPage('terms')}
+      />
+    </SettingsGroup>
   );
 }
 

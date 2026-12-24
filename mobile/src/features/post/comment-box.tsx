@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/icon';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { multilineInputText, size, spacing } from '@/constants/theme';
+import { useInputColors } from '@/hooks/use-input-colors';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -146,24 +147,31 @@ type CommentFieldProps = { value: string; onChange: (next: string) => void; auto
 function CommentField({ value, onChange, autoFocus }: CommentFieldProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const inputColors = useInputColors();
   const [focused, setFocused] = useState(false);
   const edge = focused ? 'border-primary' : 'border-field-edge';
   return (
-    <TextInput
-      testID="comment-input"
-      accessibilityLabel={t('comments.placeholder')}
-      placeholder={t('comments.placeholder')}
-      placeholderTextColor={theme.muted}
-      value={value}
-      onChangeText={onChange}
-      maxLength={COMMENT_MAX}
-      multiline
-      autoFocus={autoFocus}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      className={`flex-1 rounded-pill border bg-field px-md py-compact text-body text-foreground ${edge}`}
-      style={[multilineInputText, fieldBoxStyle({ focused }, theme)]}
-    />
+    // Android drops a text input's own padding when its edge changes on focus, so the box is a view around it.
+    <View
+      className={`flex-1 rounded-pill border bg-field ${edge}`}
+      style={fieldBoxStyle({ focused }, theme)}
+    >
+      <TextInput
+        testID="comment-input"
+        accessibilityLabel={t('comments.placeholder')}
+        placeholder={t('comments.placeholder')}
+        {...inputColors}
+        value={value}
+        onChangeText={onChange}
+        maxLength={COMMENT_MAX}
+        multiline
+        autoFocus={autoFocus}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className="px-md py-compact text-body text-foreground"
+        style={multilineInputText}
+      />
+    </View>
   );
 }
 
