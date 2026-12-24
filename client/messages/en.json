@@ -1222,6 +1222,7 @@
             "their full name and email address, the role we gave them (owner, trainer or system admin) and an optional profile photo;",
             "the time they agreed to the community rules, and the last time they looked at updates;",
             "what they post: videos or photos with a description, comments, replies and likes;",
+            "when an owner or a system admin plays a video in an update: who played it and when. Only the trainer who posted the update sees that name and time;",
             "for a trainer, their horses and race entries;",
             "the reports they send about content or people, and the notifications we send them;",
             "if they turn on notifications, the notification address of their phone, with its type and language."
@@ -1300,8 +1301,8 @@
           ]
         }
       ],
-      "updated": "Last updated 20 December 2026",
-      "modified": "2026-12-20"
+      "updated": "Last updated 24 December 2026",
+      "modified": "2026-12-24"
     },
     "cookies": {
       "metaTitle": "Cookies Policy",

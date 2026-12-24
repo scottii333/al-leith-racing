@@ -2,7 +2,7 @@
 
 **In plain words:** this page lists, in one place, what the app and our server keep about people, why, where, and for how long. It is the source for three things that must say the same: the public Privacy page (issue [#133](https://github.com/scottii333/al-leith-racing/issues/133)), Apple's App Privacy answers and Google's Data safety form ([releasing.md](./releasing.md), "Privacy answers"). It is facts only: where a fact is not decided or not built yet, the line says so. It is not legal advice; a lawyer reads the final policy.
 
-**State (2026-12-20):** first list, written from the code and the docs. The website's Privacy Policy and Terms cover the website and the app since 2026-12-20 ([#519](https://github.com/scottii333/al-leith-racing/pull/519), [#521](https://github.com/scottii333/al-leith-racing/pull/521)); they are written from this page, so change them together. The owner's answers of 2026-12-20: the privacy contact is info@al-leithracing.com, the policy states no age limit, and "seen by" is to be removed from the app ([#520](https://github.com/scottii333/al-leith-racing/issues/520)); the policy does not mention it.
+**State (2026-12-20):** first list, written from the code and the docs. The website's Privacy Policy and Terms cover the website and the app since 2026-12-20 ([#519](https://github.com/scottii333/al-leith-racing/pull/519), [#521](https://github.com/scottii333/al-leith-racing/pull/521)); they are written from this page, so change them together. The owner's answers of 2026-12-20: the privacy contact is info@al-leithracing.com, the policy states no age limit, and "seen by" was to be removed. On 2026-12-24 the owner chose to keep "seen by", and the policy now says who sees it ([#520](https://github.com/scottii333/al-leith-racing/issues/520)).
 
 ## People
 
@@ -18,7 +18,7 @@
 |---|---|---|
 | Updates (a trainer's video or photo, with a description and a feeling) | The file in our storage, a poster picture, the length, the time, edits | Trainers and owners as the rules say ([spec.md](./spec.md)) |
 | Comments, replies and likes | The words, the time, "edited" | Same |
-| Who has seen an update | The person and the last time seen | **To be removed** ([#520](https://github.com/scottii333/al-leith-racing/issues/520)); it is still in the app today, and until it is removed the trainer sees the owners' names ([decision 0034](./decisions/0034-seen-by.md)). The policy does not mention it, so remove it before release |
+| Who has watched an update ("Seen by") | The person (an owner or a system admin who pressed Play) and the last time | Only the trainer who posted the update sees the name and time; the person's own "Unseen" filter uses it too ([decision 0034](./decisions/0034-seen-by.md)). The policy says so since 2026-12-24 |
 | Horses and race entries | A trainer's own horses and races | Members, and public when marked public |
 | Reports | The reason, who reported, the state, the action taken | The system admin only |
 | Notifications | A line for each event, and whether it was read | The person it is for |

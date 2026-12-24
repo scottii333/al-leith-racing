@@ -12,8 +12,8 @@ const PAGES = [
     path: "privacy",
     title: "Privacy Policy",
     sections: 17,
-    updated: "20 December 2026",
-    modified: "2026-12-20",
+    updated: "24 December 2026",
+    modified: "2026-12-24",
   },
   {
     path: "cookies",
@@ -224,7 +224,7 @@ for (const { path, heading, table, updated } of [
     path: "privacy",
     heading: "سياسة الخصوصية",
     table: false,
-    updated: "20 ديسمبر 2026",
+    updated: "24 ديسمبر 2026",
   },
   {
     path: "cookies",
