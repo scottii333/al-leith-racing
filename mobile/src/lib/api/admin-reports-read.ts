@@ -11,7 +11,8 @@ export type ReportPerson = { id: string; fullName: string };
 
 /** What a report is about, as our server describes it to the system admin. */
 export type ReportTarget =
-  | { kind: 'update'; id: string; trainer: ReportPerson; horse: string; hidden: boolean }
+  // An update may be about no horse (decision 0085).
+  | { kind: 'update'; id: string; trainer: ReportPerson; horse?: string; hidden: boolean }
   | {
       kind: 'comment';
       id: string;
@@ -52,8 +53,8 @@ export function readPerson(value: unknown): ReportPerson | undefined {
 function readUpdateTarget(row: Record<string, unknown>): ReportTarget | undefined {
   const id = uuid(row.id);
   const trainer = readPerson(row.trainer);
+  if (!id || !trainer) return undefined;
   const horse = text(record(row.horse)?.name);
-  if (!id || !trainer || !horse) return undefined;
   return { kind: 'update', id, trainer, horse, hidden: row.hidden === true };
 }
 

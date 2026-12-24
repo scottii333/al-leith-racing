@@ -53,6 +53,16 @@ describe('readTarget', () => {
     });
   });
 
+  it('keeps an update that is about no horse (decision 0085)', () => {
+    const horse = { id: null, name: null };
+    expect(readTarget('update', { ...openRow.target, horse })).toEqual({
+      kind: 'update',
+      id: UPDATE,
+      trainer: KARL,
+      hidden: false,
+    });
+  });
+
   it('keeps an account with an unknown role, and refuses an unknown kind or a bad id', () => {
     expect(readTarget('member', { ...KARL, role: 'user' })).toEqual({
       kind: 'member',
