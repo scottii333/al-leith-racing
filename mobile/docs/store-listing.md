@@ -247,7 +247,7 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 
 ### Review notes
 
-3462 of 4000 bytes. English only. Fill in the four places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md). Apple refuses notes that miss what the app is for, the tested phones, the services it uses or a working account ([Apple's list](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)). If push is left out (owner item 1), take out "Apple notifications" and "or notifications".
+3553 of 4000 bytes. English only. Fill in the four places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md). Apple refuses notes that miss what the app is for, the tested phones, the services it uses or a working account ([Apple's list](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)). If push is left out (owner item 1), take out "Apple notifications" and "or notifications".
 
 - **Sign-in required:** on.
 - **User name:** `[REVIEW OWNER EMAIL - OWNER TO FILL IN]`
@@ -268,7 +268,7 @@ Tap the middle icon of the bottom menu (Game), then Play. It is a short 3D horse
 MEMBERS' AREA, BY INVITATION ONLY
 There is no sign-up in the app. The stable's system administrator invites each person and gives the account its role.
 1. Tap the last icon of the bottom menu (Sign in).
-2. Enter the email and password from the sign-in fields of this page. This account has the role Owner.
+2. Enter the email and password from the sign-in fields of this page. This account has the role Owner (the app calls it "Al Leith Racing Member").
 3. If the Community rules show, scroll down and tap "I agree".
 4. If the app asks about Face ID or notifications, tap "Not now". Both are optional.
 It opens on Updates. The icons of the bottom menu are: Updates, Races, Trainers, Horses, Account.
@@ -278,7 +278,7 @@ Email: [REVIEW TRAINER EMAIL - OWNER TO FILL IN]
 Password: [FROM THE COMPANY PASSWORD MANAGER - TYPE IT ONLY IN APP STORE CONNECT]
 A trainer sees only their own updates, races and horses. The + in the bottom menu posts an update with photos or videos.
 
-These two accounts see each other's posts and are kept apart from the members' private posts. Every feature works the same.
+The Owner account sees what the Trainer account posts. Both are kept apart from the members' private posts. Every feature works the same.
 
 No one-time code is asked for. The server stays on during the whole review.
 
@@ -287,7 +287,7 @@ The system administrator invites and removes members, edits the public pages and
 
 CONTENT MADE BY MEMBERS
 - Each member agrees to the community rules before entering the members' area.
-- Our server refuses comments, updates, horses, races and wins that hold rude words.
+- Our server refuses comments, replies, updates, horses, races and wins that hold a word from its list of rude words.
 - An owner reports an update with the "..." on it. Owners and trainers report another member's comment with the "..." on it, and an account from its profile.
 - The system administrator reads each report and can remove the content or the member's access.
 - Contact details: Account, Contact us (owner), or Account, Settings, Contact us (trainer).
@@ -515,7 +515,7 @@ Choose that part of the app is restricted, then add the instructions in English.
 Set 1, `Review Owner`, "Any other instructions":
 
 ```text
-Tap the last icon of the bottom menu (Sign in) and enter the email and password. Role: Owner. It sees the updates, races and horses of the Review Trainer account; the members' private posts are kept apart. If the Community rules show, scroll down and tap "I agree". If the app asks about fingerprint or face unlock, tap "Not now". No one-time code is asked for. There is no sign-up: the stable invites each member. Home, Team, Game, Wins and Search are public and need no account.
+Tap the last icon of the bottom menu (Sign in) and enter the email and password. Role: Owner, shown in the app as "Al Leith Racing Member". It sees the updates, races and horses of the Review Trainer account; the members' private posts are kept apart. If the Community rules show, scroll down and tap "I agree". If the app asks about fingerprint or face unlock, tap "Not now". No one-time code is asked for. Home, Team, Game, Wins and Search are public and need no account.
 ```
 
 Set 2, `Review Trainer`:
