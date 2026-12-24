@@ -72,7 +72,7 @@ export function sampleBook(file: object) {
   };
 }
 
-type Calls = {
+export type Calls = {
   /** Signed in, as `callApi`. */
   call: (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
   /** With no account, as `callPublic` and `callVisitor`. */

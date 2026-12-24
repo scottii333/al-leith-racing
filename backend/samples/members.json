@@ -169,5 +169,36 @@
       "path": "/members/00000000-0000-4000-8000-000000000005"
     },
     "status": 204
+  },
+  "delete an account": {
+    "request": {
+      "method": "DELETE",
+      "path": "/members/00000000-0000-4000-8000-000000000005/account"
+    },
+    "status": 204
+  },
+  "delete it again": {
+    "request": {
+      "method": "DELETE",
+      "path": "/members/00000000-0000-4000-8000-000000000005/account"
+    },
+    "status": 404,
+    "answer": {
+      "message": "Account not found",
+      "error": "Not Found",
+      "statusCode": 404
+    }
+  },
+  "the deleted account": {
+    "request": {
+      "method": "GET",
+      "path": "/members/00000000-0000-4000-8000-000000000005"
+    },
+    "status": 404,
+    "answer": {
+      "message": "Account not found",
+      "error": "Not Found",
+      "statusCode": 404
+    }
   }
 }

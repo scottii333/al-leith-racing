@@ -1,3 +1,4 @@
+import { deleteMember } from '@/lib/api/delete-member';
 import { inviteMember } from '@/lib/api/invite-member';
 import { loadMember, loadMembers } from '@/lib/api/members';
 import { removeMember } from '@/lib/api/remove-member';
@@ -6,9 +7,20 @@ import { loadTrainerAccounts } from '@/lib/api/trainer-accounts';
 
 import samples from '../../../../../backend/samples/members.json';
 
-import { sampleBook, sampleId, samplePhoto } from './sample-book';
+import { type Calls, sampleBook, sampleId, samplePhoto } from './sample-book';
 
-jest.mock('@/lib/api/our-api', () => ({ callApi: jest.fn() }));
+const mockProof = {
+  signIn: () => Promise.resolve({ isSignedIn: true }),
+  fetchAuthSession: () => Promise.resolve({ tokens: { accessToken: 'a-fresh-pass' } }),
+  signOut: () => Promise.resolve(),
+};
+
+// Only for who is signed in, whose password is typed again; that answer has its own sample in me.test.ts.
+jest.mock('@/lib/api/our-api', () => ({
+  callApi: () => Promise.resolve({ ok: true, data: { email: 'admin@example.test' } }),
+}));
+jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.test' }));
+jest.mock('@/lib/auth/cognito', () => ({ getProofAuth: () => mockProof }));
 
 const { ask, unread } = sampleBook(samples);
 
@@ -99,6 +111,16 @@ describe('members, as our server takes them', () => {
     await expect(ask('remove access', ({ call }) => removeMember(id, call))).resolves.toBe(
       'removed',
     );
+  });
+
+  it('deletes an account, also when an answer that got lost makes it ask twice', async () => {
+    const id = sampleId(5);
+    const remove = ({ call, fetch }: Calls) => {
+      globalThis.fetch = fetch;
+      return deleteMember(id, 'a-password', call);
+    };
+    await expect(ask('delete an account', remove)).resolves.toBe('deleted');
+    await expect(ask(['delete it again', 'the deleted account'], remove)).resolves.toBe('deleted');
   });
 });
 

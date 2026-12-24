@@ -12,6 +12,7 @@ const mockCallApi = jest.fn();
 const mockProof = {
   signIn: () => Promise.resolve({ isSignedIn: true }),
   fetchAuthSession: () => Promise.resolve({ tokens: { accessToken: 'a-fresh-pass' } }),
+  signOut: () => Promise.resolve(),
 };
 
 jest.mock('@/lib/api/our-api', () => ({ callApi: (...args: unknown[]) => mockCallApi(...args) }));
