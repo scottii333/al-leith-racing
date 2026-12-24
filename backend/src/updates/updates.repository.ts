@@ -40,6 +40,9 @@ export type NewUpdate = {
   }[];
 };
 
+// 'files-gone': the nightly clean-up deleted its photos or videos.
+export type RestoreResult = 'restored' | 'not-found' | 'files-gone';
+
 // The app shows "99+" past this, so counting further would be wasted work.
 const UNSEEN_COUNT_CAP = 100;
 
@@ -233,21 +236,34 @@ export class UpdatesRepository {
   }
 
   // Hidden rows are kept so the admin can undo a mistake (database.md, section 8).
-  restore(member: Member, id: string): Promise<boolean> {
+  restore(member: Member, id: string): Promise<RestoreResult> {
     return this.db.transaction(async (tx) => {
+      // Locked first, so the nightly clean-up cannot take the files between the check and the restore (decision 0122).
       const [row] = await tx
+        .select({ id: updates.id })
+        .from(updates)
+        .where(and(eq(updates.id, id), isNotNull(updates.deletedAt)))
+        .for('update');
+      if (!row) return 'not-found';
+      const [gone] = await tx
+        .select({ id: updateMedia.id })
+        .from(updateMedia)
+        .where(
+          and(eq(updateMedia.updateId, id), eq(updateMedia.status, 'failed')),
+        )
+        .limit(1);
+      if (gone) return 'files-gone';
+      await tx
         .update(updates)
         .set({ deletedAt: null })
-        .where(and(eq(updates.id, id), isNotNull(updates.deletedAt)))
-        .returning({ id: updates.id });
-      if (!row) return false;
+        .where(eq(updates.id, id));
       await recordAudit(tx, {
         actorId: member.id,
         action: 'restore',
         targetTable: 'updates',
         targetId: id,
       });
-      return true;
+      return 'restored';
     });
   }
 

@@ -127,7 +127,7 @@ describe('Editing an update (e2e, decision 0085)', () => {
     const rows = await stored(made.id);
     expect(rows.map((r) => r.position)).toEqual([1, 2, 3]);
     expect(rows.map((r) => r.id)).not.toContain(b.id);
-    // The removed file stays in storage; a later clean-up (issue #376) deals with it.
+    // The removed file stays in storage; the nightly clean-up (decision 0122) deals with it.
     expect(storage.files.size).toBeGreaterThan(0);
   });
 

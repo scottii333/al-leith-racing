@@ -150,7 +150,9 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 5. Makes a new version of the server's definition that differs only in the image (the owner's own settings stay).
 6. Production only: copies the database.
 7. Makes a new version of the migration's own definition (`alr-<place>-migrate`, the only one with the owner's and master's database passwords) with the same image, runs it as a one-off task (it makes the two database users, then applies the change files) and stops if it fails.
-8. Moves the server to the new image and waits until AWS says it is steady. When the new server does not start, AWS puts the old one back by itself; the run sees that the running version is not the one it sent, and turns red. Then it asks the `/health` address once if one is set.
+8. Moves the server to the new image and waits until AWS says it is steady. When the new server does not start, AWS puts the old one back by itself; the run sees that the running version is not the one it sent, and turns red.
+9. Gives the nightly clean-up (`alr-<place>-cleanup`, [decision 0122](./decisions/0122-nightly-clean-up.md)) the same image, so its next night runs the new code. A place without a clean-up yet is skipped.
+10. Asks the `/health` address once if one is set.
 
 Rolling back: deploy the previous good commit the same way (its check runs first, about 3 minutes). A database change is never undone by a rollback, so each migration must keep the previous version of the server working for one release (add first, remove later).
 
@@ -170,4 +172,4 @@ EAS builds are started by hand, after the owner's yes, and this stays so: no wor
 
 ## Checks that run before any of this
 
-`Infra check` (the AWS setup code and its security rules), `Backend check` (the server and its tests), `Mobile check` and `Website check` (the website's code rules and types) run on every pull request that touches their part, and end in one line, `All checks`. The deploy workflow runs the `Backend check` again on the exact commit that goes out, and deploys only when it is green ([decision 0119](./decisions/0119-one-check-before-a-merge.md)). A workflow file itself is checked with `actionlint` (run locally with `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12`).
+`Infra check` (the AWS setup code and its security rules), `Backend check` (the server and its tests), `Mobile check` and `Website check` (the website's code rules and types) run on every pull request that touches their part. `Library check` runs when a `package-lock.json` changes ([maintenance.md](./maintenance.md#when-library-check-is-red)). All end in one line, `All checks`. The deploy workflow runs the `Backend check` again on the exact commit that goes out, and deploys only when it is green ([decision 0119](./decisions/0119-one-check-before-a-merge.md)). A workflow file itself is checked with `actionlint` (run locally with `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12`).

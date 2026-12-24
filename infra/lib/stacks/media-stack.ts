@@ -13,6 +13,8 @@ import { AlrStack, type AlrStackProps } from './alr-stack.js';
 export const mediaBucketName = (place: string, account: string) =>
   `alr-${place}-media-${account}`;
 
+export const OLD_COPY_DAYS = 14;
+
 // Same shape as the hand-made development bucket (mobile/docs/aws-setup.md, section "S3"), plus versioning and access logs.
 export class MediaStack extends AlrStack {
   readonly bucket: Bucket;
@@ -59,11 +61,13 @@ export class MediaStack extends AlrStack {
       serverAccessLogsPrefix: 'media/',
       lifecycleRules: [
         abortHalfSentUploads,
-        // Only matters with versioning: an old copy of a replaced or removed file is dropped after 30 days.
+        // Only matters with versioning: the copy S3 keeps of a deleted file goes 14 days later. With the 14 days before the clean-up that stays inside the 30 days we promise (decision 0122).
         {
           id: 'expire-old-versions',
-          noncurrentVersionExpiration: Duration.days(30),
+          noncurrentVersionExpiration: Duration.days(OLD_COPY_DAYS),
         },
+        // What is left of a file whose last copy is gone is only its name, which holds the member's id.
+        { id: 'expire-empty-names', expiredObjectDeleteMarker: true },
       ],
     });
 

@@ -55,7 +55,7 @@ export function WinPhoto(props: WinPhotoProps) {
         accessibilityState={{ disabled: sending }}
         disabled={sending}
         onPress={onPick}
-        className={`min-h-control flex-row items-center justify-center gap-sm rounded-full border border-primary active:opacity-70 ${sending ? 'opacity-50' : ''}`}
+        className={`min-h-control flex-row items-center justify-center gap-sm rounded-full border border-primary active:opacity-70 ${sending ? 'opacity-40' : ''}`}
       >
         <ChangeIcon />
         <Text className="text-label font-semibold text-primary">{t('photo.change')}</Text>
@@ -76,6 +76,7 @@ export function WinPhoto(props: WinPhotoProps) {
           </Pressable>
         </View>
       ) : null}
+      {state === 'daily-files' ? <ErrorText text={t('saveProblem.dailyFiles')} /> : null}
       {state === 'alt' ? <ErrorText text={t('adminContent.problems.altRequired')} /> : null}
     </View>
   );
@@ -141,7 +142,9 @@ function Picture({ url, pickedUri, state, focus, onFocus }: WinPhotoProps) {
           </Text>
         </View>
       ) : null}
-      {onFocus && width > 0 ? <FocusMark x={(width * percent) / 100} /> : null}
+      {onFocus && width > 0 && state !== 'sending' ? (
+        <FocusMark x={(width * percent) / 100} />
+      ) : null}
     </Pressable>
   );
 }

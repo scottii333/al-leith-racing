@@ -63,7 +63,8 @@ export function PostMedia({ post, width, height, onOpen, onScreen = true }: Post
           )}
         />
         {several ? (
-          <View pointerEvents="none" className="absolute end-0 top-0 p-compact">
+          // The other top corner holds a video's sound and full screen buttons.
+          <View pointerEvents="none" className="absolute start-0 top-0 p-compact">
             <GlassChip
               label={t('members.post.photoCount', {
                 index: String(index + 1),

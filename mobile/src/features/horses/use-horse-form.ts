@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 
+import { photoLostWords } from '@/components/ui/save-problem-text';
 import { useTranslation } from '@/i18n';
 import { useEditHorse } from '@/lib/api/edit-horse';
 import { useAddHorse } from '@/lib/api/horses';
@@ -85,7 +86,7 @@ function useSendHorse(editing: HorseEditing | undefined) {
   };
 }
 
-/** Sends the chosen photo for a saved horse; false when it did not arrive, so the form can say so. */
+/** Sends the chosen photo for a saved horse and says how it ended, so the form can tell. */
 function useSendPhoto(choice: PhotoChoice) {
   const change = useChangeHorsePhoto();
   return (id: string | undefined) => sendChosenPhoto(choice, id, change);
@@ -125,13 +126,11 @@ function useSaveHorse(
       setSaveProblem(outcome.saveProblem);
       return;
     }
-    const photoSent = await sendPhoto(sent.id);
+    const lost = photoLostWords(await sendPhoto(sent.id));
     // Cancel during the upload already closed the sheet, so closing and the toast would repeat.
     if (opened !== closes.current) return;
     cancel();
-    showToast(
-      t(photoSent ? (editing ? 'horseActions.updated' : 'addHorse.added') : 'photo.keptNotSent'),
-    );
+    showToast(t(lost ?? (editing ? 'horseActions.updated' : 'addHorse.added')));
     editing?.onSaved(result.horse.name);
   };
 }

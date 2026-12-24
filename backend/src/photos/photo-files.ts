@@ -1,7 +1,6 @@
-import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { MEDIA_TYPES } from '../storage/media-types.js';
-import { MediaStorage, UPLOAD_LINK_SECONDS } from '../storage/media-storage.js';
+import type { Member } from '../auth/member.js';
+import { MediaStorage } from '../storage/media-storage.js';
 import {
   PHOTO_KEY,
   photoKeyPrefix,
@@ -11,27 +10,25 @@ import {
 } from './photo-rules.js';
 import { matchesType } from '../storage/media-signature.js';
 import type { PhotoUpload } from './photos.schemas.js';
+import { UploadLinks } from './upload-links.js';
 
-// The one place that makes a photo's upload link, checks that it arrived, and turns it into a viewing link (decision 0089).
+// The one place that asks for a photo's upload link, checks that it arrived, and turns it into a viewing link (decision 0089).
 @Injectable()
 export class PhotoFiles {
   private readonly logger = new Logger(PhotoFiles.name);
 
-  constructor(private readonly storage: MediaStorage) {}
+  constructor(
+    private readonly storage: MediaStorage,
+    private readonly uploads: UploadLinks,
+  ) {}
 
-  // The name is made here, in the owner's own folder, so the app never chooses where a file goes.
-  async uploadLink(
+  uploadLink(
+    member: Member,
     folder: PhotoFolder,
     ownerId: string,
-    { contentType, bytes }: PhotoUpload,
+    input: PhotoUpload,
   ) {
-    const key = `${photoKeyPrefix(folder, ownerId)}${randomUUID()}.${MEDIA_TYPES[contentType].ext}`;
-    return {
-      key,
-      uploadUrl: await this.storage.uploadLink(key, contentType, bytes),
-      headers: { 'Content-Type': contentType },
-      expiresInSeconds: UPLOAD_LINK_SECONDS,
-    };
+    return this.uploads.make(member, photoKeyPrefix(folder, ownerId), input);
   }
 
   // The photo must be in the owner's folder and really in storage with its type and size, as for an update's files (R4).

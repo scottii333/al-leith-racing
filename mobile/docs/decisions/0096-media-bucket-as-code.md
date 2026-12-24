@@ -7,7 +7,7 @@
 ## What we decided
 
 - **One private bucket per place**, named `alr-<place>-media-<account number>`: all public access blocked, encrypted by S3 itself, plain HTTP and TLS older than 1.2 refused, files owned by the account only, half-sent uploads removed after one day. This is the hand-made bucket, plus the TLS rule.
-- **Production only:** versioning is on and old copies are dropped after 30 days, and the bucket is kept if its stack is deleted. Preview and development can be deleted (CloudFormation refuses while files are inside, so nothing is lost by accident).
+- **Production only:** versioning is on and old copies are dropped after 14 days (30 until [0122](./0122-nightly-clean-up.md)), and the bucket is kept if its stack is deleted. Preview and development can be deleted (CloudFormation refuses while files are inside, so nothing is lost by accident).
 - **Access logs** go to a second private bucket (`...-media-logs-...`) and are deleted after 90 days. They show who asked for which file, which helps when a link leaks.
 - **No CloudFront for files yet.** Our server hands the phone short-lived S3 links directly (`backend/src/storage/media-storage.ts`: 15 minutes to upload, one hour to watch), so a CloudFront in front would add cost and a second way to sign links for no gain today. It can be added later (CloudFront with Origin Access Control) without changing the bucket's locks.
 - **No CORS:** a phone app is not a browser.
@@ -21,13 +21,13 @@
 ## Pros
 
 - The same locks in every place; tests fail if one is loosened (public access, TLS, a CORS rule, an access key).
-- Production cannot lose photos by a slip: kept on delete, and a replaced or removed file can be recovered for 30 days.
+- Production cannot lose photos by a slip: kept on delete, and a replaced or removed file can be recovered for 14 days.
 
 ## Cons and risks
 
 - The bucket's name contains the account number, so it cannot be moved between accounts; files are copied, not moved.
 - A long video on a weak signal is slower than through CloudFront, because the phone talks to S3 in its own region. Fine for the first release.
-- Versioning means a removed photo still exists for 30 days. The privacy policy and the account deletion step (#205) must say so and, when deletion is promised, remove old versions too.
+- Versioning means a removed photo still exists for 14 days. The privacy policy and the account deletion step (#205) must say so and, when deletion is promised, remove old versions too.
 
 ## Other options we turned down, and why
 

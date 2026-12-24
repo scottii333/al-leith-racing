@@ -76,7 +76,7 @@ function PhotoRowBody({ trainer, state, onChoose, onRemove }: BodyProps) {
           </Text>
           <Text className="text-caption text-muted">{t(state.words)}</Text>
         </View>
-        <PillButton title={t('loadProblem.retry')} onPress={state.again} />
+        <PillButton title={t(state.button.title)} onPress={state.button.press} />
       </>
     );
   }
