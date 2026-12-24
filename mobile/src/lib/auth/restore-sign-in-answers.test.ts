@@ -15,6 +15,7 @@ const mockCognito = {
 
 jest.mock('@/lib/api/client', () => ({ createApiClient: () => mockGet }));
 jest.mock('@/lib/auth/cognito', () => mockCognito);
+jest.mock('@/lib/auth/new-install', () => ({ withoutEarlierInstall: (kept: unknown) => kept }));
 jest.mock('expo-secure-store', () => ({ deleteItemAsync: jest.fn(() => Promise.resolve()) }));
 jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.example.com' }));
 

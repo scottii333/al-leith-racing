@@ -68,6 +68,12 @@ export async function turnOffBiometricUnlock(store: BiometricStoreApi): Promise<
   ]);
 }
 
+/** Turns the unlock off and forgets who was asked about it, as on a phone that never had the app. */
+export async function forgetBiometricUnlock(store: BiometricStoreApi): Promise<void> {
+  await turnOffBiometricUnlock(store);
+  await store.deleteItemAsync(ASKED_KEY).catch(() => undefined);
+}
+
 /** Saves the protected value, then reads it back once, so the person proves it works before it is on. */
 export async function turnOnBiometricUnlock(
   store: BiometricStoreApi,

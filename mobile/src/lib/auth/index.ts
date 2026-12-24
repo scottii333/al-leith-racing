@@ -25,6 +25,7 @@ import {
 } from '@/lib/auth/cognito';
 import { changePasswordWithCognito, type ChangePasswordAnswer } from '@/lib/auth/cognito-password';
 import { deleteOwnAccount, type DeleteAccountAnswer } from '@/lib/auth/delete-account';
+import { withoutEarlierInstall } from '@/lib/auth/new-install';
 import { sessionFromProfile } from '@/lib/auth/profile';
 import { runAfterSignOut, runBeforeSignOut } from '@/lib/auth/sign-out-steps';
 import {
@@ -246,7 +247,9 @@ export async function agreeToCommunityRules(version: number): Promise<RulesProbl
 /** Fills the session from the pass kept on the phone; a removed account is signed out. */
 async function signInFromPhone(): Promise<void> {
   const started = round;
-  const kept = await keptSignIn();
+  const found = await keptSignIn();
+  // Someone who signed in meanwhile has a new pass, which must not be thrown away.
+  const kept = started === round ? await withoutEarlierInstall(found) : found;
   if (started !== round) return;
   if (kept.kind === 'signed-out') forgetSession();
   if (kept.kind !== 'signed-in') return;

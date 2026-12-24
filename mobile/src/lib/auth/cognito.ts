@@ -18,7 +18,10 @@ export type SignInAnswer = 'signed-in' | 'new-password' | 'reset-password' | Sig
 
 /** Whether this phone holds a working pass. Offline keeps the pass, so it can be tried again later. */
 export type KeptSignIn =
-  { kind: 'signed-in'; userId: string } | { kind: 'signed-out' } | { kind: 'offline' };
+  /** `passwordTypedAt` is in milliseconds; renewing the pass never changes it. */
+  | { kind: 'signed-in'; userId: string; passwordTypedAt?: number }
+  | { kind: 'signed-out' }
+  | { kind: 'offline' };
 
 let auth: CognitoAuth | undefined;
 
@@ -153,7 +156,10 @@ export async function keptSignIn(): Promise<KeptSignIn> {
   if (!cognito) return { kind: 'signed-out' };
   try {
     const { tokens, userSub } = await cognito.fetchAuthSession();
-    return tokens && userSub ? { kind: 'signed-in', userId: userSub } : { kind: 'signed-out' };
+    if (!tokens || !userSub) return { kind: 'signed-out' };
+    const typed = tokens.accessToken.payload.auth_time;
+    const passwordTypedAt = typeof typed === 'number' ? typed * 1000 : undefined;
+    return { kind: 'signed-in', userId: userSub, passwordTypedAt };
   } catch (error) {
     // Only Cognito saying the pass is no good signs out (the library already removed it). A busy
     // Cognito, the network or a fault in the app keeps the pass, so it is tried again later.
