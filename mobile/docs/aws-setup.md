@@ -31,7 +31,7 @@ The pool and app client IDs below are public values (the app ships them as `EXPO
 | Temporary password (invite) | Expires after 7 days | Long enough to accept an invite, short enough to limit risk. Invite someone only when they can sign in within those 7 days. |
 | Deletion protection | Active | The pool cannot be deleted by a slip |
 | Feature plan | Essentials | Free up to 10,000 active people a month |
-| Multi-factor sign-in (MFA) | Off | Face ID or fingerprint on the phone is the second step ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)) |
+| Multi-factor sign-in (MFA) | Off | Sign-in is email and password. Face ID or fingerprint can lock the app on the phone ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)) |
 | Account recovery | Verified email | "Forgot password" sends a code to the email |
 | Email sender | Cognito's own (`no-reply@verificationemail.com`, about 50 emails a day) | Enough for development. Production sends from `no-reply@al-leithracing.com` through Amazon SES. |
 | Domain (AWS login page) | None (deleted) | We use the app's own screen, so the AWS login page is one less door to guard |
@@ -46,7 +46,7 @@ The pool and app client IDs below are public values (the app ships them as `EXPO
 | Client secret | None | A phone app cannot keep a secret, so it must not have one |
 | Sign-in methods | SRP only (`ALLOW_USER_SRP_AUTH`) | SRP never sends the password itself. Password-in-the-clear, choice-based and custom sign-in are off. The old way of renewing a pass (`ALLOW_REFRESH_TOKEN_AUTH`) is off too, because rotation (below) needs it off; renewing still works, through `GetTokensFromRefreshToken`, which is what our library uses. |
 | Prevent user existence errors | On | A wrong email and a wrong password give the same message, so nobody can test which emails are members |
-| Token revocation | On | Signing out cancels the refresh token at once, so it cannot renew the pass. An access pass already given out keeps working until it runs out (15 minutes); a removed account is refused at once by our server's database check. |
+| Token revocation | On | Signing out with internet cancels the refresh token at once, so it cannot renew the pass. An access pass already given out keeps working until it runs out (15 minutes); a removed account is refused at once by our server's database check. |
 | Pass (access and ID token) | 15 minutes (60 until 2026-12-15) | Short-lived, as OWASP advises: a stolen pass, or one kept after signing out, soon stops working. The app renews it by itself. |
 | Stay signed in (refresh token) | 30 days (5 until 2026-12-15) | The common length for phone apps, and NIST SP 800-63B's limit for asking for the password again at this level. Face ID opens the app day to day; the password is needed at least every 30 days. Owner's choice, 2026-12-15: follow the app standard. |
 | Refresh token rotation | On, 10 seconds' grace | Each renewal gives a new refresh token and the old one stops working, so a stolen copy is caught. The 10 seconds let two renewals at the same moment both work. Checked 2026-12-15: a real sign-in as appdev@ got a 15-minute pass and renewed it. |
