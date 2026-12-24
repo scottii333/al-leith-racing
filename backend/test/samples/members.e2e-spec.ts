@@ -48,9 +48,9 @@ describe.skipIf(process.env.TEST_AS_APP_ROLE)('samples: members', () => {
       by,
       status: 204,
     });
-    const account = `/members/${PEOPLE.newcomer}/account`;
-    await take('delete an account', `DELETE ${account}`, { by, status: 204 });
-    await take('delete it again', `DELETE ${account}`, { by, status: 404 });
+    const remove = `DELETE /members/${PEOPLE.newcomer}/account` as const;
+    await take('delete an account', remove, { by, status: 204 });
+    await take('delete it again', remove, { by, status: 404 });
     await take('the deleted account', `GET /members/${PEOPLE.newcomer}`, {
       by,
       status: 404,
