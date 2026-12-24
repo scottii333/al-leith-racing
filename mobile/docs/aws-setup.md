@@ -523,7 +523,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 
 **Turning the nightly clean-up on (owner steps, decision 0122; not done yet):**
 
-1. After the pull request is merged, in `infra/`: `npx cdk diff -c env=preview alr-preview-media alr-preview-api` with the same `-c` addresses as in step 23. Expected: new things named `cleanup`, one new alarm, and the media bucket's old copies going from 30 to 14 days. Nothing of the server, the gateway or the database changes.
+1. After the pull request is merged, in `infra/`: `npx cdk diff -c env=preview alr-preview-media alr-preview-api` with the same `-c` addresses as in step 23. Expected: new things named `cleanup`, one new alarm, the media bucket's old copies going from 30 to 14 days with one more rule (`expire-empty-names`), and at the gateway one new route, `POST /devices/unregister`, with its own cap. Nothing of the server, the database or the deploy role changes.
 2. The same line with `deploy` instead of `diff`. AWS keeps the old setup if anything fails.
 3. On GitHub, Actions, run **Deploy backend** once for preview, so the clean-up gets the current image. Before the first night one mail `alr-preview-CleanUpMissed` arrives; that is expected.
 4. The next morning: CloudWatch, Log groups, `/alr/preview/cleanup`. There must be one new line that starts with "Clean-up finished (report only, nothing was deleted)".
