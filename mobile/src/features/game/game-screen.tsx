@@ -8,7 +8,6 @@ import { gameFile } from '@/features/game/game-file';
 import { GameView } from '@/features/game/game-view';
 import { useSideways } from '@/features/game/use-sideways';
 import { useBack } from '@/hooks/use-back';
-import { turnSideways } from '@/hooks/use-orientation-lock';
 import { useTranslation } from '@/i18n';
 
 /** Shown when the game could not start or the phone stopped it. */
@@ -32,23 +31,15 @@ function GameProblem({ onRetry, onClose }: { onRetry: () => void; onClose: () =>
 
 /** The horse game, full screen and sideways. Anyone can play; it needs no account and no internet. */
 export function GameScreen() {
-  const back = useBack('/home');
-  const shown = useSideways();
+  const { shown, leave } = useSideways(useBack('/home'));
   const [file, setFile] = useState<string>();
   const [stopped, setStopped] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   // A new number opens the page again from the start.
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     gameFile().then(setFile, () => setStopped(true));
   }, [attempt]);
-
-  // The phone turns upright first, so Home is never seen sideways.
-  const close = () => {
-    setLeaving(true);
-    void turnSideways(false).then(back);
-  };
 
   const retry = () => {
     setStopped(false);
@@ -58,13 +49,13 @@ export function GameScreen() {
   return (
     <View className="flex-1 bg-hero-scrim">
       <StatusBar hidden />
-      {stopped ? <GameProblem onRetry={retry} onClose={close} /> : null}
+      {stopped ? <GameProblem onRetry={retry} onClose={leave} /> : null}
       {file && !stopped ? (
         <GameView
           key={attempt}
           file={file}
-          shown={shown && !leaving}
-          onClose={close}
+          shown={shown}
+          onClose={leave}
           onStopped={() => setStopped(true)}
         />
       ) : null}
