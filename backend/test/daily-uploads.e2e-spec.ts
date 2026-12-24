@@ -90,7 +90,9 @@ describe('How much one member may upload in a day (e2e, issue #557)', () => {
     await setUsed(s.accounts.one.id, { bytes: DAILY_UPLOAD_BYTES - 1000 });
     await ask(s.token.one, undefined, {
       body: { contentType: 'image/jpeg', bytes: 1001 },
-    }).expect(429);
+    })
+      .expect(429)
+      .expect(({ body }) => expect(body.errorCode).toBe('daily_upload_limit'));
     await ask(s.token.one).expect(201);
     expect((await used(s.accounts.one.id))?.bytes).toBe(DAILY_UPLOAD_BYTES);
   });

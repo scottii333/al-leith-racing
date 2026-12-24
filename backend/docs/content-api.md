@@ -340,6 +340,7 @@ Code: `PhotoFolder` in `src/photos/photo-rules.ts` gains `content/trainers`, `co
 | 409 | `limit_reached` | the caps of section 5 |
 | 413 | none | body over 64 KB |
 | 429 | none | too many requests |
+| 429 | `daily_upload_limit` | asking for an upload link after 200 files or 5 GB that day |
 | 503 | none | photo storage is not set up (as for the other photo addresses) |
 | 503 | `translation_not_configured` | a trainer or a win was added or edited while the server has no translation key; nothing is saved |
 | 503 | `translation_failed` | the translation service failed, timed out or answered something unusable; nothing is saved |

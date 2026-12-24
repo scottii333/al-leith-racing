@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { photoLostWords } from '@/components/ui/save-problem-text';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { type MessageKey, useTranslation } from '@/i18n';
 import type { AdminWin, WinsData } from '@/lib/api/admin-content-wins';
 import { useChangeWinPhoto } from '@/lib/api/admin-content-wins-photo';
 import { useWinWrites, winOfAnswer } from '@/lib/api/admin-content-wins-write';
-import { photoDone } from '@/lib/change-photo';
 import type { PickedPhoto } from '@/lib/pick-photo';
 
 import { askVisibility, showVisibilityFailure } from '../shared/content-asks';
@@ -101,7 +101,7 @@ function useSaveWin(boxes: Boxes) {
   const { t } = useTranslation();
   const writes = useWinWrites();
   const changePhoto = useChangeWinPhoto();
-  const photoLost = useRef(false);
+  const photoLost = useRef<MessageKey>(undefined);
   const { base, form, picked } = boxes;
 
   const edit = async (win: AdminWin) => {
@@ -113,10 +113,10 @@ function useSaveWin(boxes: Boxes) {
     if (!(await askToAdd(t))) return undefined;
     const result = await writes.create(winBody(form));
     const created = winOfAnswer(result);
-    photoLost.current = false;
+    photoLost.current = undefined;
     if (created && picked) {
       const sent = await changePhoto(created.id, 'photo', { kind: 'set', photo: picked });
-      photoLost.current = !photoDone(sent);
+      photoLost.current = photoLostWords(sent);
     }
     return result;
   };
@@ -130,7 +130,7 @@ function useSaveWin(boxes: Boxes) {
     return base ? edit(base) : add();
   };
   const saved = (): MessageKey => {
-    if (photoLost.current) return 'photo.keptNotSent';
+    if (photoLost.current) return photoLost.current;
     return base ? 'adminContent.saved.win' : 'adminContent.wins.added';
   };
   return { save, saved };

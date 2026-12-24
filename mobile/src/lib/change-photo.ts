@@ -86,17 +86,16 @@ export const photoDone = (result: PhotoResult): boolean =>
   typeof result !== 'string' || result === 'removed';
 
 /**
- * Sends the photo a form holds once its horse is saved. True when there was none to send or it
- * arrived; false when it did not, or the new horse's id is not known.
+ * Sends the photo a form holds once its horse is saved, and says how it ended. Nothing when there was
+ * none to send; without the new horse's id the photo cannot go anywhere, so it did not arrive.
  */
 export async function sendChosenPhoto(
   choice: PhotoChange | undefined,
   horseId: string | undefined,
   change: (id: string, change: PhotoChange) => Promise<PhotoResult>,
-): Promise<boolean> {
-  if (!choice) return true;
-  if (!horseId) return false;
-  return photoDone(await change(horseId, choice));
+): Promise<PhotoResult | undefined> {
+  if (!choice) return undefined;
+  return horseId ? change(horseId, choice) : 'upload-failed';
 }
 
 /** Sets, replaces or removes a horse's photo, then asks the horses again so its card shows it. */
