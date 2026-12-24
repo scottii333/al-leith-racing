@@ -8,6 +8,7 @@ import { registerPhone, unregisterPhone } from '@/lib/api/devices';
 import { nobodyIsSignedIn } from '@/lib/auth';
 import { getLanguageChoice } from '@/lib/language-choice';
 import { getSession } from '@/lib/session';
+import { duringSystemPrompt } from '@/lib/system-prompt';
 
 import { type AskedStore, takePushQuestion } from './push-question';
 import {
@@ -27,7 +28,7 @@ const livePushParts: PushParts = {
   isIphone: Platform.OS === 'ios',
   nobodySignedIn: nobodyIsSignedIn,
   permission: async () => stateOf(await Notifications.getPermissionsAsync()),
-  ask: async () => stateOf(await Notifications.requestPermissionsAsync()),
+  ask: async () => stateOf(await duringSystemPrompt(() => Notifications.requestPermissionsAsync())),
   address: async () => {
     const token = await Notifications.getDevicePushTokenAsync();
     return token.type === 'ios' && typeof token.data === 'string' ? token.data : undefined;

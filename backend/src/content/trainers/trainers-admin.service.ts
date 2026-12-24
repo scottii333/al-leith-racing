@@ -168,9 +168,9 @@ export class ContentTrainersService {
     return this.get(id);
   }
 
-  async requestPhotoUpload(id: string, input: PhotoUpload) {
+  async requestPhotoUpload(member: Member, id: string, input: PhotoUpload) {
     if (!(await this.trainers.findById(id))) throw missing();
-    return this.photos.uploadLink('content-trainers', id, input);
+    return this.photos.uploadLink(member, 'content-trainers', id, input);
   }
 
   // The photo is kept only when it is in storage, in this trainer's folder, and the description exists in both languages first.

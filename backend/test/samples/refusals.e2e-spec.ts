@@ -1,6 +1,8 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import {
   contentHorses,
+  DAILY_UPLOAD_FILES,
+  dailyUploads,
   updates,
   wins,
 } from '../../src/database/schema/index.js';
@@ -111,6 +113,21 @@ describe.skipIf(process.env.TEST_AS_APP_ROLE)('samples: refusals', () => {
       by: 'owner',
       body: { body: 'What bullshit' },
       status: 400,
+    });
+  });
+
+  it('refuses one file too many in a day', async () => {
+    const { take, db } = server;
+    await db.insert(dailyUploads).values({
+      profileId: PEOPLE.trainer,
+      day: sql`(now() at time zone 'Asia/Dubai')::date`,
+      files: DAILY_UPLOAD_FILES,
+      bytes: 1,
+    });
+    await take('daily_upload_limit', 'POST /updates/uploads', {
+      by: 'trainer',
+      body: { contentType: 'image/jpeg', bytes: 1000 },
+      status: 429,
     });
   });
 

@@ -76,6 +76,7 @@ export function WinPhoto(props: WinPhotoProps) {
           </Pressable>
         </View>
       ) : null}
+      {state === 'daily-files' ? <ErrorText text={t('saveProblem.dailyFiles')} /> : null}
       {state === 'alt' ? <ErrorText text={t('adminContent.problems.altRequired')} /> : null}
     </View>
   );

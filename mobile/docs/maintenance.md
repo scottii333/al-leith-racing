@@ -7,7 +7,7 @@
 | How often | What | How |
 |---|---|---|
 | **Every week** | Review the update proposals the robot (Dependabot) opens: the app and its docs (tools Expo does not manage), the website, the server, the AWS code, the server's base image and the GitHub Actions | Merge only when the checks are green |
-| **Every month** | Full health check | `npm run deps:check`, then read `npm audit`. Update the known-issues note in [security.md](./security.md). |
+| **Every month** | Full health check | `npm run deps:check`, then read `npm audit`. Update the known-issues note in [security.md](./security.md). Renew the database image of the Backend check: `docker pull postgres:18-alpine`, then put the new version and `sha256` in `.github/workflows/backend-check.yml`. |
 | **Every Expo release (a few times a year)** | Move to the new Expo version, which also moves React Native and its partners together | Use the Expo upgrade guide and `npx expo install --fix`. Do not fall more than one version behind: the app stores require recent versions. |
 | **Before every store release** | Last check | `npm audit`, `npm run deps:check`, and read [security.md](./security.md) "Before any release" |
 
@@ -21,6 +21,26 @@
 - **Every new tool gets a decision page** with pros and cons in [decisions/](./decisions/README.md) (see rule "Explain the why" in [conventions.md](./conventions.md)).
 - Check `npx expo-doctor` after every update.
 - **GitHub security alerts stay open until a real fix arrives.** We do not dismiss them, so the list always shows what is still waiting. Each one is checked: does it reach the app on people's phones or a server, and is there a safe fix?
+
+## A new version waits 3 days
+
+When someone breaks into a library and publishes a poisoned version, it is usually found and taken down within days. So npm here only installs versions that are at least 3 days old: `min-release-age=3` in the `.npmrc` file of `mobile/`, `mobile/docs/`, `backend/`, `infra/` and `game/`.
+
+- **Installing what is already locked is not affected.** `npm ci` (the checks, the app build, the server image) installs the exact versions in `package-lock.json`, whatever their age.
+- **A security fix does not have to wait.** Read what changed in it, then: `npm install <name>@<version> --min-release-age=0`. Dependabot's security updates skip the wait too.
+- **"No matching version found" on a version that exists** means it is too new. Wait, or use the line above for a security fix. This can happen with `npx expo install --fix` on the day of an Expo release.
+- The website (`client/`) has no such file yet, because any change in that folder publishes the website. Add it with the next website change.
+
+## When "Library check" is red
+
+A pull request that changes a `package-lock.json` is compared with `main`. It turns red when it brings in a library with a **known high or critical hole** that `main` does not have. A hole that `main` already has shows as a yellow warning, so an update is never blocked by an older problem.
+
+1. Open the link in the red line and choose a version without the hole.
+2. When the library comes in through another one that has no new release yet, set the safe version under `overrides` in `package.json`, and test what uses it.
+3. When no safe version exists: do not add the library. If it truly cannot hurt us (for example a test tool), the owner may accept it: add its GHSA number, the reason and the date to `accepted` in `.github/scripts/library-check.mjs`.
+4. When the line says npm gave no list of holes, npm could not be reached: run the check again.
+
+Run it on this computer: `node .github/scripts/library-check.mjs origin/main`.
 
 ## Open GitHub security alerts
 

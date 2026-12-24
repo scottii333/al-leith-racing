@@ -1,6 +1,7 @@
 import type { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import type { PhotoFiles } from '../photos/photo-files.js';
+import type { UploadLinks } from '../photos/upload-links.js';
 import type { MediaStorage } from '../storage/media-storage.js';
 import type { UpdatesRepository } from './updates.repository.js';
 import { UpdatesService } from './updates.service.js';
@@ -26,6 +27,7 @@ function setUp(first?: { id: string }) {
     {} as VideoLinks,
     {} as MediaStorage,
     { url: vi.fn().mockResolvedValue(null) } as unknown as PhotoFiles,
+    {} as UploadLinks,
   );
   return { service, updates };
 }
