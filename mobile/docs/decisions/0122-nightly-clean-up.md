@@ -1,0 +1,49 @@
+# 0122 — A nightly clean-up deletes the photos and videos nobody needs any more
+
+**State:** Proposed (the owner decides the points under "For the owner")   **Date:** 2026-12-24   **Builds on:** [0096](./0096-media-bucket-as-code.md) (the photo and video bucket)
+
+**In plain words:** when a photo or video is removed or replaced, its file stays in storage. Our privacy policy says it goes after 30 days. A small task runs every night, looks for files nobody needs, and deletes them. At first it only counts and deletes nothing, until the owner switches deleting on.
+
+## What we propose
+
+- **When:** every night at 03:40 in the UAE, as its own small task made from the server's image, then it stops. EventBridge Scheduler (AWS's alarm clock) starts it.
+- **What goes:** the files of an update or a horse removed more than **14 days** ago; files never posted, or replaced by another; notifications that are read and older than 90 days; the push address of a phone with no account that did not open the app for 90 days.
+- **14 + 14 days:** a removed thing can be brought back for 14 days. Then the file is deleted, and in production storage keeps a hidden copy for 14 more days, for a mistake of ours. Together that stays inside the promised 30.
+- **After its files are gone,** an update cannot be brought back: the server says so. A horse can, without its photo.
+- **What can never go:** a file something still uses, a file younger than 2 days, a file with a name we did not make, and the public team and win photos (only counted). At most 100 files a night; the rest wait for the next.
+- **Two locks on deleting:** the setting `cleanUpDeletes` in `infra/lib/config/environments.ts` is off, and while it is off the task has no permission to delete a file either.
+- **One line in the log** for each run, with numbers and never a name. An alarm mails when no run finished for two days.
+
+## Cost
+
+About 12 US cents a month for each place: 2 for the task, 10 for the alarm.
+
+## Pros (what we gain)
+
+- We do what the privacy policy says, without anyone remembering it.
+- Storage does not grow with files nobody can see.
+
+## Cons and risks (what it costs)
+
+- A mistake in the rules would delete a real photo. That is why it starts with counting, has a nightly limit and, in production, the hidden copy.
+- More than 100 files on one day take more than one night. The log line says how many wait.
+- After a `cdk deploy` that changes this task, the deploy workflow must run once more, as for the server.
+
+## Other options we turned down, and why
+
+- **A rule in S3 alone:** S3 can delete by age, but it does not know which file is still in use.
+- **A timer inside the server:** two copies would both run it, next to people's requests.
+- **AWS Lambda:** a second way to build and deploy our code, for a job of one minute.
+- **Delete at the moment of removing:** then a mistake can never be undone.
+
+## For the owner
+
+| Question | Our advice |
+|---|---|
+| 14 days to bring back, then 14 days of hidden copy? | Yes |
+| Also delete public team and win photos that were replaced? | Not yet: first a month without surprises |
+| Hidden copies (versioning) in Preview too? | Yes, before deleting is switched on there: cents, and it is tried the way production works |
+
+## Reconsider when
+
+The log says for a week that files are waiting, or the privacy policy promises another number of days.
