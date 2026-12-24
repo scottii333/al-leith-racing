@@ -40,7 +40,7 @@ const media = {
   only: ne(updateMedia.status, 'failed'),
 };
 
-// Every column that names a stored file. A test fails when a table gets a new `_key` column that is not here, because its files would look unused.
+// Every column that names a stored file; a test fails when a new `_key` column is missing here, because its files would look unused.
 // Hidden public content can be brought back at any time, so its photos always count as needed.
 export const FILE_COLUMNS: FileColumn[] = [
   { table: profiles, key: profiles.photoKey },
