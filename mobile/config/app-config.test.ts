@@ -293,6 +293,23 @@ describe('buildAppConfig', () => {
     expect(blocked('development')).toEqual([]);
   });
 
+  const pluginsOf = (variant: AppVariant) =>
+    buildAppConfig({ ...fromAppJson, plugins: ['expo-router'] }, variant).plugins;
+
+  it.each(['preview', 'production'] as const)(
+    'leaves the developer link start out of %s and keeps the other plugins',
+    (variant) => {
+      expect(pluginsOf(variant)).toEqual([
+        'expo-router',
+        ['expo-dev-client', { addGeneratedScheme: false }],
+      ]);
+    },
+  );
+
+  it('keeps the developer link start in development', () => {
+    expect(pluginsOf('development')).toEqual(['expo-router']);
+  });
+
   it('keeps every other setting from app.json', () => {
     const config = buildAppConfig(fromAppJson, 'production');
     expect(config.slug).toBe('al-leith-racing');

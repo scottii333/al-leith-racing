@@ -231,10 +231,16 @@ const RELEASE_BLOCKED_PERMISSIONS = [
   ...ICON_BADGE_PERMISSIONS,
 ];
 
+/** Without this, the developer package gives a store build a second link start that only development needs. */
+const NO_DEVELOPER_LINK: NonNullable<ExpoConfig['plugins']> = [
+  ['expo-dev-client', { addGeneratedScheme: false }],
+];
+
 /** The app's settings for one kind of build, on top of the fixed ones in app.json. */
 export function buildAppConfig(config: ExpoConfig, variant: AppVariant): ExpoConfig {
   const { name, id, scheme } = IDENTITY[variant];
-  const blocked = variant === 'development' ? [] : RELEASE_BLOCKED_PERMISSIONS;
+  const isDevelopment = variant === 'development';
+  const blocked = isDevelopment ? [] : RELEASE_BLOCKED_PERMISSIONS;
   return {
     ...config,
     name,
@@ -245,6 +251,7 @@ export function buildAppConfig(config: ExpoConfig, variant: AppVariant): ExpoCon
       package: id,
       blockedPermissions: [...(config.android?.blockedPermissions ?? []), ...blocked],
     },
+    plugins: [...(config.plugins ?? []), ...(isDevelopment ? [] : NO_DEVELOPER_LINK)],
   };
 }
 
