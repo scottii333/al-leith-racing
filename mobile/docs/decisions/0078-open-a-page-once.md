@@ -43,9 +43,9 @@ Every other tap that opens a page now uses the same lock: sign-in, notifications
 **It could really happen,** read from the code of our app, Expo Router 58.0.35 and React Native Screens 4.31.0:
 
 1. **The same button twice.** Every Back is one more order in Expo Router's waiting line, and nothing there drops a second one. A second tap before the page has gone takes the page under it away too.
-2. **The button under it.** On Android the page that slides away no longer takes taps, so a second tap falls on the page under it, where Back sits in the same place. The same goes for Cancel on a form over a horse or a race, and for the horse list inside a form, where the second Cancel closed the form and lost what was typed.
+2. **The button under it.** On Android the page that slides away no longer takes taps, so a second tap falls on the page under it, where Back sits in the same place. The same goes for Cancel on a form over a horse or a race. In Add a race, the horse list's Back sits where the form's Add button is, so a second tap could save the race.
 
-**What we did:** `backOnce()` in `src/hooks/use-back.ts`, one lock for every Back, Close and Cancel button that leaves a page, sheet or list. After one of them, the others are ignored for half a second (`BACK_LOCK_MS`), the same wait as a quick save button.
+**What we did:** `backOnce()` in `src/hooks/use-back.ts`, one lock for every Back, Close and Cancel button that leaves a page, sheet or list. After one of them, the others are ignored for half a second (`BACK_LOCK_MS`), the same wait as a quick save button. The main button at the top of a form (`SheetHeader`) shares the lock.
 
 - **Never a dead Back:** a second, separate tap after half a second goes back again. The lock is its own, so Back works right away on a page that just opened.
 - **Only our buttons.** Android's own Back, the swipe from the edge and a page that closes itself after a save do not pass through it.

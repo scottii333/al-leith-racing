@@ -83,6 +83,12 @@ describe('a Back, Close or Cancel button', () => {
     for (const [file, code] of drawn)
       expect([file, code.includes('backOnce(')]).toEqual([file, true]);
   });
+
+  it('shares its lock with the main button of a form, which sits where the horse list has Back', () => {
+    const header = readFileSync(join(__dirname, '../src/components/ui/sheet-header.tsx'), 'utf8');
+    expect(header).toContain('onPress={backOnce(onCancel)}');
+    expect(header).toContain('onPress={backOnce(press)}');
+  });
 });
 
 // Jest cannot open these pages, and the lint rules leave `replace` alone, so their source is checked.

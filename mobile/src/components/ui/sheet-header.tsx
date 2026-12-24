@@ -69,7 +69,8 @@ export function SheetHeader({
           accessibilityLabel={action}
           accessibilityState={{ busy, disabled: busy || actionOff }}
           disabled={busy || actionOff}
-          onPress={press}
+          // The horse list's Back sits where this button is, so its second tap must not save the form.
+          onPress={backOnce(press)}
           className={`min-h-touch justify-center rounded-full bg-primary px-md active:opacity-70 ${actionOff ? 'opacity-40' : ''}`}
         >
           {busy ? (
