@@ -29,7 +29,9 @@ export function deployNames(config: Pick<EnvironmentConfig, 'name'>) {
     taskFamily: `${prefix}-api`,
     /** The family of the one-off task that changes the database; it holds the owner's and master's passwords, which the server never does (decision 0101). */
     migrateFamily: `${prefix}-migrate`,
-    /** The roles the tasks run as (the migrate task's end in -migrate-task and -migrate-execution); the deploy role may hand them to ECS, nothing else. */
+    /** The family of the nightly clean-up; the deploy workflow gives it the new image too (decision 0122). */
+    cleanUpFamily: `${prefix}-cleanup`,
+    /** The roles the tasks run as (the migrate task's end in -migrate-task and -migrate-execution, the clean-up's in -cleanup-task and -cleanup-execution); the deploy role may hand them to ECS, nothing else. */
     taskRolePrefix: `${prefix}-api-`,
     database: `${prefix}-database`,
     snapshotPrefix: `${prefix}-predeploy-`,

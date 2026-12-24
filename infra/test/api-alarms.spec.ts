@@ -44,6 +44,7 @@ describe.each(ENVIRONMENT_NAMES)('alarms of %s', (place) => {
         'ServerMemoryHigh',
         'GatewayServerErrors',
         'GatewaySlow',
+        'CleanUpMissed',
       ]
         .map((name) => `alr-${place}-${name}`)
         .sort(),
@@ -93,6 +94,23 @@ describe.each(ENVIRONMENT_NAMES)('alarms of %s', (place) => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', {
       AlarmName: `alr-${place}-StorageStepFailed`,
       Threshold: 1,
+    });
+  });
+
+  it('warns when the nightly clean-up has not finished for two days, silence included', () => {
+    template.hasResourceProperties('AWS::Logs::MetricFilter', {
+      FilterPattern: '"Clean-up finished"',
+      MetricTransformations: [
+        Match.objectLike({ MetricName: 'CleanUpFinished', MetricValue: '1' }),
+      ],
+    });
+    template.hasResourceProperties('AWS::CloudWatch::Alarm', {
+      AlarmName: `alr-${place}-CleanUpMissed`,
+      ComparisonOperator: 'LessThanThreshold',
+      Threshold: 1,
+      Period: 86400,
+      EvaluationPeriods: 2,
+      TreatMissingData: 'breaching',
     });
   });
 
@@ -147,5 +165,6 @@ describe('alarms: mail address', () => {
     expect(names).toContain('alr-preview-DatabaseBusy');
     expect(names.some((name) => name.includes('NoServerRunning'))).toBe(false);
     expect(names.some((name) => name.includes('Gateway'))).toBe(false);
+    expect(names).not.toContain('alr-preview-CleanUpMissed');
   });
 });
