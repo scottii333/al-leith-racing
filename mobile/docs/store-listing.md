@@ -202,7 +202,7 @@ Apple works out the rating from the answers. With these answers it is **13+**, b
 | Question | Answer | Why |
 |---|---|---|
 | Parental controls · Age assurance | No · No | The app has neither |
-| Unrestricted web access | No | The app opens only our own Privacy and Terms pages, and has no place to type a web address (`mobile/src/features/settings/settings-screen.tsx`) |
+| Unrestricted web access | No | Inside the app only our own Privacy and Terms pages open, and there is no place to type a web address (`mobile/src/features/settings/settings-screen.tsx`). Contact us opens WhatsApp, the email app or Instagram, outside the app (`contact-screen.tsx`) |
 | User-generated content | Yes | Members post photos, videos, comments and replies ([spec.md](./spec.md), R4, R6, R27) |
 | Social media | Yes | Members like and comment on updates in a feed. This gives 13+ |
 | Social media turned off for people under 13 | No | The app does not ask for an age |
@@ -232,12 +232,12 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 | User ID | The account's number | App functionality | Yes | Yes | Same file |
 | Photos or videos | Profile photo, horse photos, the photos and videos of an update, the system administrator's pictures of wins and trainers | App functionality | Yes | Yes | `people.ts`, `stable.ts`, `updates.ts` and `content.ts` in `backend/src/database/schema/` |
 | Other user content | Descriptions, feelings, comments, replies, reports, and a trainer's horses, races and wins | App functionality | Yes | Yes | `updates.ts`, `messages.ts`, `stable.ts` |
-| Product interaction | Likes, who has watched an update, when a member last opened Updates; and the names of the screens opened, sent to Expo with no name | App functionality, analytics | Yes | Yes | `updates.ts`, `people.ts`; `mobile/src/lib/observe.ts` |
+| Product interaction | Likes, who has watched an update, when a member last opened Updates, how many files a member sent that day; and the names of the screens opened, sent to Expo with no name | App functionality, analytics | Yes | Yes | `updates.ts`, `people.ts`; `mobile/src/lib/observe.ts` |
 | Device ID | The iPhone's notification address, kept with a member's account or alone for a visitor; and Expo's random install number | App functionality, analytics | Yes | **Waits for owner item 1.** Without push the answer to "linked" is No | `messages.ts` (`devices`), `mobile/src/lib/notifications/push.ts` |
 | Coarse location | The country, which Expo works out from the internet address. The app never asks for the phone's location | Analytics | No | Yes | [Expo's page for Observe](https://docs.expo.dev/eas/observe/reference/store-privacy-declarations/). Expo's own privacy file in the app does not list it, so tick it by hand |
 | Crash data | Errors and crashes, sent to Expo | App functionality | No | Yes | Same page; [decision 0055](./decisions/0055-eas-observe.md) |
 | Performance data | Opening times, sent to Expo | App functionality | No | Yes | Same |
-| Other diagnostic data | Phone model, system version, battery, heat and connection state, sent to Expo; and the internet address in our own server's log, kept 90 days in production | App functionality | No | Yes. Apple says to declare an internet address by its use and names diagnostics as one choice | Same; `infra/lib/stacks/api-gateway.ts`, `infra/lib/config/environments.ts` |
+| Other diagnostic data | Phone model, system version, language, battery, heat and connection state, sent to Expo; and the internet address in our own logs (the server's and the file storage's), kept 90 days in production | App functionality | **Yes** | Yes. Apple says to declare an internet address by its use and names diagnostics as one choice. Expo's part is not linked. Our logs are: Apple counts personal data under privacy laws as linked, and the storage log also holds the file's name, with the number of the account it belongs to | Same; `api-gateway.ts` and `media-stack.ts` in `infra/lib/stacks/`, `infra/lib/config/environments.ts` |
 
 **Not collected:** exact location, contacts, phone number, payment details, purchases, health, web history. What people type in Search stays on the phone (`mobile/src/features/search/search-results.ts`), and so do the horse game's best time, number of races and sound settings, so Apple's "Gameplay content" is not collected ([decision 0118](./decisions/0118-horse-game-in-the-app.md)). Check this line again on the code of the release build. Face ID stays on the phone. Passwords go only to Amazon Cognito, our sign-in service ([sign-in.md](./sign-in.md)).
 
@@ -486,9 +486,9 @@ Not needed for the internal test, needed for every other track. This form is abo
 | Does the app collect or share the listed kinds of data? | Yes | The table below |
 | Is all of it encrypted on the way? | Yes | A store build stops if our server's address is not https (`mobile/app.config.ts`); files, sign-in and Expo use https too |
 | Can people create an account in the app? | No. The stable's system administrator invites each person, and the app does not send anyone to a sign-up page | [spec.md](./spec.md), R14. **Not sure** how the form words an account made outside the app: read its choices |
-| Can people ask for their data to be deleted? | Yes | In the app: Delete account ([spec.md](./spec.md), R21). Google asks this only of apps with a sign-up; ours has it anyway |
+| Can people ask for their data to be deleted? | Yes | In the app: Delete account ([spec.md](./spec.md), R21). Google asks every app this question. The way to delete in the app and the web link below are a must only where people make an account in the app; ours has both |
 | Link to ask for account deletion | `https://al-leithracing.com/en/delete-account` (Arabic: `/ar/delete-account`) | Both opened on 2026-12-24 |
-| What stays after a deletion (Google wants people told) | A note that an account was deleted, with no name or email; reports the member sent; backups for 14 days; server logs for 90 days | [decision 0097](./decisions/0097-how-an-account-is-deleted.md), `infra/lib/config/environments.ts` |
+| What stays after a deletion (Google wants people told) | A note that an account was deleted, with no name or email; reports the member sent, or about their account; backups, and a hidden copy of the deleted files, for 14 days; logs for 90 days | [decision 0097](./decisions/0097-how-an-account-is-deleted.md), `infra/lib/config/environments.ts`, `infra/lib/stacks/media-stack.ts` |
 
 **Shared with other companies: No for every line.** Amazon Web Services and Expo handle the data for us, which Google counts as collecting, not sharing. OpenAI gets only the words of the public pages.
 
@@ -501,10 +501,10 @@ Not needed for the internal test, needed for every other track. This form is abo
 | Photos · Videos | What a member picks: profile photo, horse photo, update; the system administrator's pictures of wins and trainers | Optional | App functionality | Yes |
 | Other user-generated content | Descriptions, comments, replies, reports, horses, races, wins | Optional | App functionality | Yes |
 | Other actions | Likes | Optional | App functionality | Yes |
-| App interactions | Who has watched an update, when a member last opened Updates, names of the screens opened (Expo) | Required | App functionality, analytics | Yes |
+| App interactions | Who has watched an update, when a member last opened Updates, how many files a member sent that day, names of the screens opened (Expo) | Required | App functionality, analytics, security | Yes |
 | Approximate location | The country, which Expo works out from the internet address | Required | Analytics | Yes, Google asks for exactly this case |
-| Crash logs · Diagnostics | Errors, crashes and opening times (Expo) | Required | App functionality, analytics | Yes |
-| Device or other IDs | Expo's random install number; the internet address in our server's log | Required | App functionality, analytics, security | **Not sure** for the internet address: Google says to declare it by its use, and names no kind for a security log |
+| Crash logs · Diagnostics | Errors, crashes, opening times, the phone's model, battery and connection state (Expo) | Required | Analytics | Yes. Google counts finding and fixing crashes as analytics |
+| Device or other IDs | Expo's random install number; the internet address in our logs | Required | App functionality, analytics, security | **Not sure** for the internet address: Google says to declare it by its use, and names no kind for a security log |
 
 None of it is handled only for a moment ("ephemerally"): all of it is stored. The files behind each line are the ones in the Apple table above.
 
@@ -591,13 +591,14 @@ Found on 2026-12-24 while writing this page. The answers above follow **the code
 
 | What | Where | To do |
 |---|---|---|
-| Visitors: the policy says "we keep nothing about them on our server" | Privacy policy | "Without an account we do not know who you are. Our server's log keeps the internet address, the time and the page asked for, for 90 days. If you turn on notifications, we keep your phone's notification address, its type and its language." |
-| Expo: only "crash and speed figures" are named | Privacy policy | "A random install code, the names of the screens opened, errors, speed figures, the phone's model and system, and the internet address go to Expo, which works out the country from it. Expo keeps the measurements for about 90 days. They are not linked to your name and not used for tracking." |
+| Visitors: the policy says "we keep nothing about them on our server" | Privacy policy | "Without an account we do not know who you are. Our logs keep the internet address, the time and the page or file asked for, for 90 days. If you turn on notifications, we keep your phone's notification address, its type and its language." |
+| Expo: only "crash and speed figures" are named | Privacy policy | "A random install code, the names of the screens opened, errors, speed figures, the phone's model, system and language, and the internet address go to Expo, which works out the country from it. Expo keeps the measurements for about 90 days. They are not linked to your name and not used for tracking." |
 | OpenAI is not named | Privacy policy | "When the system admin saves the words about a trainer or a win for the public pages, our server sends the English words, which can include the names of trainers and jockeys, to OpenAI, which writes them in Arabic. Nothing from a member's account, updates or comments is sent." |
 | Photos: only "a profile photo or a video to post" are named | Privacy policy | "Only the photos and videos you pick: for your profile, a horse or an update (and, for the system admin, a win or a trainer). The app takes out the place where they were taken before it sends them." |
 | Notifications: "Apple and Google deliver" | Privacy policy | "Apple delivers notifications to iPhones." Add Google when Android push is built |
 | Storage: "dropped from storage after 30 days" | Privacy policy | "A photo or video that is removed or replaced is gone from storage within 30 days. The files of an update with an open report stay until the report is closed." True only once the clean-up deletes ([decision 0122](./decisions/0122-nightly-clean-up.md)) |
 | Trainers: the wins they add are not in the list of what we keep | Privacy policy | "for a trainer, their horses, race entries and the wins they add to their horses" |
+| How many files a member sends in a day is not in the list of what we keep | Privacy policy | "how many files they sent that day and their size, so that nobody can fill the storage; the count starts again each day" |
 | The country where the data is kept | Privacy policy | "in Stockholm, Sweden" |
 | The company | Privacy policy | "The app is published by MIDLINE INVESTMENT L.L.C, Business Bay, Dubai, United Arab Emirates." Owner item 2 |
 | Race days | Privacy policy and Terms | They are in the members' area, not on the app's public pages |
