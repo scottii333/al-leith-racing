@@ -1,0 +1,92 @@
+# In plain words: every pull request starts here. This looks at which parts of the project changed, runs only
+# the checks of those parts, and ends with one line, "All checks", that is green only when all of them are.
+# GitHub is told to require that one line before a merge. Requiring each check by itself would block a pull
+# request forever when it does not touch that part, because a check that never starts never turns green.
+name: Checks
+
+on:
+  # Only main: a pull request moved to main later then has no green line yet and must run again first.
+  pull_request:
+    branches: [main]
+
+# Only read access to the code: these jobs cannot change the repository or reach AWS.
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the older, now pointless, run.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mobile: ${{ steps.parts.outputs.mobile }}
+      backend: ${{ steps.parts.outputs.backend }}
+      infra: ${{ steps.parts.outputs.infra }}
+    steps:
+      # GitHub checks out the pull request already joined with main, so the first parent is main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # Words in .md files cannot break the code, so they start no check (decision 0018). A file that another
+      # part's tests read starts that part's check too.
+      - id: parts
+        # Named, so that a list that cannot be read stops the run instead of counting as "nothing changed".
+        shell: bash
+        run: |
+          # A moved file counts in its old and its new place, and -z keeps Arabic file names readable.
+          code=$(git diff --name-only --no-renames -z HEAD^1 HEAD -- ':(exclude)*.md' | tr '\0' '\n')
+          touches() { if grep -qE "$1" <<< "$code"; then echo true; else echo false; fi; }
+          {
+            echo "mobile=$(touches '^(mobile|game)/|^\.github/workflows/(checks|mobile-check)\.yml$')"
+            echo "backend=$(touches '^backend/|^mobile/src/lib/content/snapshot\.json$|^\.github/workflows/(checks|backend-check|deploy-backend)\.yml$')"
+            echo "infra=$(touches '^infra/|^backend/src/|^mobile/docs/emails/|^\.github/workflows/')"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  mobile:
+    name: Mobile check
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    uses: ./.github/workflows/mobile-check.yml
+
+  backend:
+    name: Backend check
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/backend-check.yml
+
+  infra:
+    name: Infra check
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    uses: ./.github/workflows/infra-check.yml
+
+  # Always runs, because GitHub counts a skipped check as green. A part that changed must be green, and only
+  # a part that did not change may be skipped, so a check that never ran cannot pass as green.
+  all:
+    name: All checks
+    needs: [changes, mobile, backend, infra]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every part that changed is green
+        env:
+          # Did this part change / how did its check end.
+          PARTS: |-
+            changes true/${{ needs.changes.result }}
+            mobile ${{ needs.changes.outputs.mobile }}/${{ needs.mobile.result }}
+            backend ${{ needs.changes.outputs.backend }}/${{ needs.backend.result }}
+            infra ${{ needs.changes.outputs.infra }}/${{ needs.infra.result }}
+        run: |
+          echo "$PARTS"
+          if grep -vqE ' (true/success|false/skipped)$' <<< "$PARTS"; then
+            echo "::error::A part that changed is not green. Open the red check above and fix it on this branch."
+            exit 1
+          fi
