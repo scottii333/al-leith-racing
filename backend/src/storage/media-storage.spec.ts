@@ -74,6 +74,44 @@ describe('S3MediaStorage.peek', () => {
   });
 });
 
+describe('S3MediaStorage.list', () => {
+  const day = new Date('2026-12-01T00:00:00Z');
+
+  it('reads every page of a folder, not only the first', async () => {
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce({
+        Contents: [{ Key: 'updates/a/1.jpg', LastModified: day }],
+        NextContinuationToken: 'page-2',
+      })
+      .mockResolvedValueOnce({
+        Contents: [{ Key: 'updates/a/2.jpg', LastModified: day }],
+      });
+    const storage = new S3MediaStorage('alr-test-media', {
+      send,
+    } as unknown as S3Client);
+    expect(await storage.list('updates/')).toEqual([
+      { key: 'updates/a/1.jpg', uploadedAt: day },
+      { key: 'updates/a/2.jpg', uploadedAt: day },
+    ]);
+    expect(send.mock.calls.map(([sent]) => sent.input)).toEqual([
+      { Bucket: 'alr-test-media', Prefix: 'updates/' },
+      {
+        Bucket: 'alr-test-media',
+        Prefix: 'updates/',
+        ContinuationToken: 'page-2',
+      },
+    ]);
+  });
+
+  it('gives nothing for an empty folder', async () => {
+    const storage = new S3MediaStorage('alr-test-media', {
+      send: () => Promise.resolve({}),
+    } as unknown as S3Client);
+    expect(await storage.list('horses/')).toEqual([]);
+  });
+});
+
 describe('S3MediaStorage.deleteMany', () => {
   it('sends the names in batches of at most 1000 and stays quiet when all went', async () => {
     const send = vi.fn(() => Promise.resolve({}));

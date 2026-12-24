@@ -58,7 +58,10 @@ describe('PhotoFiles.uploadLink', () => {
     days.count.mockResolvedValue(false);
     await expect(
       files.uploadLink(member, 'horses', ID, photo),
-    ).rejects.toMatchObject({ status: 429 });
+    ).rejects.toMatchObject({
+      status: 429,
+      response: { errorCode: 'daily_upload_limit' },
+    });
     expect(storage.uploadLink).toHaveBeenCalledTimes(1);
   });
 });

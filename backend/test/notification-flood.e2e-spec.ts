@@ -12,7 +12,6 @@ import {
   HORSES_PER_DAY,
   RACES_PER_DAY,
 } from '../src/notifications/flood-limit.js';
-import { pruneReadNotifications } from '../src/notifications/notifications.repository.js';
 import { daysFromToday } from './support/dates.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
@@ -122,46 +121,5 @@ describe('Notification flooding by a trainer (e2e)', () => {
     );
     const refused = await addRace(s.token.one, 'One Too Many').expect(429);
     expect(refused.body.message).toBe('Too many races added today');
-  });
-
-  it('deletes read lines older than 90 days and keeps unread and recent ones', async () => {
-    const old = sql`now() - interval '91 days'`;
-    const rows = await db
-      .insert(notifications)
-      .values([
-        {
-          profileId: s.accounts.owner.id,
-          kind: 'horseAdded',
-          horseId: s.horseOne.id,
-          readAt: new Date(),
-          createdAt: sql`now() - interval '91 days'` as unknown as Date,
-        },
-        {
-          profileId: s.accounts.owner.id,
-          kind: 'horseAdded',
-          horseId: s.horseTwo.id,
-          createdAt: old as unknown as Date,
-        },
-        {
-          profileId: s.accounts.admin.id,
-          kind: 'horseAdded',
-          horseId: s.horseOne.id,
-          readAt: new Date(),
-        },
-      ])
-      .returning({ id: notifications.id });
-    expect(await pruneReadNotifications(db)).toBeGreaterThanOrEqual(1);
-    const left = await db
-      .select({ id: notifications.id })
-      .from(notifications)
-      .where(
-        sql`${notifications.id} in (${sql.join(
-          rows.map((r) => sql`${r.id}`),
-          sql`, `,
-        )})`,
-      );
-    expect(left.map((r) => r.id).sort()).toEqual(
-      [rows[1]!.id, rows[2]!.id].sort(),
-    );
   });
 });

@@ -162,20 +162,20 @@ describe('sendChosenPhoto', () => {
 
   it('has nothing to send when no photo was chosen', async () => {
     const change = jest.fn();
-    expect(await sendChosenPhoto(undefined, 'h1', change)).toBe(true);
+    expect(await sendChosenPhoto(undefined, 'h1', change)).toBeUndefined();
     expect(change).not.toHaveBeenCalled();
   });
 
   it('sends the choice for the saved horse', async () => {
     const change = jest.fn(() => Promise.resolve<PhotoResult>({ saved: {} }));
-    expect(await sendChosenPhoto(choice, 'h1', change)).toBe(true);
+    expect(await sendChosenPhoto(choice, 'h1', change)).toEqual({ saved: {} });
     expect(change).toHaveBeenCalledWith('h1', choice);
   });
 
   it('says the photo did not arrive when sending fails or the horse id is unknown', async () => {
     const failing = jest.fn(() => Promise.resolve<PhotoResult>('upload-failed'));
-    expect(await sendChosenPhoto(choice, 'h1', failing)).toBe(false);
-    expect(await sendChosenPhoto(choice, undefined, failing)).toBe(false);
+    expect(await sendChosenPhoto(choice, 'h1', failing)).toBe('upload-failed');
+    expect(await sendChosenPhoto(choice, undefined, failing)).toBe('upload-failed');
     expect(failing).toHaveBeenCalledTimes(1);
   });
 });
