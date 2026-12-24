@@ -504,7 +504,6 @@ Found on 2026-12-24 while writing this page. The answers above follow **the code
 | Push | Privacy policy | Name only Apple until Android push is built |
 | OpenAI | Privacy policy | Name it: it writes the Arabic of our public content ([privacy-facts.md](./privacy-facts.md)) |
 | Race days | Privacy policy and Terms | They are in the members' area, not on the app's public pages |
-| Photo permission message | `mobile/app.json` | Also name horse photos, photos in updates and the system administrator's pictures (needs a new build of both apps) |
 | Privacy policy link | The app | Give visitors a link too; today it is in Settings, for members (Apple 5.1.1(i)) |
 | "The private app" | The website's app page (`membersApp` in `client/messages/en.json`) | Say it is a public listing with a private members' area |
 | Wins since July 2025 | The app's saved copy says 29 (5 in the UK), the website counts 30 (6 in the UK) | Correct the app ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |

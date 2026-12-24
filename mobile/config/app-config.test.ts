@@ -1,5 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
+import appJson from '../app.json';
 import {
   assertBuildSettings,
   buildAppConfig,
@@ -251,6 +252,14 @@ describe('goesToPhones', () => {
       expect(goesToPhones({} as NodeJS.ProcessEnv, command)).toBe(false);
     },
   );
+});
+
+describe('the photo access message in app.json', () => {
+  it('has an Arabic version, for iPhone only', () => {
+    expect(appJson.expo.locales.ar).toEqual({
+      ios: { NSPhotoLibraryUsageDescription: expect.stringMatching(/[\u0600-\u06FF]/) },
+    });
+  });
 });
 
 describe('buildAppConfig', () => {

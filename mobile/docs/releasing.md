@@ -106,7 +106,7 @@ The owner clicks each of these, Claude guides and waits for "done" (nothing is c
 ## Store answers already in `app.json`
 
 - **Encryption:** the app only uses the phone's standard encryption (HTTPS and the secure store), so `usesNonExemptEncryption` is `false`. Apple then stops asking the export question on every upload.
-- **Photo access message:** "Used only when you pick a profile photo or a video to post." It must also name horse photos and photos in updates, which the app opens too: Apple rejects a message that does not match what the app does ([store-listing.md](./store-listing.md#what-does-not-match-yet)). Until 2026-12-15 it also named a cover photo, which the app no longer has ([decision 0038](./decisions/0038-account-is-settings.md)).
+- **Photo access message (iPhone):** "Used only when you pick photos or videos for your profile, a horse, an update, a win or a trainer." These are all the places that open the picker; add a new one here, because Apple rejects a message that does not match what the app does. Its Arabic is under `locales` in `app.json` and shows when the iPhone uses the app in Arabic. The phone's own picker opens without asking, so members normally never see this message.
 - **Face ID message:** "Used only to open the app without your password."
 - These two messages are part of the native app, so a change to them reaches phones only with the next build, never with an over-the-air update.
 - **Android permissions:** a store build asks for 11, none of which needs a form in Google Play (read from the finished release settings on 2026-12-24). Libraries ask for more than we use, so preview and production builds remove the rest through `android.blockedPermissions` in `app.config.ts`:
