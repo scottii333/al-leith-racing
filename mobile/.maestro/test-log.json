@@ -1571,6 +1571,27 @@
         }
       }
     },
+    "pull-down": {
+      "name": "Pulling a page down asks our server again, with one loading sign",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/components/ui/pull-down.tsx",
+        "mobile/src/components/ui/refreshing-pill.tsx",
+        "mobile/src/hooks/use-pull-refresh.ts",
+        "mobile/src/lib/refreshing.ts"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "878ce542",
+            "content": "3c096e6b9dc4",
+            "note": "the owner's Updates page, filmed."
+          }
+        }
+      }
+    },
     "double-tap-like": {
       "name": "A double tap on a photo likes the update",
       "kind": "by hand",
