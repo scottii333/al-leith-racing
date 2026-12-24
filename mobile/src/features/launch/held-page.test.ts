@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 
 import { setAppCovered } from './app-lock';
-import { holdPage, pageOfLink, releaseHeldPage } from './held-page';
+import { holdPage, openFromOutside, pageOfLink, releaseHeldPage, setAppScreens } from './held-page';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/lib/session', () => ({ getSession: () => ({ userId: 'a' }) }));
@@ -27,5 +27,41 @@ describe('a held page', () => {
     releaseHeldPage();
     releaseHeldPage();
     expect(router.push).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a members' page over the public pages", () => {
+  const steps: string[] = [];
+  const routes = ['index', 'members', '(tabs)'].map((name) => ({ name }));
+  const state = { key: 'app', index: 2, routes };
+
+  beforeEach(() => {
+    steps.length = 0;
+    jest.mocked(router.push).mockImplementation((page) => void steps.push(`open ${String(page)}`));
+    setAppScreens({
+      current: { getRootState: () => state },
+      dispatch: (action) => void steps.push(`close ${action.payload.count}`),
+    });
+  });
+
+  it('closes the public pages before a page kept for after the unlock opens', () => {
+    setAppCovered(true);
+    holdPage('/members/(horses)/horses');
+    releaseHeldPage();
+    expect(steps).toEqual([]);
+
+    setAppCovered(false);
+    releaseHeldPage();
+    expect(steps).toEqual(['close 1', 'open /members/(horses)/horses']);
+  });
+
+  it('does the same for a page that opens at once', () => {
+    openFromOutside('/members/(horses)/horses');
+    expect(steps).toEqual(['close 1', 'open /members/(horses)/horses']);
+  });
+
+  it('closes nothing for a public page', () => {
+    openFromOutside('/notifications');
+    expect(steps).toEqual(['open /notifications']);
   });
 });

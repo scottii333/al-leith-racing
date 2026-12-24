@@ -6,7 +6,7 @@ import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { palette, withAlpha } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { formatClock, playedShare } from '@/lib/format-clock';
+import { knownLength, playedShare, videoTime } from '@/lib/format-clock';
 
 /** Words for the buttons, already translated by the caller. */
 export type UpdateVideoWords = {
@@ -56,7 +56,9 @@ export function UpdateVideoControls(props: ControlsProps) {
     currentOffsetFromLive: null,
     bufferedPosition: 0,
   });
-  const total = player.duration > 0 ? player.duration : (seconds ?? 0);
+  // The player gives its length only once the video has loaded, and this draws the time again then.
+  const loaded = useEvent(player, 'sourceLoad');
+  const total = knownLength(player.duration, seconds, loaded?.duration);
   const started = currentTime > 0 || playing;
 
   return (
@@ -105,7 +107,7 @@ function PlayButton({ label, onPress }: { label: string; onPress: () => void }) 
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={onPress}
-        className="active:opacity-80 items-center justify-center rounded-full bg-hero-logo-tile"
+        className="items-center justify-center rounded-full bg-hero-logo-tile active:opacity-70"
         style={{ width: BIG, height: BIG }}
       >
         <Icon name="play" size={28} color={theme.primary} filled />
@@ -158,11 +160,13 @@ function TimeChip({
   total: number;
   started: boolean;
 }) {
+  const time = videoTime(current, total, started);
+  if (!time) return null;
   return (
     <View pointerEvents="none" className="absolute bottom-0 end-0 p-compact">
       <View className="rounded-sm px-sm py-hair" style={{ backgroundColor: SHADE }}>
         <Text className="text-caption text-hero-text" style={{ fontVariant: ['tabular-nums'] }}>
-          {started ? `${formatClock(current)} / ${formatClock(total)}` : formatClock(total)}
+          {time}
         </Text>
       </View>
     </View>
@@ -192,7 +196,7 @@ function PositionBar({ player, current, total, label }: PositionBarProps) {
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
-      accessibilityValue={{ text: `${formatClock(current)} / ${formatClock(total)}` }}
+      accessibilityValue={{ text: videoTime(current, total, true) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(event) =>
         player.seekBy(event.nativeEvent.actionName === 'increment' ? 5 : -5)

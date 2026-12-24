@@ -93,11 +93,11 @@ function PhotoHeading({
       exiting={FadeOut.duration(KEYBOARD_FADE_MS).reduceMotion(ReduceMotion.System)}
       className="gap-sm px-xs"
     >
-      <Eyebrow className="opacity-90 text-eyebrow text-hero-text">{caption}</Eyebrow>
+      <Eyebrow className="text-eyebrow text-hero-text">{caption}</Eyebrow>
       <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
         {title}
       </Text>
-      <Text className="opacity-90 text-body text-hero-text">{subtitle}</Text>
+      <Text className="text-body text-hero-text">{subtitle}</Text>
     </Animated.View>
   );
 }
