@@ -24,7 +24,7 @@
 | `DELETE /admin/content/trainers/:id/photo`, `DELETE /admin/content/wins/:id/photo`, `DELETE /admin/content/wins/:id/news-photo` | System admin | 204 (also when there was no photo) |
 | `PUT /admin/content/stable-facts` | System admin | 200 the saved numbers |
 
-Every `/admin/content/...` address: `@Can(AdminPolicy, 'manage')`, so **401** signed out, **403** owner or trainer (their answer says nothing about the item). No admin address carries `@RulesAgreed()` (that guard is for text members write to each other); each is added to the allow-list of `src/profiles/rules-agreed.guard.spec.ts` with a one-line reason. Every write is limited by `POSTING_LIMIT` (20 a minute per account), every `.../upload` by `UPLOAD_LINK_LIMIT` (60 a minute), a read by the usual 120 a minute. Every admin answer carries `Cache-Control: no-store`. A request body is at most 64 KB (413 above). An unknown `:id`, or one that is not a UUID, answers **404**.
+Every `/admin/content/...` address: `@Can(AdminPolicy, 'manage')`, so **401** signed out, **403** owner or trainer (their answer says nothing about the item). No admin address carries `@RulesAgreed()` (that guard is for text members write to each other); each is added to the allow-list of `src/profiles/rules-agreed.guard.spec.ts` with a one-line reason. Every write is limited by `POSTING_LIMIT` (20 a minute per account), every `.../upload` by `UPLOAD_LINK_LIMIT` (60 a minute), a read by the usual 120 a minute. Every admin answer carries `Cache-Control: no-store`, refusals too, as every answer of the server does. A request body is at most 64 KB (413 above). An unknown `:id`, or one that is not a UUID, answers **404**.
 
 ## 2. Conventions
 
@@ -138,7 +138,7 @@ How the app uses each part:
 
 | Header | Value |
 |---|---|
-| `Cache-Control` | `public, max-age=60, stale-while-revalidate=300` (only on this address; every other address is `no-store` or `private`) |
+| `Cache-Control` | `public, max-age=60, stale-while-revalidate=300` (only on a good answer of this address; every other answer is `no-store`, set in one place, `src/common/no-store.ts`) |
 | `ETag` | a quoted strong tag: `"<first 32 hex of sha256(maxUpdatedAt + "\|" + rowCount + "\|" + schemaVersion)>"`. `maxUpdatedAt` is the latest `updated_at` over **every** content row, hidden ones too, and `rowCount` counts them all, so hiding, restoring, editing or reordering always changes it. The signed photo links are **not** part of the tag. `schemaVersion` is a constant in code that is raised when the answer's shape changes. |
 | `Vary` | none (the answer depends on nothing the caller sends, so it can never be poisoned by a header) |
 | `Content-Type` | `application/json; charset=utf-8` |
@@ -166,7 +166,7 @@ An admin item is the public item plus three keys, and a list holds hidden ones t
 
 (plus every key of the public item). `hidden` is `true` for a hidden item. `version` starts at 1 and grows by 1 on every change to the row, including hide, restore, reorder, photo and horses changes. `trainers` items also carry `horseIds` (all trainers, hidden horses left out); wins carry `trainerIds` (hidden trainers left out) and `horseId` (always set, even when the horse is hidden, so the editor can say so).
 
-- Trainers: inside a country the shown ones come first in their place, then the hidden ones. A reorder saves each moved trainer in two steps, so its `version` grows by 2, not 1. A guard answer (401, 403) is sent before the handler and has no `Cache-Control: no-store`; it holds no data.
+- Trainers: inside a country the shown ones come first in their place, then the hidden ones. A reorder saves each moved trainer in two steps, so its `version` grows by 2, not 1.
 - `GET /admin/content/trainers|horses|wins` answers `{ "items": [ ...admin items... ], "total": 14 }`: **the whole set, in the order of section 2, not paged**, at most 500 rows. This is the one exception to "every list comes in pages": content is a few dozen rows, and Reorder and the phone-side search need all of them. (If `total` ever passes 300, decision 0092 says to page them.)
 - `GET /admin/content/stable-facts` answers the `stableFacts` object of the public answer plus `version` and `updatedAt`. When the row was never seeded (`npm run db:seed:content`) it answers **404**, and so does `PUT`.
 - `PUT /admin/content/stable-facts` that changes no figure writes nothing: the version stays and no record line is made.

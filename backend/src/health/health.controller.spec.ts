@@ -31,13 +31,8 @@ describe('HealthController', () => {
       Promise.resolve({ rows: [] }),
     );
 
-    const result = await controller.ready();
-    expect(result.status).toBe('ok');
-    // Only the state and the time taken, never the query result.
-    expect(result.info?.database).toEqual({
-      status: 'up',
-      responseTime: expect.any(Number),
-    });
+    // Only the state: not the query result, nor how long the database took.
+    await expect(controller.ready()).resolves.toEqual({ status: 'up' });
   });
 
   it('is not ready (503) when the database does not answer', async () => {
@@ -47,11 +42,9 @@ describe('HealthController', () => {
 
     const error = await controller.ready().catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ServiceUnavailableException);
-    // The database's own error text (host, user name) never reaches the caller.
-    const body = JSON.stringify(
-      (error as ServiceUnavailableException).getResponse(),
-    );
-    expect(body).toContain('unavailable');
-    expect(body).not.toContain('connection refused');
+    // Neither which part failed nor the database's own error text (host, user name) reaches the caller.
+    expect((error as ServiceUnavailableException).getResponse()).toEqual({
+      status: 'down',
+    });
   });
 });

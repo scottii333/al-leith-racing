@@ -511,8 +511,10 @@ describe('The public content and the stable numbers (e2e)', () => {
     let refused = 0;
     for (let i = 0; i < 70; i++) {
       const res = await read();
-      if (res.status === 429) refused++;
-      else allowed++;
+      if (res.status === 429) {
+        refused++;
+        expect(res.headers['cache-control']).toBe('no-store');
+      } else allowed++;
     }
     expect(refused).toBeGreaterThan(0);
     expect(allowed).toBeLessThanOrEqual(60);

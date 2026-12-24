@@ -3,7 +3,6 @@ import {
   Controller,
   Delete,
   Get,
-  Header,
   HttpCode,
   Param,
   Patch,
@@ -31,8 +30,6 @@ import {
 } from './content-wins.schemas.js';
 import { ContentWinsService } from './content-wins.service.js';
 
-// Admin answers are never kept by a cache (contract, section 1).
-const NoStore = () => Header('Cache-Control', 'no-store');
 const WinId = () => Param('id', { schema: winIdSchema });
 
 // The public wins, edited by the system admin only (decision 0092). Reading them in public is GET /content.
@@ -42,7 +39,6 @@ export class ContentWinsController {
 
   @Get()
   @Can(AdminPolicy, 'manage')
-  @NoStore()
   list() {
     return this.wins.list();
   }
@@ -51,7 +47,6 @@ export class ContentWinsController {
   @Post()
   @Throttle(POSTING_LIMIT)
   @Can(AdminPolicy, 'manage')
-  @NoStore()
   create(
     @CurrentUser() member: Member,
     @Body({ schema: createWinSchema }) body: CreateWinBody,
@@ -62,7 +57,6 @@ export class ContentWinsController {
   @Patch(':id')
   @Throttle(POSTING_LIMIT)
   @Can(AdminPolicy, 'manage')
-  @NoStore()
   update(
     @CurrentUser() member: Member,
     @WinId() id: string,
@@ -91,7 +85,6 @@ export class ContentWinsController {
   @Post(':id/photo/upload')
   @Throttle(UPLOAD_LINK_LIMIT)
   @Can(AdminPolicy, 'manage')
-  @NoStore()
   requestPhotoUpload(
     @WinId() id: string,
     @Body({ schema: photoUploadSchema }) body: PhotoUpload,
@@ -102,7 +95,6 @@ export class ContentWinsController {
   @Put(':id/photo')
   @Throttle(POSTING_LIMIT)
   @Can(AdminPolicy, 'manage')
-  @NoStore()
   setPhoto(
     @CurrentUser() member: Member,
     @WinId() id: string,
@@ -122,7 +114,6 @@ export class ContentWinsController {
   @Post(':id/news-photo/upload')
   @Throttle(UPLOAD_LINK_LIMIT)
   @Can(AdminPolicy, 'manage')
-  @NoStore()
   requestNewsPhotoUpload(
     @WinId() id: string,
     @Body({ schema: photoUploadSchema }) body: PhotoUpload,
@@ -133,7 +124,6 @@ export class ContentWinsController {
   @Put(':id/news-photo')
   @Throttle(POSTING_LIMIT)
   @Can(AdminPolicy, 'manage')
-  @NoStore()
   setNewsPhoto(
     @CurrentUser() member: Member,
     @WinId() id: string,
