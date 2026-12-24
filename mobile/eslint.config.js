@@ -30,7 +30,7 @@ const forbiddenSyntax = [
   { selector: `Literal[value=/${HEX_COLOUR}/]`, message: message.hex },
   // Not `replace`: most of them follow a save or a sign-out, and the tap lock must never drop those.
   {
-    selector: `:not(CallExpression[callee.name='expect']) > MemberExpression[object.name=/^(router|navigation)$/][property.name=${OPENS}]`,
+    selector: `:not(CallExpression:matches([callee.name='expect'], [callee.property.name='mocked'])) > MemberExpression[object.name=/^(router|navigation)$/][property.name=${OPENS}]`,
     message: message.open,
   },
   {

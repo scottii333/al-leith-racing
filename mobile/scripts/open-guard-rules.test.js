@@ -37,6 +37,7 @@ describe('the rules that keep a page opening once', () => {
       'router.back();',
       'const { back } = useRouter();',
       'expect(router.push).toHaveBeenCalled();',
+      'jest.mocked(router.push).mockClear();',
       '',
     ].join('\n');
     expect(messagesFor(code)).toEqual([]);
