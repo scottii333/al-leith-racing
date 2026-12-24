@@ -76,7 +76,7 @@ export async function addRace(entry: RaceEntry, call: Call = callApi): Promise<A
   // The same horse, day and race name is refused once it is kept (rule R7).
   if (answer.problem === 'conflict') return 'duplicate';
   if (answer.problem === 'not-found') return 'horse-not-found';
-  return saveProblemFor(answer.problem);
+  return saveProblemFor(answer);
 }
 
 /** The answers after which our server may hold the race: saved, or kept by a try whose answer was lost. */
@@ -117,7 +117,7 @@ export async function editRace(
   if (answer.problem === 'conflict') return 'duplicate';
   // Our server says "not found" for a horse that is not theirs and for a race removed meanwhile; both mean choose again.
   if (answer.problem === 'not-found') return 'horse-not-found';
-  return saveProblemFor(answer.problem);
+  return saveProblemFor(answer);
 }
 
 /** Edit a race, then ask again for the races (and the horses when one was not found), as after Add. */

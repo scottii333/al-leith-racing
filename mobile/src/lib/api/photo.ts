@@ -42,7 +42,7 @@ export async function requestPhotoLink(
   call: Call,
 ): Promise<UploadLink | SaveProblem> {
   const answer = await call(`${photoPath(owner)}/upload`, { post: { contentType, bytes } });
-  if (!answer.ok) return saveProblemFor(answer.problem);
+  if (!answer.ok) return saveProblemFor(answer);
   return readUploadLink(answer.data) ?? 'unavailable';
 }
 
@@ -57,12 +57,12 @@ export async function attachPhoto(
 ): Promise<{ data: unknown } | 'upload-failed' | SaveProblem> {
   const answer = await call(photoPath(owner), { put: { key } });
   if (answer.ok) return { data: answer.data };
-  const problem = saveProblemFor(answer.problem);
+  const problem = saveProblemFor(answer);
   return problem === 'refused' ? 'upload-failed' : problem;
 }
 
 /** Takes the photo away; nothing is left to show but the logo. */
 export async function deletePhoto(owner: PhotoOwner, call: Call): Promise<'removed' | SaveProblem> {
   const answer = await call(photoPath(owner), { remove: true });
-  return answer.ok ? 'removed' : saveProblemFor(answer.problem);
+  return answer.ok ? 'removed' : saveProblemFor(answer);
 }

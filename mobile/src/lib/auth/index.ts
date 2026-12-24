@@ -240,7 +240,7 @@ export async function agreeToCommunityRules(version: number): Promise<RulesProbl
   if (started !== round) return undefined;
   if (answer.ok && takeAccountAnswer(answer.data)) return undefined;
   if (answer.ok || answer.problem === 'conflict') return reloadAfterRules(started);
-  return saveProblemFor(answer.problem);
+  return saveProblemFor(answer);
 }
 
 /** Fills the session from the pass kept on the phone; a removed account is signed out. */

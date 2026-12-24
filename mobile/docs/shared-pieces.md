@@ -150,7 +150,7 @@ A form's red message line, read aloud by a screen reader the moment it appears (
 
 ## Save problem line — `src/components/ui/save-problem-text.tsx`
 
-The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same four reasons in the same words. Used by Add a horse and Add a race (added 2026-12-15) and the admin's Correct name (2026-12-16); each new form that saves through our server should use it too.
+The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, some words are not allowed ([decision 0116](./decisions/0116-word-filter.md)), or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same five reasons in the same words. Forms longer than a screen scroll back up to it with `useScrollToLine` (`src/components/ui/form-scroll.tsx`). Used by Add a horse and Add a race (added 2026-12-15), Add a win and the admin's Correct name (2026-12-16); each new form that saves through our server should use it too.
 
 ## More menu — `src/components/ui/more-menu.tsx` and `more-menu.android.tsx`
 

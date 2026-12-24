@@ -58,7 +58,7 @@ export async function closeReport(
   if (answer.ok) return 'closed';
   if (answer.problem === 'conflict') return 'already-closed';
   if (answer.problem === 'not-found') return 'gone';
-  return saveProblemFor(answer.problem);
+  return saveProblemFor(answer);
 }
 
 /** The saved lists' label: the admin's own, and only the system admin asks (rule R22). */

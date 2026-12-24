@@ -17,7 +17,7 @@ export async function removeRace(id: string, call: Call = callApi): Promise<Remo
   const answer = await call(`/race-entries/${encodeURIComponent(id)}`, { remove: true });
   // Not found means it is already gone, for example removed on another phone: the same end.
   if (answer.ok || answer.problem === 'not-found') return 'removed';
-  return saveProblemFor(answer.problem);
+  return saveProblemFor(answer);
 }
 
 /**

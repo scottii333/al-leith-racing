@@ -131,6 +131,7 @@
   "saveProblem": {
     "signedOut": "Your sign-in has ended. Sign in again, then try again.",
     "refused": "Our server did not accept this. Nothing was saved.",
+    "words": "Some words are not allowed. Change them, then try again.",
     "unavailable": "Saving is not available right now. Try again in a few minutes."
   },
   "welcome": {

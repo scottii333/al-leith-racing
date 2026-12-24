@@ -21,7 +21,7 @@ describe('outcomeOfRaceAdd', () => {
     });
   });
 
-  it.each(['signed-out', 'refused', 'network', 'unavailable'] as const)(
+  it.each(['signed-out', 'refused', 'words', 'network', 'unavailable'] as const)(
     'keeps the sheet open and says why when the save failed with %s',
     (problem) => {
       expect(outcomeOfRaceAdd(problem)).toEqual({ done: false, problems: [], line: problem });

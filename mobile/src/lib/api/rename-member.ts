@@ -20,7 +20,7 @@ export async function renameMember(
 ): Promise<RenameResult> {
   const answer = await call(`/members/${encodeURIComponent(id)}/name`, { patch: { fullName } });
   if (answer.ok) return 'saved';
-  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
+  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer);
 }
 
 /**

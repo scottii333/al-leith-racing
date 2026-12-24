@@ -87,6 +87,7 @@ describe('refreshesRecord', () => {
       expect(refreshesRecord(result as never)).toBe(true);
     });
     expect(refreshesRecord('refused')).toBe(false);
+    expect(refreshesRecord('words')).toBe(false);
     expect(refreshesRecord('signed-out')).toBe(false);
   });
 });

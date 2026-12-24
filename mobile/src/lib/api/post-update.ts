@@ -31,7 +31,7 @@ export async function requestUploadLink(
   call: Call,
 ): Promise<UploadLink | SaveProblem> {
   const answer = await call('/updates/uploads', { post: { contentType, bytes } });
-  if (!answer.ok) return saveProblemFor(answer.problem);
+  if (!answer.ok) return saveProblemFor(answer);
   return readUploadLink(answer.data) ?? 'unavailable';
 }
 
@@ -51,7 +51,7 @@ export async function createUpdate(
   call: Call,
 ): Promise<{ id: string } | SaveProblem> {
   const answer = await call('/updates', { post: update });
-  if (!answer.ok) return saveProblemFor(answer.problem);
+  if (!answer.ok) return saveProblemFor(answer);
   const id = uuid(record(answer.data)?.id);
   // The update is kept even when its answer is odd; a later refresh shows it.
   return id ? { id } : 'unavailable';
