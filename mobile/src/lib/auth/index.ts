@@ -127,9 +127,8 @@ export async function finishSignIn(): Promise<SessionProblem | undefined> {
   if (problem) {
     forgetSession();
     await signOutOfCognito();
-    return problem;
   }
-  return undefined;
+  return problem;
 }
 
 /** Signs in with email and password. Nothing is returned when the members' area may open. */
