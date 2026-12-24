@@ -1313,12 +1313,20 @@
         "mobile/src/lib/place"
       ],
       "results": {
-        "ios26": {},
+        "ios26": {
+          "pass": {
+            "date": "2026-12-24",
+            "commit": "c1fa1f13",
+            "content": "d3b003b367df",
+            "note": "HEIC, JPEG and MP4, looked into the files before and after Post."
+          }
+        },
         "android": {
           "pass": {
-            "date": "2026-12-23",
-            "commit": "9b39dd8c",
-            "note": "photos from the phone's own picker, not videos."
+            "date": "2026-12-24",
+            "commit": "c1fa1f13",
+            "content": "d3b003b367df",
+            "note": "two JPEG and one MP4, looked into the files before and after Post."
           }
         },
         "real": {}
