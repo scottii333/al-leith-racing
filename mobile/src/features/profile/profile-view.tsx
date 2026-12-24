@@ -45,6 +45,8 @@ type ProfileViewProps = {
   posts: readonly FeedPost[] | undefined;
   /** Where those updates stand while they load. */
   postLoad: Loadable;
+  /** Whether our server has older updates than these, when the list can say. */
+  morePosts?: boolean;
   /** The pull-down that asks our server again for the updates and horses. */
   pull?: PullDown;
   /** Opens Add horse; only a trainer's own page passes it, and it shows in the empty Horses tab. */
@@ -88,6 +90,7 @@ export function ProfileView(props: ProfileViewProps) {
               own={own}
               horsesCounted={horsesReady}
               postsCounted={postsReady}
+              morePosts={props.morePosts}
               pull={pull}
             />
             <View className="self-center" style={{ width: '100%' }}>

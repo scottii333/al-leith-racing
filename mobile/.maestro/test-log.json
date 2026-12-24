@@ -399,7 +399,9 @@
         "mobile/src/features/horses/trainer-horses-screen.tsx",
         "mobile/src/features/settings/settings-*",
         "mobile/src/features/settings/use-sign-out.ts",
-        "mobile/src/lib/api/updates.ts"
+        "mobile/src/lib/api/updates.ts",
+        "mobile/src/lib/api/saved-updates.ts",
+        "mobile/src/lib/api/updates-feed.ts"
       ],
       "results": {
         "ios26": {
@@ -439,6 +441,7 @@
         "mobile/src/lib/api/trainer-accounts.ts",
         "mobile/src/lib/api/members.ts",
         "mobile/src/lib/api/updates*",
+        "mobile/src/lib/api/saved-updates.ts",
         "backend/src/updates/updates.*",
         "backend/src/updates/update-visibility.ts",
         "backend/src/updates/video-links.ts"
@@ -470,6 +473,7 @@
         "mobile/src/features/post/video-words.ts",
         "mobile/src/lib/trainer-choice.ts",
         "mobile/src/lib/api/updates*",
+        "mobile/src/lib/api/saved-updates.ts",
         "mobile/src/lib/api/update-views.ts",
         "mobile/src/components/ui/search-bar.tsx",
         "mobile/src/components/ui/filter-button-look.ts",
@@ -554,6 +558,7 @@
         "mobile/src/app/members/*/likes",
         "mobile/src/features/post",
         "mobile/src/lib/api/like*",
+        "mobile/src/lib/api/saved-updates.ts",
         "mobile/src/app/members/*/comments",
         "mobile/src/lib/api/comment*",
         "backend/src/updates/update-comments*",
@@ -587,6 +592,8 @@
         "mobile/src/features/post/post-media.tsx",
         "mobile/src/features/post/video-words.ts",
         "mobile/src/lib/api/update-views.ts",
+        "mobile/src/lib/api/saved-updates.ts",
+        "mobile/src/lib/api/updates-feed.ts",
         "backend/src/updates/updates.*",
         "backend/src/updates/update-visibility.ts",
         "backend/src/updates/video-links.ts"
@@ -678,6 +685,7 @@
         "mobile/src/features/notifications",
         "mobile/src/features/settings",
         "mobile/src/lib/api/like*",
+        "mobile/src/lib/api/saved-updates.ts",
         "mobile/src/lib/api/notifications*",
         "mobile/src/app/members/*/comments",
         "mobile/src/lib/api/comment*",

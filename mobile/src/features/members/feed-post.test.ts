@@ -1,6 +1,6 @@
 import type { ServerUpdate } from '@/lib/api/updates';
 
-import { authorsOf, type FeedPost, postsBy, toFeedPost } from './feed-post';
+import { type FeedPost, postsBy, toFeedPost, trainersToTick } from './feed-post';
 
 jest.mock('@/lib/api/our-api', () => ({ callApi: jest.fn() }));
 
@@ -104,18 +104,22 @@ describe('postsBy', () => {
   });
 });
 
-describe('authorsOf', () => {
-  it('lists each trainer account once, A to Z', () => {
-    const posts = [post('a'), post('b', ANTONIO), post('c')];
-    expect(authorsOf(posts)).toEqual([ANTONIO, KARL]);
-    expect(authorsOf([])).toEqual([]);
-  });
-});
+describe('trainersToTick', () => {
+  const posts = [post('a'), post('b', ANTONIO), post('c')];
 
-describe('authorsOf photo', () => {
+  it('lists each trainer account once, A to Z', () => {
+    expect(trainersToTick(posts)).toEqual([ANTONIO, KARL]);
+    expect(trainersToTick([])).toEqual([]);
+  });
+
+  it('also offers a trainer whose updates are all on pages not loaded yet', () => {
+    const quiet = { id: 'acct-quiet', name: 'Bilal Quiet' };
+    expect(trainersToTick(posts, [quiet, KARL])).toEqual([ANTONIO, quiet, KARL]);
+  });
+
   it('keeps each trainer photo link for the Filter sheet', () => {
     const link = 'https://c.test/k.jpg?s=1';
     const author = { id: 'a1', name: 'Karl', photoUrl: link };
-    expect(authorsOf([post('p1', author)])).toEqual([author]);
+    expect(trainersToTick([post('p1', author)])).toEqual([author]);
   });
 });

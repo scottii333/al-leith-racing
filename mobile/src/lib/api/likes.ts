@@ -8,14 +8,12 @@ import {
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { likersListsKey } from '@/lib/api/likers';
 import { callApi } from '@/lib/api/our-api';
+import { changeInSaved, type SavedUpdates } from '@/lib/api/saved-updates';
 import { feedQuery, type ServerUpdate, updateIdOf } from '@/lib/api/updates';
 import { useSession } from '@/lib/session';
 import { showToast } from '@/lib/toast';
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
-
-/** What the updates label holds: a list (the feed, one trainer's), one update, or null for "not found". */
-type SavedUpdates = ServerUpdate[] | ServerUpdate | null | undefined;
 
 /** One tap on the heart: which update, and whether the like is now on. */
 export type LikeChange = { id: string; liked: boolean };
@@ -46,9 +44,7 @@ export function withLike(update: ServerUpdate, liked: boolean): ServerUpdate {
 
 /** A saved copy with one update's like set; every other update stays as it is. */
 export function likeInSaved(saved: SavedUpdates, { id, liked }: LikeChange): SavedUpdates {
-  if (!saved) return saved;
-  const set = (update: ServerUpdate) => (update.id === id ? withLike(update, liked) : update);
-  return Array.isArray(saved) ? saved.map(set) : set(saved);
+  return changeInSaved(saved, id, (update) => withLike(update, liked));
 }
 
 /** Sets the like on every saved copy of the update this person has: the feed, its own page, a trainer's profile. */

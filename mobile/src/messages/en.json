@@ -369,7 +369,8 @@
     "feed": {
       "search": "Search trainers or horses",
       "empty": "No updates match your choice.",
-      "cantLoad": "Could not load updates"
+      "cantLoad": "Could not load updates",
+      "cantLoadMore": "Could not load more"
     }
   },
   "races": {
@@ -934,6 +935,8 @@
       "many": "Show {count} updates",
       "other": "Show {count} updates"
     },
+    "showUpdatesAtLeast": "Show {count}+ updates",
+    "showUpdatesAny": "Show updates",
     "showRaces": {
       "zero": "No races to show",
       "one": "Show 1 race",
