@@ -11,24 +11,27 @@ import { checkPasswordChange } from './password-check';
 
 type Translate = ReturnType<typeof useTranslation>['t'];
 type Router = ReturnType<typeof useRouter>;
-type Alerted = Extract<ChangeOutcome, { kind: 'alert' | 'signed-out' }>;
+type Alerted = Exclude<ChangeOutcome, { kind: 'changed' | 'field' }>;
+type Changed = Extract<ChangeOutcome, { kind: 'changed' }>;
 
 /** A busy, lost or unavailable service says so; an ended pass signs out when OK is tapped. */
 function showAlert(outcome: Alerted, t: Translate, router: Router) {
   const title = t('password.cantChange');
   if (outcome.kind === 'alert') return Alert.alert(title, t(outcome.text));
-  Alert.alert(title, t('saveProblem.signedOut'), [
-    {
-      text: t('newPost.ok'),
-      onPress: () => {
-        router.replace('/home');
-        void signOut();
-      },
+  const leave = {
+    text: t('newPost.ok'),
+    onPress: () => {
+      router.replace('/home');
+      void signOut();
     },
-  ]);
+  };
+  // The password is new here, only this phone's sign-in after it did not work.
+  if (outcome.kind === 'sign-in-again')
+    Alert.alert(t('forgotPassword.changed'), undefined, [leave]);
+  else Alert.alert(title, t('saveProblem.signedOut'), [leave]);
 }
 
-type LeaveProps = { saving: boolean; changed: boolean; settings: Href };
+type LeaveProps = { saving: boolean; changed: Changed | undefined; settings: Href };
 
 /** Holds Back while saving, then leaves for Settings in a later render, once Back is no longer held. */
 function useLeaveWhenChanged({ saving, changed, settings }: LeaveProps) {
@@ -40,6 +43,7 @@ function useLeaveWhenChanged({ saving, changed, settings }: LeaveProps) {
     allowLeaving();
     router.dismissTo(settings);
     showToast(t('password.changed'));
+    if (changed.note) Alert.alert(t('password.changed'), t(changed.note));
   }, [changed, allowLeaving, router, settings, t]);
 }
 
@@ -55,7 +59,7 @@ export function useChangePassword(settings: Href) {
   const [repeat, setRepeat] = useState('');
   const [problem, setProblem] = useState<ChangeProblem>();
   const [saving, setSaving] = useState(false);
-  const [changed, setChanged] = useState(false);
+  const [changed, setChanged] = useState<Changed>();
   useLeaveWhenChanged({ saving, changed, settings });
 
   const save = async () => {
@@ -67,14 +71,12 @@ export function useChangePassword(settings: Href) {
       await changePassword(current, next).catch(() => 'unavailable' as const),
     );
     setSaving(false);
-    if (outcome.kind === 'field') setProblem(outcome.problem);
-    if (outcome.kind === 'alert' || outcome.kind === 'signed-out') showAlert(outcome, t, router);
-    if (outcome.kind === 'changed') {
-      setCurrent('');
-      setNext('');
-      setRepeat('');
-      setChanged(true);
-    }
+    if (outcome.kind === 'field') return setProblem(outcome.problem);
+    if (outcome.kind !== 'changed') return showAlert(outcome, t, router);
+    setCurrent('');
+    setNext('');
+    setRepeat('');
+    setChanged(outcome);
   };
 
   const changeCurrent = (text: string) => {

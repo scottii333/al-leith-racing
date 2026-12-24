@@ -44,7 +44,8 @@ Agreed with the owner on 2026-12-12. Midline Hub follows the same rules. They ap
 2. **Nothing goes to the `production` channel (the people using the store app) without the owner's yes.**
 3. **Never create, replace or revoke the Apple distribution certificate or the push key.** They belong to the whole Apple team and Midline Hub uses them too.
 4. **Before the first release, make the `production` channel a protected channel in Expo.** Then only the owner (Owner role) can publish to it, not a Developer-role login.
-5. **Tell Midline Hub before a cloud build.** Both apps share the Expo organization's free monthly builds.
+5. **Never go back to a version from before 24 December 2026 without telling people.** The sign-in is kept in a new way since then (issue #555), which the older app cannot read, so everyone would have to sign in again. Going forward keeps everybody signed in.
+6. **Tell Midline Hub before a cloud build.** Both apps share the Expo organization's free monthly builds.
 
 Not used: Xcode Cloud. EAS builds both phones, and GitHub Actions runs the checks (owner, 2026-12-11).
 

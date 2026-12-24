@@ -40,6 +40,15 @@ describe('afterReset', () => {
     expect(finish).toHaveBeenCalled();
   });
 
+  it('keeps that other phones may still be signed in, once our API gives a session', async () => {
+    await expect(afterReset('others-stay', () => Promise.resolve(undefined))).resolves.toBe(
+      'others-stay',
+    );
+    await expect(afterReset('others-stay', () => Promise.resolve('network'))).resolves.toBe(
+      'changed',
+    );
+  });
+
   it('sends to Sign in when our API gives none, since the password is changed anyway', async () => {
     await expect(afterReset('signed-in', () => Promise.resolve('no-access'))).resolves.toBe(
       'changed',
