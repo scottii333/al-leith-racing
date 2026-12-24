@@ -97,6 +97,8 @@ export function DeleteAccountForm({
 
   return (
     <form
+      // Pressed before the page's code has loaded, a form without this would put the name and email in the address bar.
+      method="post"
       onSubmit={(event) => {
         event.preventDefault();
         void submit(values);

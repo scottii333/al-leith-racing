@@ -4,8 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DeleteAccountForm } from "@/components/delete-account/DeleteAccountForm";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { INQUIRY_EMAIL } from "@/lib/contact";
 import { localePath } from "@/lib/locale-path";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, SITE_NAME } from "@/lib/seo";
 import {
   absoluteUrl,
   getOrganizationNode,
@@ -43,8 +44,10 @@ export default async function DeleteAccountPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "deleteAccountPage" });
+  const tContact = await getTranslations({ locale, namespace: "contactPage" });
   const tCta = await getTranslations({ locale, namespace: "contactCta" });
 
+  const [beforeName, afterName] = t("heading").split(SITE_NAME);
   const steps = t.raw("app.steps") as string[];
   const deleted = t.raw("deleted.items") as string[];
   const stays = t.raw("stays.items") as { name: string; text: string }[];
@@ -90,7 +93,17 @@ export default async function DeleteAccountPage({
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <PageHeader heading={t("heading")} lead={t("intro")} />
+      <PageHeader
+        heading={
+          <>
+            {beforeName}
+            {/* Kept on one line: in Arabic a name split over two lines reads in the wrong order. */}
+            <span className="min-[390px]:whitespace-nowrap">{SITE_NAME}</span>
+            {afterName}
+          </>
+        }
+        lead={t("intro")}
+      />
 
       {/* On a phone the form comes last, so people read what goes before they ask for it. */}
       <div className="mx-auto mt-14 grid max-w-6xl items-start gap-12 px-4 sm:px-6 lg:mt-20 lg:grid-cols-[7fr_5fr] lg:gap-14 lg:px-8">
@@ -177,6 +190,16 @@ export default async function DeleteAccountPage({
           <DeleteAccountForm
             recaptchaSiteKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
           />
+          <p className="mt-5 border-t border-foreground/15 pt-4 text-sm text-muted-foreground">
+            {tContact("emailLine")}{" "}
+            <a
+              href={`mailto:${INQUIRY_EMAIL}`}
+              dir="ltr"
+              className="font-semibold whitespace-nowrap text-foreground underline underline-offset-4 transition-colors hover:text-accent"
+            >
+              {INQUIRY_EMAIL}
+            </a>
+          </p>
         </section>
       </div>
 

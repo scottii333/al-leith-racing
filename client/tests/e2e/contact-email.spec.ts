@@ -135,6 +135,7 @@ test.describe("the account deletion request email", () => {
     for (const words of [email.text, await page.locator("body").innerText()]) {
       expect(words).toContain("Delete nothing now.");
       expect(words).toContain("send a code to that email");
+      expect(words).toContain("tap Delete account and type your own password");
       expect(words).toContain("“Remove access” is not enough");
     }
   });

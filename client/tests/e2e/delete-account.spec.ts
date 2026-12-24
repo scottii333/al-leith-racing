@@ -45,11 +45,12 @@ test.describe("what the page says", () => {
     const goes = page.getByRole("region", { name: "What is deleted" });
     await expect(goes.getByRole("listitem")).toHaveCount(5);
     await expect(goes).toContainText("your email address");
+    await expect(goes).toContainText("the replies to your comments");
 
     const stays = page.getByRole("region", { name: "What stays, and why" });
     for (const fact of [
-      "Wins, results, race days and the Team page.",
-      "with no name or email",
+      "The horses on the public pages, wins, results, race days and the Team page.",
+      "They hold no name or email address.",
       "14 days",
       "30 days",
       "90 days",
@@ -139,6 +140,14 @@ test.describe("the request form", () => {
       form(page).getByLabel("Note (optional)"),
     ).toHaveAccessibleDescription("Never send us your password.");
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  });
+
+  test("gives the email address to people who cannot use the form", async ({
+    page,
+  }) => {
+    await expect(
+      form(page).getByRole("link", { name: "info@al-leithracing.com" }),
+    ).toHaveAttribute("href", "mailto:info@al-leithracing.com");
   });
 
   test("sends the request, and the thank-you never says whether the account exists", async ({
@@ -246,6 +255,19 @@ test.describe("the request form", () => {
     await page.keyboard.press("Enter");
     await expect(f.getByRole("status")).toBeFocused();
   });
+});
+
+test("sent before the page's code has loaded, nothing typed ends up in the address", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/en/delete-account");
+  await fillForm(page);
+  await send(page).click();
+  await expect(form(page).getByLabel("Full name")).toHaveValue("");
+  expect(new URL(page.url()).search).toBe("");
+  await context.close();
 });
 
 test.describe("in Arabic", () => {

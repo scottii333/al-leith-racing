@@ -799,7 +799,7 @@
       "items": [
         "Your sign-in, your name, your email address and your profile photo.",
         "The updates you posted, with their photos and videos, and everyone's comments and likes on them.",
-        "Your comments, replies, likes and views on other people's updates.",
+        "Your comments, replies, likes and views on other people's updates, and the replies to your comments.",
         "Your notifications, and the notification address of your phone.",
         "For a trainer: your horses, your race entries and the wins you added to your horses."
       ]
@@ -809,11 +809,11 @@
       "items": [
         {
           "name": "The stable's public records",
-          "text": "Wins, results, race days and the Team page. They never belonged to your account."
+          "text": "The horses on the public pages, wins, results, race days and the Team page. They never belonged to your account."
         },
         {
-          "name": "A short note that an account was deleted",
-          "text": "It says when, with no name or email. We keep it for security."
+          "name": "Short notes in our admin record",
+          "text": "For example, that an account was deleted, and when. They hold no name or email address. We keep them for security."
         },
         {
           "name": "Reports you sent, or about your account",
@@ -1316,8 +1316,8 @@
           "title": "Deleting your account",
           "paragraphs": [
             "A member can delete their own account in the app: Settings, then “Delete account”. It takes effect at once. Someone who cannot open the app can ask on this site's account deletion page, or by writing to info@al-leithracing.com; we check that it is really them first.",
-            "We delete the sign-in; the name, email and photo; the updates, comments, replies and likes the member made, with their files; their views; for a trainer, their horses, race entries and the wins they added to their horses; and their notifications and notification address.",
-            "What stays: the stable's public records (wins, results, race days and the Team page), which never belonged to an account; a short note that an account was deleted and when, with no name or email; the reports the member sent, or about their account, which then point to a deleted account and not to their name; and backups, until they expire. A deleted account cannot be brought back. The stable can invite the person again as a new account."
+            "We delete the sign-in; the name, email and photo; the updates, comments, replies and likes the member made, with their files and the replies to their comments; their views; for a trainer, their horses, race entries and the wins they added to their horses; and their notifications and notification address.",
+            "What stays: the stable's public records (the horses on the public pages, wins, results, race days and the Team page), which never belonged to an account; short notes in our admin record, such as that an account was deleted and when, with no name or email; the reports the member sent, or about their account, which then point to a deleted account and not to their name; and backups, until they expire. A deleted account cannot be brought back. The stable can invite the person again as a new account."
           ],
           "link": {
             "href": "/delete-account",

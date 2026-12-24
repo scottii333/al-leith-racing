@@ -13,7 +13,7 @@ Members of the phone app can delete their own account in the app. Google Play al
 
 1. **In the app: the quickest way** — the three steps in the app. The account is deleted at once.
 2. **What is deleted**, and **What stays, and why** — with how long the copies that expire by themselves are kept.
-3. **Ask us to delete it** — a form for people who cannot open the app: full name, the account's email address and an optional note. On a wide screen it stays in view beside the text; on a phone it comes last, and a link near the top jumps to it.
+3. **Ask us to delete it** — a form for people who cannot open the app: full name, the account's email address and an optional note. Under it is the stable's email address, for people who cannot use the form. On a wide screen it stays in view beside the text; on a phone it comes last, and a link near the top jumps to it.
 
 Like the legal pages, it has no photographs: it is an instruction page, and nothing should come between the reader and the steps.
 
@@ -24,7 +24,7 @@ The form **only sends an email** to the stable (`info@al-leithracing.com`). The 
 - **The answer is always the same,** whether or not the address belongs to an account: "If this email address belongs to an account, we will write to it". Nobody can use the form to find out who is a member.
 - **Anyone can type anyone's email,** so the email the stable gets starts with what to do before deleting: look the address up in the app, send a code to it, and wait for the code to come back.
 
-**Not built yet:** the system admin has no "Delete this account for good" button. "Remove access" in the app only blocks the person and keeps their data. Until the button exists, the app's developer has to do the deletion, and the email says so. When it is built, change step 4 in `DELETION_STEPS` (`src/lib/contact-email.ts`).
+When the code comes back, the system admin opens that member's page in the app, taps "Delete account" and types their own password ([decision 0117](../../mobile/docs/decisions/0117-the-admin-deletes-an-account.md)). "Remove access" is not enough: it only blocks the person and keeps their data. The steps in the email are `DELETION_STEPS` in `src/lib/contact-email.ts`: change them when the app changes.
 
 **Not decided yet:** how many days a request may take. The page gives no number until the owner chooses one.
 

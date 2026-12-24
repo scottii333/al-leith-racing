@@ -1,6 +1,6 @@
 # 0097 — How a member's own account is deleted: password typed again, then one database step, then Cognito and the files
 
-**State:** Accepted (lead's choice under the owner's standing go, 2026-12-20). Server and app built 2026-12-20 ([#205](https://github.com/scottii333/al-leith-racing/issues/205)); not tried on a phone yet. The website request page is built (2026-12-24); the system admin's Delete button for those requests is still to build. It builds on [decision 0066](./0066-account-deletion.md), which says what is deleted and what stays.   **Date:** 2026-12-20
+**State:** Accepted (lead's choice under the owner's standing go, 2026-12-20). Server and app built 2026-12-20 ([#205](https://github.com/scottii333/al-leith-racing/issues/205)); not tried on a phone yet. The website request page is built (2026-12-24); the system admin carries those requests out ([0117](./0117-the-admin-deletes-an-account.md)). It builds on [decision 0066](./0066-account-deletion.md), which says what is deleted and what stays.   **Date:** 2026-12-20
 
 **In plain words:** `DELETE /me` deletes the signed-in member's own account, and nobody else's. The app first makes the member type their password again, so Amazon Cognito (not our server) checks it. Our server then only checks that the password was typed in the last 5 minutes. After that it erases the member's data in one database step, then deletes the Cognito account and the member's photo and video files.
 

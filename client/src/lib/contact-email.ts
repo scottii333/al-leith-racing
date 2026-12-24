@@ -256,7 +256,7 @@ const DELETION_STEPS = [
   "1. Anyone can fill in this form, so it proves nothing yet. Delete nothing now.",
   "2. In the app, look for the email in Account, Admin, Members. If no account has it, stop here and do not answer: nobody should learn whether an account exists.",
   "3. If an account has it, send a code to that email, and wait until the person sends the code back.",
-  "4. Then have the account deleted for good, and confirm by email. The app has no button for this yet: ask the app's developer. “Remove access” is not enough: it only blocks the person and keeps their data. A deleted account cannot be brought back.",
+  "4. Then open that member's page in the app, tap Delete account and type your own password. “Remove access” is not enough: it only blocks the person and keeps their data. A deleted account cannot be brought back. Confirm to the person by email.",
 ].join("\n\n");
 
 export function buildDeletionEmail(
