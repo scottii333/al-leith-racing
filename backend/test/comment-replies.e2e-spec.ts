@@ -138,6 +138,18 @@ describe('Comment replies (e2e)', () => {
     }).expect(201);
   });
 
+  it('refuses a reply with a blocked word and saves nothing (decision 0116)', async () => {
+    const parent = await comment(s.token.admin, 'Word rules');
+    const res = await write(s.token.admin, {
+      body: 'What a shitty answer',
+      parentId: parent.id,
+    }).expect(400);
+    expect(res.body.errorCode).toBe('words_not_allowed');
+    expect(
+      (await replies(s.token.owner, parent.id).expect(200)).body.items,
+    ).toEqual([]);
+  });
+
   it('counts replies in the number on the update, and drops them with their comment', async () => {
     const before = await countOf(s.token.owner);
     const parent = await comment(s.token.owner, 'Count me');

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
+import { requireAllowedWords } from '../common/words-allowed.js';
 import { PhotoFiles } from '../photos/photo-files.js';
 import type { PhotoUpload } from '../photos/photos.schemas.js';
 import { HorsePolicy } from './horses.policy.js';
@@ -33,6 +34,7 @@ export class HorsesService {
   }
 
   async create(member: Member, input: CreateHorse) {
+    requireAllowedWords(input);
     // Always the caller's own account, never one from the request, so nobody adds a horse for another trainer.
     const horse = await this.horses.create(member, member.id, input);
     const [withTrainers] = await this.withTrainers([horse]);
@@ -44,6 +46,7 @@ export class HorsesService {
     const horse = await this.horses.findById(member, id);
     if (!horse) throw new NotFoundException('Horse not found');
     await this.authorization.authorize(HorsePolicy, 'update', member, horse);
+    requireAllowedWords(input);
     // No notification: owners and the admin were told when the horse was added (decision 0077).
     const saved = await this.horses.update(member.id, id, input);
     if (saved === 'not-found') throw new NotFoundException('Horse not found');

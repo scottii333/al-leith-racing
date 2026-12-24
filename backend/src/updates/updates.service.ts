@@ -7,6 +7,7 @@ import {
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
+import { requireAllowedWords } from '../common/words-allowed.js';
 import { PhotoFiles } from '../photos/photo-files.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
@@ -202,6 +203,7 @@ export class UpdatesService {
       ? await this.updates.findByClientId(member.id, input.clientId)
       : undefined;
     if (first) return this.findOne(member, first.id);
+    requireAllowedWords(input);
     const media = await checkedMedia(this.storage, member.id, input.media);
     if (
       input.horseId &&

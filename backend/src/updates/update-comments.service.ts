@@ -7,6 +7,7 @@ import {
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
+import { requireAllowedWords } from '../common/words-allowed.js';
 import { UpdateCommentPolicy } from './updates.policy.js';
 import { UpdateCommentsRepository } from './update-comments.repository.js';
 import type { PageAfterId } from '../common/paging.js';
@@ -91,17 +92,27 @@ export class UpdateCommentsService {
       if (parent.parentId)
         throw new BadRequestException('A reply cannot be answered');
     }
-    const saved = await this.comments.create(
-      updateId,
-      member.id,
-      body,
-      parentId,
-      clientId,
-    );
+    // The same comment sent again is the first one, so it is not refused when the list has grown since.
+    const first = clientId
+      ? await this.comments.findByClientId(member.id, clientId)
+      : undefined;
+    if (!first) requireAllowedWords({ body });
+    const saved =
+      first ??
+      (await this.comments.create(
+        updateId,
+        member.id,
+        body,
+        parentId,
+        clientId,
+      ));
     // A client id is for one post only, so using it for another update is a mistake, not a retry.
     if (saved.updateId !== updateId)
       throw new ConflictException('This post was already sent elsewhere');
-    return this.toView((await this.comments.find(updateId, saved.id))!);
+    const comment = await this.comments.find(updateId, saved.id);
+    // Sent again after it was removed: it stays removed.
+    if (!comment) throw new NotFoundException('Comment not found');
+    return this.toView(comment);
   }
 
   async edit(member: Member, updateId: string, id: string, body: string) {
@@ -114,6 +125,7 @@ export class UpdateCommentsService {
       member,
       comment,
     );
+    requireAllowedWords({ body });
     if (!(await this.comments.edit(member.id, id, body)))
       throw new NotFoundException('Comment not found');
     return this.toView((await this.comments.find(updateId, id))!);

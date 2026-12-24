@@ -8,6 +8,7 @@ import type { Member } from '../auth/member.js';
 import { writeDateCursor } from '../common/date-cursor.js';
 import { toPage } from '../common/paging.js';
 import { uaeToday } from '../common/uae-date.js';
+import { requireAllowedWords } from '../common/words-allowed.js';
 import { RaceEntryPolicy } from './race-entries.policy.js';
 import { RaceEntriesRepository } from './race-entries.repository.js';
 import type {
@@ -49,6 +50,7 @@ export class RaceEntriesService {
   }
 
   async create(member: Member, input: CreateRaceEntry) {
+    requireAllowedWords(input);
     // Always the caller's own account, never one from the request, so nobody enters a race for another trainer.
     const saved = await this.entries.create(member, member.id, input);
     // The database checks the same race before the trainer link, so "already added" is said only for the caller's own horse (R3).
@@ -75,6 +77,7 @@ export class RaceEntriesService {
     // A race that has passed is history, so it cannot be moved to a new day or changed (R7).
     if (entry.raceDate < uaeToday())
       throw new ConflictException('This race has passed');
+    requireAllowedWords(input);
     // No notification: owners and the admin were told when the race was added, and an edit would only be noise.
     const saved = await this.entries.update(member.id, id, input);
     if (saved === 'not-found') throw new NotFoundException('Race not found');

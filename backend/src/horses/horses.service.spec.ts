@@ -19,6 +19,9 @@ function setUp(visibleTo: Member[] = [trainer, owner, admin]) {
     findById: vi.fn((member: Member) =>
       Promise.resolve(visibleTo.includes(member) ? horse : undefined),
     ),
+    create: vi.fn().mockResolvedValue(horse),
+    update: vi.fn().mockResolvedValue(horse),
+    trainersOf: vi.fn().mockResolvedValue([]),
   };
   const removal = {
     hide: vi.fn().mockResolvedValue(true),
@@ -35,10 +38,45 @@ function setUp(visibleTo: Member[] = [trainer, owner, admin]) {
     horses as unknown as HorsesRepository,
     removal as unknown as HorseRemovalRepository,
     authorization as unknown as AuthorizationService,
-    {} as PhotoFiles,
+    { url: vi.fn().mockResolvedValue(null) } as unknown as PhotoFiles,
   );
-  return { service, removal, authorization };
+  return { service, horses, removal, authorization };
 }
+
+describe('HorsesService: the word filter (decision 0116)', () => {
+  it('refuses a blocked word in any box on adding and editing, and saves nothing', async () => {
+    const { service, horses } = setUp();
+    const rude = { name: 'Shitty Star', sire: 'Test Sire', dam: 'Old Slut' };
+    for (const save of [
+      () => service.create(trainer, rude),
+      () => service.update(trainer, 'h1', rude),
+    ])
+      await expect(save()).rejects.toMatchObject({
+        status: 400,
+        response: expect.objectContaining({
+          errorCode: 'words_not_allowed',
+          fields: ['name', 'dam'],
+        }),
+      });
+    expect(horses.create).not.toHaveBeenCalled();
+    expect(horses.update).not.toHaveBeenCalled();
+  });
+
+  it('saves ordinary names, and answers 404 and 403 before looking at the words', async () => {
+    const { service, horses } = setUp([trainer, owner]);
+    await service.create(trainer, { name: 'Test Star', sire: null });
+    await service.update(trainer, 'h1', { name: 'Test Star' });
+    expect(horses.create).toHaveBeenCalledOnce();
+    expect(horses.update).toHaveBeenCalledOnce();
+    for (const [member, status] of [
+      [otherTrainer, 404],
+      [owner, 403],
+    ] as const)
+      await expect(
+        service.update(member, 'h1', { name: 'Shitty Star' }),
+      ).rejects.toMatchObject({ status });
+  });
+});
 
 describe('HorsesService.remove (decision 0077)', () => {
   it('removes the horse for the trainer who added it, naming that trainer, and answers nothing', async () => {

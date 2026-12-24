@@ -106,6 +106,24 @@ export class UpdateCommentsRepository {
     return row;
   }
 
+  // Inside a save it reads through that same transaction, so one request never holds two connections.
+  async findByClientId(
+    profileId: string,
+    clientId: string,
+    db: Database | Transaction = this.db,
+  ) {
+    const [row] = await db
+      .select({ id: updateComments.id, updateId: updateComments.updateId })
+      .from(updateComments)
+      .where(
+        and(
+          eq(updateComments.profileId, profileId),
+          eq(updateComments.clientId, clientId),
+        ),
+      );
+    return row;
+  }
+
   // The comment and its notification are saved together (R10: never about your own action).
   // A reply tells the writer of the comment it answers and the trainer who posted; a comment tells the trainer who posted.
   // The same client id again saves nothing and tells no one: the first comment is returned (issue V06).
@@ -124,18 +142,7 @@ export class UpdateCommentsRepository {
           target: [updateComments.profileId, updateComments.clientId],
         })
         .returning({ id: updateComments.id });
-      if (!row) {
-        const [first] = await tx
-          .select({ id: updateComments.id, updateId: updateComments.updateId })
-          .from(updateComments)
-          .where(
-            and(
-              eq(updateComments.profileId, profileId),
-              eq(updateComments.clientId, clientId!),
-            ),
-          );
-        return first!;
-      }
+      if (!row) return (await this.findByClientId(profileId, clientId!, tx))!;
       if (parentId)
         await notifyReplyRecipients(tx, updateId, parentId, profileId);
       else await notifyUpdateTrainer(tx, 'newComment', updateId, profileId);

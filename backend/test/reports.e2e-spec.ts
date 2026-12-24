@@ -421,6 +421,21 @@ describe('Reports (e2e)', () => {
       await report(s.token.owner, { kind, id, reason: 'spam' }).expect(404);
   });
 
+  it('keeps a quoted rude word in the explanation, so people can say what they report (decision 0116)', async () => {
+    const details = 'They wrote "fuck" to the trainer';
+    const res = await report('reports-owner-two', {
+      kind: 'comment',
+      id: trainerComment,
+      reason: 'abuse',
+      details,
+    }).expect(201);
+    const [saved] = await db
+      .select({ details: reports.details })
+      .from(reports)
+      .where(eq(reports.id, res.body.id));
+    expect(saved).toEqual({ details });
+  });
+
   it('needs a known reason, an explanation for "Something else", and at most 500 letters', async () => {
     const ok = { kind: 'member', id: s.accounts.two.id };
     await report(s.token.one, { ...ok, reason: 'other' }).expect(400);

@@ -41,6 +41,7 @@ describe('Posting an update (e2e, R4, decision 0085)', () => {
   });
   afterAll(async () => {
     await db.delete(updates).where(eq(updates.trainerId, s.accounts.one.id));
+    await db.delete(updates).where(eq(updates.trainerId, s.accounts.two.id));
     await app.close();
   });
 
@@ -198,6 +199,35 @@ describe('Posting an update (e2e, R4, decision 0085)', () => {
       clientId: 'not-a-uuid',
       media: [{ key: photo }],
     }).expect(400);
+  });
+
+  // The other trainer posts here, since the first one is at the 20 posts a minute by now.
+  it('refuses words with a blocked word, and the same file can then be posted with other words (decision 0116)', async () => {
+    const media = [{ key: await upload('image/jpeg', 1000, s.token.two) }];
+    const refused = await post(s.token.two, {
+      media,
+      description: 'What a shitty morning',
+    }).expect(400);
+    expect(refused.body).toEqual({
+      statusCode: 400,
+      error: 'Bad Request',
+      message: 'Some words are not allowed. Change them and try again.',
+      errorCode: 'words_not_allowed',
+      fields: ['description'],
+    });
+    const mine = () =>
+      db
+        .select({ description: updates.description })
+        .from(updates)
+        .where(eq(updates.trainerId, s.accounts.two.id));
+    expect(await mine()).toEqual([]);
+    await post(s.token.two, {
+      media,
+      description: 'The colt and the filly at Ascot',
+    }).expect(201);
+    expect(await mine()).toEqual([
+      { description: 'The colt and the filly at Ascot' },
+    ]);
   });
 
   it('asks a trainer who has not agreed to the community rules to do so first', async () => {
