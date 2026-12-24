@@ -3,7 +3,6 @@ import {
   Controller,
   Delete,
   Get,
-  Header,
   HttpCode,
   Param,
   Patch,
@@ -23,16 +22,13 @@ import {
 } from './content-horses.schemas.js';
 import { ContentHorsesService } from './content-horses.service.js';
 
-// Only the system admin manages the public horses (content-api.md). Every answer is private to the admin, so nothing is cached.
-const NO_STORE = ['Cache-Control', 'no-store'] as const;
-
+// Only the system admin manages the public horses (content-api.md).
 @Controller('admin/content/horses')
 export class ContentHorsesController {
   constructor(private readonly horses: ContentHorsesService) {}
 
   @Get()
   @Can(AdminPolicy, 'manage')
-  @Header(...NO_STORE)
   list() {
     return this.horses.list();
   }
@@ -40,7 +36,6 @@ export class ContentHorsesController {
   @Throttle(POSTING_LIMIT)
   @Post()
   @Can(AdminPolicy, 'manage')
-  @Header(...NO_STORE)
   create(
     @CurrentUser() member: Member,
     @Body({ schema: createContentHorseSchema }) body: CreateContentHorse,
@@ -51,7 +46,6 @@ export class ContentHorsesController {
   @Throttle(POSTING_LIMIT)
   @Patch(':id')
   @Can(AdminPolicy, 'manage')
-  @Header(...NO_STORE)
   update(
     @CurrentUser() member: Member,
     @Param('id') id: string,
@@ -64,7 +58,6 @@ export class ContentHorsesController {
   @Delete(':id')
   @Can(AdminPolicy, 'manage')
   @HttpCode(204)
-  @Header(...NO_STORE)
   hide(@CurrentUser() member: Member, @Param('id') id: string) {
     return this.horses.hide(member, id);
   }
@@ -73,7 +66,6 @@ export class ContentHorsesController {
   @Post(':id/restore')
   @Can(AdminPolicy, 'manage')
   @HttpCode(204)
-  @Header(...NO_STORE)
   restore(@CurrentUser() member: Member, @Param('id') id: string) {
     return this.horses.restore(member, id);
   }

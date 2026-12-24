@@ -6,6 +6,7 @@ import { AuthorizationModule } from '@nestjs/authorization';
 import { AuthModule } from './auth/auth.module.js';
 import { RateLimitModule } from './common/rate-limit.js';
 import { UnexpectedErrorFilter } from './common/unexpected-error.filter.js';
+import { UnknownAddressFilter } from './common/unknown-address.filter.js';
 import { envSchema } from './config/env.js';
 import { ContentHorsesModule } from './content/horses/content-horses.module.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -61,6 +62,7 @@ import { UpdatesModule } from './updates/updates.module.js';
   providers: [
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
     { provide: APP_FILTER, useClass: UnexpectedErrorFilter },
+    { provide: APP_FILTER, useClass: UnknownAddressFilter },
   ],
 })
 export class AppModule {}

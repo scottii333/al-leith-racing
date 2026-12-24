@@ -8,7 +8,6 @@ import {
   Patch,
   Post,
   Put,
-  UseInterceptors,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
@@ -23,7 +22,6 @@ import {
   type AttachPhoto,
   type PhotoUpload,
 } from '../../photos/photos.schemas.js';
-import { NoStoreInterceptor } from '../no-store.interceptor.js';
 import {
   createTrainerSchema,
   editTrainerSchema,
@@ -41,7 +39,6 @@ const id = z.uuid().catch('00000000-0000-0000-0000-000000000000');
 
 // The public team's trainers, written by the system admin only (content-api.md). Every address answers 401 signed out and 403 to an owner or a trainer.
 @Controller('admin/content/trainers')
-@UseInterceptors(NoStoreInterceptor)
 export class ContentTrainersController {
   constructor(private readonly trainers: ContentTrainersService) {}
 

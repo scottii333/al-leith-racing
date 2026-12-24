@@ -2,6 +2,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { readForwardedHeader } from './common/client-address.js';
+import { noStore } from './common/no-store.js';
 import { requireOriginSecret } from './common/origin-secret.js';
 import type { Env } from './config/env.js';
 
@@ -12,6 +13,7 @@ export function setUpApp(app: NestExpressApplication) {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   // Nest's own security headers (the Helmet 8 defaults): first, so every answer carries them (OWASP API8).
   app.useSecurityHeaders();
+  app.use(noStore);
 
   // Before anything reads a body or runs a feature, so a call that skipped the gateway costs almost nothing.
   const originSecret = config.get('ORIGIN_SECRET', { infer: true });
