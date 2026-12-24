@@ -55,6 +55,8 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 
 **State checked read-only on 2026-12-23:** the repository is public; `Preview` and `Production` still have no reviewers and `main` is still not protected. If the repository is made private again on the free plan, GitHub does not offer required reviewers or branch protection. The workflow uses the name `production` today, so another name (below) needs code changes: owner to decide before the first production deploy.
 
+**State checked read-only on 2026-12-24:** the rules for `main` are on (ruleset `Protect main`), and GitHub now refuses a change put straight on `main` or a merge whose checks are not green. Workflow permissions, secret scanning and push protection are still right. Still open: the reviewer of `production`, actions pinned to a commit, and approval for strangers' pull requests.
+
 **1. The Environment `production` (Settings, Environments)**
 - [ ] A name Vercel does not use, for example `production-server`: Vercel's `Production` already exists with no rules, and GitHub ignores letter case in Environment names. The AWS trust rule compares the name letter for letter, so the workflow, the trust and GitHub must all use the same one.
 - [ ] "Required reviewers": the owner. While the owner is the only developer, leave "Prevent self-review" off (otherwise nobody could approve); turn it on and add the second person when one joins.
@@ -67,18 +69,18 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 - [x] The existing `Preview` is used as it is (no branch limit, so Vercel is not affected). It has no reviewer on purpose: preview deploys itself on every push to `main`, which is why the next block matters even more.
 
 **3. Rules for the `main` branch (Settings, Rulesets)**
-- [ ] Require a pull request before merging, and the check **All checks** green on a branch that is up to date; block force pushes and deleting `main`. The clicks, one by one: [Switch on the rules for `main`](#switch-on-the-rules-for-main-step-by-step-owner). That one line covers Mobile, Backend, Infra and Website ([decision 0119](./decisions/0119-one-check-before-a-merge.md)).
+- [x] Done 2026-12-24: require a pull request before merging, and the check **All checks** green on a branch that is up to date; block force pushes and deleting `main`. The clicks, one by one: [Switch on the rules for `main`](#switch-on-the-rules-for-main-step-by-step-owner). That one line covers Mobile, Backend, Infra and Website ([decision 0119](./decisions/0119-one-check-before-a-merge.md)).
 - [ ] Require review from Code Owners (the file `.github/CODEOWNERS` names the owner for `.github/workflows/`, `backend/Dockerfile`, `backend/package.json`, `backend/package-lock.json`, `infra/`, `.github/CODEOWNERS` and `.github/dependabot.yml`). **One-person caveat:** GitHub does not let someone approve their own pull request, so with this rule on and the owner as the only developer, every pull request would block. Either turn this rule on the day a second developer joins, or add the owner to the rule's bypass list. Until then the green checks and the owner's own reading of the pull request are the control, and the file already names who must review.
-- [ ] No bypass for administrators except the owner, if the bypass list is used.
+- [x] No bypass for administrators except the owner, if the bypass list is used. Done 2026-12-24: the bypass list is empty, so the rules hold for everyone, the owner too.
 
 **4. Actions settings (Settings, Actions, General)**
-- [ ] "Workflow permissions": read only; "Allow GitHub Actions to create and approve pull requests" off (both already so).
+- [x] "Workflow permissions": read only; "Allow GitHub Actions to create and approve pull requests" off (both already so).
 - [ ] "Require actions to be pinned to a full-length commit SHA" on. Every workflow already pins by commit id, so this only stops a future mistake.
 - [ ] "Approval for running fork pull request workflows from contributors": choose "Require approval for all external contributors" (on 2026-12-24 it is still "first-time contributors"). Until you approve, a stranger's pull request then runs nothing. Even when it runs, it can only read the code: GitHub gives it no secret and no way into AWS.
 
 **5. The owner's account**
 - [ ] Two-step sign-in on GitHub with a security key or an authenticator app; a stolen GitHub login is the most direct way into the deploy role.
-- [ ] Secret scanning, push protection and Dependabot alerts stay on (already on).
+- [x] Secret scanning, push protection and Dependabot alerts stay on (already on).
 
 ## Switch on the rules for `main`, step by step (owner)
 
