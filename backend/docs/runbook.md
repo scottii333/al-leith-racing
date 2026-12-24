@@ -16,7 +16,7 @@
 
 Then look at what the account did: Account, Admin, Record. The app cannot undo a removal.
 
-**If the alarm `alr-<place>-CognitoStepFailed` sends a mail,** the server already refuses the person, but Cognito did not answer. Do the two steps by hand. The log `/alr/<place>/api` names the account in a line that starts with "Cognito did not":
+**If the alarm `alr-<place>-CognitoStepFailed` sends a mail,** the server already refuses the person, but Cognito did not answer. Do the two steps by hand. The log `/alr/<place>/api` names the account in a line that holds "Cognito did not". If that line says "did not delete", delete the account by hand in the console instead:
 
 ```sh
 aws cognito-idp admin-disable-user --user-pool-id <pool id> --username "<the account in that line>"
@@ -25,7 +25,23 @@ aws cognito-idp admin-user-global-sign-out --user-pool-id <pool id> --username "
 
 **Only the Cognito console is not enough.** An account switched off there cannot sign in or renew, but a pass that was already given out works until it ends, at most 15 minutes later. So use the console alone only when nobody can open the app as an admin, and remove the person in the app as soon as that is possible.
 
-**If the person is an admin,** another admin removes them, because nobody can remove their own access. If a password was shared by mistake and the person stays, they change it in the app: Settings, Change password.
+**If it is the admin's own account,** the app cannot do it: there is one admin, and nobody can remove an admin in the app. Do it by hand, and only for a moment, because without an admin nobody can invite or remove people:
+
+1. Make sure the admin's mailbox is safe first (new password there), because the new code goes to it.
+2. Type the two commands above with the admin's User ID (Cognito, User pools, `alr-<place>-members`, Users, the admin). They switch the account off and end every renewal.
+3. Wait 15 minutes, so that every old pass has ended.
+4. Switch it on again and ask for a new password. The admin gets a code by mail and uses it in the app, under Forgot password:
+
+```sh
+aws cognito-idp admin-enable-user --user-pool-id <pool id> --username "<the User ID>"
+aws cognito-idp admin-reset-user-password --user-pool-id <pool id> --username "<the User ID>"
+```
+
+5. Read Account, Admin, Record for what was done.
+
+Never delete the admin's account in Cognito: a new one gets another ID, and our database would not know it.
+
+If a password was shared by mistake and the person stays, they change it in the app: Settings, Change password.
 
 ## 2. Copy the database before a risky change
 
@@ -61,10 +77,10 @@ You see `available` and `true`. Only then make the change.
 
 | Secret | How | What people notice | Last changed |
 |---|---|---|---|
-| Database password of the server, `alr/<place>/database/server` | New value (below), then run **Deploy backend** once for the place | New database connections can fail for some minutes, until the new server runs | Preview: made 2026-12-21 |
+| Database password of the server, `alr/<place>/database/server` | New value (below), then run **Deploy backend** once for the place, with the commit that runs there now (its last green run shows it). An empty field would send the newest code | New database connections can fail for some minutes, until the new server runs | Preview: made 2026-12-21 |
 | Database password of the migration user, `alr/<place>/database/owner` | The same | Nothing | Preview: made 2026-12-21 |
 | Master password of the database, `alr/<place>/database/master` | In RDS and in the secret together ([aws-setup.md](../../mobile/docs/aws-setup.md#preview-and-production-the-server-as-code-written-2026-12-20-decision-0098-preview-deployed-2026-12-21-production-not-yet), number 10). Ask for the exact steps first | Nothing, but the next deploy fails if the two differ | Preview: made 2026-12-21 |
-| Origin secret between gateway and server, `alr/<place>/api/origin-secret` | The six steps in [infra/README.md](../../infra/README.md#the-origin-secret-who-can-read-it-and-how-to-change-it) | Some refused calls for a few minutes | Preview: made 2026-12-21 |
+| Origin secret between gateway and server, `alr/<place>/api/origin-secret` | The six steps in [infra/README.md](../../infra/README.md#the-origin-secret-who-can-read-it-and-how-to-change-it) | The app does not work for a few minutes, between the new gateway and the restarted server | Preview: made 2026-12-21 |
 | OpenAI key, `alr/<place>/api/openai-key` | Make the new key at OpenAI, put it in as in step 22 of [go-live.md](../../mobile/docs/go-live.md), restart the server (below), try one translation, then delete the old key at OpenAI | Nothing | |
 | Apple push key (kept inside Amazon SNS) | Make a second key at Apple, put it in every push application that uses it, send a test, and only then revoke the old one. Midline Hub may use it too: ask first | Nothing, if done in this order | Made 2026-12-21 |
 | Google's key for Android push (kept inside Amazon SNS) | New key in the Firebase project, put it in the push application, then delete the old one | Nothing: Android push is not built yet | Made 2026-12-22 |

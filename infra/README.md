@@ -110,13 +110,13 @@ The gateway adds the secret `alr/<place>/api/origin-secret` as the header `x-ori
 - The first lock is the server's security group (only the gateway's private connection may come in); the secret is the second lock. If the group's rule ever changes, the secret is the only lock left, so the test of that rule must stay.
 - The cdk-nag exception `AwsSolutions-SMG4` (no automatic rotation) stays because rotation is a manual job with a short downtime, written below, not because rotation is unneeded.
 
-**Changing the secret (owner steps, no automation; do it in a quiet hour, and also after anyone who could read the API's settings leaves).** Expect the app to get a few `403` answers between steps 3 and 4. For `<place>` use `preview` or `production`:
+**Changing the secret (owner steps, no automation; do it in a quiet hour, and also after anyone who could read the API's settings leaves).** Between steps 3 and 4 the server refuses every call (`403`), so the app does not work for a few minutes: do step 4 at once. For `<place>` use `preview` or `production`:
 
 1. Put a new random value into the secret, without printing it: `aws secretsmanager put-secret-value --secret-id alr/<place>/api/origin-secret --secret-string "$(aws secretsmanager get-random-password --password-length 48 --exclude-punctuation --query RandomPassword --output text)"`.
 2. Read the diff: `npx cdk diff -c env=<place> alr-<place>-api -c originSecretRound=<n>` where `<n>` is a whole number one higher than last time (the first rotation uses `2`). The diff should show only the gateway connection's description changing. CloudFormation reads a secret again only when the resource changes, and the round number is that change.
 3. `npx cdk deploy -c env=<place> alr-<place>-api -c originSecretRound=<n>` (keep passing the same `apiCertificateArn`, `alarmEmail` and `pushApnsApplicationArn` as before). The gateway now sends the new value.
 4. Restart the server so it reads the new value: `aws ecs update-service --cluster alr-<place>-api --service alr-<place>-api --force-new-deployment`, then `aws ecs wait services-stable ...` with the same names.
-5. Check: `curl <ApiUrl>content` answers 200. Write the date and the round number in the PR or issue where you track it, and use the next number next time.
+5. Check: `https://<our own address>/content` answers 200 (the AWS-made `ApiUrl` is switched off once we have our own). Write the date and the round number in the PR or issue where you track it, and use the next number next time.
 6. If calls keep failing with 403 after step 4, deploy again with the same round number plus one: it makes CloudFormation read the secret again.
 
 ## Choices, with pros and cons
