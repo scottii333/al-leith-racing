@@ -37,6 +37,15 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
+  # The tool that packs the horse game. Run `npm run build` in game/ after merging one of these.
+  - package-ecosystem: npm
+    directory: /game
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   # Our API. Major versions (NestJS 13, Drizzle 2) are done by hand after reading their upgrade guides.
   - package-ecosystem: npm
     directory: /backend

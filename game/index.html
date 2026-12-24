@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1830">
+<meta name="claude:search" content="A playable 3D horse race for Al Leith Racing: five runners, 600 metres, jumps and boosts.">
+<title>Al Leith Racing: The Race Game</title>
+<link rel="stylesheet" href="game.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" data-l="view" aria-label="The race in 3D"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+
+  <section id="hud" class="layer" hidden>
+    <div class="corner left">
+      <div class="glass place"><p><b id="place">1</b><i id="suffix">st</i><span data-w="of">of 5</span></p>
+        <div class="way"><p><strong id="togo">600 m</strong> <span data-w="togo">to go</span></p><div class="bar"><i id="done"></i></div></div></div>
+      <ol id="leaders" class="glass"></ol>
+    </div>
+    <div id="toast" role="status"></div>
+    <div class="corner right">
+      <div class="row"><p class="glass pill"><svg viewBox="0 0 22 22"><path d="M5 19V9a6 6 0 0 1 12 0v10"/></svg><b id="shoes">0</b></p><button id="pause" class="glass round" data-l="pause" aria-label="Pause the race"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.6" height="12" rx="1.2"/><rect x="9.4" y="2" width="3.6" height="12" rx="1.2"/></svg></button></div>
+      <svg id="map" class="glass" viewBox="0 0 160 84" aria-hidden="true"><rect x="10" y="10" width="140" height="64" rx="32" class="edge"/><rect x="10" y="10" width="140" height="64" rx="32" class="turf"/><path d="M99 66v15" class="post"/><g id="dots"></g></svg>
+    </div>
+    <div class="thumb left"><button id="in" class="glass big" data-l="left" aria-label="Move left"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><button id="out" class="glass big" data-l="right" aria-label="Move right"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <div class="thumb right"><button id="sprint" class="glass big ring" data-l="boost" aria-label="Boost"><svg class="meter" viewBox="0 0 72 72"><circle cx="36" cy="36" r="32"/><circle id="fill" cx="36" cy="36" r="32" pathLength="100"/></svg><svg class="icon" viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h5.5L9.5 22 19 10h-6z"/></svg><span data-w="boost">Boost</span></button>
+      <button id="jump" class="glass big jump" data-l="jump" aria-label="Jump"><svg class="icon" viewBox="0 0 24 24"><path d="M5 14 12 7l7 7M5 20l7-7 7 7"/></svg><span data-w="jump">Jump</span></button></div>
+    <p id="hint" role="status"></p>
+  </section>
+
+  <p id="count" class="layer" aria-live="assertive"></p>
+
+  <section id="title" class="layer panel" hidden><button class="glass round leave" data-l="close" aria-label="Close" hidden><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="col">
+      <img src="assets/logo.png" alt="Al Leith Racing" width="72" height="72">
+      <h1>Miss Yechance</h1>
+      <p class="facts"><span data-w="metres" data-n="600">600 m</span><span data-w="turf">Turf</span><span data-w="runners">5 runners</span></p>
+      <button id="play" class="main" data-w="race">Race</button>
+      <div class="row"><button id="how" class="glass text" data-w="how">How to play</button><button id="options" class="glass round" data-l="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button></div>
+      <p id="best"></p>
+    </div>
+  </section>
+
+  <section id="help" class="layer sheet" hidden><div class="card"><h2 data-w="how">How to play</h2>
+    <ul class="how">
+      <li><svg viewBox="0 0 120 70"><g class="lane"><path d="M30 66 48 8M60 66V8M90 66 72 8"/></g><g class="hand"><path d="M52 40H34m7-7-7 7 7 7M68 40h18m-7-7 7 7-7 7"/></g></svg><b data-w="lane">Change lane</b><span data-w="laneHow">Arrows, or swipe left and right</span></li>
+      <li><svg viewBox="0 0 120 70"><path class="fence" d="M42 60V40h36v20M42 47h36"/><path class="hand" d="M18 58C34 10 86 10 102 58m-9-8 9 8 6-11"/></svg><b data-w="jump">Jump</b><span data-w="jumpHow">Over hedges and hay, or swipe up</span></li>
+      <li><svg viewBox="0 0 120 70"><path class="gold" d="M46 58V34a14 14 0 0 1 28 0v24"/><path class="hand" d="M20 26h12M14 38h16M20 50h12"/></svg><b data-w="boost">Boost</b><span data-w="boostHow">8 horseshoes fill it</span></li>
+    </ul><button class="main" data-close data-w="gotIt">Got it</button></div></section>
+
+  <section id="settings" class="layer sheet" hidden><div class="card narrow"><h2 id="settingsTitle">Settings</h2>
+    <label><span data-w="music">Music</span><input type="checkbox" id="music" role="switch"></label><label><span data-w="sounds">Sounds</span><input type="checkbox" id="sound" role="switch"></label><label id="buzzRow"><span data-w="buzz">Vibration</span><input type="checkbox" id="buzz" role="switch"></label>
+    <div class="row grow" id="pauseRow"><button class="glass text" id="quit" data-w="leave">Leave</button><button class="glass text" id="again2" data-w="restart">Restart</button></div>
+    <button class="main" data-close id="resume">Done</button></div></section>
+
+  <section id="result" class="layer panel" hidden><button class="glass round leave" data-l="close" aria-label="Close" hidden><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div class="col">
+      <p id="resPlace" class="resPlace"></p><p id="resLine" class="facts"></p>
+      <ol id="board" class="glass"></ol>
+      <div class="row"><button id="again" class="main" data-w="again">Race again</button><button id="home" class="glass text" data-w="menu">Menu</button></div></div></section>
+
+  <section id="loading" class="layer"><button class="glass round leave" data-l="close" aria-label="Close" hidden><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button><img src="assets/logo.png" alt="Al Leith Racing" width="96" height="96"><div class="bar"><i id="loaded"></i></div><p id="problem" role="alert"></p></section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

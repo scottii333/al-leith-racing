@@ -1,0 +1,200 @@
+{
+ "strideSpeed": {
+  "walk": 1.0,
+  "trot": 2.66,
+  "canter": 4.52,
+  "gallop": 10.2
+ },
+ "hoofs": {
+  "walk": [
+   0.0,
+   0.275,
+   0.55,
+   0.825
+  ],
+  "trot": [
+   0.0,
+   0.0,
+   0.333,
+   0.333
+  ],
+  "canter": [
+   0.0,
+   0.12,
+   0.132,
+   0.252
+  ],
+  "gallop": [
+   0.0,
+   0.054,
+   0.156,
+   0.212
+  ]
+ },
+ "hoofOrder": {
+  "walk": [
+   "hind_R",
+   "front_R",
+   "hind_L",
+   "front_L"
+  ],
+  "trot": [
+   "hind_R",
+   "front_L",
+   "hind_L",
+   "front_R"
+  ],
+  "canter": [
+   "hind_R",
+   "hind_L",
+   "front_R",
+   "front_L"
+  ],
+  "gallop": [
+   "hind_R",
+   "hind_L",
+   "front_R",
+   "front_L"
+  ]
+ },
+ "jump": {
+  "takeoff": 0.3,
+  "peak": 0.575,
+  "landing": 0.85,
+  "hindLanding": 1.05,
+  "height": 0.744,
+  "hoofClearance": 1.267,
+  "startsAtGallopTime": 0.3734,
+  "resumeGallopAt": 0.14
+ },
+ "hit": {
+  "startsAtGallopTime": 0.0,
+  "resumeGallopAt": 0.1333
+ },
+ "clips": {
+  "idle": {
+   "duration": 4.0,
+   "loop": true,
+   "keys": 81
+  },
+  "walk": {
+   "duration": 1.1,
+   "loop": true,
+   "keys": 34
+  },
+  "trot": {
+   "duration": 0.6667,
+   "loop": true,
+   "keys": 25
+  },
+  "canter": {
+   "duration": 0.6,
+   "loop": true,
+   "keys": 25
+  },
+  "gallop": {
+   "duration": 0.4667,
+   "loop": true,
+   "keys": 23
+  },
+  "jump": {
+   "duration": 1.2,
+   "loop": false,
+   "keys": 49
+  },
+  "rear": {
+   "duration": 2.0,
+   "loop": false,
+   "keys": 49
+  },
+  "cheer": {
+   "duration": 2.0001,
+   "loop": true,
+   "keys": 61
+  },
+  "hit": {
+   "duration": 0.6,
+   "loop": false,
+   "keys": 25
+  }
+ },
+ "counts": {
+  "horse": {
+   "triangles": 15221,
+   "vertices": 9543,
+   "bones": 43
+  },
+  "rider": {
+   "triangles": 7093,
+   "vertices": 4510,
+   "bones": 20
+  }
+ },
+ "bones": {
+  "root": "root",
+  "body": "torso",
+  "back": "spine_thoracic",
+  "pelvis": "pelvis",
+  "skull": "skull",
+  "neck": [
+   "neck_1",
+   "neck_2",
+   "neck_3"
+  ],
+  "ears": [
+   "ear_L",
+   "ear_R"
+  ],
+  "tail": [
+   "tail_1",
+   "tail_2",
+   "tail_3",
+   "tail_4"
+  ],
+  "mane": [
+   "mane_1",
+   "mane_2",
+   "mane_3"
+  ],
+  "forelock": "forelock",
+  "hooves": {
+   "front_L": "hoof_front_L",
+   "front_R": "hoof_front_R",
+   "hind_L": "hoof_hind_L",
+   "hind_R": "hoof_hind_R"
+  },
+  "reins": [
+   "grip_L",
+   "grip_R"
+  ],
+  "rider": {
+   "pelvis": "rider_pelvis",
+   "chest": "rider_spine_03",
+   "head": "rider_head",
+   "hand_l": "rider_hand_l",
+   "hand_r": "rider_hand_r"
+  }
+ },
+ "space": "metres, y up, facing +Z, ground at y 0, no forward travel; every bone rests with its axes on x left, y up, z forward",
+ "withers": 1.63,
+ "headTop": 2.39,
+ "riderTop": 2.6,
+ "textures": {
+  "horse": [
+   "coat-1.webp",
+   "coat-2.webp",
+   "coat-3.webp",
+   "coat-4.webp",
+   "coat-5.webp"
+  ],
+  "rider": [
+   "silks-1.webp",
+   "silks-2.webp",
+   "silks-3.webp",
+   "silks-4.webp",
+   "silks-5.webp"
+  ],
+  "flipY": false,
+  "colorSpace": "srgb"
+ }
+}
