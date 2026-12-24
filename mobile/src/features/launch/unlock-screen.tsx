@@ -22,6 +22,7 @@ import { useSession } from '@/lib/session';
 
 import { setAppCovered, setAppLocked, setSwitchingAccount } from './app-lock';
 import { dropHeldPage } from './held-page';
+import { landedAfterSignIn } from './start-up';
 import { unlockName } from './unlock-name';
 
 /** How long the Sign in page takes to slide over the unlock screen. */
@@ -43,6 +44,7 @@ function browseAsVisitor() {
   if (!claimAppOpen()) return;
   // A link waiting behind the lock would only bring this screen back.
   dropHeldPage();
+  landedAfterSignIn();
   setAppLocked(true);
   // Sheets left open over the members' pages go too, so none stays above the public Home.
   if (router.canDismiss()) router.dismissAll();
