@@ -113,14 +113,14 @@ export class ProfilesService {
   }
 
   async rename(member: Member, id: string, fullName: string) {
-    await this.check(member, id);
+    await this.requireManageable(member, id);
     if (!(await this.profiles.rename(member, id, fullName)))
       throw new NotFoundException('Account not found');
     return this.findOne(id);
   }
 
   async remove(member: Member, id: string) {
-    await this.check(member, id);
+    await this.requireManageable(member, id);
     const cognitoId = await this.profiles.remove(member, id);
     if (!cognitoId) throw new NotFoundException('Account not found');
     // After the commit and never failing it: our database refuses the person even if Cognito is down.
@@ -135,9 +135,10 @@ export class ProfilesService {
   }
 
   // 404 first, then 403: the admin may see every account but never change their own or another admin's.
-  private async check(member: Member, id: string) {
+  async requireManageable(member: Member, id: string) {
     const target = await this.profiles.find(id);
     if (!target) throw new NotFoundException('Account not found');
     await this.authorization.authorize(ProfilePolicy, 'manage', member, target);
+    return target;
   }
 }

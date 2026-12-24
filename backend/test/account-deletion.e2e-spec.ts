@@ -182,7 +182,7 @@ describe('A member deletes their own account (e2e, R21)', () => {
       const res = await remove(headers).expect(403);
       expect(res.body).toMatchObject({
         errorCode: 'recent_sign_in_required',
-        message: 'Sign in again to delete your account',
+        message: 'Sign in again to delete an account',
       });
     }
     expect(await db.select().from(profiles)).toEqual(before);

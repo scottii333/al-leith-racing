@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
-import type { Member } from '../auth/member.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
   devices,
@@ -23,6 +22,7 @@ import {
   deletedCognitoId,
   deletedEmail,
 } from './account-deletion.rules.js';
+import type { AccountTarget } from './profiles.policy.js';
 
 export type ErasedAccount = {
   cognitoId: string;
@@ -39,8 +39,10 @@ export class AccountDeletionRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   // Answers nothing when the account is already deleted, so a second try changes nothing.
+  // The actor is the member, or the system admin who deletes the account for them (decision 0117).
   erase(
-    member: Member,
+    member: AccountTarget,
+    actorId: string,
   ): Promise<ErasedAccount | typeof LAST_ADMIN | undefined> {
     return this.db.transaction(async (tx) => {
       if (
@@ -58,7 +60,7 @@ export class AccountDeletionRepository {
       await eraseWhatTheyMade(tx, member.id);
       await emptyTheProfile(tx, member.id);
       await recordAudit(tx, {
-        actorId: member.id,
+        actorId,
         action: 'delete_account',
         targetTable: 'profiles',
         targetId: member.id,
