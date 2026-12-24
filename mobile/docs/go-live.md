@@ -115,7 +115,7 @@ A project is a separate AWS account. Live data then never shares a place with te
 3. Open the project, **Overview**, **Additional Info**. Read the Region and the account number (12 digits).
 
 **You see:** the Region is Europe (Stockholm), `eu-north-1`.
-**Can go wrong:** another Region: stop, make nothing in it, and say so. A button **Activate advanced features**: never press it. It cannot be undone and it removes every spend limit.
+**Can go wrong:** another Region: stop, make nothing in it, and say so. A button **Explore advanced features** or **Activate advanced features**: never press it. Activating [cannot be undone and removes every spend limit](https://docs.aws.amazon.com/accounts/latest/reference/activate-advanced-features.html).
 **Check:** the check line of step 7 shows the same account number.
 
 ### 6. The monthly budget
@@ -136,7 +136,7 @@ AWS sends a mail when the bill grows. A budget only warns, it never stops anythi
 Every later command needs the same few values. Written once in a file, none can be forgotten. The file holds addresses and names only, never a password, and it stays on your Mac.
 
 1. Type `aws login --profile al-leith-racing-production`. The browser opens: choose the project **Al Leith Racing Production**. Region: `eu-north-1`.
-2. Paste this whole block in the terminal. It makes the file:
+2. Paste this whole block in the terminal, once. It makes the file. Pasted a second time, it empties the values you filled in:
 
 ```sh
 cat > ~/.alr-production <<'END'
@@ -157,6 +157,7 @@ alr-once() {
   local net="awsvpcConfiguration={subnets=[$(alr-out api PublicSubnetIds)],securityGroups=[$(alr-out api ServerSecurityGroupId)],assignPublicIp=ENABLED}"
   local over=$(node -p 'JSON.stringify({containerOverrides:[{name:"migrate",command:["node",...process.argv.slice(1)]}]})' -- "$@")
   local task=$(aws ecs run-task --cluster alr-production-api --launch-type FARGATE --task-definition alr-production-migrate --network-configuration "$net" --overrides "$over" --query 'tasks[0].taskArn' --output text)
+  [[ $task == arn:* ]] || { echo "The task did not start. Paste the lines above in the chat."; return 1; }
   aws ecs wait tasks-stopped --cluster alr-production-api --tasks "$task"
   aws ecs describe-tasks --cluster alr-production-api --tasks "$task" --query 'tasks[0].containers[0].[exitCode,reason]' --output text
 }
@@ -203,7 +204,7 @@ Invitations and reset codes will come from our own domain. AWS checks new sender
 4. When the identity says **Verified**: **Account dashboard**, **View Get set up page**, **Request production access**. Mail type **Transactional**, the website's address, contact language English, tick the box, **Submit**.
 
 **You see:** a case at AWS. The first answer comes [within 96 hours](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html).
-**Can go wrong:** AWS asks how we use it. Answer: only invitations and password codes, only to members the stable invited. We have not tried SES on the Free plan; if AWS refuses, do this step after step 19.
+**Can go wrong:** AWS asks how we use it. Answer: only invitations and password codes, only to members the stable invited. AWS [lists SES in the Free plan](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html), but we have not tried it; if AWS refuses, do this step after step 19.
 **Check:** `aws sesv2 get-account --query ProductionAccessEnabled` says `true`.
 
 ### 10. The helper of the AWS tool
@@ -222,12 +223,19 @@ npx cdk bootstrap aws://$ALR_ACCOUNT_ID/eu-north-1
 
 It makes the closed room for the database and the doors between the parts.
 
+First the plan. It changes nothing. Paste what it prints in the chat and wait for the go:
+
 ```sh
 npx cdk diff alr-production-network
+```
+
+Then build it, and answer `y` when it asks:
+
+```sh
 npx cdk deploy alr-production-network --no-rollback
 ```
 
-The first line shows the plan and changes nothing. Paste it in the chat and wait for the go. The second line builds it; answer `y` when it asks.
+Every stack goes this way: the plan, the go, then the build. Never paste two blocks at once, because the tool would take the next line as your answer.
 
 **You see:** a green line with `alr-production-network` (about 1 minute in Preview).
 **Can go wrong:** every first deploy in production uses `--no-rollback`. The reason, and what to do when one stops: [below](#when-a-first-deploy-stops).
@@ -242,7 +250,7 @@ npx cdk diff alr-production-auth
 npx cdk deploy alr-production-auth --no-rollback
 ```
 
-**You see:** `UserPoolId` and `UserPoolClientId`. Paste both in the chat; they are public values that go in the app. Make no user yet: a first password lasts 7 days, and the app that can use it comes in step 33.
+**You see:** `UserPoolId` and `UserPoolClientId` (about 12 seconds in Preview). Paste both in the chat; they are public values that go in the app. Make no user yet: a first password lasts 7 days, and the app that can use it comes in step 33.
 **Check:** `aws cognito-idp describe-user-pool --user-pool-id $(alr-out auth UserPoolId) --query 'UserPool.[Name,DeletionProtection,AdminCreateUserConfig.AllowAdminCreateUserOnly]'` says `alr-production-members`, `ACTIVE`, `true`.
 
 ### 13. `media`: photos and videos
@@ -316,7 +324,7 @@ The Free plan refuses the 14 days of backups that live data needs. Do this just 
 3. Leave the three early cost controls **unticked** (stop new resources, pause idle resources, pause the biggest costs). Each could stop the live server or database before the limit.
 
 **You see:** the Paid plan, and a limit of 100 at the production project. The credits stay.
-**Can go wrong:** the plan covers every project of the company, Midline Hub too, and [cannot be undone](https://docs.aws.amazon.com/accounts/latest/reference/upgrade-account.html). When the limit is reached [AWS stops the live app](https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html), and deletes the data after 90 days if nobody acts. AWS mails at 50, 75 and 90%: act on the first one.
+**Can go wrong:** the plan covers every project of the company, Midline Hub too, and [cannot be undone](https://docs.aws.amazon.com/accounts/latest/reference/upgrade-account.html). The limit counts costs before tax and without the credits. When it is reached [AWS stops the live app](https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html). To start again you raise the limit, and some parts may need a restart by hand. If nobody acts for 90 days, AWS deletes the data. AWS mails at 50, 75 and 90%: act on the first one.
 
 ### 20. `data`: the database
 
@@ -328,7 +336,7 @@ npx cdk deploy alr-production-data --no-rollback
 ```
 
 **You see:** about 11 minutes of waiting, then a green line.
-**Price:** database 11.70, disk 2.40, its key 1.00, its password's place 0.40.
+**Price:** database 11.70, disk 2.40, its key 1.00 (about 1 more after each of the first two years, because the key is renewed every year), its password's place 0.40.
 **Can go wrong:** "backup retention period exceeds the maximum available to free tier customers": the Paid plan is not active yet. Finish step 19 and type the same line again.
 **Check:** `aws rds describe-db-instances --db-instance-identifier alr-production-database --query 'DBInstances[0].[DBInstanceStatus,PubliclyAccessible,StorageEncrypted,BackupRetentionPeriod,DeletionProtection]'` says `available`, `false`, `true`, `14`, `true`.
 
@@ -422,11 +430,18 @@ npx cdk diff alr-production-api \
   -c pushApnsApplicationArn=${PUSH:?}
 ```
 
-Then the same with `deploy` in place of `diff`. Not `--no-rollback` this time: the stack exists now, so AWS can go back by itself if something fails.
+Then build it. There is no `--no-rollback` this time: the stack exists now, so AWS can go back by itself if something fails.
+
+```sh
+npx cdk deploy alr-production-api \
+  -c apiCertificateArn=${CERT:?} \
+  -c alarmEmail=${ALARM:?} \
+  -c pushApnsApplicationArn=${PUSH:?}
+```
 
 **You see:** `ApiDomainTarget`, needed in step 26 (about 3 minutes in Preview).
 **Price:** server 9.90, its internet address 3.65, its private name 0.50, six alarms 0.60.
-**Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. One mail `alr-production-CleanUpMissed` before the first night is normal.
+**Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. When AWS has gone back, one empty log stays behind and would block the next try ("already exists"). Remove it, then type the `deploy` lines again: `aws logs delete-log-group --log-group-name /alr/production/api-gateway`. Do this only while the server has never run. One mail `alr-production-CleanUpMissed` before the first night is normal.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].[runningCount,desiredCount]'` says `1` and `1`.
 
 **From now on, every deploy of this stack uses exactly these three values** ([what happens without them](#the-values-and-what-happens-when-one-is-forgotten)).
@@ -481,7 +496,13 @@ It gives GitHub a pass of at most one hour for each deploy, so no AWS key is sto
 
 ```sh
 npx cdk diff alr-production-pipeline
+```
+
+```sh
 npx cdk deploy alr-production-pipeline --no-rollback
+```
+
+```sh
 alr-out pipeline DeployRoleArn
 ```
 
@@ -510,7 +531,7 @@ It replaces the hand-made image by one that GitHub built and tested, and proves 
 **Can go wrong:** Preview needed three tries, and both mistakes are repaired in the code. The step that copies the database has never run anywhere, because Preview skips it. If it is red, the live server was not touched: paste the red lines in the chat.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].deployments[].[rolloutState,taskDefinition]'` shows one line with `COMPLETED`.
 
-**After every later `cdk deploy` of `api` that changes the server,** run this workflow once more, because such a deploy puts the first image back.
+**After every later `cdk deploy` of `api` that changes the server,** run this workflow once more with the commit that ran before it, because such a deploy puts the first image back. Do both in a quiet hour: until the workflow is finished, members use that older server.
 
 ## Part 5. The store app
 
@@ -590,7 +611,7 @@ alr-once dist/profiles/first-admin.command.js --email "<the same mailbox>" --nam
 4. Open the live app, sign in with the password from the mail and choose your own.
 
 **You see:** `0` and `None`, and in the app Account shows Admin.
-**Can go wrong:** it refuses when an admin already exists. That is on purpose.
+**Can go wrong:** it works only once, because it refuses when an admin already exists. So compare the User ID with the screen before you press Enter: with a wrong one nobody can sign in as admin, and you cannot repair it by typing the line again. If that happens, stop and tell Claude.
 **Check:** `aws logs tail /alr/production/migrate --since 15m` says `Created the system admin profile`.
 
 ### 36. The two review accounts
@@ -664,10 +685,11 @@ Press release in both on the same day. Apple needs [up to 24 hours](https://deve
 Production is protected against deleting from its first minute. So a failed first deploy cannot be cleaned up by the tool, as it was in Preview, and its half-made parts would block the next try ("already exists"). With `--no-rollback` AWS leaves everything as it is and goes on from there:
 
 1. Read the red line, and paste it in the chat. Repair the cause.
-2. Type the same `deploy` line again, with `--no-rollback`.
-3. If the tool asks whether to roll back, answer `n`.
+2. Type the same `deploy` line again, with `--no-rollback`. This is also safe after a pause of a day.
+3. If the tool asks whether to roll back, answer `n`, and paste the question in the chat.
+4. Check: `aws cloudformation describe-stacks --stack-name <the stack> --query 'Stacks[0].StackStatus'`. After a second try the right answer is `UPDATE_COMPLETE` instead of `CREATE_COMPLETE`. If the tool said "no changes" but the answer still holds `FAILED`, open **CloudFormation** in the console, the stack, **Stack actions**, **Retry**.
 
-This way was read in the tool's own code and has not been tried in an account. If `--no-rollback` was forgotten and the stack says `ROLLBACK_COMPLETE`, stop and ask: the leftovers are then removed by hand, one by one. Nothing is lost while production is still empty.
+This way is in [AWS's own guide](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stack-failure-options.html) and in the tool's code; we have not tried it in an account. If `--no-rollback` was forgotten and the stack says `ROLLBACK_COMPLETE`, stop and ask: the leftovers are then removed by hand, one by one. Nothing is lost while production is still empty.
 
 ### The values, and what happens when one is forgotten
 
@@ -676,7 +698,7 @@ This way was read in the tool's own code and has not been tried in an account. I
 | Value | Where it comes from | When it is forgotten |
 |---|---|---|
 | `ALR_ENV`, `ALR_ACCOUNT_ID` | Step 7 | The tool stops with a plain message. Nothing happens |
-| `withServer=false` | Only in step 21 | Forgotten in step 21: the server cannot start, and the deploy fails. **Given again later: the server is removed and the app goes off** |
+| `withServer=false` | Only in step 21 | Forgotten in step 21: the server cannot start, and the deploy fails. **Given again later: the server is removed and the app goes off.** Stop and ask: a log that stays behind blocks a simple second try |
 | `apiCertificateArn` | Step 8 | Our address is removed and the app cannot reach the server. When it is back, `ApiDomainTarget` is new, so step 26 is done again |
 | `alarmEmail` | Your mailbox | No alarm mails. When it is back, the mail must be confirmed again |
 | `pushApnsApplicationArn` | Step 16 | The server can no longer send push, and nothing says so |
