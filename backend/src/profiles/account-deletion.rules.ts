@@ -5,7 +5,7 @@ export const RECENT_SIGN_IN_REQUIRED = 'recent_sign_in_required';
 // Refused when the member is the only system admin left, so the stable is never locked out (decision 0066).
 export const LAST_SYSTEM_ADMIN = 'last_system_admin';
 
-// The password must have been typed within this long before the request, so a stolen phone's old pass cannot delete the account.
+// The password must have been typed within this long before the request, so a stolen phone's old pass cannot delete an account.
 export const FRESH_SIGN_IN_SECONDS = 5 * 60;
 
 // What a deleted account's row shows instead of a person; the unique columns get the account's own number.
@@ -24,7 +24,7 @@ export function requireFreshSignIn(
     // A clock far ahead of ours is not a fresh sign-in either.
     authTime - nowSeconds <= 30;
   if (!fresh)
-    throw new ForbiddenException('Sign in again to delete your account', {
+    throw new ForbiddenException('Sign in again to delete an account', {
       errorCode: RECENT_SIGN_IN_REQUIRED,
     });
 }

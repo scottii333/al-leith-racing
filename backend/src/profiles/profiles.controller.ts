@@ -145,4 +145,16 @@ export class ProfilesController {
   remove(@CurrentUser() member: Member, @Param('id', idParam) id: string) {
     return this.profiles.remove(member, id);
   }
+
+  // For good, unlike the address above, which only takes the access away and keeps the data (decision 0117).
+  @Delete('members/:id/account')
+  @Can(AdminPolicy, 'manage')
+  @HttpCode(204)
+  @Throttle(ACCOUNT_DELETE_LIMIT)
+  deleteMember(
+    @CurrentUser() admin: SignedInMember,
+    @Param('id', idParam) id: string,
+  ) {
+    return this.deletion.deleteMember(admin, id);
+  }
 }
