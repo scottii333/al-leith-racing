@@ -63,6 +63,8 @@ export type RecordEntry = {
   actor: ReportPerson;
   /** Nothing when the entry is about something else, or the account is deleted. */
   account?: RecordAccount;
+  /** True when the system admin deleted someone's account, so the line can say who did it. */
+  byAdmin?: true;
   details: RecordDetails;
 };
 
@@ -100,6 +102,11 @@ function readHead(row: Record<string, unknown>) {
   return id !== undefined && id >= 1 && createdAt && actor ? { id, createdAt, actor } : undefined;
 }
 
+/** Our server names the emptied record as the actor when a member deleted their own account. */
+function deletedByAdmin(row: Record<string, unknown>, actor: ReportPerson): boolean {
+  return row.action === 'delete_account' && !!text(row.targetId) && row.targetId !== actor.id;
+}
+
 /** One entry of the answer, or nothing when its shape is wrong, so one bad row never blanks the list. */
 export function readRecordEntry(value: unknown): RecordEntry | undefined {
   const row = record(value);
@@ -111,6 +118,7 @@ export function readRecordEntry(value: unknown): RecordEntry | undefined {
     action: oneOf(RECORD_ACTIONS, row.action) ?? 'other',
     table: oneOf(RECORD_TABLES, row.targetTable) ?? 'other',
     ...(account && { account }),
+    ...(deletedByAdmin(row, head.actor) && { byAdmin: true as const }),
     details: readDetails(row.details),
   };
 }

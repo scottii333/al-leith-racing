@@ -1,6 +1,6 @@
 # 0117 — The system admin can delete a member's account for good, after typing their own password
 
-**State:** Accepted (owner's choice, 2026-12-24: build it before the website's request page goes live). Server built 2026-12-24; the app's screen is still to build (issue [#205](https://github.com/scottii333/al-leith-racing/issues/205)).   **Date:** 2026-12-24   **Builds on:** [0066](./0066-account-deletion.md) (what is deleted and what stays) and [0097](./0097-how-an-account-is-deleted.md) (how the server does it)
+**State:** Accepted (owner's choice, 2026-12-24: build it before the website's request page goes live). Built in the server and in the app 2026-12-24 (issue [#205](https://github.com/scottii333/al-leith-racing/issues/205)).   **Date:** 2026-12-24   **Builds on:** [0066](./0066-account-deletion.md) (what is deleted and what stays) and [0097](./0097-how-an-account-is-deleted.md) (how the server does it)
 
 **In plain words:** someone who cannot open the app can ask on the website to have their account deleted. Until now nobody could carry that out: Remove access only stops the person from getting in and keeps their data. Now the system admin can delete the account for good. The admin types their own password first.
 

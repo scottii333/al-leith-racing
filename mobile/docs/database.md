@@ -44,7 +44,7 @@ There are three separate copies of the database: development (fake data), previe
 | Messages | `notifications` | One notification for one person | R10: never about your own post. `push_sent_at` says the push was taken for sending ([decision 0112](./decisions/0112-push-sent-mark-and-visitors-new-wins.md)) |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
 | Messages | `reports` | One member's report about an update, a comment or an account, for the system admin ([decision 0075](./decisions/0075-reports.md)) | Points at exactly one thing; a known reason (spam, abuse, false, other); an explanation trimmed, 1 to 500 characters, required for "other"; never your own account; one open report per person per thing; open, or closed with who, when and what was done |
-| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report, a member deleting their own account) | R14: a record that cannot be changed (the database refuses any change or delete; the server's own database user is not even given the right to try, and cannot remove the triggers, decision 0101). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
+| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report, an account deleted by its owner or by the admin) | R14: a record that cannot be changed (the database refuses any change or delete; the server's own database user is not even given the right to try, and cannot remove the triggers, decision 0101). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
 
 ## 3. Table diagrams (ERD)
 
@@ -362,7 +362,7 @@ erDiagram
 
 | Table | Visitor | Trainer | Owner | System admin | Server |
 |---|---|---|---|---|---|
-| `profiles` | — | R own and names of people in likes and comments; U own photo, own agreement to the community rules (R23) | Same as trainer | C (invite), R, U (name, status; own agreement to the community rules), D (remove) | — |
+| `profiles` | — | R own and names of people in likes and comments; U own photo, own agreement to the community rules (R23) | Same as trainer | C (invite), R, U (name, status; own agreement to the community rules), D (remove access; delete for good, decision 0117) | — |
 | `trainers` | R | R | R | R; C U (hide, never erase) | — |
 | `horses`, `horse_trainers` | — | C, R own; U D the horses they added, D being a hide the admin can undo ([decision 0077](./decisions/0077-trainer-edits-and-removes-a-horse.md)) | R all | R all; brings a removed horse back (in `audit_log`) | — |
 | `wins`, `win_trainers` | R | R | R | C U D | — |

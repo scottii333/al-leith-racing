@@ -3,7 +3,6 @@ import { useState } from 'react';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
-import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { TextField } from '@/components/ui/text-field';
 import { useClosePage } from '@/hooks/use-close-page';
 import { useTranslation } from '@/i18n';
@@ -15,6 +14,7 @@ import { showToast } from '@/lib/toast';
 import { MemberGate } from './member-gate';
 import { checkFullName, NAME_MAX, type NameProblem } from './member-input';
 import { mayChange } from './member-list';
+import { MemberNotFound } from './member-not-found';
 import { saveName } from './save-name';
 import { SheetFrame } from './sheet-frame';
 
@@ -29,19 +29,7 @@ export function NameSheet({ accountId }: { accountId: unknown }) {
   return (
     <MemberGate accountId={accountId} title={title}>
       {(member) =>
-        mayChange(member, session) ? (
-          <NameForm member={member} />
-        ) : (
-          <ScreenPlaceholder
-            title={title}
-            message={t('admin.notFound')}
-            back={{
-              label: t('admin.cancel'),
-              fallback: '/members/(account)/admin-members',
-              sheet: true,
-            }}
-          />
-        )
+        mayChange(member, session) ? <NameForm member={member} /> : <MemberNotFound title={title} />
       }
     </MemberGate>
   );

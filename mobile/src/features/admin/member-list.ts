@@ -41,6 +41,14 @@ export function mayChange(member: Account, session: Session | undefined): boolea
   return !isSelf(member, session) && member.role !== 'system_admin' && member.status !== 'removed';
 }
 
+/**
+ * True when the admin may delete the account for good. An account whose access was removed counts too:
+ * that person may ask for it as well (decision 0117).
+ */
+export function mayDelete(member: Account, session: Session | undefined): boolean {
+  return !isSelf(member, session) && member.role !== 'system_admin';
+}
+
 /** What a member's page shows for a link's id. */
 export type MemberView =
   { show: 'page'; member: Account } | { show: 'not-found' | 'shimmer' | 'problem' | 'quiet' };
