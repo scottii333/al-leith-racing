@@ -271,18 +271,25 @@ describe('buildAppConfig', () => {
     }
   });
 
-  it('removes the overlay and storage permissions from preview and production, not development', () => {
-    const blocked = (variant: 'development' | 'preview' | 'production') =>
-      buildAppConfig(fromAppJson, variant).android?.blockedPermissions;
-    for (const variant of ['preview', 'production'] as const) {
+  const blocked = (variant: AppVariant) =>
+    buildAppConfig(fromAppJson, variant).android?.blockedPermissions;
+
+  it.each(['preview', 'production'] as const)(
+    'removes the permissions the app does not use from %s',
+    (variant) => {
       expect(blocked(variant)).toEqual(
         expect.arrayContaining([
           'android.permission.SYSTEM_ALERT_WINDOW',
           'android.permission.READ_EXTERNAL_STORAGE',
           'android.permission.WRITE_EXTERNAL_STORAGE',
+          'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+          'com.sec.android.provider.badge.permission.WRITE',
         ]),
       );
-    }
+    },
+  );
+
+  it('removes nothing from development, whose menu needs the overlay', () => {
     expect(blocked('development')).toEqual([]);
   });
 

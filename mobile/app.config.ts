@@ -199,14 +199,36 @@ const IDENTITY: Record<AppVariant, { name: string; id: string; scheme: string }>
   production: { name: 'Al Leith Racing', id: 'com.alleithracing.app', scheme: 'alleithracing' },
 };
 
+/** The unread number on the app's icon, which this app never sets: each phone maker has its own permission for it. */
+const ICON_BADGE_PERMISSIONS = [
+  'android.permission.READ_APP_BADGE',
+  'com.anddoes.launcher.permission.UPDATE_COUNT',
+  'com.htc.launcher.permission.READ_SETTINGS',
+  'com.htc.launcher.permission.UPDATE_SHORTCUT',
+  'com.huawei.android.launcher.permission.CHANGE_BADGE',
+  'com.huawei.android.launcher.permission.READ_SETTINGS',
+  'com.huawei.android.launcher.permission.WRITE_SETTINGS',
+  'com.majeur.launcher.permission.UPDATE_BADGE',
+  'com.oppo.launcher.permission.READ_SETTINGS',
+  'com.oppo.launcher.permission.WRITE_SETTINGS',
+  'com.sec.android.provider.badge.permission.READ',
+  'com.sec.android.provider.badge.permission.WRITE',
+  'com.sonyericsson.home.permission.BROADCAST_BADGE',
+  'com.sonymobile.home.permission.PROVIDER_INSERT_BADGE',
+  'me.everything.badger.permission.BADGE_COUNT_READ',
+  'me.everything.badger.permission.BADGE_COUNT_WRITE',
+];
+
 /**
- * Not needed by a store build: the development menu overlay and storage access that the phone's own
- * photo picker makes unnecessary. Google Play reviews every permission a release asks for.
+ * Asked for by a library but not needed by a store build (docs/releasing.md says why for each).
+ * Google Play reviews every permission a release asks for.
  */
 const RELEASE_BLOCKED_PERMISSIONS = [
   'android.permission.SYSTEM_ALERT_WINDOW',
   'android.permission.READ_EXTERNAL_STORAGE',
   'android.permission.WRITE_EXTERNAL_STORAGE',
+  'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+  ...ICON_BADGE_PERMISSIONS,
 ];
 
 /** The app's settings for one kind of build, on top of the fixed ones in app.json. */

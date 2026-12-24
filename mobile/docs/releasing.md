@@ -107,10 +107,31 @@ The owner clicks each of these, Claude guides and waits for "done" (nothing is c
 ## Store answers already in `app.json`
 
 - **Encryption:** the app only uses the phone's standard encryption (HTTPS and the secure store), so `usesNonExemptEncryption` is `false`. Apple then stops asking the export question on every upload.
-- **Photo access message:** "Used only when you pick a profile photo or a video to post." It says exactly what the app opens; Apple rejects a message that does not match what the app does. Until 2026-12-15 it also named a cover photo, which the app no longer has ([decision 0038](./decisions/0038-account-is-settings.md)).
+- **Photo access message:** "Used only when you pick a profile photo or a video to post." It must also name horse photos and photos in updates, which the app opens too: Apple rejects a message that does not match what the app does ([store-listing.md](./store-listing.md#what-does-not-match-yet)). Until 2026-12-15 it also named a cover photo, which the app no longer has ([decision 0038](./decisions/0038-account-is-settings.md)).
 - **Face ID message:** "Used only to open the app without your password."
 - These two messages are part of the native app, so a change to them reaches phones only with the next build, never with an over-the-air update.
-- **Android permissions:** camera and microphone are blocked (`cameraPermission` and `microphonePermission` set to `false`), because the app only opens the phone's own photo picker. Preview and production builds also remove `SYSTEM_ALERT_WINDOW` (draw over other apps, used only by the developer menu) and `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` (the phone's photo picker needs neither) through `android.blockedPermissions` in `app.config.ts`, so Google Play sees no risky permission and needs no permission form. Left on purpose: `INTERNET`, `VIBRATE`, and the notification ones from `expo-notifications` (`POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`). Check on a fresh prebuild, with preview's values from `KNOWN` in `app.config.ts` until production exists: `APP_VARIANT=preview EXPO_PUBLIC_API_URL=https://… EXPO_PUBLIC_COGNITO_USER_POOL_ID=… EXPO_PUBLIC_COGNITO_CLIENT_ID=… CI=1 npx expo prebuild --platform android --no-install --clean`, read `android/app/src/main/AndroidManifest.xml` (the three show `tools:node="remove"`), then delete `android/` (it is never committed). The test in `config/app-config.test.ts` guards the list.
+- **Android permissions:** a store build asks for 11, none of which needs a form in Google Play (read from the finished release settings on 2026-12-24). Libraries ask for more than we use, so preview and production builds remove the rest through `android.blockedPermissions` in `app.config.ts`:
+
+  | Removed | Why it is not needed |
+  |---|---|
+  | Camera, microphone (set to `false` in `app.json`) | The app only opens the phone's own photo picker |
+  | `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` | The picker hands over only the chosen files, on old phones too |
+  | `SYSTEM_ALERT_WINDOW` (draw over other apps) | Only the developer menu uses it, so development keeps it |
+  | 16 permissions for a number on the app's icon, one or more per phone maker | The app never shows that number |
+  | The install referrer (which advert or link led to the install) | The app never reads it |
+
+  | Kept | Why |
+  |---|---|
+  | `INTERNET`, `ACCESS_NETWORK_STATE` | Our server, photos and videos; libraries check if there is a connection |
+  | `USE_BIOMETRIC`, `USE_FINGERPRINT` | Unlock with a fingerprint or face; the second is for Android 8.1 and older |
+  | `VIBRATE` | The horse game |
+  | `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, Google's message permission (`c2dm.permission.RECEIVE`) | Notifications, for when Android push is built |
+  | `WAKE_LOCK`, `FOREGROUND_SERVICE` | Playing a video, and the library that sends Expo's measurements in the background |
+  | One permission named after the app itself | Android's own code adds it, so other apps cannot send this app internal messages |
+
+  - **Guards:** `scripts/android-permissions.test.js` fails when a new or updated library asks for something not on these lists, and `config/app-config.test.ts` checks what is removed.
+  - **Read the full list** before a release, because Google's own libraries are not in `node_modules`. Use preview's values from `KNOWN` in `app.config.ts` until production exists: `APP_VARIANT=preview EXPO_PUBLIC_API_URL=https://… EXPO_PUBLIC_COGNITO_USER_POOL_ID=… EXPO_PUBLIC_COGNITO_CLIENT_ID=… CI=1 npx expo prebuild --platform android --no-install --clean`, then in `android/` run `./gradlew :app:processReleaseMainManifest` and read `app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`. Delete `android/` after (it is never committed).
+  - **A change to this list needs a new build of both apps,** iPhone too: it changes the mark that decides which builds a quick fix reaches (measured 2026-12-24).
 - **Biometric permissions (2026-12-20, [decision 0107](./decisions/0107-biometric-name-from-the-phone.md)):** `expo-local-authentication` is a native module that adds the Android permissions `USE_BIOMETRIC` and `USE_FINGERPRINT`. It reads only which kind of unlock the phone has. The Preview and TestFlight builds must be made after it, since an old build keeps the old words.
 
 ## Version numbers (Semantic Versioning)
@@ -171,7 +192,7 @@ The owner clicks each of these, Claude guides and waits for "done" (nothing is c
 ### 4. Build requirements
 
 - **Apple:** built with Xcode 26 or later and the iOS 26 SDK (since 2026-04-28), for iOS 13 or later (since 2026-09-09) ([upcoming requirements](https://developer.apple.com/news/upcoming-requirements/)). Met: Expo builds our version (SDK 58) with Xcode 27.1 ([build machines](https://docs.expo.dev/build-reference/infrastructure/), read 2026-12-24).
-- **Google:** new apps and updates target Android 16 (API level 36) since 2026-08-31 ([target level](https://developer.android.com/google/play/requirements/target-sdk)). The React Native version we use targets 36 (checked 2026-12-15).
+- **Google:** new apps and updates target Android 16 (API level 36) since 2026-08-31 ([target level](https://developer.android.com/google/play/requirements/target-sdk)). Our release build targets 36 and runs on Android 7 (level 24) and newer (checked 2026-12-24).
 - **Google, memory pages of 16 KB:** from 2027-02-01 an app without them cannot be updated ([page sizes](https://developer.android.com/guide/practices/page-sizes)). Play Console shows the answer for each uploaded build: read it on the first one.
 - **Google developer verification:** check in Play Console that `com.alleithracing.app` is registered ([#133](https://github.com/scottii333/al-leith-racing/issues/133)). It applies in four countries since 2026-09-30 and worldwide in 2027 ([verification](https://developer.android.com/developer-verification)).
 - **Google's 12-tester, 14-day test:** not needed for an organization account (see "Accounts" above).
