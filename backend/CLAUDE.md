@@ -30,7 +30,7 @@ Every kind of thing has one home, so a path can be guessed before searching. The
 
 - **Tables:** `src/database/schema/<group>.ts`. **Database changes:** `drizzle/`.
 - **A feature:** `src/<feature>/`, named after its main table in the plural (`src/horses/`), with `.controller.ts` (address and input), `.service.ts` (the rules), `.policy.ts` (who may do what), `.repository.ts` (the only place with queries), `.schemas.ts` (Zod) and `.module.ts`. A table that belongs to another gets its own files there (`update-comments.*` in `src/updates/`).
-- **Layers only call down:** controller → service → repository → database. A controller never queries; a repository never decides who is allowed.
+- **Layers only call down:** controller → service → repository → database. A controller never queries; a repository never decides who is allowed. Folders only use the ones below them (`docs/architecture.md`, "What may use what"); `npm run lint` checks both.
 - **Tests:** `*.spec.ts` beside the code; whole-server and database tests in `test/*.e2e-spec.ts`.
 - One file, one job. No shared "utils" file: a helper lives in the feature that uses it, and moves to its own folder only when a second feature needs it.
 

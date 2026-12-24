@@ -1,13 +1,12 @@
 import { z } from 'zod';
 import { limitSchema, pageAfterIdSchema } from '../common/paging.js';
 import { safeText } from '../common/safe-text.js';
+import { CONTENT_TYPES, MEDIA_TYPES } from '../storage/media-types.js';
 import {
-  CONTENT_TYPES,
   DESCRIPTION_MAX,
   FEELINGS,
   isMediaKey,
   MEDIA_MAX,
-  MEDIA_TYPES,
 } from './media-rules.js';
 
 // R6: trimmed, not empty, at most 500 characters, the same as the app and the database.

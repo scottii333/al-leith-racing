@@ -85,6 +85,7 @@ flowchart TD
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses`, `PATCH /horses/:id`, `DELETE /horses/:id`, `POST /horses/:id/restore` (removing and bringing back are in `horse-removal.repository.ts`), and the horse's one photo: `POST /horses/:id/photo/upload`, `PUT /horses/:id/photo`, `DELETE /horses/:id/photo` | Built |
 | `src/content/` | The shared rules for the public content the system admin writes (decision 0063): plain-text checks for English and Arabic words (no hidden direction characters, control characters, tags or links; both languages or neither) in `content-rules.ts`, and the address maker in `slug.ts` (made from the name, never typed, a number added on a clash). `public/` holds `GET /content`, the one public answer of the trainers, horses, wins and stable numbers (no sign-in, one cheap check first, a tag, `304`, a kept copy for at most 30 minutes, 60 asks a minute), and `stable-facts/` holds `GET` and `PUT /admin/content/stable-facts` ([content-api.md](./content-api.md)). The trainer, horse and win admin routes use the rules | Built |
 | `src/content/trainers/` | The admin's addresses for the public team (decision 0092, slice B3): `GET /admin/content/trainers`, `POST`, `PATCH /admin/content/trainers/:id`, `DELETE` (hides), `POST .../restore`, `PUT /admin/content/trainers/order`, `PUT .../:id/horses` and the photo (`POST .../photo/upload`, `PUT` and `DELETE .../photo`). One lock for every trainer write, so a place or a link is never used twice; each write and its admin record line are one database step. `src/content/content-errors.ts` makes the answers with an `errorCode`, and `src/content/no-store.interceptor.ts` stops any copy of an admin answer being kept | Built |
+| `src/storage/` | The file storage (S3): the upload and viewing links and deleting files (`media-storage.ts`), the file types we take with their size limits (`media-types.ts`), and the check that a file's first bytes match its type (`media-signature.ts`). It has no address of its own | Built |
 | `src/photos/` | What a horse's photo and a member's photo share (decision 0089): the file storage door set up once for updates, horses and members (`photos.module.ts`), the upload link, the check that a file arrived and is the right type and size, and the viewing link (`photo-files.ts`), the photo types and folder names (`photo-rules.ts`, which also holds the admin-only `content/trainers` and `content/wins` folders for the public team and wins) and the two input checks (`photos.schemas.ts`). It has no address of its own: the horse and member addresses call it | Built |
 | `src/race-entries/` | `GET /race-entries`, `GET /race-entries/:id`, `POST /race-entries`, `PATCH /race-entries/:id`, `DELETE /race-entries/:id` | Built |
 | `src/updates/` | The feed, one update, editing (`update-edits.*`, with `update-edit-plan.ts` for the file list), removing, likes, "Seen by", and comments. `sample-clips.ts` is the one list of the test clips the sample data uses; `video-links.ts` is the one place that turns a stored file name into a link | Built |
@@ -100,6 +101,23 @@ flowchart TD
 | `src/seed/` | The two commands that add made-up data, never an address. Preview only, `npm run seed:preview`: `preview-seed.data.ts` (the made-up members, horses, races), `preview-seed.repository.ts` (adds only what is missing), `preview-seed.safety.ts` (the `APP_ENV` check), `preview-seed.run.ts` and the command. This computer only, `npm run db:seed:dev`: `dev-test-updates.*`, the fake test updates, which the preview command uses too. They have their own folder because they use the horses, profiles and updates folders, and no feature may depend on them. The real public content is not made up, so its command stays in `src/database/content-seed/` | Built |
 | `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
+
+## What may use what
+
+**In plain words:** two folders must never need each other, or a change in one can break the other in both directions. So the folders stand in a fixed order, and code only uses what stands below it. `npm run lint` (part of `npm run check`) refuses an import that breaks this; the rules are in `.oxlintrc.json`.
+
+| Group, from the bottom up | Folders | May use |
+|---|---|---|
+| Bottom | `config`, `database`, `storage`, `translation` | Only each other |
+| Shared by every feature | `auth`, `common`, `photos` | The bottom, and each other |
+| Features that other features use | `audit`, `notifications`, `profiles`, `horses` | Everything above in this table |
+| Features on their own | `content`, `devices`, `health`, `horse-wins`, `push`, `race-days`, `race-entries`, `reports`, `updates`, `seed` | Everything above in this table, never each other |
+
+- **One exception:** the queries of `reports` and `seed` may use `updates`: closing a report can hide an update, and the sample data uses the same list of test clips. Nothing in `updates` uses them back.
+- **The layers** are checked the same way: a controller cannot import a repository or the database, a service cannot import a controller or write a query, a repository cannot import a service or a controller.
+- **No circles between files** (`import/no-cycle`).
+- **Tests are free** (`*.spec.ts`): a test may compare two folders, like the first public content against the rule for an address.
+- **Not checked by the tool:** the order inside the third group. Only a circle between two files is caught there, so keep it in mind in a review: `audit` and `notifications`, then `profiles`, then `horses`.
 
 ## Adding a feature
 

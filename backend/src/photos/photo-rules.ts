@@ -1,4 +1,4 @@
-import { MEDIA_TYPES } from '../updates/media-rules.js';
+import { MEDIA_TYPES } from '../storage/media-types.js';
 
 // Decision 0089: a horse and a member each hold one photo, kept in a folder named after them.
 // The public team and wins (decision 0063) keep theirs under content/, and only the system admin may change them.

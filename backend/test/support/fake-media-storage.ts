@@ -1,7 +1,7 @@
 import {
   MediaStorage,
   type StoredFile,
-} from '../../src/updates/media-storage.js';
+} from '../../src/storage/media-storage.js';
 
 // Stands in for S3: a test "uploads" by putting a file here, so nothing reaches AWS.
 // The first bytes a real file of each type starts with, so a test file passes the check unless it sets its own.

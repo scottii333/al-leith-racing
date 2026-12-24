@@ -1,4 +1,4 @@
-import type { MediaContentType } from './media-rules.js';
+import type { MediaContentType } from './media-types.js';
 
 // How many bytes at the start of a file are enough to tell what it really is.
 export const SIGNATURE_BYTES = 16;

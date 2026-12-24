@@ -9,7 +9,7 @@ import { PushSender } from '../../src/push/push-sender.js';
 import { MemberAccounts } from '../../src/profiles/member-accounts.js';
 import { PushService } from '../../src/push/push.service.js';
 import { Translator } from '../../src/translation/translator.js';
-import { MediaStorage } from '../../src/updates/media-storage.js';
+import { MediaStorage } from '../../src/storage/media-storage.js';
 import { FakeMediaStorage } from './fake-media-storage.js';
 import { FakeMemberAccounts } from './fake-member-accounts.js';
 import { FakePushSender } from './fake-push-sender.js';
