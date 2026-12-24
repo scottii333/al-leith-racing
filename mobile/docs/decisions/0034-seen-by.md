@@ -18,12 +18,16 @@
 - Views are now shared between phones and kept after the app closes. A new view shows after a refresh; live updates are still planned ([0008](./0008-realtime.md)).
 - The owners' "Unseen" filter now uses our server too: each update says whether this person watched it (`seenByMe`, the owner's choice on 2026-12-16), so it holds across days and phones.
 
+## Update 2026-12-24: it stays, and the privacy policy says so
+
+On 2026-12-20 the owner chose to remove "Seen by", because the new privacy policy did not mention it. On 2026-12-24 the owner chose to keep it. The policy now says that a play is kept with the person's name and the time, and that only the trainer who posted sees it ([#520](https://github.com/scottii333/al-leith-racing/issues/520)).
+
 ## Pros (what we gain)
 - Trainers know their updates reach the owners, as the owner asked.
 - The same view list will drive the owners' "Only unseen updates" filter.
 
 ## Cons and risks (what it costs)
-- Owners' names are shown to the trainer. The owner asked for this; members should be told in the privacy policy before launch.
+- Owners' names are shown to the trainer. The owner asked for this, and the privacy policy tells members (since 2026-12-24).
 - Views are lost when the app closes, and are not shared between phones, until our server stores them.
 - A view means "pressed Play", not "watched to the end". Counting full watches needs the server and is not asked for.
 
