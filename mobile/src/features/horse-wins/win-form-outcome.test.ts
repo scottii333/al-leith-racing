@@ -12,7 +12,7 @@ describe('outcomeOfWinSave', () => {
   });
 
   it("keeps the boxes and gives our server's reason for any other answer", () => {
-    const reasons: SaveWinResult[] = ['signed-out', 'refused', 'network', 'unavailable'];
+    const reasons: SaveWinResult[] = ['signed-out', 'refused', 'words', 'network', 'unavailable'];
     reasons.forEach((reason) => {
       expect(outcomeOfWinSave(reason)).toEqual({ done: false, line: reason });
     });
