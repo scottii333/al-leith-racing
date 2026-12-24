@@ -56,6 +56,7 @@ A "pass" is what the phone gets after sign-in and shows our server with every re
 | Find our file storage on the internet | The storage is closed to the public, encrypted, and answers only over a secure connection. | `infra/lib/stacks/media-stack.ts` |
 | Guess the address of a private photo or video | A file opens only with a link signed by our server, which runs out after one hour. | `backend/src/storage/media-storage.ts` |
 | See in a photo where it was taken | The app takes the place out of its own copy before a photo or video leaves the phone. | `mobile/src/lib/upload-file.ts`, [decision 0123](./decisions/0123-photos-leave-without-their-place.md) |
+| Fill our storage with files | One person can ask to send at most 200 files and 5 GB in one day. Our database counts them. | `backend/src/photos/upload-links.ts`, `backend/src/photos/daily-uploads.repository.ts` |
 
 ## AWS (where the server and the data live)
 
@@ -75,6 +76,7 @@ The setup for Preview and production is written as code in `infra/`, so its lock
 | Send us a harmful change on GitHub | `main` takes a change only through a pull request with green checks. Those checks can only read the code and hold no secrets. | [deploy-flow.md](./deploy-flow.md), `.github/workflows/checks.yml` |
 | Take over a GitHub action that our checks use | Every action is fixed to one exact version by its id. | `.github/workflows/` |
 | Slip a changed library into the app or the server | Every library is locked to an exact version with a fingerprint, and the checks install only those. | `mobile/package-lock.json`, `backend/package-lock.json` |
+| Publish a harmful new version of a library we use | A new version must be 3 days old before npm installs it, and the checks turn red when a change brings in a library with a known serious hole. | the `.npmrc` files, `.github/scripts/library-check.mjs`, [maintenance.md](./maintenance.md) |
 | Steal an AWS key from GitHub | No AWS key is kept there. The deploy gets a pass of at most one hour, only for our repository, our deploy workflow and `main`. | `infra/lib/stacks/pipeline-stack.ts`, `.github/workflows/deploy-backend.yml` |
 | Save a password in the public code by mistake | Git ignores the settings files on our computers, and GitHub stops the kinds of keys it knows. | `mobile/.gitignore`, `backend/.gitignore`, [deploy-flow.md](./deploy-flow.md) |
 | Build an app that talks to the wrong server | The build stops when the address or the sign-in belongs to another environment. | `mobile/app.config.ts` |

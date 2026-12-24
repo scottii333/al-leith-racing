@@ -20,11 +20,12 @@ There are three separate copies of the database: development (fake data), previe
 
 ## 2. The tables
 
-22 tables in four groups. "One row is" says what a single line in the table means. The 14 tables of the app's people (accounts and everything they do in the app) live in the `app` schema; the public-content tables (`trainers`, `horses`, `trainer_horses`, `wins`, `win_trainers`, `stable_facts`, `race_days`, `race_day_races`) live in the `content` schema since 2026-12-20 (decisions 0063 and 0092; section 8 below). In the table below a table named `horses` is the app's own unless it says public. The two horse tables are different tables: `app.horses` (a trainer's horse) and `content.horses` (a horse in a public win or on the Team page).
+23 tables in four groups. "One row is" says what a single line in the table means. The 15 tables of the app's people (accounts and everything they do in the app) live in the `app` schema; the public-content tables (`trainers`, `horses`, `trainer_horses`, `wins`, `win_trainers`, `stable_facts`, `race_days`, `race_day_races`) live in the `content` schema since 2026-12-20 (decisions 0063 and 0092; section 8 below). In the table below a table named `horses` is the app's own unless it says public. The two horse tables are different tables: `app.horses` (a trainer's horse) and `content.horses` (a horse in a public win or on the Team page).
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
 | People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076). One photo of their own, kept in their own folder in S3 (decision 0089). `deleted_at` is set when the member deletes their own account (R21, decision 0097): the row stays, empty (name "Deleted account", an email and sign-in id made from its own number, status removed, no photo), because the admin record points at it; the database refuses a deleted account that is not also removed |
+| People | `daily_uploads` | How many files, and how much, one member asked to send today | At most 200 files and 5 GB in a UAE day ([decision 0051](./decisions/0051-api-protection.md)); one row for each member, started again each day, so it never grows. Erased with the account |
 | Content | `trainers` | One trainer on the public Team page (never an account), with the Arabic spelling of the name, a short bio and photo description in both languages, one photo kept in its own folder, and hiding (`deleted_at`) | Place in the country from 1 without gaps (`position`, unique among shown trainers of a country); a name once among shown trainers, whatever the capitals; a link never twice, hidden rows included; a photo needs its description. `version` and `updated_at` move by themselves on every change (a trigger), so a save can say "only if still version N" |
 | Content | `horses` (public) | One horse shown in public, for the wins and the trainers' lists: name and country bred | R9 letters; a name once among shown horses; a link never twice. Not the app's horse: a trainer renaming or removing theirs never changes a public win (issue #221) |
 | Content | `trainer_horses` | One horse in a trainer's list on the Team page, in order | A horse once in a list, a place once |
@@ -241,6 +242,7 @@ erDiagram
   profiles ||--o{ update_comments : "writes"
   update_comments ||--o{ update_comments : "has replies"
   profiles ||--o{ update_views : "watches"
+  profiles ||--o| daily_uploads : "sent today"
   updates {
     uuid id PK
     uuid trainer_id FK
@@ -260,7 +262,7 @@ erDiagram
     text media_key "file name in S3"
     text poster_key "video only"
     int seconds "video only"
-    text status "uploading, ready, failed"
+    text status "uploading, ready, failed (the file is gone)"
   }
   update_likes {
     uuid update_id PK, FK
@@ -283,6 +285,12 @@ erDiagram
     uuid update_id PK, FK
     uuid profile_id PK, FK
     timestamptz last_seen_at
+  }
+  daily_uploads {
+    uuid profile_id PK, FK
+    date day "the UAE day being counted"
+    int files "at most 200"
+    bigint bytes "at most 5 GB"
   }
 
 ```
@@ -363,6 +371,7 @@ erDiagram
 | Table | Visitor | Trainer | Owner | System admin | Server |
 |---|---|---|---|---|---|
 | `profiles` | — | R own and names of people in likes and comments; U own photo, own agreement to the community rules (R23) | Same as trainer | C (invite), R, U (name, status; own agreement to the community rules), D (remove access; delete for good, decision 0117) | — |
+| `daily_uploads` | — | — | — | — | C U (each upload link), D (with the account) |
 | `trainers` | R | R | R | R; C U (hide, never erase) | — |
 | `horses`, `horse_trainers` | — | C, R own; U D the horses they added, D being a hide the admin can undo ([decision 0077](./decisions/0077-trainer-edits-and-removes-a-horse.md)) | R all | R all; brings a removed horse back (in `audit_log`) | — |
 | `wins`, `win_trainers` | R | R | R | C U D | — |
@@ -472,7 +481,7 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 - **Removed updates and comments are hidden first** (`deleted_at`) and cleaned up later, so a mistake can be undone.
 - **Replies are one level, in the database too** (decision 0086): a reply names its parent by three values at once (the parent's id, the same update, and "the parent is not a reply"), so a reply to a reply or to a comment of another update is refused. A comment removed hides its replies in every read, because each read asks that the comment above is not removed; the replies themselves are not touched, so restoring the comment brings them back.
 - **Horse details are checked in the database too** (decision 0087): the breed must be one of four words, and the colour (40), sire and dam (80) must be at least 1 character, within their limit and trimmed. Each has its own check, and a test gives every breed to the database and refuses the others.
-- **A photo stays in its owner's folder, in the database too** (decision 0089): a horse's `photo_key` must start with `horses/<the horse's id>/`, and a member's with `profiles/<the member's id>/`; both end in `.jpg`, `.png` or `.heic` and are at most 200 characters (`horses_photo_key`, `profiles_photo_key`), with a test for each way to break them. A replaced or removed photo's file stays in S3 until the clean-up job (issue #376); nothing points to it.
+- **A photo stays in its owner's folder, in the database too** (decision 0089): a horse's `photo_key` must start with `horses/<the horse's id>/`, and a member's with `profiles/<the member's id>/`; both end in `.jpg`, `.png` or `.heic` and are at most 200 characters (`horses_photo_key`, `profiles_photo_key`), with a test for each way to break them. A replaced or removed photo's file goes with the nightly clean-up ([decision 0122](./decisions/0122-nightly-clean-up.md)).
 - **A trainer's wins are checked in the database too, and kept apart from the public wins** (decision 0088, R28): `horse_wins` is in the `app` schema and no public query reads it. Every length, list and format has its own check; a horse wins a race once (`horse_wins_same_race_key`, removed wins aside); and at most 200 wins for a horse, held by a small trigger (`horse_wins_at_most_200`) that locks the horse first so two wins added together are counted one after the other. A horse with a win here, removed or not, keeps its name, like a horse with a public win. Wins are hidden with their horse and come back with it.
 - **A removed horse is hidden the same way, and takes its races and its notifications with it** (decision 0077). Nothing of theirs is changed: every query that shows them also asks that the horse is not removed, so they all come back with it. Its updates are not hidden: they stay and name no horse (decision 0091). The name rule (`horses_name_lower_key`) and the link rule (`horses_slug_key`) count only horses that are not removed, so the name can be added again; while the new horse stays, the old one cannot be brought back (the database refuses, our API answers 409). Wins stay shown, since they are public facts.
 - **Two schemas, one database:** the app's people in `app`, public content in `content`, so a later login for the public website can be allowed to read the content only (decisions 0063 and 0092). Every content table has `version` and `updated_at`, moved by a trigger (`content.touch_row`) on every change, and the public answer's unchanged-check reads the newest `updated_at`. The first content is loaded by `npm run db:seed:content` from the app's own lists; it adds only what is missing.

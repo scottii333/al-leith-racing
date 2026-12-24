@@ -74,6 +74,13 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     rate: (c) => c.gatewayThrottle.publicPerSecond,
     burst: (c) => c.gatewayThrottle.publicBurst,
   },
+  {
+    id: 'ForgetDevice',
+    method: HttpMethod.POST,
+    path: '/devices/unregister',
+    rate: (c) => c.gatewayThrottle.publicPerSecond,
+    burst: (c) => c.gatewayThrottle.publicBurst,
+  },
 ];
 
 export interface ApiGatewayProps {

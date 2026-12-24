@@ -391,12 +391,17 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
       .map((role) => role.Properties.RoleName)
       .sort();
     expect(roleNames).toEqual([
+      `${names.taskRolePrefix}cleanup-execution`,
+      `${names.taskRolePrefix}cleanup-task`,
       `${names.taskRolePrefix}execution`,
       `${names.taskRolePrefix}migrate-execution`,
       `${names.taskRolePrefix}migrate-task`,
       `${names.taskRolePrefix}task`,
+      // Only for the nightly schedule: outside the prefix, so the deploy role cannot hand it to anything.
+      `alr-${place}-cleanup-schedule`,
     ]);
     expect(taskDefinition('migrate').Family).toBe(names.migrateFamily);
+    expect(taskDefinition('cleanup').Family).toBe(names.cleanUpFamily);
   });
 
   it('has one container in each definition, so the deploy can swap the image of the first and run the migration on the migrate one', () => {
@@ -405,11 +410,12 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     expect(containers).toHaveLength(1);
     expect(containers[0].Name).toBe('api');
     expect(taskDefinition('migrate').ContainerDefinitions).toHaveLength(1);
-    template.resourceCountIs('AWS::ECS::TaskDefinition', 2);
+    expect(taskDefinition('cleanup').ContainerDefinitions).toHaveLength(1);
+    template.resourceCountIs('AWS::ECS::TaskDefinition', 3);
   });
 
   it('holds only the first image, the deploy workflow puts every other one in', () => {
-    for (const family of ['api', 'migrate']) {
+    for (const family of ['api', 'migrate', 'cleanup']) {
       const image = JSON.stringify(
         taskDefinition(family).ContainerDefinitions[0].Image,
       );
@@ -456,9 +462,10 @@ describe('api stack: first deploy with no server yet', () => {
 
   it('makes the image store, the task definition and the secrets, but no service, no copies, no scaling', () => {
     template.resourceCountIs('AWS::ECR::Repository', 1);
-    template.resourceCountIs('AWS::ECS::TaskDefinition', 2);
+    template.resourceCountIs('AWS::ECS::TaskDefinition', 3);
     template.resourceCountIs('AWS::SecretsManager::Secret', 4);
     template.resourceCountIs('AWS::ECS::Service', 0);
+    template.resourceCountIs('AWS::Scheduler::Schedule', 0);
     template.resourceCountIs('AWS::ApplicationAutoScaling::ScalableTarget', 0);
   });
 });

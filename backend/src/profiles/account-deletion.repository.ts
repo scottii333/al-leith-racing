@@ -4,6 +4,7 @@ import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
+  dailyUploads,
   horses,
   horseTrainers,
   horseWins,
@@ -124,6 +125,7 @@ async function eraseWhatTheyMade(tx: Transaction, id: string) {
   await tx.delete(updateComments).where(eq(updateComments.profileId, id));
   await tx.delete(updateLikes).where(eq(updateLikes.profileId, id));
   await tx.delete(updateViews).where(eq(updateViews.profileId, id));
+  await tx.delete(dailyUploads).where(eq(dailyUploads.profileId, id));
   await tx
     .delete(notifications)
     .where(or(eq(notifications.profileId, id), eq(notifications.actorId, id)));

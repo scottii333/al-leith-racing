@@ -49,7 +49,7 @@ export class ProfilesService {
 
   // Every member changes only their own photo, so no id comes from the request (decision 0089).
   requestPhotoUpload(member: Member, input: PhotoUpload) {
-    return this.photos.uploadLink('profiles', member.id, input);
+    return this.photos.uploadLink(member, 'profiles', member.id, input);
   }
 
   async setPhoto(member: Member, key: string) {
@@ -58,7 +58,7 @@ export class ProfilesService {
     return this.me(member);
   }
 
-  // The old file stays in storage until the clean-up job (issue #376) removes unused files.
+  // The old file stays in storage until the nightly clean-up (decision 0122) deletes it.
   clearPhoto(member: Member) {
     return this.profiles.setPhoto(member.id, null);
   }

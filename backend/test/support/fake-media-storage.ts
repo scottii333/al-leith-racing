@@ -38,6 +38,20 @@ export class FakeMediaStorage extends MediaStorage {
     return Promise.resolve(`https://storage.test/${key}?view`);
   }
 
+  // Set by a test for a file that has been there for a while; every other file is new.
+  readonly uploadedAt = new Map<string, Date>();
+
+  list(prefix: string) {
+    return Promise.resolve(
+      [...this.files.keys()]
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => ({
+          key,
+          uploadedAt: this.uploadedAt.get(key) ?? new Date(),
+        })),
+    );
+  }
+
   failDeleting = false;
   readonly deleted: string[] = [];
 

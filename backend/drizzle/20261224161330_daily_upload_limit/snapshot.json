@@ -1,0 +1,181 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5816469f-285e-4208-9e1b-ef7bded7a56d",
+  "prevIds": [
+    "25cb9538-0ad4-4f00-9864-cc94c2953359"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "app",
+        "daily_uploads"
+      ],
+      "writes": [
+        "s|tbl|app.daily_uploads",
+        "n|tbl|app.daily_uploads",
+        "e|tbl|app.daily_uploads",
+        "n|rel|app.daily_uploads",
+        "n|type|app.daily_uploads",
+        "n|rel|app.daily_uploads_pkey"
+      ],
+      "reads": [
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "daily_uploads"
+      ],
+      "writes": [
+        "s|fk|app.daily_uploads.daily_uploads_profile_id_profiles_id_fkey",
+        "n|fk|app.daily_uploads.daily_uploads_profile_id_profiles_id_fkey",
+        "e|fk|app.daily_uploads.daily_uploads_profile_id_profiles_id_fkey",
+        "n|con|app.daily_uploads.daily_uploads_profile_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.daily_uploads",
+        "n|sch|app",
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.daily_uploads.profile_id",
+        "n|col|app.profiles.id",
+        "e|uniqueness|app.profiles.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "name": "daily_uploads",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "daily_uploads",
+        "name": "profile_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "daily_uploads",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "daily_uploads",
+        "name": "files",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "daily_uploads",
+        "name": "bytes",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "daily_uploads",
+        "name": "daily_uploads_profile_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "profile_id"
+        ],
+        "schemaTo": "app",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "daily_uploads",
+        "name": "daily_uploads_pkey",
+        "columns": [
+          "profile_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "daily_uploads",
+        "name": "daily_uploads_files",
+        "value": "\"files\" between 1 and 200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "daily_uploads",
+        "name": "daily_uploads_bytes",
+        "value": "\"bytes\" between 1 and 5368709120",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

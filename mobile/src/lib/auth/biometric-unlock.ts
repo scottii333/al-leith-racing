@@ -1,3 +1,5 @@
+import { duringSystemPrompt } from '@/lib/system-prompt';
+
 /**
  * Opening the app with Face ID or a fingerprint (decision 0013). A small value is kept in secure
  * storage that only Face ID or a fingerprint can read; the phone itself makes it unreadable when a
@@ -58,6 +60,10 @@ const save = (store: BiometricStoreApi, key: string, value: string, options?: Pr
     keychainAccessible: store.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
   });
 
+/** Reads the protected value, which makes the phone ask for the face or fingerprint. */
+const askAndRead = (store: BiometricStoreApi, prompt: string) =>
+  duringSystemPrompt(() => store.getItemAsync(LOCKED_KEY, protect(prompt)));
+
 /** On without an owner means the phone could not read the switch. */
 export type BiometricSwitch = { on: false } | { on: true; owner?: string };
 
@@ -98,7 +104,7 @@ export async function turnOnBiometricUnlock(
   if (!store.canUseBiometricAuthentication()) return 'not-set-up';
   try {
     await save(store, LOCKED_KEY, LOCKED_VALUE, protect(prompt));
-    if ((await store.getItemAsync(LOCKED_KEY, protect(prompt))) !== LOCKED_VALUE) {
+    if ((await askAndRead(store, prompt)) !== LOCKED_VALUE) {
       throw new Error('not readable');
     }
     await save(store, SWITCH_KEY, owner);
@@ -135,7 +141,7 @@ export async function unlockWithBiometrics(
   if (!(await isBiometricUnlockOn(store))) return 'unlocked';
   let value: string | null;
   try {
-    value = await store.getItemAsync(LOCKED_KEY, protect(prompt));
+    value = await askAndRead(store, prompt);
   } catch (error) {
     // A phone with no face or fingerprint left can never unlock, so it must not wait here for ever.
     const failure = store.canUseBiometricAuthentication() ? classifyReadError(error) : 'changed';
