@@ -12,6 +12,7 @@ const PAGES = [
   "terms",
   "privacy",
   "cookies",
+  "delete-account",
 ];
 
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);

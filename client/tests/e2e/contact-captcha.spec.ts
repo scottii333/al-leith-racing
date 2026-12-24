@@ -87,7 +87,9 @@ test("the box also appears on the Arabic page", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("Google's script loads only on the Contact page", async ({ page }) => {
+test("Google's script loads only on the pages with a form", async ({
+  page,
+}) => {
   const asked: string[] = [];
   await page.route("https://www.google.com/recaptcha/**", (route) => {
     asked.push(route.request().url());
@@ -95,18 +97,51 @@ test("Google's script loads only on the Contact page", async ({ page }) => {
   });
   await page.goto("/en");
   await page.goto("/en/about");
+  await page.goto("/en/privacy");
   await page.waitForLoadState("networkidle");
   expect(asked).toEqual([]);
+});
+
+test("the account deletion form asks for the box too, and sends its tick", async ({
+  page,
+}) => {
+  await openContact(page, "/en/delete-account");
+  const bodies: Record<string, unknown>[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/contact")) bodies.push(r.postDataJSON());
+  });
+  const f = page.getByRole("region", { name: "Ask us to delete it" });
+  await f.getByLabel("Full name").fill("Sara Al Mansoori");
+  await f.getByLabel("Email address of the account").fill("sara@example.com");
+  await expect(page.locator('input[name="alr_hp_field"]')).toHaveCount(0);
+  const send = f.getByRole("button", { name: "Send the request" });
+  await send.click();
+  await expect(f.getByRole("alert")).toContainText("Please tick");
+  expect(bodies).toEqual([]);
+
+  await f.getByRole("checkbox", { name: "I'm not a robot" }).click();
+  await send.click();
+  await expect(f.getByText("Request sent")).toBeVisible();
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0]).toMatchObject({
+    kind: "account-deletion",
+    captcha: "test-token",
+  });
 });
 
 test.describe("on a 320px phone", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  for (const locale of ["en", "ar"]) {
-    test(`the box shrinks to fit and the /${locale} Contact page never scrolls sideways`, async ({
+  for (const path of [
+    "/en/contact",
+    "/ar/contact",
+    "/en/delete-account",
+    "/ar/delete-account",
+  ]) {
+    test(`the box shrinks to fit and ${path} never scrolls sideways`, async ({
       page,
     }) => {
-      await openContact(page, `/${locale}/contact`);
+      await openContact(page, path);
       const box = page.getByRole("checkbox", { name: "I'm not a robot" });
       await expect(box).toBeVisible();
       // The box sits inside the form on both sides.

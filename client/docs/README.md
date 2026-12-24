@@ -23,6 +23,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | Searching the site for a race report, a win, a trainer or a horse | The site search | [search.md](./search.md) |
 | The News page (a race report for every win) | The News page | [news-page.md](./news-page.md) |
 | The Terms, Privacy and Cookies pages | The legal pages | [legal-pages.md](./legal-pages.md) |
+| The page where a member can ask for their app account to be deleted | The "Delete your account" page | [delete-account-page.md](./delete-account-page.md) |
 | The app page at app.al-leithracing.com (the members app, with 3D phones) | Its own one-screen page, outside the website's header and footer | [members-app-page.md](./members-app-page.md) |
 | The Leith Jumping page (photographs, in the menu) | The Leith Jumping page | [leith-jumping-page.md](./leith-jumping-page.md) |
 | The list of Al Leith Racing's horses under each trainer (shown on the Team page) | A saved data file | [horses-data.md](./horses-data.md) |
@@ -81,7 +82,7 @@ After any change: run `npm run lint` and `npm run test:e2e` (see [testing.md](./
 1. A visitor opens the website. A traffic-director file (`src/proxy.ts`) checks the web address — the bare address shows the English homepage, `/en` forwards there, and any other page without `/en` or `/ar` is sent to its English page (English is the default).
 2. The site's outer frame loads (`src/app/[locale]/layout.tsx`). This is the part that's the same on *every* page: it loads the fonts, sets left-to-right or right-to-left text direction, and always shows the header, the footer, and (on a first visit) the starting-gate loading animation.
 3. Inside that frame, the actual page content gets slotted in — the homepage, the About page, the Contact page, etc.
-4. Every page in the menu and the footer has its real content: Home, About, Team, Leith Jumping, Achievements, Calendar, News, Contact, and the Terms, Privacy and Cookies pages — see [entry-point-and-routing.md](./entry-point-and-routing.md) for the full list.
+4. Every page in the menu and the footer has its real content: Home, About, Team, Leith Jumping, Achievements, Calendar, News, Contact, the Terms, Privacy and Cookies pages, and the "Delete your account" page — see [entry-point-and-routing.md](./entry-point-and-routing.md) for the full list.
 
 ## Known gaps (things the site doesn't have yet)
 
@@ -90,7 +91,7 @@ So this map stays honest about what exists today, not just what's planned:
 - The live site must set `NEXT_PUBLIC_SITE_URL` to its real address, or the sitemap lists the wrong one (see [sitemap-and-robots.md](./sitemap-and-robots.md))
 - No loading skeleton (removed on purpose) and no "something went wrong" screen yet for a page that fails
 - No booking functionality — enquiries go through the contact form and WhatsApp
-- The app has no support page or account-deletion request page yet, and its address must be connected in Vercel and at the domain registrar (see [members-app-page.md](./members-app-page.md))
+- The app has no support page yet, and its address must be connected in Vercel and at the domain registrar (see [members-app-page.md](./members-app-page.md))
 
 ## All docs in this folder
 
@@ -113,6 +114,7 @@ So this map stays honest about what exists today, not just what's planned:
 - [not-found-page.md](./not-found-page.md) — the custom 404 page
 - [cookie-banner.md](./cookie-banner.md) — the cookie banner and "Cookie settings"
 - [legal-pages.md](./legal-pages.md) — the Terms, Privacy and Cookies pages
+- [delete-account-page.md](./delete-account-page.md) — how a member asks for their app account to be deleted, and what happens to a request
 - [contact-page.md](./contact-page.md) — the Contact page: the form, its checks, and what still needs connecting
 - [testing.md](./testing.md) — how we check nothing broke before calling a change "done"
 - [security-headers.md](./security-headers.md) — what a visitor's browser may load on our pages, and why

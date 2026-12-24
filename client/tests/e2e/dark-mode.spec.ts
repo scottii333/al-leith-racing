@@ -50,7 +50,13 @@ test("outline buttons turn navy with white text on hover (still readable)", asyn
   await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
-for (const path of ["/en", "/en/contact", "/ar", "/en/team"]) {
+for (const path of [
+  "/en",
+  "/en/contact",
+  "/ar",
+  "/en/team",
+  "/en/delete-account",
+]) {
   test(`every piece of text is readable in dark mode (${path})`, async ({
     page,
   }) => {

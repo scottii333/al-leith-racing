@@ -9,7 +9,7 @@ The footer is the dark bar at the very bottom of every page. It's organized into
 
 1. **Brand block** — the logo, the "Al Leith Racing" name (links home), a short tagline, and Instagram, TikTok and Facebook links (icon + the word "Instagram")
 2. **Quick Links** — the same seven menu items from the header (About, Team, Leith Jumping, Achievements, Calendar, News, Contact), so visitors can jump to any page from the bottom of the site too
-3. **Legal** — links to the Terms & Conditions, Privacy Policy, and Cookies Policy pages
+3. **Legal** — links to the Terms & Conditions, Privacy Policy, Cookies Policy and "Delete your account" pages
 
 Below all three, a thin divider line and a copyright notice — the year there updates itself automatically every year, it's never hardcoded.
 
@@ -23,7 +23,7 @@ The footer background is dark navy, but the logo itself is the same full-color c
 
 ## The legal links
 
-"Terms & Conditions", "Privacy Policy" and "Cookies Policy" open the real pages described in [legal-pages.md](./legal-pages.md); "Cookie settings" reopens the cookie banner.
+"Terms & Conditions", "Privacy Policy" and "Cookies Policy" open the real pages described in [legal-pages.md](./legal-pages.md); "Delete your account" opens the page described in [delete-account-page.md](./delete-account-page.md); "Cookie settings" reopens the cookie banner.
 
 ## The social links (Instagram, TikTok, Facebook)
 

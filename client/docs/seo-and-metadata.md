@@ -44,6 +44,7 @@ Search engines and AI answers read a hidden, machine-friendly copy of the facts.
 | News | Every report as a **news article** (headline, text, date published, picture, the stable as author and publisher, and the race it is about, with the same description) |
 | Contact | A Contact page for the organization with its WhatsApp number, plus the trail |
 | Terms, Privacy, Cookies | A web page with the date it was last changed, published by the organization, plus the trail |
+| Delete your account | A web page published by the organization, plus the trail |
 
 A win's description is written once (`raceDescription` in `src/lib/structured-data.ts`) so the grade and country in the hidden facts can never differ from the card. The News can show its own photo for a win (`newsPhoto`); its article names that photo, while Achievements names the race photo.
 

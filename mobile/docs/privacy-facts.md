@@ -48,7 +48,7 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 ## Deleting an account
 
 - In the app: Settings, "Delete account", with the password. Done at once. Built 2026-12-20 on the server and in the app, not tried on a phone yet.
-- Without the app: a request page on the website. **Not built yet** ([#205](https://github.com/scottii333/al-leith-racing/issues/205)); Google asks for this web link.
+- Without the app: a request page on the website, `/en/delete-account` (built 2026-12-24, [#205](https://github.com/scottii333/al-leith-racing/issues/205)); Google asks for this web link. It only emails the stable: full name, the account's email and an optional note, through Resend, with Google reCAPTCHA against robots. The stable checks that it is really the person. **Not built yet:** the system admin's Delete button, so today the app's developer has to do the deletion.
 - What is deleted and what stays: the two tables in decision 0066.
 
 ## Who else handles the data

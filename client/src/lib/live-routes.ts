@@ -15,4 +15,5 @@ export const LIVE_ROUTES: readonly string[] = [
   "/terms",
   "/privacy",
   "/cookies",
+  "/delete-account",
 ];
