@@ -150,7 +150,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 5. Makes a new version of the server's definition that differs only in the image (the owner's own settings stay).
 6. Production only: copies the database.
 7. Makes a new version of the migration's own definition (`alr-<place>-migrate`, the only one with the owner's and master's database passwords) with the same image, runs it as a one-off task (it makes the two database users, then applies the change files) and stops if it fails.
-8. Moves the server to the new image and waits until AWS says it is steady, then asks the `/health` address once if one is set.
+8. Moves the server to the new image and waits until AWS says it is steady. When the new server does not start, AWS puts the old one back by itself; the run sees that the running version is not the one it sent, and turns red. Then it asks the `/health` address once if one is set.
 
 Rolling back: deploy the previous good commit the same way (its check runs first, about 3 minutes). A database change is never undone by a rollback, so each migration must keep the previous version of the server working for one release (add first, remove later).
 
