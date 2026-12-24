@@ -1571,6 +1571,20 @@
         }
       }
     },
+    "pull-down": {
+      "name": "Pulling a page down asks our server again, with one loading sign",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/components/ui/pull-down.tsx",
+        "mobile/src/components/ui/refreshing-pill.tsx",
+        "mobile/src/hooks/use-pull-refresh.ts",
+        "mobile/src/lib/refreshing.ts"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
+    },
     "double-tap-like": {
       "name": "A double tap on a photo likes the update",
       "kind": "by hand",
