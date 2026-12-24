@@ -1,10 +1,13 @@
 import {
   and,
   count,
+  inArray,
   isNotNull,
   isNull,
   lt,
+  lte,
   ne,
+  or,
   sql,
   type SQL,
 } from 'drizzle-orm';
@@ -70,6 +73,52 @@ export async function filePointers(db: Database): Promise<FilePointer[]> {
   return lists.flat();
 }
 
+// Updates and horses removed before this day give up these files, so nothing is ever brought back with a file that is gone.
+// An update keeps its rows, marked as failed; a horse only loses its photo, because its races and wins still matter.
+export function letGo(db: Database, keys: string[], before: Date) {
+  return db.transaction(async (tx) => {
+    const named = or(
+      inArray(updateMedia.mediaKey, keys),
+      inArray(updateMedia.posterKey, keys),
+    );
+    // Locked first: someone bringing the update back at this moment waits, and then hears that its files are gone.
+    const removed = await tx
+      .select({ id: updates.id })
+      .from(updates)
+      .where(
+        and(
+          lte(updates.deletedAt, before),
+          inArray(
+            updates.id,
+            tx
+              .select({ id: updateMedia.updateId })
+              .from(updateMedia)
+              .where(named),
+          ),
+        ),
+      )
+      .for('update');
+    await tx
+      .update(updateMedia)
+      .set({ status: 'failed' })
+      .where(
+        and(
+          named,
+          inArray(
+            updateMedia.updateId,
+            removed.map(({ id }) => id),
+          ),
+        ),
+      );
+    await tx
+      .update(horses)
+      .set({ photoKey: null })
+      .where(
+        and(lte(horses.deletedAt, before), inArray(horses.photoKey, keys)),
+      );
+  });
+}
+
 // Unread lines stay, so nobody loses news they have not seen.
 const readLongAgo = (before: Date) =>
   and(isNotNull(notifications.readAt), lt(notifications.createdAt, before));
@@ -93,3 +142,18 @@ export async function countVisitorPhones(db: Database, before: Date) {
     .where(visitorsLongGone(before));
   return row!.n;
 }
+
+export async function deleteReadNotifications(db: Database, before: Date) {
+  const rows = await db
+    .delete(notifications)
+    .where(readLongAgo(before))
+    .returning({ id: notifications.id });
+  return rows.length;
+}
+
+/** Answers what is left to forget at Amazon SNS. */
+export const deleteVisitorPhones = (db: Database, before: Date) =>
+  db
+    .delete(devices)
+    .where(visitorsLongGone(before))
+    .returning({ snsEndpoint: devices.snsEndpoint });

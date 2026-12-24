@@ -30,11 +30,9 @@ export type FilePointer = { key: string; removedAt: Date | null };
 export type FilePlan = {
   /** Files seen in the members' folders. */
   seen: number;
-  /** The names that may go in this run, the oldest first. */
-  go: string[];
-  /** How many of them belong to something removed, and how many to nothing at all. */
-  removed: number;
-  unused: number;
+  /** The names that may go in this run: files of something removed, and files no row names. */
+  removed: string[];
+  unused: string[];
   /** Over the most a run may delete: the next runs take them. */
   waiting: number;
   /** In a members' folder, but with a name our server never makes. */
@@ -66,19 +64,19 @@ export function planFiles(
     .sort((a, b) => a.uploadedAt.getTime() - b.uploadedAt.getTime());
   const may = free.filter(({ key }) => MEMBER_FILE.test(key));
   const go = may.slice(0, MAX_FILES).map(({ key }) => key);
-  const removed = go.filter((key) => named.has(key)).length;
   return {
     seen: members.length,
-    go,
-    removed,
-    unused: go.length - removed,
+    removed: go.filter((key) => named.has(key)),
+    unused: go.filter((key) => !named.has(key)),
     waiting: may.length - go.length,
     unknown: members.filter(({ key }) => !MEMBER_FILE.test(key)).length,
     unusedPublic: free.filter(isPublic).length,
   };
 }
 
-export type CleanUpCounts = Omit<FilePlan, 'go'> & {
+export type CleanUpCounts = Record<keyof FilePlan, number> & {
+  /** False: this run only reports. */
+  deletes: boolean;
   notifications: number;
   visitorPhones: number;
 };
@@ -87,9 +85,11 @@ export type CleanUpCounts = Omit<FilePlan, 'go'> & {
 export function reportLine(counts: CleanUpCounts): string {
   const files = counts.removed + counts.unused;
   return [
-    'Clean-up finished (report only, nothing was deleted).',
+    counts.deletes
+      ? 'Clean-up finished.'
+      : 'Clean-up finished (report only, nothing was deleted).',
     `Files of members: ${counts.seen}.`,
-    `Would be deleted: ${files} files (${counts.removed} of things removed over ${BRING_BACK_DAYS} days ago, ${counts.unused} never posted or replaced), ${counts.notifications} read notifications and ${counts.visitorPhones} visitors' phones older than ${READ_NOTIFICATION_DAYS} days.`,
+    `${counts.deletes ? 'Deleted' : 'Would be deleted'}: ${files} files (${counts.removed} of things removed over ${BRING_BACK_DAYS} days ago, ${counts.unused} never posted or replaced), ${counts.notifications} read notifications and ${counts.visitorPhones} visitors' phones older than ${READ_NOTIFICATION_DAYS} days.`,
     `Left alone: ${counts.waiting} files over the limit of ${MAX_FILES} a run, ${counts.unknown} with an unknown name, ${counts.unusedPublic} unused public photos.`,
   ].join(' ');
 }

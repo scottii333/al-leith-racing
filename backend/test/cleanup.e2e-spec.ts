@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
+import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import { letGo } from '../src/cleanup/cleanup.repository.js';
 import {
+  BRING_BACK_DAYS,
   daysBefore,
   READ_NOTIFICATION_DAYS,
   VISITOR_PHONE_DAYS,
@@ -10,6 +13,7 @@ import {
 import { runCleanUp } from '../src/cleanup/cleanup.run.js';
 import type { Database } from '../src/database/database.js';
 import {
+  auditLog,
   devices,
   horses,
   notifications,
@@ -21,8 +25,9 @@ import {
 } from '../src/database/schema/index.js';
 import { daysFromToday } from './support/dates.js';
 import { FakeMediaStorage } from './support/fake-media-storage.js';
+import { FakePushSender } from './support/fake-push-sender.js';
 import { seedStable } from './support/seed.js';
-import { createTestApp } from './support/test-app.js';
+import { as, createTestApp } from './support/test-app.js';
 
 // The nightly clean-up (decision 0122) on a real database, with a stand-in for the file storage.
 describe('Nightly clean-up (e2e)', () => {
@@ -30,9 +35,11 @@ describe('Nightly clean-up (e2e)', () => {
   let db: Database;
   let s: Awaited<ReturnType<typeof seedStable>>;
   let storage: FakeMediaStorage;
+  let push: FakePushSender;
   const now = new Date();
   const ago = (days: number) => daysBefore(now, days);
-  const run = () => runCleanUp({ db, storage }, now);
+  const run = (deletes = false) =>
+    runCleanUp({ db, storage, push, deletes }, now);
 
   // A file in storage; the folder ends with the id of the one it belongs to.
   const stored = (folder: string, ext = 'jpg', days = 40) => {
@@ -84,6 +91,7 @@ describe('Nightly clean-up (e2e)', () => {
   });
   beforeEach(() => {
     storage = new FakeMediaStorage();
+    push = new FakePushSender();
   });
   afterAll(() => app.close());
 
@@ -202,5 +210,182 @@ describe('Nightly clean-up (e2e)', () => {
     expect(await rows()).toEqual(before);
     expect(storage.deleted).toEqual([]);
     expect(storage.files.has(gone.mediaKey)).toBe(true);
+  });
+
+  describe('when deleting is turned on', () => {
+    const restore = (path: string) =>
+      request(app.getHttpServer())
+        .post(`${path}/restore`)
+        .set(as(s.token.admin));
+    const mediaOf = async (updateId: string) =>
+      (
+        await db
+          .select()
+          .from(updateMedia)
+          .where(eq(updateMedia.updateId, updateId))
+      )[0]!;
+
+    it('deletes the files nobody needs and keeps every other one', async () => {
+      const shown = await postedVideo(null);
+      const recent = await postedVideo(ago(13));
+      const old = await postedVideo(ago(15));
+      const neverPosted = stored(`updates/${s.accounts.one.id}`, 'mp4');
+      const publicPhoto = stored(`content/wins/${randomUUID()}`);
+      expect(await run(true)).toMatchObject({
+        deletes: true,
+        seen: 7,
+        removed: 2,
+        unused: 1,
+        unusedPublic: 1,
+      });
+      expect(storage.deleted.sort()).toEqual(
+        [old.mediaKey, old.posterKey, neverPosted].sort(),
+      );
+      expect([...storage.files.keys()].sort()).toEqual(
+        [
+          shown.mediaKey,
+          shown.posterKey,
+          recent.mediaKey,
+          recent.posterKey,
+          publicPhoto,
+        ].sort(),
+      );
+      // The next night there is nothing left to do.
+      expect(await run(true)).toMatchObject({ removed: 0, unused: 0 });
+    });
+
+    it('refuses to bring back an update whose files are gone, and leaves it hidden', async () => {
+      const update = await postedVideo(ago(15));
+      await run(true);
+      const refused = await restore(`/updates/${update.id}`).expect(409);
+      expect(refused.body.message).toBe(
+        'The photos and videos of this update were deleted, so it cannot be brought back',
+      );
+      const [row] = await db
+        .select()
+        .from(updates)
+        .where(eq(updates.id, update.id));
+      expect(row!.deletedAt).not.toBeNull();
+      const record = await db
+        .select()
+        .from(auditLog)
+        .where(eq(auditLog.targetId, update.id));
+      expect(record).toEqual([]);
+    });
+
+    it('still brings back an update removed 13 days ago, with its files', async () => {
+      const update = await postedVideo(ago(13));
+      await run(true);
+      await restore(`/updates/${update.id}`).expect(204);
+      expect((await mediaOf(update.id)).status).toBe('ready');
+      expect(storage.files.has(update.mediaKey)).toBe(true);
+    });
+
+    it('brings a horse back without its photo, because its races and wins still matter', async () => {
+      const horse = await horseWithPhoto('Cleanup Returning', ago(15));
+      await run(true);
+      expect(storage.deleted).toEqual([horse.photoKey]);
+      await restore(`/horses/${horse.id}`).expect(204);
+      const [row] = await db
+        .select()
+        .from(horses)
+        .where(eq(horses.id, horse.id));
+      expect(row).toMatchObject({ deletedAt: null, photoKey: null });
+    });
+
+    it('keeps the files of an update that is brought back while the run is busy', async () => {
+      const update = await postedVideo(ago(15));
+      const list = storage.list.bind(storage);
+      let listed = 0;
+      // The admin brings it back after the files were listed.
+      storage.list = async (prefix) => {
+        const files = await list(prefix);
+        if (++listed === 4)
+          await db
+            .update(updates)
+            .set({ deletedAt: null })
+            .where(eq(updates.id, update.id));
+        return files;
+      };
+      expect(await run(true)).toMatchObject({ removed: 0 });
+      expect(storage.deleted).toEqual([]);
+      expect((await mediaOf(update.id)).status).toBe('ready');
+    });
+
+    it('takes nothing from an update that is no longer removed by the time it lets the files go', async () => {
+      const back = await postedVideo(null);
+      const gone = await postedVideo(ago(15));
+      await letGo(
+        db,
+        [back.mediaKey, back.posterKey, gone.posterKey],
+        ago(BRING_BACK_DAYS),
+      );
+      expect((await mediaOf(back.id)).status).toBe('ready');
+      expect((await mediaOf(gone.id)).status).toBe('failed');
+    });
+
+    it('stops when the storage says no, never brings such an update back, and finishes the next night', async () => {
+      const update = await postedVideo(ago(15));
+      storage.failDeleting = true;
+      await expect(run(true)).rejects.toThrow('Storage is down');
+      expect(storage.files.has(update.mediaKey)).toBe(true);
+      await restore(`/updates/${update.id}`).expect(409);
+      storage.failDeleting = false;
+      expect(await run(true)).toMatchObject({ removed: 0, unused: 2 });
+      expect(storage.files.size).toBe(0);
+    });
+
+    it('deletes read lines and phones without an account older than 90 days, and forgets those phones at the push service', async () => {
+      const line = { profileId: s.accounts.owner.id, kind: 'horseAdded' };
+      const oldLine = ago(READ_NOTIFICATION_DAYS + 1);
+      const lines = await db
+        .insert(notifications)
+        .values([
+          { ...line, horseId: s.horseOne.id, readAt: now, createdAt: oldLine },
+          { ...line, horseId: s.horseTwo.id, createdAt: oldLine },
+          { ...line, horseId: s.horseOne.id, readAt: now },
+        ])
+        .returning({ id: notifications.id });
+      const phone = (name: string, profileId: string | null, days: number) =>
+        ({
+          pushToken: `cleanup-on-${name}`,
+          snsEndpoint: `endpoint:${name}`,
+          profileId,
+          platform: 'ios',
+          lastSeenAt: ago(days),
+        }) as const;
+      const phones = await db
+        .insert(devices)
+        .values([
+          phone('old', null, VISITOR_PHONE_DAYS + 1),
+          phone('new', null, VISITOR_PHONE_DAYS - 1),
+          phone('member', s.accounts.owner.id, VISITOR_PHONE_DAYS + 1),
+        ])
+        .returning({ id: devices.id });
+      const counts = await run(true);
+      expect(counts.notifications).toBeGreaterThanOrEqual(1);
+      expect(counts.visitorPhones).toBeGreaterThanOrEqual(1);
+      const left = <T extends { id: string }>(rows: T[]) =>
+        rows.map(({ id }) => id).sort();
+      expect(
+        left(
+          await db
+            .select({ id: notifications.id })
+            .from(notifications)
+            .where(inArray(notifications.id, left(lines))),
+        ),
+      ).toEqual([lines[1]!.id, lines[2]!.id].sort());
+      expect(
+        left(
+          await db
+            .select({ id: devices.id })
+            .from(devices)
+            .where(inArray(devices.id, left(phones))),
+        ),
+      ).toEqual([phones[1]!.id, phones[2]!.id].sort());
+      expect(push.forgotten).toContain('endpoint:old');
+      expect(push.forgotten).not.toContain('endpoint:new');
+      expect(push.forgotten).not.toContain('endpoint:member');
+    });
   });
 });

@@ -29,7 +29,6 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "admin:first": "node --env-file-if-exists=.env dist/profiles/first-admin.command.js",
-    "notifications:prune": "node --env-file-if-exists=.env dist/notifications/prune-notifications.command.js",
     "cleanup": "node --env-file-if-exists=.env dist/cleanup/cleanup.command.js",
     "db:seed:dev": "node --env-file-if-exists=.env dist/seed/dev-test-updates.command.js",
     "db:seed:content": "node --env-file-if-exists=.env dist/database/content-seed/content-seed.command.js",

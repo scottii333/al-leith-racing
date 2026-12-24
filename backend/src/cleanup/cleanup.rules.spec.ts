@@ -25,6 +25,10 @@ const pointer = (name: string, removedAt: Date | null = null): FilePointer => ({
 });
 // A database that names at least one file, so the guard against an empty one stays out of the way.
 const other = pointer(key());
+const names = ({ removed, unused }: ReturnType<typeof planFiles>) => [
+  ...removed,
+  ...unused,
+];
 const plan = (
   files: ReturnType<typeof file>[],
   pointers: FilePointer[] = [other],
@@ -33,16 +37,12 @@ const plan = (
 describe('planFiles', () => {
   it('keeps every file a row still names, however old', () => {
     const name = key();
-    expect(plan([file(name, 900)], [pointer(name)]).go).toEqual([]);
+    expect(names(plan([file(name, 900)], [pointer(name)]))).toEqual([]);
   });
 
   it('lets a file go that no row names', () => {
     const name = key();
-    expect(plan([file(name)])).toMatchObject({
-      go: [name],
-      unused: 1,
-      removed: 0,
-    });
+    expect(plan([file(name)])).toMatchObject({ unused: [name], removed: [] });
   });
 
   it('keeps a file that no row names while it may belong to a post being written', () => {
@@ -52,7 +52,7 @@ describe('planFiles', () => {
       plan([
         file(young, MIN_FILE_AGE_DAYS - 0.01),
         file(old, MIN_FILE_AGE_DAYS),
-      ]).go,
+      ]).unused,
     ).toEqual([old]);
   });
 
@@ -66,13 +66,13 @@ describe('planFiles', () => {
         pointer(old, ago(BRING_BACK_DAYS)),
       ],
     );
-    expect(result).toMatchObject({ go: [old], removed: 1, unused: 0 });
+    expect(result).toMatchObject({ removed: [old], unused: [] });
   });
 
   it('keeps a file two rows name while one of them still needs it', () => {
     const name = key();
     expect(
-      plan([file(name)], [pointer(name, ago(90)), pointer(name)]).go,
+      names(plan([file(name)], [pointer(name, ago(90)), pointer(name)])),
     ).toEqual([]);
   });
 
@@ -81,16 +81,17 @@ describe('planFiles', () => {
       file(key(), 10 + i),
     );
     const result = plan(files);
-    expect(result.go).toHaveLength(MAX_FILES);
+    expect(result.unused).toHaveLength(MAX_FILES);
     expect(result.waiting).toBe(5);
-    expect(result.go[0]).toBe(files.at(-1)!.key);
-    expect(result.go).not.toContain(files[0]!.key);
+    expect(result.unused[0]).toBe(files.at(-1)!.key);
+    expect(result.unused).not.toContain(files[0]!.key);
   });
 
   it('lets nothing go when the database names no file at all', () => {
     expect(plan([file(key()), file(key())], [])).toMatchObject({
       seen: 2,
-      go: [],
+      removed: [],
+      unused: [],
     });
   });
 
@@ -102,7 +103,7 @@ describe('planFiles', () => {
       `${key()}.bak`,
     ];
     expect(plan(odd.map((name) => file(name)))).toMatchObject({
-      go: [],
+      unused: [],
       unknown: odd.length,
     });
   });
@@ -112,11 +113,11 @@ describe('planFiles', () => {
       file(key('content/trainers')),
       file(key('content/wins-news')),
     ]);
-    expect(result).toMatchObject({ go: [], seen: 0, unusedPublic: 2 });
+    expect(result).toMatchObject({ unused: [], seen: 0, unusedPublic: 2 });
   });
 
   it('knows every name our server gives a file of a member', () => {
-    const names = [
+    const made = [
       ...['jpg', 'png', 'heic', 'mp4', 'mov'].map((ext) => key('updates', ext)),
       ...['jpg', 'png', 'heic'].flatMap((ext) => [
         key('horses', ext),
@@ -124,17 +125,18 @@ describe('planFiles', () => {
       ]),
     ];
     // The same names the posting and photo rules accept.
-    expect(
-      names.every((name) => isMediaKey(name) || PHOTO_KEY.test(name)),
-    ).toBe(true);
-    expect(plan(names.map((name) => file(name))).go.sort()).toEqual(
-      names.sort(),
+    expect(made.every((name) => isMediaKey(name) || PHOTO_KEY.test(name))).toBe(
+      true,
+    );
+    expect(plan(made.map((name) => file(name))).unused.sort()).toEqual(
+      made.sort(),
     );
   });
 });
 
 describe('reportLine', () => {
   const counts = {
+    deletes: false,
     seen: 340,
     removed: 3,
     unused: 2,
@@ -145,11 +147,14 @@ describe('reportLine', () => {
     visitorPhones: 8,
   };
 
-  it('is one line that starts with the words the alarm looks for', () => {
-    const line = reportLine(counts);
-    expect(line.startsWith('Clean-up finished')).toBe(true);
-    expect(line).not.toContain('\n');
-  });
+  it.each([true, false])(
+    'is one line that starts with the words the alarm looks for (deletes: %s)',
+    (deletes) => {
+      const line = reportLine({ ...counts, deletes });
+      expect(line.startsWith('Clean-up finished')).toBe(true);
+      expect(line).not.toContain('\n');
+    },
+  );
 
   it('says that nothing was deleted, with every count', () => {
     const line = reportLine(counts);
@@ -157,5 +162,11 @@ describe('reportLine', () => {
     expect(line).toContain('Would be deleted: 5 files (3 of things removed');
     for (const count of [340, 2, 1, 4, 6, 7, 8])
       expect(line).toMatch(new RegExp(`\\b${count}\\b`));
+  });
+
+  it('says what was deleted when the run may delete', () => {
+    const line = reportLine({ ...counts, deletes: true });
+    expect(line).toContain('Deleted: 5 files (3 of things removed');
+    expect(line).not.toContain('nothing was deleted');
   });
 });
