@@ -125,6 +125,7 @@
 | [0119](./0119-one-check-before-a-merge.md) | One line, "All checks", decides if a pull request may merge, and the server deploys only after its check is green | Accepted |
 | [0120](./0120-the-app-is-tested-on-the-servers-own-answers.md) | The server's tests save its real answers in `backend/samples/`, and the app's readers are tested on those files, so a change on one side only fails | Accepted |
 | [0123](./0123-photos-leave-without-their-place.md) | The app takes the place where a photo or video was taken out of the file, on the phone, before it is sent | Accepted, built |
+| [0124](./0124-a-log-of-what-was-tested.md) | One log holds the last result of every screen test and every check by hand, and a script says what to test again after a change | Accepted, built |
 
 ## Template for a new decision
 

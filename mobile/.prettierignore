@@ -7,3 +7,4 @@ expo-env.d.ts
 *.md
 assets
 docs/emails
+.maestro/test-log.json
