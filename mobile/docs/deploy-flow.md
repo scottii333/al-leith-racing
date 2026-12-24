@@ -67,7 +67,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 - [x] The existing `Preview` is used as it is (no branch limit, so Vercel is not affected). It has no reviewer on purpose: preview deploys itself on every push to `main`, which is why the next block matters even more.
 
 **3. Rules for the `main` branch (Settings, Rules, Rulesets, or Branches)**
-- [ ] Require a pull request before merging, and the checks `check` (Mobile check, Backend check and Infra check) green; require the branch to be up to date.
+- [ ] Require a pull request before merging, and the check **All checks** green. That one line covers Mobile, Backend and Infra ([decision 0119](./decisions/0119-one-check-before-a-merge.md)); do not require those one by one, or a pull request that does not touch a part waits for it forever.
 - [ ] Block force pushes and deleting `main`.
 - [ ] Require review from Code Owners (the file `.github/CODEOWNERS` names the owner for `.github/workflows/`, `backend/Dockerfile`, `backend/package.json`, `backend/package-lock.json`, `infra/`, `.github/CODEOWNERS` and `.github/dependabot.yml`). **One-person caveat:** GitHub does not let someone approve their own pull request, so with this rule on and the owner as the only developer, every pull request would block. Either turn this rule on the day a second developer joins, or add the owner to the rule's bypass list. Until then the green checks and the owner's own reading of the pull request are the control, and the file already names who must review.
 - [ ] No bypass for administrators except the owner, if the bypass list is used.
@@ -109,4 +109,4 @@ EAS builds are started by hand, after the owner's yes, and this stays so: no wor
 
 ## Checks that run before any of this
 
-`Infra check` (the AWS setup code and its security rules), `Backend check` (the server and its tests) and `Mobile check` run on every pull request. The deploy workflow adds no tests of its own: it only deploys what is on `main`, and it runs at the same time as `Backend check`, not after it. A workflow file itself is checked with `actionlint` (run locally with `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12`).
+`Infra check` (the AWS setup code and its security rules), `Backend check` (the server and its tests) and `Mobile check` run on every pull request that touches their part, and end in one line, `All checks`. The deploy workflow runs the `Backend check` again on the exact commit that goes out, and deploys only when it is green ([decision 0119](./decisions/0119-one-check-before-a-merge.md)). A workflow file itself is checked with `actionlint` (run locally with `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12`).

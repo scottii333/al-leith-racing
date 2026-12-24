@@ -71,9 +71,17 @@ jobs:
             echo "Nothing deployed to $environment: it is not switched on (repository variable) or this is not main." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  # The same checks as on the pull request, on the exact commit that goes out: two changes that are green apart can break together.
+  check:
+    name: Backend check
+    uses: ./.github/workflows/backend-check.yml
+    with:
+      ref: ${{ inputs.commit }}
+
+  # Runs only when the plan says so and the check above is green.
   deploy:
     name: Deploy to ${{ needs.plan.outputs.environment }}
-    needs: plan
+    needs: [plan, check]
     if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45

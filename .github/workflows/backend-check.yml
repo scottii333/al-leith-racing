@@ -1,23 +1,17 @@
-# In plain words: every push to main and every pull request that touches our API
+# In plain words: every pull request that touches our API, and every deploy of it,
 # runs the same checks as `npm run check` on this computer, builds the server, and
 # tests the whole server against a real PostgreSQL 18 database with fake data.
 # A red X on GitHub means something is broken and must be fixed before merging.
 name: Backend check
 
-# A change to words in .md files only (docs, rules) skips this check, because it cannot
-# break the code and GitHub's free minutes are limited (decision 0018, update 2026-12-19).
 on:
-  push:
-    branches: [main]
-    paths:
-      - "backend/**"
-      - "!backend/**/*.md"
-      - ".github/workflows/backend-check.yml"
-  pull_request:
-    paths:
-      - "backend/**"
-      - "!backend/**/*.md"
-      - ".github/workflows/backend-check.yml"
+  # Pull requests come in through checks.yml, and main through deploy-backend.yml, which deploys only after this is green.
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit to check. Empty means the one that started the run."
+        type: string
+        default: ""
 
 # Only read access to the code: this job cannot change the repository.
 permissions:
@@ -25,7 +19,7 @@ permissions:
 
 # A newer push to the same branch cancels the older, now pointless, run.
 concurrency:
-  group: backend-check-${{ github.ref }}
+  group: backend-check-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -57,6 +51,8 @@ jobs:
       COGNITO_CLIENT_ID: citestonly
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26

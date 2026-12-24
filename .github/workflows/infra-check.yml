@@ -16,13 +16,8 @@ on:
       - "mobile/docs/emails/**"
       - ".github/workflows/infra-check.yml"
       - ".github/workflows/deploy-backend.yml"
-  pull_request:
-    paths:
-      - "infra/**"
-      - "!infra/**/*.md"
-      - "mobile/docs/emails/**"
-      - ".github/workflows/infra-check.yml"
-      - ".github/workflows/deploy-backend.yml"
+  # Pull requests come in through checks.yml, which calls this file when the change touches this part.
+  workflow_call:
 
 # Only read access to the code: this job cannot change the repository, and there is
 # no `id-token` permission, so it cannot get AWS access either.
