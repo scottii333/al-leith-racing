@@ -65,7 +65,7 @@ export function useOpenScreen() {
   return useMemo(() => appOpener(router), [router]);
 }
 
-/** Takes the app-wide open lock for a way out that is not a push, such as closing the public pages. */
+/** Takes the app-wide open lock for a tap that opens a page in another way: a replace, a switch of tab, a website page. */
 export function claimAppOpen(): boolean {
   return claimOpen();
 }

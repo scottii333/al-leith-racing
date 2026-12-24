@@ -65,3 +65,8 @@ export function openWhenSignedIn(page: Href) {
 export function getSignedInLanding(): Href {
   return landing;
 }
+
+/** The page is used once: a later unlock opens the members' home again, not an old notification. */
+export function landedAfterSignIn() {
+  landing = signedInLanding(false);
+}

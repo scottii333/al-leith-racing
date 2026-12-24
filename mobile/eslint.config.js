@@ -7,6 +7,8 @@ const RTL_CLASSES = '(^|\\s)-?(ml|mr|pl|pr|left|right)-|(^|\\s)text-(left|right)
 const ARBITRARY_CLASS = '(^|\\s)[a-z-]+-\\[';
 const LETTER_SPACING = '(^|\\s)tracking-';
 const HEX_COLOUR = '^#[0-9a-fA-F]{3,8}$';
+const OPENS = '/^(push|navigate)$/';
+const NAVIGATION_HOOK = '/^(useRouter|useNavigation)$/';
 
 const message = {
   rtl: 'Use start/end classes (ms-, me-, ps-, pe-, start-, end-, text-start) so Arabic mirrors.',
@@ -26,9 +28,17 @@ const forbiddenSyntax = [
   { selector: `Literal[value=/${LETTER_SPACING}/]`, message: message.spacing },
   { selector: `TemplateElement[value.raw=/${LETTER_SPACING}/]`, message: message.spacing },
   { selector: `Literal[value=/${HEX_COLOUR}/]`, message: message.hex },
+  // Not `replace`: most of them follow a save or a sign-out, and the tap lock must never drop those.
   {
-    selector:
-      "CallExpression[callee.object.name='router'][callee.property.name=/^(push|navigate)$/]",
+    selector: `:not(CallExpression:matches([callee.name='expect'], [callee.property.name='mocked'])) > MemberExpression[object.name=/^(router|navigation)$/][property.name=${OPENS}]`,
+    message: message.open,
+  },
+  {
+    selector: `MemberExpression[object.callee.name=${NAVIGATION_HOOK}][property.name=${OPENS}]`,
+    message: message.open,
+  },
+  {
+    selector: `VariableDeclarator[init.callee.name=${NAVIGATION_HOOK}] > ObjectPattern > Property[key.name=${OPENS}]`,
     message: message.open,
   },
   {
