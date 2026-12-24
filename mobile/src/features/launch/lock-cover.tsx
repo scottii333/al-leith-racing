@@ -42,8 +42,8 @@ export function LockCover() {
   );
 }
 
-/** A plain view would sit under the sheets and popups the phone opens over the app, so the lock uses its own layer. */
-function AboveEverything({ children }: { children: ReactNode }) {
+/** A plain view would sit under the sheets and popups the phone opens over the app, so a cover uses its own layer. */
+export function AboveEverything({ children }: { children: ReactNode }) {
   if (Platform.OS === 'ios') return <FullWindowOverlay>{children}</FullWindowOverlay>;
   // Android's Back asks a Modal to close; the lock ignores it.
   return (
