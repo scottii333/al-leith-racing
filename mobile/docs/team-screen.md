@@ -18,10 +18,10 @@ The app's bios are therefore shorter than the website's (`client/`, which keeps 
 | Trainer | Bio in the app |
 |---|---|
 | Karl Burke | Trains Miss Yechance: G1 Prix de l'Abbaye de Longchamp and G3 World Trophy wins in 2026. |
-| Antonio Cintra | Co-trains with Julio Olascoaga. |
-| Julio Olascoaga | Co-trains with Antonio Cintra. |
+| Antonio Cintra | Co-trains Vercors, winner of the Emaar Velocity Handicap at Meydan in March 2026, with Julio Olascoaga. |
+| Julio Olascoaga | Co-trains Vercors, winner of the Emaar Velocity Handicap at Meydan in March 2026, with Antonio Cintra. |
 | Ahmad Bin Harmash | Based at Al Aasfa Racing Stables. |
-| Ahmed Al Mehairbi | Trains Al Laith (AE), winner of the UAE Breeders' Cup in December 2025. |
+| Ahmed Al Mehairbi | Trains Al Laith (AE), winner of the UAE Breeders' Cup in 2025 and 2026. |
 | Damien de Watrigant | Trains from his private training centre in the Landes. |
 | Thomas Fourcy | A Purebred Arabian specialist. |
 | Xavier Thomas-Demeaulte | A Purebred Arabian specialist based in Mont-de-Marsan. |

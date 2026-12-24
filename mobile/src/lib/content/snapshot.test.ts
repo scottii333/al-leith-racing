@@ -82,6 +82,46 @@ describe('the bundled snapshot', () => {
     expect(facts.uae.prizeAed).toBeGreaterThan(0);
   });
 
+  // The same facts as the website's sourced records (issue 248); a new snapshot must keep them.
+  it('counts 30 wins, 6 of them in the UK', () => {
+    expect(SNAPSHOT.stableFacts.winsTotal).toBe(30);
+    expect(SNAPSHOT.stableFacts.europe).toEqual({ franceWins: 8, ukWins: 6, placings: 28 });
+  });
+
+  it("names Vercors's win in the bios of both his trainers, as his win record gives it", () => {
+    const win = SNAPSHOT.wins.find((one) => one.slug === 'vercors-emaar-velocity-handicap-2026');
+    expect(win?.raceDate).toBe('2026-03-06');
+    expect(win?.trainerIds).toHaveLength(2);
+    for (const id of win?.trainerIds ?? []) {
+      const trainer = SNAPSHOT.trainers.find((one) => one.id === id);
+      expect(trainer?.bioEn).toContain(
+        `Vercors, winner of the ${win?.raceNameEn} at ${win?.racecourseEn} in March 2026`,
+      );
+      expect(trainer?.bioAr).toContain('Vercors، الفائز بسباق Emaar Velocity Handicap');
+    }
+  });
+
+  it("names every year Al Laith won the UAE Breeders' Cup in his trainer's bio", () => {
+    const cups = SNAPSHOT.wins.filter((win) => win.slug.startsWith('al-laith-uae-breeders-cup'));
+    const trainer = SNAPSHOT.trainers.find((one) => one.slug === 'ahmed-al-mehairbi');
+    expect(cups.map((win) => win.raceDate)).toEqual(['2026-12-12', '2025-12-06']);
+    for (const cup of cups) {
+      expect(trainer?.bioEn).toContain(cup.raceDate.slice(0, 4));
+      expect(trainer?.bioAr).toContain(cup.raceDate.slice(0, 4));
+    }
+  });
+
+  it("gives both of Antrim's wins to Karl Burke, and Antrim to Ahmad Bin Harmash now", () => {
+    const antrim = SNAPSHOT.horses.find((horse) => horse.name === 'Antrim')?.id ?? '';
+    const names = (ids: readonly string[]) =>
+      SNAPSHOT.trainers.filter((one) => ids.includes(one.id)).map((one) => one.fullName);
+    const wins = SNAPSHOT.wins.filter((win) => win.horseId === antrim);
+    expect(wins.map((win) => win.racecourseEn)).toEqual(['Meydan', 'Newcastle']);
+    for (const win of wins) expect(names(win.trainerIds)).toEqual(['Karl Burke']);
+    const now = SNAPSHOT.trainers.filter((one) => one.horseIds.includes(antrim));
+    expect(now.map((one) => one.fullName)).toEqual(['Ahmad Bin Harmash']);
+  });
+
   it('has a different address for every trainer, horse and win', () => {
     for (const list of [SNAPSHOT.trainers, SNAPSHOT.horses, SNAPSHOT.wins]) {
       expect(new Set(list.map((item) => item.slug)).size).toBe(list.length);
