@@ -7,6 +7,7 @@ import { arrowBack } from '@/components/ui/arrow-icons';
 import { GlassChip } from '@/components/ui/glass-chip';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
+import { SwirlCover } from '@/components/ui/swirl-cover';
 import { DISPLAY_MAX_SCALE, palette, size, spacing, withAlpha } from '@/constants/theme';
 import type { PublicWin } from '@/features/public-content/public-views';
 import { findWin } from '@/features/public-content/select-public';
@@ -49,16 +50,21 @@ function ReportButtons({ win, passed }: { win: PublicWin; passed: boolean }) {
 function ReportHero({ win, height }: { win: PublicWin; height: number }) {
   const { t } = useTranslation();
   const headline = t('home.headline', { horse: win.horse, venue: win.venue });
+  const photo = win.newsPhoto ?? win.photo;
 
   return (
     <View style={{ height }} className="bg-tint">
-      <Image
-        source={win.newsPhoto ?? win.photo}
-        alt={win.newsAlt ?? win.alt}
-        contentFit="cover"
-        contentPosition={win.newsPhoto ? 'center' : (win.focus ?? 'center')}
-        style={StyleSheet.absoluteFill}
-      />
+      {photo ? (
+        <Image
+          source={photo}
+          alt={win.newsAlt ?? win.alt}
+          contentFit="cover"
+          contentPosition={win.newsPhoto ? 'center' : (win.focus ?? 'center')}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : (
+        <SwirlCover />
+      )}
       <View
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE }]}

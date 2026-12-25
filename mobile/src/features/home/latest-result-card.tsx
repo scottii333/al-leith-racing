@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { GlassChip } from '@/components/ui/glass-chip';
 import { GlassPill } from '@/components/ui/glass-pill';
+import { SwirlCover } from '@/components/ui/swirl-cover';
 import { radius } from '@/constants/theme';
 import { useOpenWin } from '@/components/wins/open-win';
 import { FADE_OVER_PHOTO } from '@/features/home/photo-fade';
@@ -33,14 +34,18 @@ export function LatestResultCard({ win, width, height }: LatestResultCardProps) 
       style={{ width, height, borderRadius: radius.hero, overflow: 'hidden' }}
       className="bg-tint active:opacity-70"
     >
-      <Image
-        source={win.photo}
-        alt={win.alt}
-        contentFit="cover"
-        contentPosition={win.focus ?? 'center'}
-        transition={200}
-        style={StyleSheet.absoluteFill}
-      />
+      {win.photo ? (
+        <Image
+          source={win.photo}
+          alt={win.alt}
+          contentFit="cover"
+          contentPosition={win.focus ?? 'center'}
+          transition={200}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : (
+        <SwirlCover />
+      )}
       <View
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE_OVER_PHOTO }]}

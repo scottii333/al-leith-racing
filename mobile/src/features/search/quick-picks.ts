@@ -6,9 +6,11 @@ import type { VenueKey } from '@/lib/data/race-days';
 /** One chip shown before typing: its words go into the search bar when tapped. */
 export type QuickPick = {
   words: string;
-  /** A small round photo: the horse's newest win or the trainer's portrait. Places show a pin. */
+  /** A small round photo: the horse's newest win that has one, or the trainer's portrait. */
   photo?: ImageSource;
   focus?: ImageContentPosition;
+  /** A place shows a pin; a horse with no photo shows the logo instead. */
+  place?: boolean;
   /** A UAE racecourse, so its pin takes that course's colour from the Races tab. */
   course?: VenueKey;
 };
@@ -54,11 +56,11 @@ export function getQuickPicks(
 
 /** Horses with the most wins first; the same number of wins puts the newest win first. */
 function horsePicks(newest: readonly PublicWin[]): QuickPick[] {
-  return mostFirst(newest, (win) => win.horse).map(({ words, first }) => ({
-    words,
-    photo: first.thumb,
-    focus: first.focus,
-  }));
+  return mostFirst(newest, (win) => win.horse).map(({ words }) => {
+    // A win can be added before its photo, so an older win of the horse may lend it.
+    const pictured = newest.find((win) => win.horse === words && win.thumb !== undefined);
+    return { words, photo: pictured?.thumb, focus: pictured?.focus };
+  });
 }
 
 /** Trainers in the Team page's order. One without a portrait is left out, as a chip needs a face. */
@@ -76,7 +78,7 @@ function placePicks(
 ): QuickPick[] {
   return mostFirst(newest, (win) => win.venue).map(({ words, first }) => {
     const course = uaeCourse(englishVenue(first));
-    return course ? { words, course } : { words };
+    return course ? { words, place: true, course } : { words, place: true };
   });
 }
 

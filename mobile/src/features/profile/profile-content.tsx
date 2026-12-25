@@ -15,6 +15,7 @@ import { useTranslation } from '@/i18n';
 import { postsUpdates, useSession } from '@/lib/session';
 
 import type { FeedPost } from '@/features/members/feed-post';
+import { NoMedia } from '@/features/post/no-media';
 
 import { NoHorses } from './no-horses';
 import type { Profile } from './profile-data';
@@ -119,7 +120,7 @@ function tileLook(post: FeedPost) {
   return { still: stillUri ? { uri: stillUri } : undefined, corner } as const;
 }
 
-/** A post's square: its first photo, or the still of its first video with a play mark, or a plain square while there is none. */
+/** A post's square: its first photo, or the still of its first video with a play mark, or the horse sign while there is none. */
 function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
   const theme = useTheme();
   const { still, corner } = tileLook(post);
@@ -135,11 +136,11 @@ function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
           style={{ width: tile, height: tile }}
         />
       ) : (
-        <View className="flex-1 bg-hero-scrim" />
+        <NoMedia width={tile} height={tile} iconSize={Math.round(tile * 0.25)} />
       )}
       {corner ? (
         <View pointerEvents="none" className="absolute end-0 top-0 p-xs">
-          <Icon name={corner} size={16} color={theme['hero-text']} filled />
+          <Icon name={corner} size={16} color={still ? theme['hero-text'] : theme.muted} filled />
         </View>
       ) : null}
     </View>

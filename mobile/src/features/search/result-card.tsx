@@ -2,7 +2,9 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GlassChip } from '@/components/ui/glass-chip';
+import { SwirlCover } from '@/components/ui/swirl-cover';
 import { radius } from '@/constants/theme';
+import { tileCircle } from '@/features/horses/horse-circles';
 import type { PublicTrainer, PublicWin } from '@/features/public-content/public-views';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
@@ -35,14 +37,18 @@ function WinCard({ win, width }: { win: PublicWin; width: number }) {
   return (
     <>
       <View className="overflow-hidden rounded-card bg-tint" style={{ width, height: width }}>
-        <Image
-          source={win.photo}
-          alt={win.alt}
-          contentFit="cover"
-          contentPosition={win.focus ?? 'center'}
-          transition={200}
-          style={StyleSheet.absoluteFill}
-        />
+        {win.photo ? (
+          <Image
+            source={win.photo}
+            alt={win.alt}
+            contentFit="cover"
+            contentPosition={win.focus ?? 'center'}
+            transition={200}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : (
+          <SwirlCover circle={tileCircle(width)} />
+        )}
         {win.grade ? (
           <View className="p-sm">
             <GlassChip
