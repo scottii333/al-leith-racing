@@ -722,12 +722,7 @@ These are done before real members join:
 
 Both are estimates from the price list. Neither is built yet.
 
-**The nightly clean-up, deleting for real.** The privacy policy promises that a removed photo is gone within 30 days, so production must delete before real members join ([decision 0122](./decisions/0122-nightly-clean-up.md)). This is a change in the code, not a click: "Infra: production really deletes the photos and videos nobody needs", on the branch `feature/production-deletes-old-photos`. On 2026-12-26 it had no pull request yet and was not merged.
-
-1. See whether it is merged. Open a production terminal ([step 7](#7-sign-in-on-the-mac-and-the-settings-file), "Every time you work on production") and type `grep -c "cleanUpDeletes: true" lib/config/environments.ts`. `1` means merged. `0` means not yet: ask Claude to open its pull request.
-2. Merged **before** step 25: nothing else to do. Step 25 switches it on.
-3. Merged **after** step 25: make [a later deploy of `api`](#the-values-and-what-happens-when-one-is-forgotten), with the image that runs now. The `diff` shows a new permission to delete members' files, and `CLEAN_UP_DELETES` going from `false` to `true`. Then `deploy`, and answer `y`.
-4. The next morning: `aws logs tail /alr/production/cleanup --since 24h`. The line starts with `Clean-up finished.`, without "report only". The "Deleted" number is small next to "Files of members", the files "over the limit" and "with an unknown name" are 0, and the photos in the app still show. If not, disable the schedule `alr-production-cleanup` (EventBridge Scheduler) and ask.
+**The nightly clean-up** deletes for real in production from step 25 on, as the privacy policy promises ([decision 0122](./decisions/0122-nightly-clean-up.md)). If its check on the first mornings (step 25) was not done yet, do it now.
 
 ### 42. Release in both stores
 
