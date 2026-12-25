@@ -105,8 +105,9 @@ export class ApiGateway extends Construct {
   constructor(scope: Construct, id: string, props: ApiGatewayProps) {
     super(scope, id);
     const { config, vpc, service, certificateArn } = props;
+    // The gateway comes in a later deploy than the rest: if that one fails, its empty log goes too, so the next try can make it again.
     const removal = config.keepDataOnDelete
-      ? RemovalPolicy.RETAIN
+      ? RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
       : RemovalPolicy.DESTROY;
 
     // The connection's own door: nothing comes in, and out only to the server on its port.

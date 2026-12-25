@@ -177,7 +177,7 @@ export class CleanUpTask extends Construct {
             },
           },
         },
-        // The switch is given here and not in the definition: a changed definition would start from the first image again.
+        // The switch is given here and not in the definition, so turning it on changes one schedule and no task.
         input: JSON.stringify({
           containerOverrides: [
             {
