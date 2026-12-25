@@ -9,11 +9,16 @@ type T = ReturnType<typeof useTranslation>['t'];
 
 /** The form as our API takes it. Call only after `checkInvite` found no problem. */
 export function detailsOf(form: InviteForm): InviteDetails {
-  return { role: form.role, fullName: tidyName(form.name), email: form.email.trim() };
+  return {
+    role: form.role,
+    fullName: tidyName(form.name),
+    email: form.email.trim(),
+    ...(form.isReview && { isReview: true }),
+  };
 }
 
 /** Which words explain a failed invite. */
-export function failureKey(result: Exclude<InviteResult, 'sent'>) {
+export function failureKey(result: Exclude<InviteResult, 'sent' | 'not-review'>) {
   const keys = {
     taken: 'taken',
     'signed-out': 'signedOut',
@@ -24,15 +29,21 @@ export function failureKey(result: Exclude<InviteResult, 'sent'>) {
   return keys[result];
 }
 
+/** Who joins as what; a review account is named too, as nobody can change that later. */
+function confirmNote(t: T, details: InviteDetails): string {
+  const note = t('admin.inviteSheet.confirmNote', {
+    name: details.fullName,
+    role: t(`members.roles.${details.role}`),
+  });
+  return details.isReview ? `${note}\n\n${t('admin.inviteSheet.confirmReview')}` : note;
+}
+
 /** A typo would invite a stranger with a member's access, so the admin sees the email once more. */
 function confirmSend(t: T, details: InviteDetails): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
       t('admin.inviteSheet.confirm', { email: details.email }),
-      t('admin.inviteSheet.confirmNote', {
-        name: details.fullName,
-        role: t(`members.roles.${details.role}`),
-      }),
+      confirmNote(t, details),
       [
         { text: t('admin.cancel'), style: 'cancel', onPress: () => resolve(false) },
         { text: t('admin.inviteSheet.send'), onPress: () => resolve(true) },
@@ -44,7 +55,14 @@ function confirmSend(t: T, details: InviteDetails): Promise<boolean> {
 
 type Invite = (details: InviteDetails) => Promise<InviteResult>;
 
-/** Asks first, sends, then says how it went; `done` runs only after a sent invite. */
+/** What to say about an account that was made: normally "Invite sent", or that it must be deleted. */
+function madeWords(t: T, result: 'sent' | 'not-review', email: string): [string, string] {
+  return result === 'sent'
+    ? [t('admin.inviteSheet.sent', { email }), t('admin.inviteSheet.sentNote')]
+    : [t('admin.inviteSheet.notReview'), t('admin.inviteSheet.notReviewNote', { email })];
+}
+
+/** Asks first, sends, then says how it went; `done` runs only when an account was made. */
 export async function sendInvite(
   t: T,
   form: InviteForm,
@@ -54,12 +72,8 @@ export async function sendInvite(
   const details = detailsOf(form);
   if (!(await confirmSend(t, details))) return;
   const result = await invite(details);
-  if (result === 'sent') {
-    Alert.alert(
-      t('admin.inviteSheet.sent', { email: details.email }),
-      t('admin.inviteSheet.sentNote'),
-      [{ text: t('admin.ok'), onPress: done }],
-    );
+  if (result === 'sent' || result === 'not-review') {
+    Alert.alert(...madeWords(t, result, details.email), [{ text: t('admin.ok'), onPress: done }]);
     return;
   }
   Alert.alert(t(`admin.inviteSheet.errors.${failureKey(result)}`), undefined, [

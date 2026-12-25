@@ -10,7 +10,12 @@ const mockInvite = jest.mocked(inviteMember);
 const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
 // Words come back as their keys, so a test can find each button by name.
 const t = ((key: string) => key) as unknown as Parameters<typeof sendInvite>[0];
-const form = { name: ' Khadija  Ali ', email: ' b@example.com ', role: 'owner' } as const;
+const form = {
+  name: ' Khadija  Ali ',
+  email: ' b@example.com ',
+  role: 'owner',
+  isReview: false,
+} as const;
 
 /** Taps a button on the alert shown at that place in the order. */
 function tap(alertIndex: number, text: string) {
@@ -28,13 +33,18 @@ beforeEach(() => {
 describe('detailsOf', () => {
   it('sends the role with the tidy name and email', () => {
     expect(
-      detailsOf({ name: '  Karl   Burke ', email: ' a@example.com ', role: 'trainer' }),
+      detailsOf({ ...form, name: '  Karl   Burke ', email: ' a@example.com ', role: 'trainer' }),
     ).toEqual({ role: 'trainer', fullName: 'Karl Burke', email: 'a@example.com' });
-    expect(detailsOf({ name: 'Khadija', email: 'b@example.com', role: 'owner' })).toEqual({
+    expect(detailsOf(form)).toEqual({
       role: 'owner',
-      fullName: 'Khadija',
+      fullName: 'Khadija Ali',
       email: 'b@example.com',
     });
+  });
+
+  it('marks a review account only when the switch is on', () => {
+    expect(detailsOf(form)).not.toHaveProperty('isReview');
+    expect(detailsOf({ ...form, isReview: true })).toMatchObject({ isReview: true });
   });
 });
 
@@ -47,6 +57,17 @@ describe('sendInvite', () => {
     await sending;
     expect(mockInvite).not.toHaveBeenCalled();
     expect(done).not.toHaveBeenCalled();
+  });
+
+  it('says in the question that it is a review account, and only then', async () => {
+    const plain = sendInvite(t, form, jest.fn());
+    expect(alert.mock.calls[0]?.[1]).toBe('admin.inviteSheet.confirmNote');
+    tap(0, 'admin.cancel');
+    await plain;
+    const review = sendInvite(t, { ...form, isReview: true }, jest.fn());
+    expect(alert.mock.calls[1]?.[1]).toContain('admin.inviteSheet.confirmReview');
+    tap(1, 'admin.cancel');
+    await review;
   });
 
   it('sends nothing when the question is dismissed', async () => {
@@ -70,6 +91,22 @@ describe('sendInvite', () => {
     });
     expect(alert.mock.calls[1]?.[0]).toBe('admin.inviteSheet.sent');
     expect(done).not.toHaveBeenCalled();
+    tap(1, 'admin.ok');
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('says a normal account was made and must go, never "Invite sent", when the mark was lost', async () => {
+    mockInvite.mockResolvedValue('not-review');
+    const done = jest.fn();
+    const sending = sendInvite(t, { ...form, isReview: true }, done);
+    tap(0, 'admin.inviteSheet.send');
+    await sending;
+    expect(alert).toHaveBeenCalledTimes(2);
+    expect(alert.mock.calls[1]?.slice(0, 2)).toEqual([
+      'admin.inviteSheet.notReview',
+      'admin.inviteSheet.notReviewNote',
+    ]);
+    // The account is in Members now, so OK closes the sheet and the admin can delete it there.
     tap(1, 'admin.ok');
     expect(done).toHaveBeenCalledTimes(1);
   });

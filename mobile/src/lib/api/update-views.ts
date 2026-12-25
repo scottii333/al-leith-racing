@@ -1,11 +1,13 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, uuid } from '@/lib/api/read';
 import { photoLink } from '@/lib/photo-url';
-import { feedQuery, type ServerUpdate } from '@/lib/api/updates';
+import { changeInSaved, type SavedUpdates } from '@/lib/api/saved-updates';
+import { feedQuery } from '@/lib/api/updates';
+import { stopOlderPage } from '@/lib/api/updates-feed';
 import { ownTrainerId, seesAllTrainers, type Session, useSession } from '@/lib/session';
 
 /** Someone who watched an update: an owner or the admin (rule R5), and when they last pressed Play. */
@@ -49,15 +51,19 @@ export function playRecorder(
   };
 }
 
-type SavedUpdates = ServerUpdate[] | ServerUpdate | null | undefined;
-
-const seenOne = (update: ServerUpdate, id: string): ServerUpdate =>
-  update.id === id ? { ...update, seenByMe: true } : update;
-
 /** A saved list or update with this update marked as watched, so Unseen knows at once without asking again. */
 export function markSeen(saved: SavedUpdates, id: string): SavedUpdates {
-  if (!saved) return saved;
-  return Array.isArray(saved) ? saved.map((update) => seenOne(update, id)) : seenOne(saved, id);
+  return changeInSaved(saved, id, (update) => ({ ...update, seenByMe: true }));
+}
+
+/** Marks every saved copy of an update as watched, on whichever page of the feed it is. */
+export async function markSeenEverywhere(
+  client: QueryClient,
+  key: ReturnType<typeof feedQuery>['key'],
+  id: string,
+): Promise<void> {
+  await stopOlderPage(client, key);
+  client.setQueriesData<SavedUpdates>({ queryKey: key }, (saved) => markSeen(saved, id));
 }
 
 /** Records a Play for owners and the admin, then marks every saved copy of that update as watched. */
@@ -65,9 +71,7 @@ export function useRecordView(): (id: string) => void {
   const session = useSession();
   const client = useQueryClient();
   const { key } = feedQuery(session);
-  return playRecorder(session, recordView, (id) =>
-    client.setQueriesData<SavedUpdates>({ queryKey: key }, (saved) => markSeen(saved, id)),
-  );
+  return playRecorder(session, recordView, (id) => void markSeenEverywhere(client, key, id));
 }
 
 /** One viewer of the answer, or nothing when its shape is wrong, so one bad row never blanks the list. */

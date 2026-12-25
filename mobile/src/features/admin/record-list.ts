@@ -107,7 +107,8 @@ const REPORT_ACTION_WORDS = {
 } as const satisfies Record<string, MessageKey>;
 
 function accountLine(entry: RecordEntry): MessageKey | undefined {
-  if (entry.action === 'invite') return 'adminRecord.lines.invited';
+  if (entry.action === 'invite')
+    return entry.details.again ? 'adminRecord.lines.invitedAgain' : 'adminRecord.lines.invited';
   if (entry.action === 'rename') return 'adminRecord.lines.renamed';
   if (entry.action === 'delete_account')
     return entry.byAdmin ? 'adminRecord.lines.deletedAccount' : 'adminRecord.lines.accountDeleted';
@@ -154,12 +155,12 @@ function lineKey(entry: RecordEntry): MessageKey {
   return known ?? otherLine(entry) ?? 'adminRecord.lines.other';
 }
 
-/** The account's name; under an invite it carries the role too ("Karl Burke as Trainer"), all in bold. */
+/** The account's name; under a first invite it carries the role too ("Karl Burke as Trainer"), all in bold. */
 function accountName(entry: RecordEntry, say: Say): string {
   const name = (entry.account?.fullName ?? say('adminRecord.deleted')).replace(MARKS, '');
-  const { role } = entry.details;
+  const { role, again } = entry.details;
   const named =
-    entry.action === 'invite' && role
+    entry.action === 'invite' && role && !again
       ? say('adminRecord.lines.asRole', { name, role: say(`members.roles.${role}`) })
       : name;
   return `${START}${named}${END}`;
@@ -186,6 +187,12 @@ export function recordEmail(entry: RecordEntry): string | undefined {
 export function recordReported(entry: RecordEntry, say: Say): string | undefined {
   const { kind } = entry.details;
   return entry.action === 'close_report' && kind ? say(`adminRecord.reported.${kind}`) : undefined;
+}
+
+/** The grey line under an invite that made a review account, so the record shows who gave the mark. */
+export function recordReview(entry: RecordEntry, say: Say): string | undefined {
+  const review = entry.action === 'invite' && entry.details.account === 'review';
+  return review ? say('admin.reviewAccount') : undefined;
 }
 
 /** The grey line under a change of the public content: which part it was about. */

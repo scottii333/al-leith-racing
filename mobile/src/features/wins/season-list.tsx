@@ -5,6 +5,7 @@ import { Eyebrow } from '@/components/ui/eyebrow';
 import { pluralForm } from '@/features/races/race-text';
 import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { radius, size } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -39,13 +40,17 @@ function SeasonRow({ win, first, onPress }: RowProps) {
       className="flex-row items-center gap-compact px-md active:opacity-70"
     >
       <View className="py-compact">
-        <Image
-          source={win.thumb}
-          alt={win.alt}
-          contentFit="cover"
-          contentPosition={win.focus ?? 'center'}
-          style={{ width: size.thumb, height: size.thumb, borderRadius: radius.lg }}
-        />
+        {win.thumb ? (
+          <Image
+            source={win.thumb}
+            alt={win.alt}
+            contentFit="cover"
+            contentPosition={win.focus ?? 'center'}
+            style={{ width: size.thumb, height: size.thumb, borderRadius: radius.lg }}
+          />
+        ) : (
+          <LogoAvatar size={size.thumb} corner={radius.lg} />
+        )}
       </View>
       {/* The line between rows starts after the photo, as in iPhone lists. */}
       <View

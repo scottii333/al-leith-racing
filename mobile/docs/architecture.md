@@ -42,7 +42,7 @@ The code checker (ESLint) **fails the build** when a rule above is broken, so th
 | `src/constants/` | `tokens.json` (every colour, gap and size) and `theme.ts` (gives them to code) |
 | `src/i18n/`, `src/messages/` | Every word, in English and Arabic |
 | `assets/images/<purpose>/` | Photos and artwork |
-| `modules/<name>/` | Our own small native modules (Swift), made with Expo's module tool. A change needs a new build, not just a reload. Only `glass-tab-bar/` ([0062](./decisions/0062-apple-tab-bar-on-its-own.md)) |
+| `modules/<name>/` | Our own small native modules, made with Expo's module tool. A change needs a new build, not just a reload. `glass-tab-bar/` for iPhone in Swift ([0062](./decisions/0062-apple-tab-bar-on-its-own.md)), `recents-cover/` for Android in Kotlin ([0126](./decisions/0126-android-recent-apps-hide-members-pages.md)) |
 | `.maestro/` | Automatic checks that tap through the app |
 | `docs/` | This guide |
 

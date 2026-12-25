@@ -1,4 +1,4 @@
-import { type BredIn, horseKey } from '@/lib/data/stable-horses';
+import { type BredIn, nameKey } from '@/lib/data/stable-horses';
 
 /** The countries a trainer can pick, the same codes as the owner's list. */
 export const BRED_IN_CHOICES: readonly BredIn[] = ['AE', 'FR', 'GB', 'IRE', 'USA', 'CHI'];
@@ -80,14 +80,14 @@ const NAME_LETTERS = /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF' .-]+$/;
 function nameProblem(
   name: string,
   key: string,
-  existing: readonly { key: string }[],
+  existing: readonly { name: string }[],
   keepName: string | undefined,
 ): HorseProblem | undefined {
   // A horse with wins keeps the name its wins were published under (decision 0077).
   if (keepName !== undefined && name !== keepName) return 'wins';
   if (name === '' || name.length > NAME_MAX || !NAME_LETTERS.test(name) || key === '')
     return 'name';
-  return existing.some((horse) => horse.key === key) ? 'duplicate' : undefined;
+  return existing.some((horse) => nameKey(horse.name) === key) ? 'duplicate' : undefined;
 }
 
 function foaledProblem(foaled: number | undefined, thisYear: number): HorseProblem | undefined {
@@ -104,12 +104,12 @@ function foaledProblem(foaled: number | undefined, thisYear: number): HorseProbl
  */
 export function checkHorse(
   input: HorseInput,
-  existing: readonly { key: string }[],
+  existing: readonly { name: string }[],
   thisYear: number,
   keepName?: string,
 ): { ok: true; horse: CheckedHorse } | { ok: false; problems: HorseProblem[] } {
   const name = input.name.trim().replace(/\s+/g, ' ');
-  const key = horseKey(name);
+  const key = nameKey(name);
   const foaledText = input.foaled?.trim() ?? '';
   const foaled = foaledText === '' ? undefined : Number(foaledText);
   const colour = tidyText(input.colour);

@@ -39,8 +39,8 @@ export interface CleanUpTaskProps {
   looksInto: string[];
   /** The members' files, by their full address: the only ones it may ever delete. */
   memberFiles: string[];
-  /** The phones' addresses at SNS; missing until push is set up. */
-  pushEndpoints?: string;
+  /** The push application's address at SNS and the phones' addresses under it; missing until push is set up. */
+  pushAddresses?: string[];
   /** False on the first deploy, when there is no image to start from. */
   scheduled: boolean;
 }
@@ -116,7 +116,7 @@ export class CleanUpTask extends Construct {
 
   // A second lock for files and phones: a place that only reports has no permission to delete them.
   // Rows in the database have one lock, the setting: the task signs in with the server's own database user.
-  private allowDeleting({ memberFiles, pushEndpoints }: CleanUpTaskProps) {
+  private allowDeleting({ memberFiles, pushAddresses }: CleanUpTaskProps) {
     const { taskRole } = this.definition;
     taskRole.addToPrincipalPolicy(
       new PolicyStatement({
@@ -130,18 +130,19 @@ export class CleanUpTask extends Construct {
         reason:
           'Files are named by their own id inside this folder of the members, so the clean-up needs every file there and no other folder.',
       });
-    if (pushEndpoints === undefined) return;
+    if (pushAddresses === undefined) return;
     taskRole.addToPrincipalPolicy(
       new PolicyStatement({
         actions: ['sns:DeleteEndpoint'],
-        resources: [pushEndpoints],
+        resources: pushAddresses,
       }),
     );
-    suppress(taskRole.node.findChild('DefaultPolicy'), {
-      id: `AwsSolutions-IAM5[Resource::${pushEndpoints}]`,
-      reason:
-        'SNS gives each phone its own endpoint with a random id, so the clean-up needs every endpoint of this one application and no other.',
-    });
+    for (const address of pushAddresses.filter((arn) => arn.endsWith('/*')))
+      suppress(taskRole.node.findChild('DefaultPolicy'), {
+        id: `AwsSolutions-IAM5[Resource::${address}]`,
+        reason:
+          'SNS gives each phone its own endpoint with a random id, so the clean-up needs every endpoint of this one application and no other.',
+      });
   }
 
   private addSchedule(props: CleanUpTaskProps) {
@@ -177,7 +178,7 @@ export class CleanUpTask extends Construct {
             },
           },
         },
-        // The switch is given here and not in the definition: a changed definition would start from the first image again.
+        // The switch is given here and not in the definition, so turning it on changes one schedule and no task.
         input: JSON.stringify({
           containerOverrides: [
             {

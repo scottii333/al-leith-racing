@@ -1,7 +1,26 @@
 import { type Href, useNavigation, useRouter } from 'expo-router';
 
+import { createOpenLock } from '@/hooks/use-open-screen';
+
 /** The Welcome screen's route: it sits under any page the app opened straight onto (root anchor). */
 const WELCOME = 'index';
+
+/** How long other taps on Back or Close are ignored: longer than a double tap, shorter than a real next tap. */
+export const BACK_LOCK_MS = 500;
+
+// One lock for every Back, Close and Cancel button, because the second tap often lands on the same
+// button of the page under the one that just left.
+const claimBack = createOpenLock(() => performance.now(), BACK_LOCK_MS);
+
+/**
+ * What a Back, Close or Cancel button does, so a quick double tap goes back once. Only for buttons:
+ * Android's own Back and the swipe never pass through here.
+ */
+export function backOnce(go: () => void): () => void {
+  return () => {
+    if (claimBack()) go();
+  };
+}
 
 type StackState = { index: number; routes: readonly { name: string }[] };
 

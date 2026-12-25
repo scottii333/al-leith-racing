@@ -17,6 +17,7 @@ const message = {
     'Use <Eyebrow> (src/components/ui/eyebrow.tsx) for spaced capitals: letter spacing breaks joined Arabic letters.',
   hex: 'No hex colours in code. Colours live in src/constants/tokens.json.',
   open: 'Open a page with useOpenScreen() (add { navigate: true } for a page already in the app) so a quick double tap opens it once (decision 0078).',
+  back: 'Give a Back, Close or Cancel button onPress={backOnce(...)} so a quick double tap goes back once (decision 0078).',
   link: 'Give every <Link> onPress={guardLinkPress} so a quick double tap opens the page once (decision 0078).',
 };
 
@@ -40,6 +41,11 @@ const forbiddenSyntax = [
   {
     selector: `VariableDeclarator[init.callee.name=${NAVIGATION_HOOK}] > ObjectPattern > Property[key.name=${OPENS}]`,
     message: message.open,
+  },
+  {
+    selector:
+      "JSXAttribute[name.name='onPress'] > JSXExpressionContainer > ArrowFunctionExpression MemberExpression[object.name='router'][property.name='back']",
+    message: message.back,
   },
   {
     selector:

@@ -29,7 +29,7 @@ About 12 US cents a month for each place: 2 for the task, 10 for the alarm.
 - A mistake in the rules would delete a real photo. That is why it starts with counting, has a nightly limit and, in production, the hidden copy.
 - A report that is never closed keeps its files for as long, so reports must be handled.
 - More than 100 files on one day take more than one night. The log line says how many wait.
-- After a `cdk deploy` that changes this task, the deploy workflow must run once more, as for the server.
+- A `cdk deploy` must be told which image runs, so this task gets the same one as the server ([0098](./0098-server-as-code.md)).
 
 ## Other options we turned down, and why
 

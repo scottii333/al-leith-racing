@@ -35,11 +35,31 @@ describe.skipIf(process.env.TEST_AS_APP_ROLE)('samples: members', () => {
       body: invited,
       status: 201,
     });
+    await take('invite a review account', 'POST /members', {
+      by,
+      body: {
+        role: 'owner',
+        fullName: 'Rita Reviewer',
+        email: 'rita@example.test',
+        isReview: true,
+      },
+      status: 201,
+    });
     await take('invite the same member again', 'POST /members', {
       by,
       body: invited,
       status: 409,
     });
+    await take(
+      'send the invite again',
+      `POST /members/${PEOPLE.newcomer}/invite`,
+      { by, body: {}, status: 204 },
+    );
+    await take(
+      'send it to a member who signed in',
+      `POST /members/${PEOPLE.owner}/invite`,
+      { by, body: {}, status: 409 },
+    );
     await take('correct a name', `PATCH /members/${PEOPLE.newcomer}/name`, {
       by,
       body: { fullName: 'Nadia Newman' },

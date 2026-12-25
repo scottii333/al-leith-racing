@@ -7,10 +7,25 @@ import { HorsePolicy } from './horses.policy.js';
 import type { HorseRow, HorsesRepository } from './horses.repository.js';
 import { HorsesService } from './horses.service.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
 const otherTrainer: Member = { ...trainer, id: 'p2' };
-const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
-const admin: Member = { id: 'p4', fullName: 'Admin', role: 'system_admin' };
+const owner: Member = {
+  id: 'p3',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
+const admin: Member = {
+  id: 'p4',
+  fullName: 'Admin',
+  role: 'system_admin',
+  isReview: false,
+};
 const horse = { id: 'h1', addedBy: trainer.id } as HorseRow;
 
 // The horse is "found" only for those who may see it, as the real query does; the permission rule is the real one.

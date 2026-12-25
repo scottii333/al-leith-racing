@@ -50,7 +50,7 @@ Run them alone with `npx jest samples`. They need no server and no database.
 | **Push: the app's reaction** (permission asked, token saved, tapping opens the right screen) | On the iOS simulator, a test message dropped in with `xcrun simctl push` | Development build, no Apple account |
 | **Push: the full trip** server to phone (our API → Amazon SNS → Apple or Google) | **Android emulator with Google Play** plus a free Firebase project (FCM, which SNS sends through) works end to end. **iOS needs a real iPhone and a paid Apple Developer account**, or Expo's docs list the iOS Simulator (Xcode 14+) as a test target: we will check which parts work when we build it. | `expo-dev-client`, `expo-notifications`, and Firebase for Android |
 
-Realtime is planned, not built. Push is built for iPhone, with logic tests in the app and server; arrival on a real iPhone is not yet confirmed, and Android push is not built. Maestro can check what appears on screen after the event arrives.
+Realtime is planned, not built. Push is built for iPhone, with logic tests in the app and server; new-win and new-horse pushes reached a real iPhone in Preview on 2026-12-25 (a tap opening its page is not tried yet), and Android push is not built. Maestro can check what appears on screen after the event arrives. When testing by adding a horse, use a new name each time: the same trainer adding the same name within 24 hours is not announced.
 
 ## When each check runs
 

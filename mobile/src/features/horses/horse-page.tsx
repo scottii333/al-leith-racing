@@ -9,7 +9,7 @@ import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { DISPLAY_MAX_SCALE, palette, size, spacing, withAlpha } from '@/constants/theme';
 import { useTrainerName } from '@/features/public-content/listed-horses';
-import { useBack } from '@/hooks/use-back';
+import { backOnce, useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -160,7 +160,7 @@ function BackButton({ passed, title }: { passed: boolean; title: string }) {
       passed={passed}
       title={title}
       chip
-      start={{ label: t('horses.back'), icon: arrowBack(), onPress: back }}
+      start={{ label: t('horses.back'), icon: arrowBack(), onPress: backOnce(back) }}
     />
   );
 }

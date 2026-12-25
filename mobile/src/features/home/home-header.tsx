@@ -4,6 +4,7 @@ import { Eyebrow } from '@/components/ui/eyebrow';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { spacing } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
+import { VisitorBell } from '@/features/notifications/visitor-bell';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { formatToday } from '@/lib/format-date';
@@ -30,11 +31,7 @@ export function HomeHeader() {
           {t('home.title')}
         </Text>
       </View>
-      <GlassPill
-        label={t('notifications.title')}
-        icon="bell"
-        onPress={() => openScreen('/notifications')}
-      />
+      <VisitorBell />
       <GlassPill label={t('tabs.search')} icon="search" onPress={() => openScreen('/search')} />
     </View>
   );

@@ -16,9 +16,9 @@ import { guardAlerts } from '@/features/launch/guard-alerts';
 import { setAppScreens } from '@/features/launch/held-page';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
 import { HiddenWhenCovered, LockCover } from '@/features/launch/lock-cover';
+import { hideFromRecentsWhileSignedIn } from '@/features/launch/recents-cover';
 import { startUp } from '@/features/launch/start-up';
 import { SwitcherCover } from '@/features/launch/switcher-cover';
-import { openTappedPage } from '@/features/launch/tapped-page';
 import { LoadPublicContent } from '@/features/public-content/load-public-content';
 import { useForgetMember } from '@/hooks/use-forget-member';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
@@ -27,6 +27,7 @@ import { useOrientationLock } from '@/hooks/use-orientation-lock';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { ServerDataProvider } from '@/lib/api/server-data';
+import { openFromPush, refreshAfterPush } from '@/features/notifications/push-arrival';
 import { usePushRegistration } from '@/features/notifications/use-push-registration';
 import { useNotificationTaps } from '@/lib/notifications';
 import { showPushWhileOpen } from '@/lib/notifications/foreground';
@@ -38,8 +39,11 @@ void SplashScreen.preventAutoHideAsync();
 // An alert left open must not act once the app has locked.
 guardAlerts();
 
-// A push that arrives while the app is open still shows.
-showPushWhileOpen();
+// Android's recent-apps screen must not show a member's pages.
+hideFromRecentsWhileSignedIn();
+
+// A push that arrives while the app is open still shows, and the bell is asked again.
+showPushWhileOpen(refreshAfterPush);
 
 // Screens opened by a link (such as /sign-in) still have the welcome screen underneath.
 export const unstable_settings = { anchor: 'index' };
@@ -120,7 +124,7 @@ function RootLayout() {
   const screens = useNavigationContainerRef();
   useEffect(() => setAppScreens(screens), [screens]);
   // Tapping a notification opens its page (members' pages still check sign-in themselves).
-  useNotificationTaps(openTappedPage, ready);
+  useNotificationTaps(openFromPush, ready);
   // Keeps our server's copy of this iPhone right once the person said yes to push.
   usePushRegistration(ready);
   useForgetMember(ready);

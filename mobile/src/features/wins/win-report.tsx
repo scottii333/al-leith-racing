@@ -7,17 +7,19 @@ import { arrowBack } from '@/components/ui/arrow-icons';
 import { GlassChip } from '@/components/ui/glass-chip';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
+import { SwirlCover } from '@/components/ui/swirl-cover';
 import { DISPLAY_MAX_SCALE, palette, size, spacing, withAlpha } from '@/constants/theme';
 import type { PublicWin } from '@/features/public-content/public-views';
 import { findWin } from '@/features/public-content/select-public';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { FactsGrid } from '@/features/wins/facts-grid';
 import { reportFacts } from '@/features/wins/report-facts';
-import { useBack } from '@/hooks/use-back';
+import { backOnce, useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useShareWin } from '@/features/public-content/use-share-win';
 import { useTranslation } from '@/i18n';
+import { useContent } from '@/lib/content/use-content';
 import { useSession } from '@/lib/session';
 import { wordLines } from '@/lib/word-lines';
 
@@ -36,7 +38,7 @@ function ReportButtons({ win, passed }: { win: PublicWin; passed: boolean }) {
     <ScrollHeader
       passed={passed}
       title={win.horse}
-      start={{ label: t('report.back'), icon: arrowBack(), onPress: back }}
+      start={{ label: t('report.back'), icon: arrowBack(), onPress: backOnce(back) }}
       end={{
         label: t('report.share'),
         icon: 'share' as const,
@@ -49,16 +51,21 @@ function ReportButtons({ win, passed }: { win: PublicWin; passed: boolean }) {
 function ReportHero({ win, height }: { win: PublicWin; height: number }) {
   const { t } = useTranslation();
   const headline = t('home.headline', { horse: win.horse, venue: win.venue });
+  const photo = win.newsPhoto ?? win.photo;
 
   return (
     <View style={{ height }} className="bg-tint">
-      <Image
-        source={win.newsPhoto ?? win.photo}
-        alt={win.newsAlt ?? win.alt}
-        contentFit="cover"
-        contentPosition={win.newsPhoto ? 'center' : (win.focus ?? 'center')}
-        style={StyleSheet.absoluteFill}
-      />
+      {photo ? (
+        <Image
+          source={photo}
+          alt={win.newsAlt ?? win.alt}
+          contentFit="cover"
+          contentPosition={win.newsPhoto ? 'center' : (win.focus ?? 'center')}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : (
+        <SwirlCover />
+      )}
       <View
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE }]}
@@ -95,12 +102,14 @@ export function WinReport({ winKey }: { winKey: string | undefined }) {
   const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
   const { wins } = usePublicContent();
   const win = findWin(wins, winKey);
+  // A win just added may still be on its way, such as after its push was tapped.
+  const { asking } = useContent();
   const signedIn = useSession() !== undefined;
   if (!win)
     return (
       <ScreenPlaceholder
         title={t('home.title')}
-        message={t('report.notFound')}
+        message={asking ? t('loadProblem.refreshing') : t('report.notFound')}
         back={{ label: t('report.back'), fallback: signedIn ? '/members/home' : '/home' }}
       />
     );

@@ -1,4 +1,4 @@
-const { readFileSync } = require('node:fs');
+const { readdirSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { Linter } = require('eslint');
 const config = require('../eslint.config.js');
@@ -57,6 +57,37 @@ describe('the rules that keep a page opening once', () => {
       '',
     ].join('\n');
     expect(messagesFor(code)).toEqual([]);
+  });
+});
+
+describe('a Back, Close or Cancel button', () => {
+  it('may not call the router itself, only through backOnce', () => {
+    expect(messagesFor('const a = <Row onPress={() => router.back()} />;\n')).toHaveLength(1);
+    expect(messagesFor('const a = <Row onPress={backOnce(() => router.back())} />;\n')).toEqual([]);
+  });
+
+  it('goes back once wherever the app draws one', () => {
+    const src = join(__dirname, '../src');
+    // These close a small bar or a question, or open the public pages: no page is left.
+    const others = [
+      'components/ui/arrow-icons.ts',
+      'components/ui/confirm-dialog.tsx',
+      'features/post/box-bars.tsx',
+      'features/launch/unlock-screen.tsx',
+    ];
+    const drawn = readdirSync(src, { recursive: true })
+      .filter((file) => /\.tsx?$/.test(file) && !others.includes(file))
+      .map((file) => [file, readFileSync(join(src, file), 'utf8')])
+      .filter(([, code]) => /arrowBack\(\)|icon="close"|onPress=\{.*onCancel/.test(code));
+    expect(drawn.length).toBeGreaterThanOrEqual(11);
+    for (const [file, code] of drawn)
+      expect([file, code.includes('backOnce(')]).toEqual([file, true]);
+  });
+
+  it('shares its lock with the main button of a form, which sits where the horse list has Back', () => {
+    const header = readFileSync(join(__dirname, '../src/components/ui/sheet-header.tsx'), 'utf8');
+    expect(header).toContain('onPress={backOnce(onCancel)}');
+    expect(header).toContain('onPress={backOnce(press)}');
   });
 });
 

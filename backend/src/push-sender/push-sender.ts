@@ -22,8 +22,8 @@ export type PushMessage = {
   data: Record<string, string>;
 };
 
-// sent: delivered to Apple. dead: the phone is gone, so forget it. failed: try again later.
-export type PushResult = 'sent' | 'dead' | 'failed';
+// sent: SNS took it; dead: the phone is gone, so forget it. failed: SNS did not take it, so try again; unsure: it may have, so never send it again.
+export type PushResult = 'sent' | 'dead' | 'failed' | 'unsure';
 
 // The push service (Amazon SNS) sits behind this door, so tests swap in their own copy and never reach AWS.
 export abstract class PushSender {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { LoadProblem } from '@/components/ui/load-problem';
@@ -7,6 +7,7 @@ import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { type ServerNotice, useNotices } from '@/lib/api/notifications';
 import { useContent } from '@/lib/content/use-content';
+import { getSeenWins, saveSeenWins } from '@/lib/notifications/seen-wins';
 
 import { ActorAvatar, ClubAvatar } from './notice-avatar';
 import { NoticeList } from './notice-list';
@@ -22,12 +23,8 @@ import {
 import { PushRow } from './push-row';
 import { serverNoticeWords } from './server-notice-words';
 import { useMarkRead } from './use-mark-read';
+import { newWinSlugs, seenAfter, shownWinSlugs, VISITOR_WINS } from './visitor-new-wins';
 import { noticeWinsOf } from './win-notice';
-
-// A visitor's newest few wins start as unread; visitors have no account to keep what they have seen.
-const UNREAD_AT_START = 3;
-/** How many of the newest wins a visitor sees. */
-const VISITOR_WINS = 5;
 
 /**
  * The bell's page: what is new, newest first, and tapping one opens it. Members read theirs from
@@ -44,9 +41,16 @@ function VisitorNotifications() {
     () => buildVisitorNotices(noticeWinsOf(content).slice(0, VISITOR_WINS)),
     [content],
   );
-  const [read, setRead] = useState<ReadonlySet<string>>(
-    () => new Set(notices.slice(UNREAD_AT_START).map((notice) => notice.key)),
+  // Read before this visit saves anything: wins arriving later are judged by it, and new ones stay under New.
+  const [seenAtOpen] = useState(getSeenWins);
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
+  const fresh = useMemo(
+    () => new Set(newWinSlugs(shownWinSlugs(content.wins), seenAtOpen)),
+    [content, seenAtOpen],
   );
+  useEffect(() => {
+    if (content.wins.length > 0) saveSeenWins(seenAfter(content.wins, getSeenWins()));
+  }, [content]);
   const lines = notices.map((notice): Line => {
     const { who, text, href } = noticeWords(notice, language);
     return {
@@ -54,7 +58,7 @@ function VisitorNotifications() {
       who,
       text,
       href,
-      unread: !read.has(notice.key),
+      unread: notice.kind === 'newWin' && fresh.has(notice.win.slug) && !opened.has(notice.key),
       avatar: <ClubAvatar />,
     };
   });
@@ -62,7 +66,7 @@ function VisitorNotifications() {
     <NoticeList
       lines={lines}
       fallback="/home"
-      onOpen={(line) => setRead((before) => new Set(before).add(line.key))}
+      onOpen={(line) => setOpened((before) => new Set(before).add(line.key))}
       header={<PushRow />}
     />
   );

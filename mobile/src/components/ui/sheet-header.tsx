@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 
 import { spacing } from '@/constants/theme';
+import { backOnce } from '@/hooks/use-back';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTheme } from '@/hooks/use-theme';
@@ -46,7 +47,7 @@ export function SheetHeader({
       <View className="items-start" style={{ minWidth: sideWidth }}>
         <Pressable
           accessibilityRole="button"
-          onPress={onCancel}
+          onPress={backOnce(onCancel)}
           onLayout={measure('cancel')}
           className="min-h-touch min-w-touch justify-center px-sm active:opacity-70"
         >
@@ -68,7 +69,8 @@ export function SheetHeader({
           accessibilityLabel={action}
           accessibilityState={{ busy, disabled: busy || actionOff }}
           disabled={busy || actionOff}
-          onPress={press}
+          // The horse list's Back sits where this button is, so its second tap must not save the form.
+          onPress={backOnce(press)}
           className={`min-h-touch justify-center rounded-full bg-primary px-md active:opacity-70 ${actionOff ? 'opacity-40' : ''}`}
         >
           {busy ? (

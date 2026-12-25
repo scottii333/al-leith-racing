@@ -12,8 +12,13 @@ import {
   sql,
 } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
-import { notifyUpdateTrainer } from '../notifications/notifications.repository.js';
+import { isNewUpdateStillTold } from '../notifications/flood-limit.js';
+import {
+  notifyOwnersAndAdmin,
+  notifyUpdateTrainer,
+} from '../notifications/notifications.repository.js';
 import type { Member } from '../auth/member.js';
+import { madeInGroupOf } from '../auth/member-visibility.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
   horses,
@@ -79,7 +84,7 @@ const shownHorse = and(
 export class UpdatesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // Counts come from the same query, never one query per update.
+  // Counts come from the same query, never one query per update, and hold only the people the member may see (R38).
   private selectUpdates(member: Member) {
     return this.db
       .select({
@@ -94,9 +99,9 @@ export class UpdatesRepository {
         horseId: horses.id,
         horseSlug: horses.slug,
         horseName: horses.name,
-        likeCount: sql<number>`(select count(*)::int from ${updateLikes} where ${updateLikes.updateId} = ${updates.id})`,
+        likeCount: sql<number>`(select count(*)::int from ${updateLikes} where ${updateLikes.updateId} = ${updates.id} and ${madeInGroupOf(member, updateLikes.profileId)})`,
         // Replies count too, but not under a removed comment (decision 0086).
-        commentCount: sql<number>`(select count(*)::int from ${updateComments} as counted left join ${updateComments} as counted_parent on counted_parent.id = counted.parent_id where counted.update_id = ${updates.id} and counted.deleted_at is null and counted_parent.deleted_at is null)`,
+        commentCount: sql<number>`(select count(*)::int from ${updateComments} as counted left join ${updateComments} as counted_parent on counted_parent.id = counted.parent_id where counted.update_id = ${updates.id} and counted.deleted_at is null and counted_parent.deleted_at is null and ${madeInGroupOf(member, sql`counted.profile_id`)})`,
         likedByMe: sql<boolean>`exists (select 1 from ${updateLikes} where ${updateLikes.updateId} = ${updates.id} and ${updateLikes.profileId} = ${member.id})`,
         // A trainer's watch is never stored (R5), so for a trainer this is always false.
         seenByMe: sql<boolean>`exists (select 1 from ${updateViews} where ${updateViews.updateId} = ${updates.id} and ${updateViews.profileId} = ${member.id})`,
@@ -200,8 +205,8 @@ export class UpdatesRepository {
     return row;
   }
 
-  // The update and its files are saved together, so an update never exists without them.
-  // A client id that is already saved (two sends at once) saves nothing and returns the first update.
+  // The update, its files and its notifications are saved together, so none of them exists without the others.
+  // A client id that is already saved (two sends at once) saves nothing, tells nobody and returns the first update.
   create(member: Member, input: NewUpdate): Promise<{ id: string }> {
     return this.db.transaction(async (tx) => {
       const [row] = await tx
@@ -219,7 +224,7 @@ export class UpdatesRepository {
       if (!row) return (await this.findByClientId(member.id, input.clientId!))!;
       await tx.insert(updateMedia).values(
         input.media.map((file, index) => ({
-          updateId: row!.id,
+          updateId: row.id,
           position: index + 1,
           kind: file.kind,
           mediaKey: file.key,
@@ -227,7 +232,13 @@ export class UpdatesRepository {
           status: 'ready',
         })),
       );
-      return { id: row!.id };
+      if (await isNewUpdateStillTold(tx, member.id))
+        await notifyOwnersAndAdmin(tx, {
+          kind: 'newPost',
+          updateId: row.id,
+          actorId: member.id,
+        });
+      return { id: row.id };
     });
   }
 
@@ -293,7 +304,7 @@ export class UpdatesRepository {
 
   // Newest first, one row more than asked to tell if there is a next page. The time is cut to the
   // millisecond so the cursor the phone sends back matches the order exactly.
-  likers(updateId: string, page: LikersPage) {
+  likers(member: Member, updateId: string, page: LikersPage) {
     const likedAt = sql<Date>`date_trunc('milliseconds', ${updateLikes.createdAt})`;
     return this.db
       .select({
@@ -308,6 +319,7 @@ export class UpdatesRepository {
       .where(
         and(
           eq(updateLikes.updateId, updateId),
+          madeInGroupOf(member, updateLikes.profileId),
           page.after
             ? sql`(${likedAt}, ${updateLikes.profileId}) < (${page.after.at}::timestamptz, ${page.after.id}::uuid)`
             : undefined,
@@ -330,7 +342,7 @@ export class UpdatesRepository {
 
   // Newest first, one row more than asked to tell if there is a next page; the time is cut to the
   // millisecond so the cursor the phone sends back matches the order exactly.
-  viewers(updateId: string, page: ViewersPage) {
+  viewers(member: Member, updateId: string, page: ViewersPage) {
     const seenAt = sql<Date>`date_trunc('milliseconds', ${updateViews.lastSeenAt})`;
     return this.db
       .select({
@@ -344,6 +356,7 @@ export class UpdatesRepository {
       .where(
         and(
           eq(updateViews.updateId, updateId),
+          madeInGroupOf(member, updateViews.profileId),
           page.after
             ? sql`(${seenAt}, ${updateViews.profileId}) < (${page.after.at}::timestamptz, ${page.after.id}::uuid)`
             : undefined,

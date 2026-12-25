@@ -14,6 +14,8 @@ import {
 } from '@nestjs/common';
 import { cognitoRegion } from '../auth/token-verifier.js';
 
+export const ALREADY_SIGNED_IN = 'This member has already signed in';
+
 // Cognito is behind this door, so tests can swap in their own copy and never reach AWS.
 export abstract class MemberAccounts {
   // No email yet: it goes out only once our database has saved the person (decision 0060).
@@ -165,6 +167,9 @@ export class CognitoMemberAccounts extends MemberAccounts {
       if (name !== undefined && name === tolerate) return undefined as T;
       if (name === 'UsernameExistsException')
         throw new ConflictException('This email already has an account');
+      // Cognito sends an invite again only while the first password is still waiting to be chosen.
+      if (name === 'UnsupportedUserStateException')
+        throw new ConflictException(ALREADY_SIGNED_IN);
       if (name === 'InvalidParameterException')
         throw new BadRequestException('Cognito refused this email');
       throw this.unavailable(name ?? 'unknown error');

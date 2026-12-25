@@ -1,9 +1,24 @@
 import type { Member } from '../auth/member.js';
 import { ReportPolicy } from './reports.policy.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
-const owner: Member = { id: 'p2', fullName: 'Owner', role: 'owner' };
-const admin: Member = { id: 'p3', fullName: 'Admin', role: 'system_admin' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
+const owner: Member = {
+  id: 'p2',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
+const admin: Member = {
+  id: 'p3',
+  fullName: 'Admin',
+  role: 'system_admin',
+  isReview: false,
+};
 const someoneElse = 'p9';
 
 describe('ReportPolicy', () => {

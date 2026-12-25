@@ -55,7 +55,7 @@ export class NotificationsService {
   constructor(private readonly notifications: NotificationsRepository) {}
 
   async list(member: Member, page: PageAfterId) {
-    const rows = await this.notifications.list(member.id, page);
+    const rows = await this.notifications.list(member, page);
     const { items, next } = toPage(rows, page.limit, (last) => last.id);
     return { items: items.map(toView), next };
   }

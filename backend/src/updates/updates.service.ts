@@ -93,7 +93,7 @@ export class UpdatesService {
   // Everyone who may see the update may see who liked it (R6); only the name, role and photo link go out, never the email.
   async likers(member: Member, id: string, page: LikersPage) {
     await this.findVisible(member, id);
-    const rows = await this.updates.likers(id, page);
+    const rows = await this.updates.likers(member, id, page);
     const { items, next } = toPage(rows, page.limit, (last) =>
       writeLikesCursor(last.likedAt, last.id),
     );
@@ -117,7 +117,7 @@ export class UpdatesService {
       member,
       update,
     );
-    const rows = await this.updates.viewers(id, page);
+    const rows = await this.updates.viewers(member, id, page);
     const { items, next } = toPage(rows, page.limit, (last) =>
       writeLikesCursor(last.lastSeenAt, last.id),
     );

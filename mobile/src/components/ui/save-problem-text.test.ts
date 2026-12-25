@@ -29,6 +29,16 @@ describe('SAVE_PROBLEM_WORDS', () => {
     expect(wordsAt(en, SAVE_PROBLEM_WORDS['daily-files'])).toMatch(/tomorrow/i);
     expect(wordsAt(ar, SAVE_PROBLEM_WORDS['daily-files'])).toMatch(/غدًا/);
   });
+
+  it('tells a trainer who added the most horses or races of a day to come back tomorrow', () => {
+    expect(wordsAt(en, SAVE_PROBLEM_WORDS['daily-adds'])).toMatch(/tomorrow/i);
+    expect(wordsAt(ar, SAVE_PROBLEM_WORDS['daily-adds'])).toMatch(/غدًا/);
+  });
+
+  it('names the 24 hours our server counts, because "today" is wrong just after midnight', () => {
+    expect(wordsAt(en, SAVE_PROBLEM_WORDS['daily-adds'])).toMatch(/24 hours/);
+    expect(wordsAt(ar, SAVE_PROBLEM_WORDS['daily-adds'])).toMatch(/24 ساعة/);
+  });
 });
 
 describe('photoLostWords', () => {

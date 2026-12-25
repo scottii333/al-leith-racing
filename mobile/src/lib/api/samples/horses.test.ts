@@ -77,7 +77,7 @@ describe('horses, as our server takes them', () => {
       ask('edit a horse', ({ call }) =>
         editHorse(sampleId(11), { name: 'Fuller Star', sex: 'mare' }, call),
       ),
-    ).resolves.toBe('saved');
+    ).resolves.toMatchObject({ result: 'saved', horse: { key: 'fuller-star' } });
     await expect(
       ask('remove a horse', ({ call }) => removeHorse(sampleId(11), call)),
     ).resolves.toBe('removed');

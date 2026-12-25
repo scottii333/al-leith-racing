@@ -36,6 +36,7 @@ import {
 import type { Construct } from 'constructs';
 import type { EnvironmentConfig } from '../config/load-config.js';
 import { deployNames } from '../config/deploy-names.js';
+import { optionalParts, serverImageTag } from '../config/deploy-values.js';
 import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
 import { ApiAlarms } from './api-alarms.js';
@@ -45,7 +46,6 @@ import { DATABASE_USERS } from './data-stack.js';
 import { mediaBucketName } from './media-stack.js';
 
 export const SERVER_PORT = 3000;
-export const FIRST_IMAGE_TAG = 'bootstrap';
 /** Members' own folders: the server may also delete here, for account deletion (decision 0096). */
 export const ACCOUNT_FOLDERS = ['updates', 'horses', 'profiles'] as const;
 /** The public team and wins photos the admin manages: read and write only, never delete (decision 0096). */
@@ -73,6 +73,12 @@ const mediaObjectArn = (config: EnvironmentConfig, folder: string) =>
 // SNS names a phone's endpoint after its application: app/APNS/<name> becomes endpoint/APNS/<name>/<random id>.
 const pushEndpointsArn = (applicationArn: string) =>
   `${applicationArn.replace(':app/', ':endpoint/')}/*`;
+
+// SNS checked the application's address for a publish to one phone (Preview, 2026-12-25), so it is named beside the phones' addresses.
+const pushAddresses = (applicationArn: string) => [
+  applicationArn,
+  pushEndpointsArn(applicationArn),
+];
 
 export interface ApiStackProps extends AlrStackProps {
   vpc: IVpc;
@@ -143,10 +149,10 @@ export class ApiStack extends AlrStack {
       removalPolicy: removal,
     });
 
-    // The owner pushes this first image by hand; after that the deploy workflow puts each new image in a new copy of the definition (decision 0099).
+    // The owner pushes the first image by hand; after that the deploy workflow brings each new one, and a deploy from here is told which one runs (decision 0098).
     const image = ContainerImage.fromEcrRepository(
       this.repository,
-      FIRST_IMAGE_TAG,
+      serverImageTag(this, config, withServer),
     );
     const platform = {
       cpuArchitecture: CpuArchitecture.X86_64,
@@ -165,7 +171,12 @@ export class ApiStack extends AlrStack {
       ),
     });
     this.grantServerAccess(serverTask, props);
-    const pushApplicationArn = this.pushApplicationArn();
+    // Addresses that hold the account number, or a mailbox, so they come with each command and are never written in the repository (decisions 0098 and 0110).
+    const { certificateArn, alarmEmail, pushApplicationArn } = optionalParts(
+      this,
+      config,
+      withServer,
+    );
     if (pushApplicationArn !== undefined)
       this.grantPushAccess(serverTask, pushApplicationArn);
     this.allowDatabaseKey(serverTask, props, [serverPassword.secretArn]);
@@ -238,8 +249,7 @@ export class ApiStack extends AlrStack {
         serverPort: SERVER_PORT,
         service: this.service,
         originSecret: this.originSecret,
-        certificateArn: this.node.tryGetContext('apiCertificateArn') as
-          string | undefined,
+        certificateArn,
       });
       new CfnOutput(this, 'ApiUrl', { value: gateway.stage.url });
       if (gateway.domainTarget !== undefined)
@@ -255,7 +265,7 @@ export class ApiStack extends AlrStack {
       cleanUpLogs: withServer ? cleanUp.logGroup : undefined,
       service: this.service,
       gateway,
-      email: this.node.tryGetContext('alarmEmail') as string | undefined,
+      email: alarmEmail,
     });
     new CfnOutput(this, 'AlarmTopicArn', { value: alarms.topic.topicArn });
 
@@ -481,35 +491,18 @@ export class ApiStack extends AlrStack {
       memberFiles: ACCOUNT_FOLDERS.map((folder) =>
         mediaObjectArn(config, `${folder}/*`),
       ),
-      pushEndpoints:
+      pushAddresses:
         pushApplicationArn === undefined
           ? undefined
-          : pushEndpointsArn(pushApplicationArn),
+          : pushAddresses(pushApplicationArn),
       scheduled: from.scheduled,
     });
     this.allowDatabaseKey(cleanUp.definition, props, [from.password.secretArn]);
     return cleanUp;
   }
 
-  // The owner makes the platform application by hand and passes its address with -c pushApnsApplicationArn=...; it holds the account number, so it is never written in the repository (decision 0110).
-  private pushApplicationArn(): string | undefined {
-    const value = this.node.tryGetContext('pushApnsApplicationArn') as
-      string | undefined;
-    if (value === undefined || value === '') return undefined;
-    const { account, region } = this.config;
-    const pattern = new RegExp(
-      `^arn:aws:sns:${region}:${account}:app/APNS(_SANDBOX)?/[A-Za-z0-9_.-]{1,256}$`,
-    );
-    if (!pattern.test(value))
-      throw new Error(
-        `pushApnsApplicationArn must be an SNS Apple platform application in ${region} of this account, like arn:aws:sns:${region}:<account>:app/APNS/<name>.`,
-      );
-    return value;
-  }
-
   // Only the steps the server takes for a phone, and only on this one application and its own endpoints (decision 0110).
   private grantPushAccess(task: FargateTaskDefinition, applicationArn: string) {
-    const endpointsArn = pushEndpointsArn(applicationArn);
     task.taskRole.addToPrincipalPolicy(
       new PolicyStatement({
         effect: Effect.ALLOW,
@@ -520,13 +513,8 @@ export class ApiStack extends AlrStack {
     task.taskRole.addToPrincipalPolicy(
       new PolicyStatement({
         effect: Effect.ALLOW,
-        actions: [
-          'sns:GetEndpointAttributes',
-          'sns:SetEndpointAttributes',
-          'sns:DeleteEndpoint',
-          'sns:Publish',
-        ],
-        resources: [endpointsArn],
+        actions: ['sns:DeleteEndpoint', 'sns:Publish'],
+        resources: pushAddresses(applicationArn),
       }),
     );
   }

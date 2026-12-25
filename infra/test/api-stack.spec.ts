@@ -414,7 +414,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     template.resourceCountIs('AWS::ECS::TaskDefinition', 3);
   });
 
-  it('holds only the first image, the deploy workflow puts every other one in', () => {
+  it('starts a new place from the first image', () => {
     for (const family of ['api', 'migrate', 'cleanup']) {
       const image = JSON.stringify(
         taskDefinition(family).ContainerDefinitions[0].Image,
@@ -470,6 +470,43 @@ describe('api stack: first deploy with no server yet', () => {
   });
 });
 
+describe('api stack: the image of a place that already runs', () => {
+  const store = '123456789012.dkr.ecr.eu-north-1.amazonaws.com/alr-preview-api';
+  const tag = '0a453e5200000000000000000000000000000000';
+  const imagesOf = (serverImage: string) =>
+    Object.values(
+      Template.fromStack(
+        buildPlace('preview', { serverImage }).app.node.findChild(
+          'alr-preview-api',
+        ) as Stack,
+      ).findResources('AWS::ECS::TaskDefinition'),
+    ).map((task) =>
+      JSON.stringify(task.Properties.ContainerDefinitions[0].Image),
+    );
+
+  it('puts the running image in the server, the migration and the clean-up', () => {
+    const images = imagesOf(`${store}:${tag}`);
+
+    expect(images).toHaveLength(3);
+    for (const image of images) {
+      expect(image).toContain(`:${tag}"`);
+      expect(image).not.toContain('bootstrap');
+    }
+  });
+
+  it.each([
+    tag,
+    'None',
+    `${store}:`,
+    `${store}:${tag} other`,
+    `${store}@sha256:${'a'.repeat(64)}`,
+    `${store.replace('preview', 'production')}:${tag}`,
+    `${store.replace('123456789012', '999999999999')}:${tag}`,
+  ])('refuses %s', (serverImage) => {
+    expect(() => imagesOf(serverImage)).toThrow(/serverImage must be/);
+  });
+});
+
 describe('api stack: push to phones (decision 0110)', () => {
   const applicationArn =
     'arn:aws:sns:eu-north-1:123456789012:app/APNS/alr-preview-ios';
@@ -490,7 +527,7 @@ describe('api stack: push to phones (decision 0110)', () => {
     expect(JSON.stringify(taskEnvironment(template))).not.toContain('PUSH_');
   });
 
-  it('lets the server create endpoints only on that application, and use only the endpoints under it', () => {
+  it('lets the server act only on that application and the endpoints under it', () => {
     const statements = statementsOf(stackWith(applicationArn), 'TaskRole');
     const sns = statements.filter((s) =>
       asList(s.Action).some((a) => a.startsWith('sns:')),
@@ -504,13 +541,13 @@ describe('api stack: push to phones (decision 0110)', () => {
     expect(create.Resource).toBe(applicationArn);
     expect(asList(use.Action).sort()).toEqual([
       'sns:DeleteEndpoint',
-      'sns:GetEndpointAttributes',
       'sns:Publish',
-      'sns:SetEndpointAttributes',
     ]);
-    expect(use.Resource).toBe(
+    // SNS checks the application's address even for a publish to one phone.
+    expect([...(use.Resource as string[])].sort()).toEqual([
+      applicationArn,
       'arn:aws:sns:eu-north-1:123456789012:endpoint/APNS/alr-preview-ios/*',
-    );
+    ]);
     expect(sns).toHaveLength(2);
   });
 
