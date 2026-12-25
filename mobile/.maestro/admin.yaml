@@ -106,6 +106,8 @@ env:
 - tapOn: 'Invite'
 - assertVisible: 'Invite a member'
 - assertNotVisible: 'Trainer profile'
+# Only for the stores' reviewers, and off until it is chosen (decision 0125).
+- assertVisible: 'Review account'
 - tapOn: 'Send'
 - assertVisible: 'Please type the full name.'
 - assertVisible: 'Please type the email address.'

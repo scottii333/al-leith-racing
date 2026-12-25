@@ -27,7 +27,7 @@ Each place has its own AWS account, so its own keys, database, sign-in pool, pho
 
 ## The order, from nothing to live
 
-Each step is small, and the owner says "done" before the next one. What is done and what is not, with the store steps next to it: [go-live.md](./go-live.md).
+Each step is small, and the owner says "done" before the next one. **Steps 0 and 3 to 8 are the record of Preview. Production (steps 1, 2 and 9 to 13) is done from [go-live.md](./go-live.md)**, which has every command, the price and what is done. The order there is a little different: the free stacks (`network`, `auth`, `media`) come before the Paid plan, and the public content before the first admin.
 
 0. **Make the preview project first, on the credits (decision 0104).** In AWS Settings: Project, Create project, "Al Leith Racing Preview" (it lands in Stockholm), then a monthly cost budget with several alarms. Done 2026-12-20. Steps 3 to 8 below then run for preview.
 1. **Make the production project** the same way ([decision 0115](./decisions/0115-production-in-stockholm.md)): "Al Leith Racing Production", check that its Region is Stockholm, then a monthly cost budget with email alerts. Do **not** press "Activate advanced features": it cannot be undone and removes every spend limit.
@@ -42,7 +42,7 @@ Each step is small, and the owner says "done" before the next one. What is done 
 7. **Run the first preview deploy by hand** (Actions, Deploy backend, Run workflow, preview) and watch it. From then on, every change to `backend/` that reaches `main` deploys to preview by itself.
 8. **Build the preview app** (`eas build --profile preview`, after the owner's yes) and send it to TestFlight and the Google Play internal testing track for testers.
 9. **Repeat steps 3 to 5 for production** once preview has passed the full phone check. Production starts small, with one server and one small database ([decision 0121](./decisions/0121-production-starts-small.md)); practise bringing the database back from a backup once before real members join.
-10. **Protect production in GitHub.** Create the Environment for production (its name is still to be chosen, see the checklist below): "Required reviewers" = the owner, deployment branches = `main` only, same three variables (production values). Add the repository variable `PRODUCTION_DEPLOY_ENABLED` = `true` only when ready to go live.
+10. **Protect production in GitHub.** Set the rules on the Environment for production (today's code uses the name `production`; another name needs a code change first, see the checklist below): "Required reviewers" = the owner, deployment branches = `main` only, same three variables (production values). Add the repository variable `PRODUCTION_DEPLOY_ENABLED` = `true` only when ready to go live.
 11. **Deploy production by hand** (Run workflow, production, and, to ship exactly what was tested in preview, that commit's full id). The run waits for the owner's approval in GitHub, copies the live database first (a snapshot named `alr-production-predeploy-...`), runs the migration, then moves the server. If the migration fails, the server is not touched.
 12. **Reset the development data** ([issue #377](https://github.com/scottii333/al-leith-racing/issues/377)) and confirm no development address is in the preview or production Expo settings.
 13. **Build and submit the store app** (`eas build --profile production`, `eas submit`), each after the owner's yes.
@@ -58,7 +58,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 **State checked read-only on 2026-12-24:** the rules for `main` are on (ruleset `Protect main`), and GitHub now refuses a change put straight on `main` or a merge whose checks are not green. Workflow permissions, secret scanning and push protection are still right. Still open: the reviewer of `production`, actions pinned to a commit, and approval for strangers' pull requests.
 
 **1. The Environment `production` (Settings, Environments)**
-- [ ] A name Vercel does not use, for example `production-server`: Vercel's `Production` already exists with no rules, and GitHub ignores letter case in Environment names. The AWS trust rule compares the name letter for letter, so the workflow, the trust and GitHub must all use the same one.
+- [ ] A name Vercel does not use, for example `production-server`: Vercel's `Production` already exists with no rules, and GitHub ignores letter case in Environment names. Until the owner chooses it, the code uses `production`, and the rules below go on Vercel's `Production`. The AWS trust rule compares the name letter for letter, so the workflow, the trust and GitHub must all use the same one.
 - [ ] "Required reviewers": the owner. While the owner is the only developer, leave "Prevent self-review" off (otherwise nobody could approve); turn it on and add the second person when one joins.
 - [ ] "Deployment branches and tags": "Selected branches", only `main`.
 - [ ] "Allow administrators to bypass" off.
@@ -156,6 +156,8 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 
 Rolling back: deploy the previous good commit the same way (its check runs first, about 3 minutes). A database change is never undone by a rollback, so each migration must keep the previous version of the server working for one release (add first, remove later).
 
+Before going back to a release without [decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md), remove the access of the review accounts (Members, their page, **Remove access**): that older server does not keep the two groups apart. What they posted then shows to the members until the server is new again; delete the accounts instead when that must not happen.
+
 ## Testers and reviewers: which environment they use
 
 | Who | Gets | Environment | Why |
@@ -164,7 +166,7 @@ Rolling back: deploy the previous good commit the same way (its check runs first
 | Apple App Review and Google Play review of the store app | The **store** app with two review accounts (an owner and a trainer, never an admin) | **Production** | Both stores test the exact app that ships, and it talks to the production server. Switching servers only for reviewers is not allowed. So the review accounts live in the production pool. |
 | The owner and Claude | The development build | Development | Fake data on this computer |
 
-How review stays safe, decided 2026-12-20 (the lead's choice under the owner's standing instruction, plan section 4.1): the reviewers are checked **before launch**, when production holds only the stable's public facts and a few clearly labelled sample entries made by the review trainer. After launch the two accounts stay, are named "Review Owner" and "Review Trainer" so they stand out in the admin record, and their passwords sit in the company password manager, never in the repository. Their passwords are set permanent (a new account's temporary password ends after 7 days). A review owner can read what every owner can read; if real members make that too open, the next step is a flag that shows review accounts only their own content. The texts to paste in both stores, how a review account is made and how its password is changed after a review: [store-review-access.md](./store-review-access.md).
+How review stays safe, decided 2026-12-20 (the lead's choice under the owner's standing instruction, plan section 4.1): the reviewers are checked **before launch**, when production holds only the stable's public facts and a few clearly labelled sample entries made by the review trainer. After launch the two accounts stay, are named "Review Owner" and "Review Trainer" so they stand out in the admin record, and their passwords sit in the company password manager, never in the repository. Their passwords are set permanent (a new account's temporary password ends after 7 days). Our server keeps them apart from the members, in both directions ([decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md)). The texts to paste in both stores, how a review account is made and how its password is changed after a review: [store-review-access.md](./store-review-access.md).
 
 ## Phone app releases
 

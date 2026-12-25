@@ -11,6 +11,11 @@ type Entry = Pick<
 // Every action the server writes and every table it writes about, each at least once.
 const ENTRIES: Entry[] = [
   { action: 'invite', targetTable: 'profiles', details: { role: 'owner' } },
+  {
+    action: 'invite',
+    targetTable: 'profiles',
+    details: { role: 'owner', account: 'review' },
+  },
   { action: 'rename', targetTable: 'profiles' },
   {
     action: 'change_role',
@@ -37,6 +42,11 @@ const ENTRIES: Entry[] = [
   { action: 'hide', targetTable: 'horses' },
   { action: 'reorder', targetTable: 'trainers' },
   { action: 'update', targetTable: 'stable_facts' },
+  {
+    action: 'invite',
+    targetTable: 'profiles',
+    details: { role: 'owner', kind: 'again' },
+  },
 ];
 
 describe.skipIf(process.env.TEST_AS_APP_ROLE)('samples: admin record', () => {

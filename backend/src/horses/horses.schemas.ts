@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Member } from '../auth/member.js';
 import { safeText } from '../common/safe-text.js';
 import { uaeYear } from '../common/uae-date.js';
 
@@ -20,6 +21,12 @@ export function horseSlug(name: string): string {
       .replace(/^-|-$/g, '')
   );
 }
+
+// A horse's name has no digits (R9), so this ending never meets the link of a member's horse (R38).
+const REVIEW_LINK_END = '-r1';
+
+export const horseLink = (member: Member, name: string) =>
+  horseSlug(name) + (member.isReview ? REVIEW_LINK_END : '');
 
 const horseName = z
   .string()

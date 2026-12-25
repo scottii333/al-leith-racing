@@ -109,10 +109,15 @@ A quick double tap must never open the same page twice (two slide-ins, and Back 
 - **A row inside a sheet** (Likes) passes `{ closeSheet: true }`: the sheet closes first, so Back returns to the page under it. An ignored tap does nothing at all, so it cannot close a second page by mistake.
 - **A page that already sits in the app** (a tab, or "See all" on Home) passes `{ navigate: true }`: it goes to that page instead of stacking another copy.
 - **A `<Link>`** keeps its link and gets `onPress={guardLinkPress}`, so its role and words for screen readers stay the same. The `Link.Trigger` and `Link.AppleZoom` form works the same way.
+- **A tap that opens a page in another way** (`router.replace`, a switch of tab, a website page) asks `claimAppOpen()` first and does nothing when it says no. A replace after a save or a sign-out does not ask, so it is never dropped.
 
-Every tap that opens a page uses it, in the members' area and the public one (done 2026-12-18, issue #317). It stays so by itself: ESLint (part of `npm run check`) refuses a `router.push`, a `router.navigate` or a `<Link>` without `onPress={guardLinkPress}`. The one place left on purpose is a tap on a phone notification (`src/app/_layout.tsx`): it happens outside the app, so the lock must not drop it.
+Every tap that opens a page uses it, in the members' area and the public one (done 2026-12-18, issue #317). It stays so by itself: ESLint (part of `npm run check`) refuses `push` and `navigate` on the router or the navigation, and a `<Link>` without `onPress={guardLinkPress}`. Left out on purpose is a tap on a phone notification or a link from outside the app (`src/app/_layout.tsx`, `src/features/launch/held-page.ts`): the lock must not drop it.
 
 `usePressOnce` (above) is different: it guards one button that saves, with its own short wait after a quick action. `useOpenScreen` guards every button that opens a page, together, for 0.6 seconds, because a page's slide-in takes longer than a saved tap. Its clock is the phone's steady clock, so changing the phone's time can never leave pages locked.
+
+## Website pages — `src/hooks/use-website-page.ts`
+
+`const openPage = useWebsitePage();` then `openPage('privacy')` or `openPage('terms')` opens that page of our website inside the app, in the app's language. The end of Home and Settings both use it, so they always open the same pages. It takes the same 0.6-second lock as "Taps that open a page", so a double tap opens the page once. The addresses are in `src/lib/data/contact.ts`. Added 2026-12-24, tested.
 
 ## Update video — `src/components/ui/update-video.tsx` and `update-video-controls.tsx`
 
@@ -150,7 +155,7 @@ A form's red message line, read aloud by a screen reader the moment it appears (
 
 ## Save problem line — `src/components/ui/save-problem-text.tsx`
 
-The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, some words are not allowed ([decision 0116](./decisions/0116-word-filter.md)), the photos and videos of today are used up ([decision 0051](./decisions/0051-api-protection.md)), or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same six reasons in the same words. Forms longer than a screen scroll back up to it with `useScrollToLine` (`src/components/ui/form-scroll.tsx`). Used by Add a horse and Add a race (added 2026-12-15), Add a win and the admin's Correct name (2026-12-16); each new form that saves through our server should use it too.
+The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, some words are not allowed ([decision 0116](./decisions/0116-word-filter.md)), the photos and videos of today are used up, the horses or races of the last 24 hours are used up (both [decision 0051](./decisions/0051-api-protection.md)), or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same seven reasons in the same words. Forms longer than a screen scroll back up to it with `useScrollToLine` (`src/components/ui/form-scroll.tsx`). Used by Add a horse and Add a race (added 2026-12-15), Add a win and the admin's Correct name (2026-12-16); each new form that saves through our server should use it too.
 
 ## More menu — `src/components/ui/more-menu.tsx` and `more-menu.android.tsx`
 
@@ -284,7 +289,7 @@ When a screen could not load: a tinted card with a short title (each screen give
 - **use-sheet-bottom.ts** — `useSheetBottom()`, the room a form leaves at its end so the floating menu never covers its last box.
 - **use-input-colors.ts** — `useInputColors()`, the hint, cursor and marking colours of every box people type in. Android would paint them teal.
 - **use-cover-passed.ts** — follows a page's scroll and says when its top photo has gone behind `ScrollHeader`'s bar. The rule is in `src/lib/cover-passed.ts`, with tests.
-- **use-back.ts** — `useBack(parent)`, the Back of every page: goes back to the page under it in the same stack, otherwise puts `parent` in its place, so Back never jumps to another tab or to Welcome. Used by `PageHeader` too. Tested; see [where Back goes](./navigation.md#where-back-goes).
+- **use-back.ts** — `useBack(parent)`, the Back of every page: goes back to the page under it in the same stack, otherwise puts `parent` in its place, so Back never jumps to another tab or to Welcome. Used by `PageHeader` too. `backOnce(go)` wraps what every Back, Close or Cancel button does, so a double tap goes back once ([decision 0078](./decisions/0078-open-a-page-once.md)). Tested; see [where Back goes](./navigation.md#where-back-goes).
 - **use-navigation-theme.ts** — makes the title bar and back button use the brand colors too. Without it the title stays black on the dark page. It is used once, in `src/app/_layout.tsx`.
 
 ## Adding a new piece

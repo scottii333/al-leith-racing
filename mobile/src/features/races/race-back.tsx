@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { arrowBack } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { palette, spacing } from '@/constants/theme';
-import { useBack } from '@/hooks/use-back';
+import { backOnce, useBack } from '@/hooks/use-back';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -37,7 +37,7 @@ export function RaceBack() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('race.back')}
-        onPress={back}
+        onPress={backOnce(back)}
         className="min-h-touch flex-row items-center gap-xs rounded-full bg-surface pe-md ps-compact active:opacity-70"
         style={SHADOW}
       >

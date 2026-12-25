@@ -6,7 +6,7 @@
 
 | Tab | Address | File | State |
 |---|---|---|---|
-| Home | `/home` | `src/app/(tabs)/home.tsx` | Latest result, latest wins, numbers, team, our story. See [home-screen.md](./home-screen.md). |
+| Home | `/home` | `src/app/(tabs)/home.tsx` | Latest result, latest wins, numbers, team, our story, and links to the privacy policy and the terms. See [home-screen.md](./home-screen.md). |
 | Team | `/team` | `src/app/(tabs)/team.tsx` | The trainers by country; a trainer opens a sheet. See [team-screen.md](./team-screen.md). |
 | Game | `/game-tab` | `src/app/(tabs)/game-tab.tsx` | A picture from the horse game, **Play**, the best time on this phone and how to play (`src/features/game/game-page.tsx`). Play opens the race full screen and sideways at `/game`, outside the menu; the X comes back here. Controller icon (`game-controller`). |
 | Wins | `/achievements` | `src/app/(tabs)/achievements.tsx` | Results at a glance, filters, every win by season. Renamed from "Achievements" on 2026-11-06 (approved design); the address stays `/achievements`, as on the website. See [wins-screen.md](./wins-screen.md). |
@@ -19,6 +19,8 @@ Horses, Calendar and News are not tabs. They will be pages opened from Home (for
 The header (`src/features/home/home-header.tsx`) has today's date, the name, a **bell** (Notifications) and a **Search** button beside it (since 2026-12-15). Search opens its own page over Home (`src/app/search.tsx`), with the keyboard ready; Back returns to Home. Team and Wins have no buttons at the top any more, because Sign in is in the menu.
 
 **Public pages for a signed-in person (since 2026-12-21, [#583](https://github.com/scottii333/al-leith-racing/issues/583), owner's choice):** the members' Updates header (trainer, owner and admin) has a globe button, **Public pages**, beside the bell. It opens this Home on top of the members' area (`PublicPagesButton`, `src/features/members/public-pages-button.tsx`); the menu's last tab then says Account and returns, and Back does too. The bell on this Home still opens the public list. Closing the app and opening it again lands in the members' area as before. Maestro: `.maestro/public-pages.yaml`.
+
+**The end of Home (since 2026-12-24):** Privacy policy and Terms, for anyone without signing in. They open our website's pages in the phone's own browser sheet over the app; closing it returns to the same place on Home. Members also have them in Settings. Why there: [home-screen.md](./home-screen.md#why-the-policy-links-are-at-the-end-of-home).
 
 The round buttons are glass on iPhone with iOS 26 or newer, and plain white circles with a soft shadow elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the header mirrors.
 
@@ -52,6 +54,7 @@ How it works:
 
 - **Links open in the right tab.** Every link passes through `src/app/+native-intent.tsx`, which names the members' tab a page belongs to (`linkInTab` in `src/features/launch/link-tab.ts`, tested). A horse opens in Horses, Races and one race in Races (since 2026-12-16), the trainers list in Trainers (a trainer, who has no Trainers tab, is sent to Updates), the settings pages in Account, everything else in Updates. Each tab then puts its first page under the linked page (`unstable_settings` anchors), so Back and the phone's gestures stay in that tab.
 - **Back buttons check their own stack.** `useBack` (`src/hooks/use-back.ts`, tested) goes back only when a real page of the same stack is under this one. Otherwise it puts the page's natural parent in its place. It never uses `router.canGoBack()`, which also says yes when only another tab is behind.
+- **One tap goes back one step (since 2026-12-24).** Every Back, Close and Cancel button goes through `backOnce`, which ignores a second tap for half a second. Android's own Back and the swipe are untouched ([decision 0078](./decisions/0078-open-a-page-once.md)).
 - **Settings pages always return to Settings.** Language, Contact us and Change password use `PageHeader`'s `backTo` with the person's Settings page (`settingsHref`), because Settings is the only place that opens them.
 - **A page that is not found has a Back too (since 2026-12-18, issue #262).** A horse, a race report, an update, a profile, a trainer, an account or a report that does not exist, or that the person may not see, shows its message with the same Back as the real page (a Close on a sheet), made by one shared piece, `ScreenPlaceholder`, whose `back` is required. The race page already had one.
 - **A page that several places open goes back to where the person came from (since 2026-12-18).** A report is opened from Reports and from its notification, and an account's page from Members and from a report's Open profile. They used `backTo`, which always put the list in their place, so Back from a notification jumped to Reports. They now use `fallback`: Back returns to the page under them, and the list only when a link opened them straight. Use `backTo` only for a page that has one way in.
@@ -103,6 +106,8 @@ flowchart LR
   bar -->|"Sign in (does not switch)"| signin["Sign in<br/>(full screen, slides up)"]
   home -->|"Search button"| search["Search<br/>(over Home, keyboard ready)"]
   search -->|"Back"| home
+  home -->|"Privacy policy, Terms (end of Home)"| website["Our website's page<br/>(browser sheet over the app)"]
+  website -->|"Close"| home
   signin -->|"Sign in"| members["Members' area: Updates, Races, Horses, Account (+ for trainers)"]
   members -->|"+ (trainers, built)"| newpost["New update"]
   signin -->|"Back"| home

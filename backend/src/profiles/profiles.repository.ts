@@ -1,15 +1,16 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, isNull, lt, ne, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { Member } from '../auth/member.js';
+import { madeInGroupOf } from '../auth/member-visibility.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
   pgConstraint,
   pgErrorCode,
   UNIQUE_VIOLATION,
 } from '../database/errors.js';
-import { profiles } from '../database/schema/index.js';
+import { auditLog, profiles } from '../database/schema/index.js';
 import { forgetPhones, type ForgottenPhone } from './forget-phones.js';
 import type { Invite } from './profiles.schemas.js';
 
@@ -58,12 +59,46 @@ export async function removeAccess(
   return { cognitoId: row.cognitoId, phones };
 }
 
+// What the admin record keeps of an invite, the first and every later one: never a name or email (decision 0066).
+const inviteDetails = ({
+  role,
+  isReview,
+}: {
+  role: string;
+  isReview: boolean;
+}) => ({
+  role,
+  ...(isReview && { account: 'review' }),
+});
+
+// Counted in the admin record, so the first invite counts too and a failed email does not.
+async function invitedInTheLastMinute(tx: Transaction, id: string) {
+  const [recent] = await tx
+    .select({ id: auditLog.id })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.targetTable, 'profiles'),
+        eq(auditLog.targetId, id),
+        eq(auditLog.action, 'invite'),
+        gt(auditLog.createdAt, sql`now() - interval '1 minute'`),
+      ),
+    )
+    .limit(1);
+  return recent !== undefined;
+}
+
+export type InviteAgainResult = 'sent' | 'gone' | 'signed-in' | 'too-soon';
+
 @Injectable()
 export class ProfilesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
+  // For the admin only, who also sees which accounts are the stores' reviewers (R38).
   private select() {
-    return this.db.select(accountColumns).from(profiles);
+    return this.db
+      .select({ ...accountColumns, isReview: profiles.isReview })
+      .from(profiles);
   }
 
   // A to Z, one page at a time: the cursor is the last account seen, and the next rows are the ones after it in the same order.
@@ -83,7 +118,9 @@ export class ProfilesRepository {
   }
 
   // Only the id and the name: the members' area must never learn a trainer's email or status.
-  trainers(limit: number, after?: string) {
+  // The cursor asks R38 too, so an id of the other group answers like one that does not exist.
+  trainers(member: Member, limit: number, after?: string) {
+    const inGroup = madeInGroupOf(member, profiles.id);
     return this.db
       .select({
         id: profiles.id,
@@ -95,9 +132,10 @@ export class ProfilesRepository {
         and(
           eq(profiles.role, 'trainer'),
           ne(profiles.status, 'removed'),
+          inGroup,
           after === undefined
             ? undefined
-            : sql`(lower(${profiles.fullName}), ${profiles.id}) > (select lower(${profiles.fullName}), ${profiles.id} from ${profiles} where ${profiles.id} = ${after})`,
+            : sql`(lower(${profiles.fullName}), ${profiles.id}) > (select lower(${profiles.fullName}), ${profiles.id} from ${profiles} where ${profiles.id} = ${after} and ${inGroup})`,
         ),
       )
       .orderBy(sql`lower(${profiles.fullName})`, asc(profiles.id))
@@ -123,6 +161,14 @@ export class ProfilesRepository {
       .from(profiles)
       .where(eq(profiles.id, id));
     return row;
+  }
+
+  // Only from "invited", so an account removed in the meantime never comes back.
+  async markSignedIn(id: string): Promise<void> {
+    await this.db
+      .update(profiles)
+      .set({ status: 'active' })
+      .where(and(eq(profiles.id, id), eq(profiles.status, 'invited')));
   }
 
   // Only an older or missing agreement is replaced, so agreeing twice keeps the first time.
@@ -154,6 +200,7 @@ export class ProfilesRepository {
             email: input.email,
             fullName: input.fullName,
             role: input.role,
+            isReview: input.isReview,
             status: 'invited',
           })
           .returning({ id: profiles.id });
@@ -162,7 +209,7 @@ export class ProfilesRepository {
           action: 'invite',
           targetTable: 'profiles',
           targetId: row!.id,
-          details: { role: input.role },
+          details: inviteDetails(input),
         });
         await beforeCommit();
         return row!.id;
@@ -170,6 +217,39 @@ export class ProfilesRepository {
     } catch (error) {
       throw accountConflict(error) ?? error;
     }
+  }
+
+  // The lock makes two taps wait for each other, so both cannot pass the one-minute check.
+  // The email goes out last inside the transaction, so a failed one leaves no record and may be tried again.
+  inviteAgain(
+    member: Member,
+    id: string,
+    sendEmail: (email: string) => Promise<void>,
+  ): Promise<InviteAgainResult> {
+    return this.db.transaction(async (tx) => {
+      const [found] = await tx
+        .select({
+          email: profiles.email,
+          role: profiles.role,
+          status: profiles.status,
+          isReview: profiles.isReview,
+        })
+        .from(profiles)
+        .where(changeable(id))
+        .for('update');
+      if (!found) return 'gone';
+      if (found.status !== 'invited') return 'signed-in';
+      if (await invitedInTheLastMinute(tx, id)) return 'too-soon';
+      await recordAudit(tx, {
+        actorId: member.id,
+        action: 'invite',
+        targetTable: 'profiles',
+        targetId: id,
+        details: { ...inviteDetails(found), kind: 'again' },
+      });
+      await sendEmail(found.email);
+      return 'sent';
+    });
   }
 
   rename(member: Member, id: string, fullName: string): Promise<boolean> {

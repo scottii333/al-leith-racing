@@ -36,12 +36,14 @@ type ProfileHeaderProps = {
   horsesCounted?: boolean;
   /** False while the updates are not loaded, for the same reason. */
   postsCounted?: boolean;
+  /** Whether our server has older updates than the ones loaded, when the list can say. */
+  morePosts?: boolean;
   /** Its short note shows under the name when asking our server again failed. */
   pull?: PullDown;
 };
 
 export function ProfileHeader(props: ProfileHeaderProps) {
-  const { profile, own, horsesCounted = true, postsCounted = true, pull } = props;
+  const { profile, own, horsesCounted = true, postsCounted = true, morePosts, pull } = props;
   const { t } = useTranslation();
   const openScreen = useOpenScreen();
   const coverHeight = useProfileCoverHeight();
@@ -69,7 +71,12 @@ export function ProfileHeader(props: ProfileHeaderProps) {
           <View className="rounded-full bg-background p-xs">
             <LogoAvatar photoUrl={profile.owner.photoUrl} size={AVATAR} />
           </View>
-          <Counts profile={profile} horsesCounted={horsesCounted} postsCounted={postsCounted} />
+          <Counts
+            profile={profile}
+            horsesCounted={horsesCounted}
+            postsCounted={postsCounted}
+            morePosts={morePosts}
+          />
         </View>
         <View className="gap-xs">
           <Text accessibilityRole="header" className="font-display text-title text-foreground">
@@ -91,12 +98,17 @@ export function ProfileHeader(props: ProfileHeaderProps) {
   );
 }
 
-type CountsProps = { profile: Profile; horsesCounted: boolean; postsCounted: boolean };
+type CountsProps = {
+  profile: Profile;
+  horsesCounted: boolean;
+  postsCounted: boolean;
+  morePosts?: boolean;
+};
 
 /** "4 posts · 4 horses", next to the profile photo. */
-function Counts({ profile, horsesCounted, postsCounted }: CountsProps) {
+function Counts({ profile, horsesCounted, postsCounted, morePosts }: CountsProps) {
   const { t, language } = useTranslation();
-  const posts = postCountOf(profile);
+  const posts = postCountOf(profile, morePosts);
   const horses = profile.horses.length;
   return (
     <View className="flex-1 flex-row flex-wrap gap-md pb-sm">

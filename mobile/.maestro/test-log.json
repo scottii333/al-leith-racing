@@ -56,7 +56,8 @@
         "mobile/src/components/navigation",
         "mobile/modules/glass-tab-bar",
         "mobile/src/features/public-content",
-        "mobile/src/lib/content"
+        "mobile/src/lib/content",
+        "mobile/src/hooks/use-website-page.ts"
       ],
       "results": {
         "ios26": {
@@ -398,7 +399,9 @@
         "mobile/src/features/horses/trainer-horses-screen.tsx",
         "mobile/src/features/settings/settings-*",
         "mobile/src/features/settings/use-sign-out.ts",
-        "mobile/src/lib/api/updates.ts"
+        "mobile/src/lib/api/updates.ts",
+        "mobile/src/lib/api/saved-updates.ts",
+        "mobile/src/lib/api/updates-feed.ts"
       ],
       "results": {
         "ios26": {
@@ -438,6 +441,7 @@
         "mobile/src/lib/api/trainer-accounts.ts",
         "mobile/src/lib/api/members.ts",
         "mobile/src/lib/api/updates*",
+        "mobile/src/lib/api/saved-updates.ts",
         "backend/src/updates/updates.*",
         "backend/src/updates/update-visibility.ts",
         "backend/src/updates/video-links.ts"
@@ -469,6 +473,7 @@
         "mobile/src/features/post/video-words.ts",
         "mobile/src/lib/trainer-choice.ts",
         "mobile/src/lib/api/updates*",
+        "mobile/src/lib/api/saved-updates.ts",
         "mobile/src/lib/api/update-views.ts",
         "mobile/src/components/ui/search-bar.tsx",
         "mobile/src/components/ui/filter-button-look.ts",
@@ -553,6 +558,7 @@
         "mobile/src/app/members/*/likes",
         "mobile/src/features/post",
         "mobile/src/lib/api/like*",
+        "mobile/src/lib/api/saved-updates.ts",
         "mobile/src/app/members/*/comments",
         "mobile/src/lib/api/comment*",
         "backend/src/updates/update-comments*",
@@ -586,6 +592,8 @@
         "mobile/src/features/post/post-media.tsx",
         "mobile/src/features/post/video-words.ts",
         "mobile/src/lib/api/update-views.ts",
+        "mobile/src/lib/api/saved-updates.ts",
+        "mobile/src/lib/api/updates-feed.ts",
         "backend/src/updates/updates.*",
         "backend/src/updates/update-visibility.ts",
         "backend/src/updates/video-links.ts"
@@ -677,6 +685,7 @@
         "mobile/src/features/notifications",
         "mobile/src/features/settings",
         "mobile/src/lib/api/like*",
+        "mobile/src/lib/api/saved-updates.ts",
         "mobile/src/lib/api/notifications*",
         "mobile/src/app/members/*/comments",
         "mobile/src/lib/api/comment*",
@@ -687,7 +696,8 @@
         "backend/src/updates/updates.*",
         "backend/src/updates/update-visibility.ts",
         "backend/src/updates/video-links.ts",
-        "backend/src/notifications"
+        "backend/src/notifications",
+        "mobile/src/hooks/use-website-page.ts"
       ],
       "results": {
         "ios26": {
@@ -1019,6 +1029,7 @@
         "mobile/src/features/admin/role-fields.tsx",
         "mobile/src/features/admin/save-name.ts",
         "mobile/src/features/admin/send-invite.ts",
+        "mobile/src/features/admin/invite-again*",
         "mobile/src/features/admin/remove-group.tsx",
         "mobile/src/features/admin/delete-*",
         "mobile/src/features/admin/after-delete.ts",
@@ -1030,6 +1041,7 @@
         "mobile/src/features/settings/use-delete-form.ts",
         "mobile/src/lib/api/members.ts",
         "mobile/src/lib/api/invite-member.ts",
+        "mobile/src/lib/api/invite-again.ts",
         "mobile/src/lib/api/rename-member.ts",
         "mobile/src/lib/api/remove-member.ts",
         "mobile/src/lib/api/delete-member.ts",
@@ -1417,6 +1429,19 @@
         }
       }
     },
+    "visitor-policy": {
+      "name": "A visitor opens the privacy policy and the terms from the end of Home, once on a double tap, in English and Arabic",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/home/policy-links.tsx",
+        "mobile/src/hooks/use-website-page.ts",
+        "mobile/src/lib/data/contact.ts"
+      ],
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
+    },
     "words-not-allowed": {
       "name": "A word that is not allowed is refused in a comment, update, horse, race and win, and what was typed stays",
       "kind": "by hand",
@@ -1471,6 +1496,20 @@
           }
         }
       }
+    },
+    "review-accounts": {
+      "name": "A review account is invited with the switch, and shows its label",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/admin/invite-sheet.tsx",
+        "mobile/src/features/admin/send-invite.ts",
+        "mobile/src/features/admin/member-head.tsx",
+        "mobile/src/features/admin/member-row.tsx",
+        "mobile/src/lib/api/invite-member.ts",
+        "mobile/src/lib/api/members.ts",
+        "backend/src/auth/member-visibility.ts"
+      ],
+      "results": { "ios26": {}, "android": {} }
     },
     "own-account-deletion": {
       "name": "A member really deletes their own made-up account",

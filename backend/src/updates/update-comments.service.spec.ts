@@ -5,7 +5,12 @@ import type { UpdateCommentsRepository } from './update-comments.repository.js';
 import { UpdateCommentsService } from './update-comments.service.js';
 import type { UpdatesService } from './updates.service.js';
 
-const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
+const owner: Member = {
+  id: 'p3',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
 const REFUSED = {
   status: 400,
   response: expect.objectContaining({

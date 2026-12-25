@@ -117,6 +117,18 @@ env:
     visible: 'Read the report'
     timeout: 10000
 
+# Home ends with the privacy policy and the terms, for a visitor who has no Settings. They open
+# our website, so the flow only checks that they are there.
+- scrollUntilVisible:
+    element: 'Privacy policy'
+    direction: DOWN
+    timeout: 40000
+- assertVisible: 'Terms'
+- scrollUntilVisible:
+    element: 'Search'
+    direction: UP
+    timeout: 40000
+
 # Last: Search opens over Home, ready to type.
 - tapOn: 'Search'
 - assertVisible: 'Places'

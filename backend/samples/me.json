@@ -61,7 +61,7 @@
       "fullName": "Nadia Newcomer",
       "email": "newcomer@example.test",
       "role": "owner",
-      "status": "invited",
+      "status": "active",
       "createdAt": "2026-05-16T08:00:00.000Z",
       "photoUrl": null,
       "rulesToAccept": true
@@ -81,7 +81,7 @@
       "fullName": "Nadia Newcomer",
       "email": "newcomer@example.test",
       "role": "owner",
-      "status": "invited",
+      "status": "active",
       "createdAt": "2026-05-16T08:00:00.000Z",
       "photoUrl": null,
       "rulesToAccept": false

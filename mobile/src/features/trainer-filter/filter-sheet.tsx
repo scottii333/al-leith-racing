@@ -7,6 +7,7 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { PopupHost } from '@/components/ui/popup-host';
 import { SheetModal } from '@/components/ui/sheet-modal';
 import { spacing } from '@/constants/theme';
+import { backOnce } from '@/hooks/use-back';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
 
@@ -103,7 +104,7 @@ function SheetTop({ title, onClear, onClose }: SheetTopProps) {
       <View className="flex-1 items-start">{clear}</View>
       {heading}
       <View className="flex-1 items-end">
-        <GlassPill label={t('trainerFilter.close')} icon="close" onPress={onClose} />
+        <GlassPill label={t('trainerFilter.close')} icon="close" onPress={backOnce(onClose)} />
       </View>
     </View>
   );

@@ -41,6 +41,7 @@ import { LockIcon } from 'phosphor-react-native/src/icons/Lock';
 import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
 import { NewspaperIcon } from 'phosphor-react-native/src/icons/Newspaper';
+import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
 import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { PlayCircleIcon } from 'phosphor-react-native/src/icons/PlayCircle';
@@ -134,6 +135,7 @@ const icons = {
   plus: PlusIcon,
   'plus-circle': PlusCircleIcon,
   search: MagnifyingGlassIcon,
+  send: PaperPlaneTiltIcon,
   share: ExportIcon,
   shield: ShieldCheckIcon,
   'sign-out': SignOutIcon,

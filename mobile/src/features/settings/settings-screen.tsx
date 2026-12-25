@@ -1,4 +1,3 @@
-import * as WebBrowser from 'expo-web-browser';
 import { Linking, Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,8 +12,8 @@ import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
+import { useWebsitePage } from '@/hooks/use-website-page';
 import { useTranslation } from '@/i18n';
-import { websitePage } from '@/lib/data/contact';
 import { type Session, useSession } from '@/lib/session';
 
 import { SettingsTitle, Version } from './settings-header-footer';
@@ -97,10 +96,9 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
 
 /** Contact, and the privacy policy and terms, which open on our website inside the app. */
 function HelpGroup() {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const openScreen = useOpenScreen();
-  const openPage = (page: 'privacy' | 'terms') =>
-    void WebBrowser.openBrowserAsync(websitePage(language, page));
+  const openPage = useWebsitePage();
   return (
     <SettingsGroup title={t('settings.help')}>
       <SettingsRow

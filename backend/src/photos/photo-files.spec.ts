@@ -9,7 +9,12 @@ const ID = '3f2b8c1e-5a47-4d6e-9b0a-1c2d3e4f5a6b';
 const OTHER = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 const FILE = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 
-const member: Member = { id: 'm1', fullName: 'Member', role: 'trainer' };
+const member: Member = {
+  id: 'm1',
+  fullName: 'Member',
+  role: 'trainer',
+  isReview: false,
+};
 
 const JPEG_START = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0]);
 

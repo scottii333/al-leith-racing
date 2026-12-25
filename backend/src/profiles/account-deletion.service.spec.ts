@@ -20,6 +20,7 @@ const member = (authTime: number | undefined): SignedInMember => ({
   id: 'p1',
   fullName: 'Trainer',
   role: 'trainer',
+  isReview: false,
   rulesVersion: 1,
   authTime,
 });

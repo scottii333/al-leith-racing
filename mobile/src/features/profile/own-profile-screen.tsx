@@ -56,6 +56,7 @@ export function OwnProfileScreen() {
         horseLoad={{ state, retry: server.reload }}
         posts={feed.posts}
         postLoad={{ state: postState, retry: feed.reload }}
+        morePosts={feed.hasMore}
         pull={pull}
         onAddHorse={() => setAdding(true)}
       />

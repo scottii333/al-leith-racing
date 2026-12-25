@@ -33,7 +33,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [aws-setup.md](./aws-setup.md) | Before changing or checking anything in AWS: every setting made by hand, and why |
 | [../../backend/docs/](../../backend/docs/architecture.md) | Before working on our API: how it is built, its security list and its tests |
 | [deploy-flow.md](./deploy-flow.md) | To see who presses what from this computer to the stores, and how testers and reviewers are kept on the right data |
-| [go-live.md](./go-live.md) | The road from today to both stores on one page: every step, who does it, how long others need, done or not |
+| [go-live.md](./go-live.md) | The one ordered list from "production does not exist" to both stores: every step with what to click or type, what you should see, the price, and done or not |
 | [releasing.md](./releasing.md) | Before building for the stores |
 | [store-review-access.md](./store-review-access.md) | Which system testers and store reviewers use, the sign-in texts to paste in both stores, and how the systems are kept apart |
 | [store-listing.md](./store-listing.md) | The texts, form answers and screenshot list to paste in the App Store and Google Play, in English and Arabic, and what still waits for the owner |
@@ -56,7 +56,7 @@ Two kinds of diagrams, both kept current by rule:
 | I'm looking for... | Short answer | Read more |
 |---|---|---|
 | What opens first, and how screens are found | The outer frame plus one file per screen | [entry-point-and-routing.md](./entry-point-and-routing.md) |
-| What visitors see on Home: latest result, latest wins, numbers, team, our story | `src/features/home/` | [home-screen.md](./home-screen.md) |
+| What visitors see on Home: latest result, latest wins, numbers, team, our story, the policy links | `src/features/home/` | [home-screen.md](./home-screen.md) |
 | The page for one win: photo, facts, a short note | `src/features/wins/` | [race-report.md](./race-report.md) |
 | The trainers by country, and a trainer's sheet with a short bio and horses | `src/features/team/` | [team-screen.md](./team-screen.md) |
 | Wins: results at a glance, filters, every win by season | `src/features/wins/` | [wins-screen.md](./wins-screen.md) |

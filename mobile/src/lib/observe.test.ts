@@ -15,8 +15,10 @@ describe('observe settings', () => {
     expect(Observe.configure).toHaveBeenCalledTimes(1);
   });
 
-  it('never sends a route key, which can name a member', () => {
-    expect(settings().integrations?.['expo-router']).toEqual({ filteredParams: ['key'] });
+  it('never sends what a page was opened with, which can point at a person', () => {
+    expect(settings().integrations?.['expo-router']).toEqual({
+      filteredParams: ['key', 'id', 'kind', 'name'],
+    });
   });
 
   it('leaves network traces off, so no addresses the app calls are recorded', () => {

@@ -17,7 +17,7 @@ import {
 } from '../notifications/flood-limit.js';
 import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
 import { horseVisibleTo } from './horse-visibility.js';
-import { horseSlug, type CreateHorse } from './horses.schemas.js';
+import { horseLink, type CreateHorse } from './horses.schemas.js';
 
 const horseColumns = {
   id: horses.id,
@@ -132,7 +132,7 @@ export class HorsesRepository {
           HORSES_PER_DAY,
           'Too many horses added today',
         );
-        const slug = horseSlug(input.name);
+        const slug = horseLink(member, input.name);
         // Add, remove and add again must not tell the owners again (T-06).
         const [told] = await tx
           .select({ id: horses.id })
@@ -147,7 +147,12 @@ export class HorsesRepository {
           .limit(1);
         const [horse] = await tx
           .insert(horses)
-          .values({ ...input, slug, addedBy: member.id })
+          .values({
+            ...input,
+            slug,
+            addedBy: member.id,
+            isReview: member.isReview,
+          })
           .returning(horseColumns);
         await tx
           .insert(horseTrainers)
@@ -170,7 +175,7 @@ export class HorsesRepository {
   // Only the trainer's own horse is touched, even if a permission check were skipped (OWASP API1).
   // The app sends the whole horse, so a detail left out is cleared; a new name gets a new link.
   async update(
-    trainerId: string,
+    member: Member,
     id: string,
     input: CreateHorse,
   ): Promise<UpdateResult> {
@@ -180,7 +185,7 @@ export class HorsesRepository {
         const [current] = await tx
           .select({ name: horses.name })
           .from(horses)
-          .where(ownAndShown(trainerId, id))
+          .where(ownAndShown(member.id, id))
           .for('update');
         if (!current) return 'not-found';
         // A horse keeps its name once the trainer has recorded a win for it, a removed win included (decisions 0077 and 0088). Public wins point at their own public horse, so they do not count.
@@ -196,7 +201,7 @@ export class HorsesRepository {
           .update(horses)
           .set({
             name: input.name,
-            slug: horseSlug(input.name),
+            slug: horseLink(member, input.name),
             bredIn: input.bredIn ?? null,
             sex: input.sex ?? null,
             foaledYear: input.foaledYear ?? null,
@@ -205,7 +210,7 @@ export class HorsesRepository {
             sire: input.sire ?? null,
             dam: input.dam ?? null,
           })
-          .where(ownAndShown(trainerId, id))
+          .where(ownAndShown(member.id, id))
           .returning(horseColumns);
         return row ?? 'not-found';
       });

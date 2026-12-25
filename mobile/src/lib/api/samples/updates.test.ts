@@ -4,7 +4,8 @@ import { loadLikers, readLikersPage } from '@/lib/api/likers';
 import { likeUpdate, unlikeUpdate } from '@/lib/api/likes';
 import { removeUpdate } from '@/lib/api/remove-update';
 import { loadViewers, recordView } from '@/lib/api/update-views';
-import { loadFeed, loadTrainerUpdates, loadUpdate } from '@/lib/api/updates';
+import { loadTrainerUpdates, loadUpdate } from '@/lib/api/updates';
+import { loadFeedPage } from '@/lib/api/updates-feed';
 import { loadUnseenCount, markUpdatesSeen } from '@/lib/api/updates-seen';
 import { editUpdate } from '@/lib/edit-update';
 import { postUpdate } from '@/lib/post-update';
@@ -64,7 +65,10 @@ const bare = {
 
 describe('updates, as our server answers them', () => {
   it('reads the feed, one trainer and one update', async () => {
-    await expect(ask('the feed', ({ call }) => loadFeed(call))).resolves.toEqual([bare, full]);
+    await expect(ask('the feed', ({ call }) => loadFeedPage(null, call))).resolves.toMatchObject({
+      updates: [bare, full],
+      next: null,
+    });
     await expect(
       ask("one trainer's updates", ({ call }) => loadTrainerUpdates(trainer.id, call)),
     ).resolves.toEqual([bare, full]);

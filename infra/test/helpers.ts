@@ -10,6 +10,14 @@ const { context } = JSON.parse(
   readFileSync(new URL('../cdk.json', import.meta.url), 'utf8'),
 ) as { context: Record<string, unknown> };
 
+// What a person must say on every build of the api stack; the tests build a new place that has none of the parts.
+export const API_VALUES = {
+  serverImage: 'bootstrap',
+  apiCertificateArn: 'none',
+  alarmEmail: 'none',
+  pushApnsApplicationArn: 'none',
+};
+
 export function buildPlace(
   place: string,
   contextOverrides: Record<string, unknown> = {},
@@ -22,7 +30,9 @@ export function buildPlace(
     }),
     ...settings,
   };
-  const app = new App({ context: { ...context, ...contextOverrides } });
+  const app = new App({
+    context: { ...context, ...API_VALUES, ...contextOverrides },
+  });
   buildApp(config, app);
   return { config, app, assembly: app.synth() };
 }

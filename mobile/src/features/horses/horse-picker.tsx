@@ -9,6 +9,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { inputText, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
+import { backOnce } from '@/hooks/use-back';
 import { useInputColors } from '@/hooks/use-input-colors';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTheme } from '@/hooks/use-theme';
@@ -67,7 +68,7 @@ export function HorsePicker({ horses, load, value, onPick, onClose, onAdd }: Hor
         </View>
         <Pressable
           accessibilityRole="button"
-          onPress={onClose}
+          onPress={backOnce(onClose)}
           className="min-h-touch justify-center px-sm active:opacity-70"
         >
           <Text className="text-label text-primary">{t('horsePicker.back')}</Text>

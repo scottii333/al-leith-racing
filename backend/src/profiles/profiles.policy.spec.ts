@@ -5,11 +5,13 @@ const admin: Member = {
   id: 'a1',
   fullName: 'Admin',
   role: 'system_admin',
+  isReview: false,
 };
 const owner: Member = {
   id: 'o1',
   fullName: 'Owner',
   role: 'owner',
+  isReview: false,
 };
 
 describe('ProfilePolicy', () => {
@@ -27,7 +29,12 @@ describe('ProfilePolicy', () => {
   });
 
   it('lets owners and the admin list the trainer accounts, never a trainer (R3)', () => {
-    const trainer: Member = { id: 't1', fullName: 'Trainer', role: 'trainer' };
+    const trainer: Member = {
+      id: 't1',
+      fullName: 'Trainer',
+      role: 'trainer',
+      isReview: false,
+    };
     expect(policy.listTrainers(owner)).toBe(true);
     expect(policy.listTrainers(admin)).toBe(true);
     expect(policy.listTrainers(trainer)).toBe(false);

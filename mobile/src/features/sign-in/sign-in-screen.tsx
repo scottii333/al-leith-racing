@@ -18,6 +18,7 @@ import { BrandMark } from '@/features/home/brand-mark';
 import type { PublicWin } from '@/features/public-content/public-views';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
+import { backOnce } from '@/hooks/use-back';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 
@@ -151,7 +152,7 @@ function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: P
           label={t('signIn.close')}
           title={t('signIn.close')}
           icon="close"
-          onPress={onClose}
+          onPress={backOnce(onClose)}
         />
       </View>
     </View>

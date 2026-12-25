@@ -7,7 +7,12 @@ import { ProfilePolicy } from '../profiles/profiles.policy.js';
 import type { ReportsRepository, ReportToClose } from './reports.repository.js';
 import { ReportsService } from './reports.service.js';
 
-const admin: Member = { id: 'a1', fullName: 'Admin', role: 'system_admin' };
+const admin: Member = {
+  id: 'a1',
+  fullName: 'Admin',
+  role: 'system_admin',
+  isReview: false,
+};
 const report: ReportToClose = {
   id: 'r1',
   kind: 'comment',

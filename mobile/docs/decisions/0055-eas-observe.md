@@ -11,7 +11,7 @@
 - **The first screens say when they are ready** (`<ScreenReady />` on Welcome, Unlock, the public Home and the members' Home). The first one in a session marks the whole app as ready to use.
 - **Animation errors are reported** (the Reanimated integration), so a broken animation on someone's phone shows up.
 - **Privacy:**
-  - A route's `key` (it can name a member, as in `/member/[key]`) is never sent. Only the route's pattern is.
+  - What a page is opened with (its `key`, `id`, `kind` or `name`) is never sent. Only the page's pattern is, such as `/member/[key]`. A test reads every page and fails when a new one is not on the list.
   - Network traces stay off, so no record is kept of the addresses the app calls.
   - We send no events of our own.
 - **Numbers come only from release builds** (preview and store), never from the development build, which is much slower and would mix up the numbers.

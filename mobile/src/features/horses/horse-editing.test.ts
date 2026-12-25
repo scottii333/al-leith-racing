@@ -1,6 +1,12 @@
 import type { StableHorse } from '@/lib/data/stable-horses';
 
-import { checkHorseForm, type HorseEditing, horseChanged, startOfHorse } from './horse-editing';
+import {
+  checkHorseForm,
+  type HorseEditing,
+  horseChanged,
+  pageAfterEdit,
+  startOfHorse,
+} from './horse-editing';
 
 const horse: StableHorse = {
   id: 'h1',
@@ -85,6 +91,20 @@ describe('horseChanged', () => {
   });
 });
 
+describe('pageAfterEdit', () => {
+  it.each([
+    ["a member's horse", 'sample-star', 'new-star'],
+    ["a review account's horse", 'sample-star-r1', 'new-star-r1'],
+  ])('opens the new link of %s, and stays when the link is the same', (_whose, now, renamed) => {
+    expect(pageAfterEdit(now, renamed)).toBe(`/members/horse/${renamed}`);
+    expect(pageAfterEdit(now, now)).toBeUndefined();
+  });
+
+  it('stays when only the photo changed, as no horse was sent', () => {
+    expect(pageAfterEdit('sample-star', undefined)).toBeUndefined();
+  });
+});
+
 describe('checkHorseForm', () => {
   const editing: HorseEditing = {
     id: 'h1',
@@ -92,7 +112,10 @@ describe('checkHorseForm', () => {
     hasWins: false,
     onSaved: () => undefined,
   };
-  const stable = [{ key: 'sample-star' }, { key: 'other-star' }];
+  const stable = [
+    { id: 'h1', key: 'sample-star', name: 'Sample Star' },
+    { id: 'h2', key: 'other-star', name: 'Other Star' },
+  ];
 
   it('checks Add against every horse of the trainer', () => {
     expect(checkHorseForm({ name: 'Sample Star' }, stable, 2026)).toEqual({
@@ -107,6 +130,23 @@ describe('checkHorseForm', () => {
       ok: false,
       problems: ['duplicate'],
     });
+  });
+
+  it('never clashes with itself when the list already has its new name, as after a lost answer', () => {
+    const reloaded = [{ id: 'h1', name: 'New Star' }, stable[1]!];
+    expect(checkHorseForm({ name: 'New Star' }, reloaded, 2026, editing).ok).toBe(true);
+    expect(checkHorseForm({ name: 'New Star' }, reloaded, 2026)).toEqual({
+      ok: false,
+      problems: ['duplicate'],
+    });
+  });
+
+  it("checks a review account's horses the same way, whose links end differently", () => {
+    const review = stable.map((one) => ({ ...one, key: `${one.key}-r1` }));
+    const taken = { ok: false, problems: ['duplicate'] };
+    expect(checkHorseForm({ name: 'Sample Star' }, review, 2026)).toEqual(taken);
+    expect(checkHorseForm({ name: 'Other Star' }, review, 2026, editing)).toEqual(taken);
+    expect(checkHorseForm(startOfHorse(horse), review, 2026, editing).ok).toBe(true);
   });
 
   it('refuses a new name for a horse with wins, but takes its other boxes', () => {

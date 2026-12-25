@@ -13,6 +13,7 @@ import {
   recordEmail,
   recordIcon,
   recordReported,
+  recordReview,
   recordSentence,
   sentenceParts,
 } from './record-list';
@@ -32,7 +33,7 @@ export function RecordRow({ entry }: { entry: RecordEntry }) {
   const theme = useTheme();
   const sentence = recordSentence(entry, t);
   const email = recordEmail(entry);
-  const note = recordReported(entry, t) ?? recordArea(entry, t);
+  const note = recordReported(entry, t) ?? recordArea(entry, t) ?? recordReview(entry, t);
   const time = formatTimeOfDay(entry.createdAt, language);
   return (
     <View

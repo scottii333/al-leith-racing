@@ -60,19 +60,17 @@ describe('checkEmail', () => {
 });
 
 describe('checkInvite', () => {
+  const form = { name: 'Karl Burke', email: 'someone@example.com', isReview: false } as const;
+
   it('lists every problem in the order of the boxes', () => {
-    expect(checkInvite({ name: '', email: 'x', role: 'trainer' })).toEqual([
+    expect(checkInvite({ ...form, name: '', email: 'x', role: 'trainer' })).toEqual([
       'nameMissing',
       'emailWrong',
     ]);
   });
 
   it('needs only the full name and email, for a trainer as for an owner (decision 0063)', () => {
-    expect(
-      checkInvite({ name: 'Karl Burke', email: 'someone@example.com', role: 'trainer' }),
-    ).toEqual([]);
-    expect(checkInvite({ name: 'Khadija Ahmed', email: 'b@example.com', role: 'owner' })).toEqual(
-      [],
-    );
+    expect(checkInvite({ ...form, role: 'trainer' })).toEqual([]);
+    expect(checkInvite({ ...form, name: 'Khadija Ahmed', role: 'owner' })).toEqual([]);
   });
 });

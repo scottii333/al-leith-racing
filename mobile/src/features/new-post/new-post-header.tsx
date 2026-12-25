@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { spacing } from '@/constants/theme';
+import { backOnce } from '@/hooks/use-back';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -26,7 +27,7 @@ export function NewPostHeader({ title, action, submitId, ready, busy, onCancel, 
       <Pressable
         accessibilityRole="button"
         disabled={busy}
-        onPress={onCancel}
+        onPress={backOnce(onCancel)}
         className={`min-h-touch min-w-touch justify-center px-sm active:opacity-70 ${busy ? 'opacity-40' : ''}`}
       >
         <Text className="text-label text-primary">{t('newPost.cancel')}</Text>

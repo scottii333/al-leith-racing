@@ -15,7 +15,8 @@ import { useRefreshHorseWins } from '@/lib/api/refresh-lists';
 import { mayView, ownsAsTrainer, seesAllTrainers, useSession } from '@/lib/session';
 
 import { HorsePage } from './horse-page';
-import { horsePageChoice, horseView, type HorsePageChoice } from './horse-view';
+import { horsePageChoice, type HorsePageChoice } from './horse-view';
+import { useHorseView } from './use-horse-view';
 
 type HorseScreenProps = { horseKey: string | undefined };
 
@@ -56,11 +57,11 @@ function useListedHorse(horseKey: string | undefined, listed: boolean) {
 function ServerHorsePage({ horseKey, listed }: HorseScreenProps & { listed: boolean }) {
   const server = useHorses();
   const slow = useSlowWait(server.waiting);
-  // The horse and its Record are two lists; the Record is asked again only when it is on screen.
-  const refreshWins = useRefreshHorseWins(horseKey);
-  const pull = usePullRefresh(reloadTogether([server.reload, refreshWins]), server.failed);
-  const view = horseView({ horses: server.horses, key: horseKey, slow, failed: server.failed });
+  const view = useHorseView({ horses: server.horses, key: horseKey, slow, failed: server.failed });
   const found = view.show === 'page' ? view.horse : undefined;
+  // The horse and its Record are two lists; the Record is asked again only when it is on screen.
+  const refreshWins = useRefreshHorseWins(found?.key ?? horseKey);
+  const pull = usePullRefresh(reloadTogether([server.reload, refreshWins]), server.failed);
   const horse = found ? toStableHorse(found) : undefined;
   const choice = horsePageChoice(view, horse, useListedHorse(horseKey, listed));
   const session = useSession();

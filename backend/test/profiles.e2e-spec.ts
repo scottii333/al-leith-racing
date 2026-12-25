@@ -3,7 +3,7 @@ import { and, eq, or } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
-import { auditLog, devices } from '../src/database/schema/index.js';
+import { auditLog, devices, profiles } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
 import type { FakeMemberAccounts } from './support/fake-member-accounts.js';
 import type { FakePushSender } from './support/fake-push-sender.js';
@@ -44,6 +44,50 @@ describe('Accounts and admin tools (e2e)', () => {
       rulesToAccept: false,
     });
     await request(server()).get('/me').expect(401);
+  });
+
+  it('marks an invited member active the first time they ask for their account, and writes no admin record', async () => {
+    const [invited] = await db
+      .insert(profiles)
+      .values({
+        cognitoId: 'accounts-invited',
+        email: 'accounts-invited@example.com',
+        fullName: 'Accounts Invited',
+        role: 'owner',
+        status: 'invited',
+      })
+      .returning();
+    const statusForTheAdmin = async () => {
+      const res = await request(server())
+        .get(`/members/${invited!.id}`)
+        .set(as(s.token.admin))
+        .expect(200);
+      return res.body.status as string;
+    };
+    expect(await statusForTheAdmin()).toBe('invited');
+    for (let i = 0; i < 2; i++) {
+      const res = await request(server())
+        .get('/me')
+        .set(as('accounts-invited'))
+        .expect(200);
+      expect(res.body.status).toBe('active');
+    }
+    expect(await statusForTheAdmin()).toBe('active');
+    expect(
+      await db
+        .select()
+        .from(auditLog)
+        .where(eq(auditLog.targetId, invited!.id)),
+    ).toEqual([]);
+  });
+
+  it('never makes a removed account active again', async () => {
+    await request(server()).get('/me').set(as(s.token.removed)).expect(401);
+    const [removed] = await db
+      .select({ status: profiles.status })
+      .from(profiles)
+      .where(eq(profiles.cognitoId, s.token.removed));
+    expect(removed!.status).toBe('removed');
   });
 
   it('pages the account list by the last account seen, A to Z', async () => {

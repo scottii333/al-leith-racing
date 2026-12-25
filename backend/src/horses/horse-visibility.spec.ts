@@ -10,6 +10,7 @@ const member = (role: Member['role']): Member => ({
   id: 'p1',
   fullName: 'Member',
   role,
+  isReview: false,
 });
 
 async function horsesSeenBy(role: Member['role']) {
@@ -36,12 +37,20 @@ describe('horseVisibleTo', () => {
     expect(params).toEqual(['p1']);
   });
 
-  it.each(['owner', 'system_admin'] as const)(
-    'shows the %s the horses of every trainer',
-    async (role) => {
-      expect((await horsesSeenBy(role)).sql).not.toContain('horse_trainers');
-    },
-  );
+  it('shows the owner the horses of every trainer in their group (R38)', async () => {
+    const { sql, params } = await horsesSeenBy('owner');
+    expect(sql).not.toContain('horse_trainers');
+    expect(sql).toContain(
+      'maker.id = "horses"."added_by" and maker.is_review = $1',
+    );
+    expect(params).toEqual([false]);
+  });
+
+  it('shows the system admin the horses of every trainer', async () => {
+    const { sql } = await horsesSeenBy('system_admin');
+    expect(sql).not.toContain('horse_trainers');
+    expect(sql).not.toContain('is_review');
+  });
 });
 
 describe('trainsHorse', () => {
