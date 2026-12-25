@@ -165,8 +165,9 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
       raceNameEn: 'TEST STAKES',
     }).expect(409);
     expect(dup.body.errorCode).toBe('win_exists');
+    // 14 days ago is the last race day that is still news, so the next test counts this one too.
     const other = await add(s.token.admin, {
-      raceDate: daysFromToday(-20),
+      raceDate: daysFromToday(-14),
     }).expect(201);
     expect(other.body.slug).toBe(`${first.slug}-2`);
   });
@@ -415,20 +416,20 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
     it('hides a win from every member notification too', async () => {
       const made = await add(s.token.admin, {
         raceNameEn: 'Quiet Stakes',
-        raceDate: daysFromToday(-60),
+        raceDate: daysFromToday(-3),
       }).expect(201);
+      const toldAbout = async () =>
+        (
+          await request(server()).get('/notifications').set(as(s.token.owner))
+        ).body.items.map(
+          (n: { win: { slug: string } | null }) => n.win?.slug,
+        ) as string[];
+      expect(await toldAbout()).toContain(made.body.slug);
       await request(server())
         .delete(`${BASE}/${made.body.id}`)
         .set(as(s.token.admin))
         .expect(204);
-      const res = await request(server())
-        .get('/notifications')
-        .set(as(s.token.owner));
-      expect(
-        res.body.items.map(
-          (n: { win: { slug: string } | null }) => n.win?.slug,
-        ),
-      ).not.toContain(made.body.slug);
+      expect(await toldAbout()).not.toContain(made.body.slug);
     });
 
     it('refuses to bring back a win whose horse is hidden (409 horse_hidden), and 404 for an unknown win', async () => {
@@ -463,6 +464,23 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
         .set(as(s.token.admin))
         .expect(404);
     });
+  });
+
+  it('saves and shows a win of more than 14 days ago but tells nobody, even after its day is corrected (R40)', async () => {
+    const made = await add(s.token.admin, {
+      raceNameEn: 'Past Stakes',
+      raceDate: daysFromToday(-15),
+    }).expect(201);
+    expect(await publicSlugs()).toContain(made.body.slug);
+    await edit(
+      made.body.id,
+      bodyOf(made.body, { raceDate: daysFromToday(-1) }),
+    ).expect(200);
+    const told = await db
+      .select({ id: notifications.id })
+      .from(notifications)
+      .where(eq(notifications.winId, made.body.id));
+    expect(told).toEqual([]);
   });
 
   describe('photos', () => {

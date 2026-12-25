@@ -9,7 +9,7 @@ import { useContent } from '@/lib/content/use-content';
 import { useSeenWins } from '@/lib/notifications/seen-wins';
 
 import { bellNumber, bellSpoken } from './bell-number';
-import { newWinSlugs, shownWinSlugs } from './visitor-new-wins';
+import { newWinSlugs, shownWins } from './visitor-new-wins';
 
 /**
  * The public Home bell, with a red number of the new wins this phone has not seen yet. It reads
@@ -20,10 +20,7 @@ export function VisitorBell() {
   const openScreen = useOpenScreen();
   const { content } = useContent();
   const seen = useSeenWins();
-  const count = useMemo(
-    () => newWinSlugs(shownWinSlugs(content.wins), seen).length,
-    [content, seen],
-  );
+  const count = useMemo(() => newWinSlugs(shownWins(content.wins), seen).length, [content, seen]);
   const figures = bellNumber(count, language);
   const spoken = bellSpoken(count, language);
   const label = spoken
