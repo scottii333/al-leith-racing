@@ -212,7 +212,7 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 
 ### Review notes
 
-2795 of 4000 bytes. English only. Fill in the three places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md).
+2940 of 4000 bytes. English only. Fill in the three places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md).
 
 - **Sign-in required:** on.
 - **User name:** `[REVIEW OWNER EMAIL - OWNER TO FILL IN]`
@@ -239,6 +239,8 @@ SECOND ACCOUNT, ROLE TRAINER
 Email: [REVIEW TRAINER EMAIL - OWNER TO FILL IN]
 Password: [FROM THE COMPANY PASSWORD MANAGER - TYPE IT ONLY IN APP STORE CONNECT]
 A trainer sees only their own updates, races and horses. The + in the bottom menu posts an update with photos or videos.
+
+These two accounts see each other's posts and are kept apart from the members' private posts. Every feature works the same.
 
 No one-time code is asked for. The server stays on during the whole review.
 
@@ -437,7 +439,7 @@ Choose that part of the app is restricted, then add the instructions in English.
 Set 1, `Review Owner`, "Any other instructions":
 
 ```text
-Tap the last icon of the bottom menu (Sign in) and enter the email and password. Role: Owner. It sees the updates, races and horses of all trainers. If the Community rules show, scroll down and tap "I agree". If the app asks about fingerprint or face unlock, tap "Not now". No one-time code is asked for. There is no sign-up: the stable invites each member. Home, Team, Game, Wins and Search are public and need no account.
+Tap the last icon of the bottom menu (Sign in) and enter the email and password. Role: Owner. It sees the updates, races and horses of the Review Trainer account; the members' private posts are kept apart. If the Community rules show, scroll down and tap "I agree". If the app asks about fingerprint or face unlock, tap "Not now". No one-time code is asked for. There is no sign-up: the stable invites each member. Home, Team, Game, Wins and Search are public and need no account.
 ```
 
 Set 2, `Review Trainer`:

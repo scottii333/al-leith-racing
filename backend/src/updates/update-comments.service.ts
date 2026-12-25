@@ -50,7 +50,7 @@ export class UpdateCommentsService {
 
   async list(member: Member, updateId: string, page: PageAfterId) {
     await this.updates.findVisible(member, updateId);
-    const rows = await this.comments.list(updateId, page);
+    const rows = await this.comments.list(member, updateId, page);
     const { items, next } = toPage(rows, page.limit, (last) => last.id);
     return {
       items: await Promise.all(items.map((row) => this.toView(row))),
@@ -66,10 +66,15 @@ export class UpdateCommentsService {
     page: PageAfterId,
   ) {
     await this.updates.findVisible(member, updateId);
-    const parent = await this.comments.find(updateId, commentId);
+    const parent = await this.comments.find(member, updateId, commentId);
     if (!parent || parent.parentId)
       throw new NotFoundException('Comment not found');
-    const rows = await this.comments.listReplies(updateId, commentId, page);
+    const rows = await this.comments.listReplies(
+      member,
+      updateId,
+      commentId,
+      page,
+    );
     const { items, next } = toPage(rows, page.limit, (last) => last.id);
     return {
       items: await Promise.all(items.map((row) => this.toView(row))),
@@ -86,7 +91,7 @@ export class UpdateCommentsService {
   ) {
     await this.updates.findVisible(member, updateId);
     if (parentId) {
-      const parent = await this.comments.find(updateId, parentId);
+      const parent = await this.comments.find(member, updateId, parentId);
       if (!parent) throw new NotFoundException('Comment not found');
       // One level only: the database refuses it too (decision 0086).
       if (parent.parentId)
@@ -109,7 +114,7 @@ export class UpdateCommentsService {
     // A client id is for one post only, so using it for another update is a mistake, not a retry.
     if (saved.updateId !== updateId)
       throw new ConflictException('This post was already sent elsewhere');
-    const comment = await this.comments.find(updateId, saved.id);
+    const comment = await this.comments.find(member, updateId, saved.id);
     // Sent again after it was removed: it stays removed.
     if (!comment) throw new NotFoundException('Comment not found');
     return this.toView(comment);
@@ -117,7 +122,7 @@ export class UpdateCommentsService {
 
   async edit(member: Member, updateId: string, id: string, body: string) {
     await this.updates.findVisible(member, updateId);
-    const comment = await this.comments.find(updateId, id);
+    const comment = await this.comments.find(member, updateId, id);
     if (!comment) throw new NotFoundException('Comment not found');
     await this.authorization.authorize(
       UpdateCommentPolicy,
@@ -128,12 +133,12 @@ export class UpdateCommentsService {
     requireAllowedWords({ body });
     if (!(await this.comments.edit(member.id, id, body)))
       throw new NotFoundException('Comment not found');
-    return this.toView((await this.comments.find(updateId, id))!);
+    return this.toView((await this.comments.find(member, updateId, id))!);
   }
 
   async remove(member: Member, updateId: string, id: string) {
     await this.updates.findVisible(member, updateId);
-    const comment = await this.comments.find(updateId, id);
+    const comment = await this.comments.find(member, updateId, id);
     if (!comment) throw new NotFoundException('Comment not found');
     await this.authorization.authorize(
       UpdateCommentPolicy,

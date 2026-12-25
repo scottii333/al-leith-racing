@@ -301,7 +301,7 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 | `alr-preview-media` | `MediaBucketName`, `MediaBucketArn` | The server's file permissions and the file links |
 | `alr-preview-api` | `RepositoryUri`, `ClusterName`, `ServiceName`, `TaskDefinitionFamily`, `PublicSubnetIds`, `ServerSecurityGroupId`, `AlarmTopicArn`, `ApiUrl` (later `ApiDomainTarget`) | The first image, the migration task, the tests of the server and the DNS record |
 
-**What went wrong on 2026-12-21 and how it was solved:** (1) the Free plan refused a 7-day database backup, so preview uses 1 day (#539); (2) a failed first deploy leaves the stack in `ROLLBACK_COMPLETE`, and the next `cdk deploy` removes it by itself; (3) the owner's terminal is already inside `infra/`, so a `cd infra` line only prints an error and is harmless; (4) the AWS profile name is `al-leith-racing-preview`.
+**What went wrong on 2026-12-21 and how it was solved:** (1) the Free plan refused a 7-day database backup, so preview uses 1 day (#539); (2) a failed first deploy leaves the stack in `ROLLBACK_COMPLETE`, and the next `cdk deploy` removes it by itself (Preview only: production is protected against deleting, so its first deploys go another way, [go-live.md](./go-live.md#when-a-first-deploy-stops)); (3) the owner's terminal is already inside `infra/`, so a `cd infra` line only prints an error and is harmless; (4) the AWS profile name is `al-leith-racing-preview`.
 
 **Read before the `api` deploy (2026-12-21):** the `api` diff is safe: it adds the image store, two log groups, three secrets (two database user passwords and the origin secret), the roles and the two task definitions, the cluster, the alarm topic with five alarms; no service and no gateway yet. It also removes one unused output of the `network` stack (no stack imports it). Alarm mail stays unsubscribed until `-c alarmEmail=` is given.
 
@@ -347,7 +347,7 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - GitHub treats Environment names **without regard to letter case**. The Environment `Preview` that Vercel made already existed, so a lowercase `preview` cannot be made next to it; the workflow's `environment: preview` uses the existing one. It has no reviewer and no branch limit, on purpose, so Vercel's own use is not affected.
 - Three **variables** in that Environment: `AWS_REGION` (`eu-north-1`), `AWS_DEPLOY_ROLE_ARN` (the `DeployRoleArn` output) and `API_HEALTH_URL` (`https://api-preview.al-leithracing.com/health`).
 - The repository variable `PREVIEW_DEPLOY_ENABLED` = `true`. Since then every push to `main` that changes `backend/` deploys to preview.
-- **For production use a name Vercel does not use** (for example `production-server`), with the owner as required reviewer, because Vercel's `Production` already exists with no rules.
+- **For production** the code uses the name `production` today, which is also Vercel's Environment, without rules. The owner chooses between that name and one of our own ([go-live.md](./go-live.md), step 1). Either way the owner is the required reviewer.
 
 ### Step 17: the first deploy by GitHub (worked on the third try, 2026-12-21)
 
@@ -417,11 +417,7 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 
 Preview was deployed in step 6; the production account does not exist yet. The code in `infra/lib/stacks/network-stack.ts` describes the network the database and the server will use: two zones, an isolated room for the database, no NAT Gateway, a free S3 shortcut, and two doors (server and database).
 
-**What the owner does for production** (after the account exists and `cdk bootstrap` was run by the owner, see `infra/README.md`):
-
-1. Read the plan: `ALR_ACCOUNT_ID=<account number> npx cdk diff -c env=preview alr-preview-network` in `infra/`.
-2. Deploy it from your own terminal: `npx cdk deploy -c env=preview alr-preview-network`.
-3. Tell Claude "done". Claude then checks read-only (`aws ec2 describe-vpcs`, `describe-subnets`, `describe-nat-gateways`) that there are four rooms, no NAT Gateway and one S3 shortcut.
+**For production, follow [go-live.md](./go-live.md), Parts 2 and 4:** one ordered list with every command, price and check. The lists "What the owner will do later" from here to the end of this page were written for Preview. They stay as the record of what each part is.
 
 Cost: about 0 (the refused-traffic log is under 1 US dollar a month).
 ## Preview and production: the sign-in pool as code (written 2026-12-20, decision 0095; preview deployed 2026-12-21, production not yet)
@@ -509,7 +505,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 **What the owner will do later** (after `network`, `data`, `auth` and `media` are deployed; Claude guides each step and checks read-only; Claude never runs these):
 
 1. `npx cdk diff -c env=preview alr-preview-api`, read it, then `npx cdk deploy -c env=preview alr-preview-api -c withServer=false`. The `-c withServer=false` makes the image store, roles, secrets and the task definition, but no service yet, because no image exists to start from. Cost until the server runs: about 1.60 a month (four secrets here, 0.40 each).
-2. Tell Claude "done". Claude checks read-only: `aws ecr describe-repositories`, `aws iam get-role` for the four roles, `aws ecs describe-task-definition` for `alr-preview-api` and `alr-preview-migrate` (x86, 256 CPU, 512 MB; the second names the owner and master secrets, the first only the server's), `aws secretsmanager describe-secret` (the description only, never the value).
+2. Tell Claude "done". Claude checks read-only: `aws ecr describe-repositories`, `aws iam get-role` for the roles in the table, `aws ecs describe-task-definition` for `alr-preview-api` and `alr-preview-migrate` (x86, 256 CPU, 512 MB; the second names the owner and master secrets, the first only the server's), `aws secretsmanager describe-secret` (the description only, never the value).
 3. **First image, by hand, once.** From the repository folder, with your own AWS login: log in to the image store (`aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account>.dkr.ecr.<region>.amazonaws.com`, with `<region>` `eu-north-1` for both places), then `docker build --platform linux/amd64 -t <RepositoryUri output>:bootstrap backend` and `docker push` the same name. The tag `bootstrap` is the one the task definition names.
 4. **Migrate once, by hand (this also makes the two database users; the server cannot start before it):** `aws ecs run-task --cluster alr-preview-api --launch-type FARGATE --task-definition alr-preview-migrate --network-configuration "awsvpcConfiguration={subnets=[<PublicSubnetIds output>],securityGroups=[<ServerSecurityGroupId output>],assignPublicIp=ENABLED}"`, then read the task's log in CloudWatch (`/alr/preview/migrate`, stream `migrate/...`): `The database is up to date.` means done. The task's own command is the migration, so no override is needed. Claude then checks read-only that nothing failed (`aws ecs describe-tasks`, exit code 0).
 5. `npx cdk deploy -c env=preview alr-preview-api` (without the switch): the service and its copies start (cost about 17 a month in preview). Claude checks `aws ecs describe-services` read-only: running 1, steady.

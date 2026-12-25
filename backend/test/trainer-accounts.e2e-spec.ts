@@ -46,28 +46,40 @@ describe('Trainer accounts (e2e)', () => {
     return items.filter((item) => ids.includes(item.id));
   };
 
-  it('lists the trainer accounts A to Z for owners and the admin, with only the id, full name and photo link', async () => {
-    for (const token of [s.token.owner, s.token.admin]) {
-      const res = await request(server())
-        .get('/trainer-accounts')
+  // Page after page until the last one: other files may leave more trainers than fit in one answer.
+  async function everyTrainer(token: string) {
+    const items: { id: string }[] = [];
+    let next: string | null = null;
+    do {
+      const res: request.Response = await request(server())
+        .get(`/trainer-accounts${next ? `?after=${next}` : ''}`)
         .set(as(token))
         .expect(200);
       expect(Object.keys(res.body)).toEqual(['items', 'next']);
-      expect(mine(res.body.items)).toEqual([
+      items.push(...res.body.items);
+      next = res.body.next;
+    } while (next);
+    return items;
+  }
+
+  it('lists the trainer accounts A to Z for owners and the admin, with only the id, full name and photo link', async () => {
+    for (const token of [s.token.owner, s.token.admin]) {
+      const all = await everyTrainer(token);
+      expect(mine(all)).toEqual([
         { id: s.accounts.one.id, fullName: 'Tacc Trainer One', photoUrl: null },
         { id: invited.id, fullName: 'tacc trainer three', photoUrl: null },
         { id: s.accounts.two.id, fullName: 'Tacc Trainer Two', photoUrl: null },
       ]);
-      for (const item of res.body.items)
+      for (const item of all)
         expect(Object.keys(item).sort()).toEqual([
           'fullName',
           'id',
           'photoUrl',
         ]);
-      const ids = res.body.items.map((item: { id: string }) => item.id);
+      const ids = all.map((item) => item.id);
       expect(ids).not.toContain(s.accounts.owner.id);
       expect(ids).not.toContain(s.accounts.admin.id);
-      expect(JSON.stringify(res.body)).not.toMatch(/@|email|status|role/);
+      expect(JSON.stringify(all)).not.toMatch(/@|email|status|role/);
     }
   });
 
@@ -83,14 +95,13 @@ describe('Trainer accounts (e2e)', () => {
       .set(as(s.token.owner))
       .expect(200);
     expect(second.body.items[0].id).not.toBe(first.body.items[0].id);
-    const all = await request(server())
-      .get('/trainer-accounts')
-      .set(as(s.token.owner))
-      .expect(200);
-    expect(all.body.next).toBeNull();
-    expect(all.body.items.slice(0, 2).map((i: { id: string }) => i.id)).toEqual(
-      [first.body.items[0].id, second.body.items[0].id],
-    );
+    const all = (await everyTrainer(s.token.owner)).map((item) => item.id);
+    expect(all.slice(0, 2)).toEqual([
+      first.body.items[0].id,
+      second.body.items[0].id,
+    ]);
+    // Each trainer once, however many pages it took.
+    expect(new Set(all).size).toBe(all.length);
     await request(server())
       .get('/trainer-accounts?limit=101')
       .set(as(s.token.owner))

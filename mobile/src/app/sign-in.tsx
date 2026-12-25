@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { handOverEmail } from '@/features/sign-in/forgot-email';
 import { SignInForm } from '@/features/sign-in/sign-in-form';
 import { SignInScreen } from '@/features/sign-in/sign-in-screen';
+import { claimAppOpen } from '@/hooks/use-open-screen';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { setAppLocked } from '@/features/launch/app-lock';
 import { signIn, type SignInError } from '@/lib/auth';
@@ -57,6 +58,7 @@ export default function SignInRoute() {
       <SignInForm
         onSubmit={(email, password) => void onSubmit(email, password)}
         onForgot={(email) => {
+          if (!claimAppOpen()) return;
           handOverEmail(email);
           router.replace('/forgot-password');
         }}

@@ -48,7 +48,7 @@ export class HorsesService {
     await this.authorization.authorize(HorsePolicy, 'update', member, horse);
     requireAllowedWords(input);
     // No notification: owners and the admin were told when the horse was added (decision 0077).
-    const saved = await this.horses.update(member.id, id, input);
+    const saved = await this.horses.update(member, id, input);
     if (saved === 'not-found') throw new NotFoundException('Horse not found');
     if (saved === 'same-name')
       throw new ConflictException('This horse is already in the stable');

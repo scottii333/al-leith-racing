@@ -5,8 +5,18 @@ import { HorseWinPolicy } from './horse-wins.policy.js';
 import type { HorseWinsRepository } from './horse-wins.repository.js';
 import { HorseWinsService } from './horse-wins.service.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
-const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
+const owner: Member = {
+  id: 'p3',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
 const input = {
   raceName: 'Test race',
   racecourse: 'Meydan',

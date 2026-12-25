@@ -1,10 +1,25 @@
 import type { Member } from '../auth/member.js';
 import { RaceEntryPolicy } from './race-entries.policy.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
 const otherTrainer: Member = { ...trainer, id: 'p2' };
-const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
-const admin: Member = { id: 'p4', fullName: 'Admin', role: 'system_admin' };
+const owner: Member = {
+  id: 'p3',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
+const admin: Member = {
+  id: 'p4',
+  fullName: 'Admin',
+  role: 'system_admin',
+  isReview: false,
+};
 // The trainer's own account is the one a race is entered under (decision 0063).
 const entry = { trainerId: trainer.id };
 // A trainer the admin made an owner keeps their old races, but no longer a trainer's say over them.

@@ -77,15 +77,15 @@ The change files in `drizzle/` are applied by a small command inside the same im
 | On AWS it runs as the **migration user** (`alr_owner`), not the server's user, and first uses the master user to make the two users (next section) | The running server then holds no right to build or change anything |
 | Exit code 0 prints `The database is up to date.`; 1 prints `Not migrated:` and the reason. The password is never printed | A pipeline can act on the code; people can read the reason in CloudWatch |
 | Files are forward-only. Never edit one that has run anywhere; write a new file ([CLAUDE.md](../CLAUDE.md)). A release keeps working with the previous release's code for one version (add first, remove in a later release) | Rolling back means starting the previous image, and the database stays as it is |
-| Before each production run, take an RDS snapshot | The only way back from a change that went wrong |
+| Before each production run, take an RDS snapshot (the deploy workflow does it; by hand: [runbook.md](./runbook.md#2-copy-the-database-before-a-risky-change)) | The only way back from a change that went wrong |
 
-Shape of the run (the release pipeline runs it, or the owner; never an AI tool). The real names are in `infra/` (decision 0098): cluster and task definition family `alr-<place>-api`, the container is called `api`, and the network settings are the service's own (public rooms, the server's door, a public address):
+Shape of the run (the release pipeline runs it, or the owner; never an AI tool). The real names are in `infra/` (decisions 0098 and 0101): cluster `alr-<place>-api`, task definition `alr-<place>-migrate` with the container `migrate`, and the network settings are the service's own (public rooms, the server's door, a public address). Without `--overrides` that definition runs the migration:
 
 ```sh
-aws ecs run-task --cluster <cluster> --task-definition <api task> \
+aws ecs run-task --cluster alr-<place>-api --task-definition alr-<place>-migrate \
   --launch-type FARGATE --network-configuration <same subnets and security group as the server> \
-  --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/database/migrate.command.js"]}]}'
-aws ecs wait tasks-stopped --cluster <cluster> --tasks <task arn>
+  --overrides '{"containerOverrides":[{"name":"migrate","command":["node","dist/database/migrate.command.js"]}]}'
+aws ecs wait tasks-stopped --cluster alr-<place>-api --tasks <task arn>
 # then read the task's exit code: 0 continues the release, anything else stops it
 ```
 
@@ -137,10 +137,12 @@ All of them connect the way the server does: encrypted, with the database's cert
 
 **In plain words:** preview and production start the same way, with the real public content and no made-up data ([decision 0108](../../mobile/docs/decisions/0108-preview-has-no-sample-data.md)). Every AWS click is the owner's.
 
+**Production has its own order,** with every command written out: [go-live.md](../../mobile/docs/go-live.md), steps 24 to 36. There the public content comes before the first admin: the content needs no admin, and the admin's first password lasts only 7 days, so that account waits until the store build is on a phone. The list below is Preview's.
+
 1. Run the migration task.
 2. Create the first admin: in the Cognito pool of the place add the user (invite by e-mail), copy its "sub", then run the `first-admin` task with `--email`, `--name` and `--cognito-id`. Sign in once in the app and choose the password.
 3. Run the `content-seed` task (the public facts the Home screen needs).
-4. Invite the testers (preview) or the review accounts (production) from the app: Account, Admin, Members, Invite. In preview the members' area starts empty: a trainer adds their own horses, races and updates, and an owner then sees them.
+4. Invite the testers (preview) or the review accounts (production, with "Review account" on: [store-review-access.md](../../mobile/docs/store-review-access.md)) from the app: Account, Admin, Members, Invite. In preview the members' area starts empty: a trainer adds their own horses, races and updates, and an owner then sees them.
 
 Each step is safe to repeat.
 
@@ -161,9 +163,9 @@ What it adds (all names start with "Sample", e-mails end in `@example.test`, a d
 The owner runs it as a one-off task, like the migration (names are placeholders for what `infra/` creates):
 
 ```sh
-aws ecs run-task --cluster <cluster> --task-definition <api task> \
+aws ecs run-task --cluster alr-<place>-api --task-definition alr-<place>-migrate \
   --launch-type FARGATE --network-configuration <same as the server> \
-  --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/seed/preview-seed.command.js"]}]}'
+  --overrides '{"containerOverrides":[{"name":"migrate","command":["node","dist/seed/preview-seed.command.js"]}]}'
 ```
 
 Each step is safe to repeat. Checked on 2026-12-20 on this computer, with the built commands: with `APP_ENV` unset, `development` or `production` the command prints why and exits 1 without opening the database; with `preview` it adds the sample data, and a second run adds nothing; `first-admin` still works afterwards. Tests: `test/preview-seed.e2e-spec.ts` and `src/seed/preview-seed.safety.spec.ts`.

@@ -1,6 +1,6 @@
 # 0078 — A page opens once, however fast the taps
 
-**State:** Accepted (2026-12-16). Step 1, the members' updates, built. Step 2, every other page, built 2026-12-18 (issue #317).   **Date:** 2026-12-16
+**State:** Accepted (2026-12-16). Step 1, the members' updates, built. Step 2, every other page, built 2026-12-18, and its last places 2026-12-24 (issue #317).   **Date:** 2026-12-16
 
 **In plain words:** on the owner's iPhone, a quick double tap on an update opened its page twice: two slide-ins, and Back had to be pressed twice. Now, once a tap opens a page, every other tap that would open a page is ignored for 0.6 seconds. A real second tap a moment later works as normal.
 
@@ -32,8 +32,9 @@
 Every other tap that opens a page now uses the same lock: sign-in, notifications, the bell and Search, races, horses, trainers, the admin pages, wins, team, settings, the unlock screen and the profile's updates and horses. Three things were added with it:
 
 - **`{ navigate: true }`** for a page that already sits in the app (the Team tab, "See all" on Home): it goes there instead of stacking a copy, and the same lock still applies.
-- **A check that keeps it true.** ESLint refuses a `router.push`, a `router.navigate` or a `<Link>` without `onPress`, so new code cannot bring the double-open bug back. This replaces "a review checks new code" in the risks above.
-- **One place left on purpose:** a tap on a phone notification (`src/app/_layout.tsx`). It happens outside the app and cannot be a double tap, and the lock could wrongly drop it right after another page opened.
+- **A check that keeps it true.** ESLint refuses `push` and `navigate` on the router or the navigation, and a `<Link>` without `onPress={guardLinkPress}`, so new code cannot bring the double-open bug back. This replaces "a review checks new code" in the risks above.
+- **Left out on purpose:** a tap on a phone notification or a link from outside the app (`src/app/_layout.tsx`, and `src/features/launch/held-page.ts` when the page waited for Face ID). It cannot be a double tap, and the lock could wrongly drop it right after another page opened.
+- **`claimAppOpen()`** (2026-12-24) takes the same lock for a tap that opens a page in another way: a notification that switches to a tab, the links between Sign in and Forgot password, "Sign in again" on Set your password, and the privacy policy and terms in Settings. ESLint does not refuse `router.replace`, because most of them follow a save or a sign-out and must never be dropped: a review checks one that sits on a tap.
 
 ## Reconsider when
 

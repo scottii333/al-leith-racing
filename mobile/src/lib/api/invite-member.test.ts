@@ -38,6 +38,24 @@ describe('inviteMember', () => {
     });
   });
 
+  it('asks for a review account only when the admin chose it (decision 0125)', async () => {
+    const call = server({ '/members': yes({ id: 'p1', isReview: true }) });
+    await expect(inviteMember({ ...owner, isReview: true }, call)).resolves.toBe('sent');
+    expect(call).toHaveBeenCalledWith('/members', { post: { ...owner, isReview: true } });
+  });
+
+  it.each([
+    ['says nothing about it', { id: 'p1' }],
+    ['says it is not one', { id: 'p1', isReview: false }],
+    ['is not plainly yes', { id: 'p1', isReview: 'true' }],
+    ['is empty', undefined],
+  ])('never says a review account was made when the answer %s', async (_what, data) => {
+    const call = server({ '/members': yes(data) });
+    await expect(inviteMember({ ...owner, isReview: true }, call)).resolves.toBe('not-review');
+    // Without the switch the same answer is a normal invite that went well.
+    await expect(inviteMember(owner, server({ '/members': yes(data) }))).resolves.toBe('sent');
+  });
+
   it.each<[ApiProblem, string]>([
     ['conflict', 'taken'],
     ['signed-out', 'signed-out'],
@@ -53,7 +71,7 @@ describe('inviteMember', () => {
 });
 
 describe('refreshesMembers', () => {
-  it.each(['sent', 'taken', 'network', 'unavailable'] as const)(
+  it.each(['sent', 'not-review', 'taken', 'network', 'unavailable'] as const)(
     'asks for the Members list again after %s, as the account may now be kept',
     (result) => {
       expect(refreshesMembers(result)).toBe(true);

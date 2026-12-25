@@ -1021,6 +1021,7 @@
         "mobile/src/features/admin/role-fields.tsx",
         "mobile/src/features/admin/save-name.ts",
         "mobile/src/features/admin/send-invite.ts",
+        "mobile/src/features/admin/invite-again*",
         "mobile/src/features/admin/remove-group.tsx",
         "mobile/src/features/admin/delete-*",
         "mobile/src/features/admin/after-delete.ts",
@@ -1032,6 +1033,7 @@
         "mobile/src/features/settings/use-delete-form.ts",
         "mobile/src/lib/api/members.ts",
         "mobile/src/lib/api/invite-member.ts",
+        "mobile/src/lib/api/invite-again.ts",
         "mobile/src/lib/api/rename-member.ts",
         "mobile/src/lib/api/remove-member.ts",
         "mobile/src/lib/api/delete-member.ts",
@@ -1487,6 +1489,20 @@
         }
       }
     },
+    "review-accounts": {
+      "name": "A review account is invited with the switch, and shows its label",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/features/admin/invite-sheet.tsx",
+        "mobile/src/features/admin/send-invite.ts",
+        "mobile/src/features/admin/member-head.tsx",
+        "mobile/src/features/admin/member-row.tsx",
+        "mobile/src/lib/api/invite-member.ts",
+        "mobile/src/lib/api/members.ts",
+        "backend/src/auth/member-visibility.ts"
+      ],
+      "results": { "ios26": {}, "android": {} }
+    },
     "own-account-deletion": {
       "name": "A member really deletes their own made-up account",
       "kind": "by hand",
@@ -1691,6 +1707,15 @@
         },
         "real": {}
       }
+    },
+    "nothing-left": {
+      "name": "Members' photos and notifications leave the phone at Sign out",
+      "kind": "by hand",
+      "covers": [
+        "mobile/src/lib/forget-member.ts",
+        "mobile/src/hooks/use-forget-member.ts"
+      ],
+      "results": {}
     }
   }
 }

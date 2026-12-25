@@ -129,6 +129,15 @@ export class ProfilesController {
     return this.profiles.findOne(id);
   }
 
+  // Answers nothing back: the new temporary password is only ever in Cognito's email.
+  @Post('members/:id/invite')
+  @Can(AdminPolicy, 'manage')
+  @HttpCode(204)
+  @Throttle(POSTING_LIMIT)
+  inviteAgain(@CurrentUser() member: Member, @Param('id', idParam) id: string) {
+    return this.profiles.inviteAgain(member, id);
+  }
+
   @Patch('members/:id/name')
   @Can(AdminPolicy, 'manage')
   rename(

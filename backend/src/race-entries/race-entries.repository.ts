@@ -18,7 +18,8 @@ import {
   withinLastDay,
 } from '../notifications/flood-limit.js';
 import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
-import { ownTrainerOnly, type Member } from '../auth/member.js';
+import type { Member } from '../auth/member.js';
+import { trainersThingSeenBy } from '../auth/member-visibility.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
   FOREIGN_KEY_VIOLATION,
@@ -75,15 +76,16 @@ async function horseIsShown(tx: Transaction, horseId: string) {
 export class RaceEntriesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // R3 in the query: another trainer's race is simply not found. Removed races are never shown.
+  // R3 and R38 in the query: another trainer's or group's race is simply not found. Removed races are never shown.
+  // Only owners and the admin choose trainers; for a trainer the choice changes nothing.
   private visibleTo(member: Member, trainerIds?: string[]): SQL | undefined {
-    const own = ownTrainerOnly(member);
-    const trainerFilter = own
-      ? eq(raceEntries.trainerId, own)
-      : trainerIds?.length
+    return and(
+      isNull(raceEntries.deletedAt),
+      trainersThingSeenBy(member, raceEntries.trainerId),
+      member.role !== 'trainer' && trainerIds?.length
         ? inArray(raceEntries.trainerId, trainerIds)
-        : undefined;
-    return and(isNull(raceEntries.deletedAt), trainerFilter);
+        : undefined,
+    );
   }
 
   private selectEntries() {

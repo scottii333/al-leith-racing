@@ -1,3 +1,4 @@
+import type { MessageKey } from '@/i18n';
 import { ACCOUNT_ROLES, type Account } from '@/lib/api/members';
 import type { Session } from '@/lib/session';
 import { matchesQuery } from '@/lib/search-match';
@@ -28,6 +29,12 @@ export function sectionMembers(members: readonly Account[]) {
   })).filter(({ members: inSection }) => inSection.length > 0);
 }
 
+/** The word beside an account that is not simply active: invited and not signed in yet, or removed. */
+export function statusWords({ status }: Account): MessageKey | undefined {
+  if (status === 'active') return undefined;
+  return status === 'invited' ? 'admin.invited' : 'admin.removed';
+}
+
 /** True for the signed-in admin's own account, matched by the account id from our server. */
 export function isSelf(member: Account, session: Session | undefined): boolean {
   return session !== undefined && member.id === session.userId;
@@ -39,6 +46,11 @@ export function isSelf(member: Account, session: Session | undefined): boolean {
  */
 export function mayChange(member: Account, session: Session | undefined): boolean {
   return !isSelf(member, session) && member.role !== 'system_admin' && member.status !== 'removed';
+}
+
+/** True while an invited member has not signed in yet: only then is there a temporary password to replace. */
+export function mayInviteAgain(member: Account, session: Session | undefined): boolean {
+  return mayChange(member, session) && member.status === 'invited';
 }
 
 /**

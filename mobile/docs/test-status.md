@@ -64,6 +64,7 @@
 | A visitor opens the privacy policy and the terms from the end of Home, once on a double tap, in English and Arabic | never | - | never | - |  |
 | A word that is not allowed is refused in a comment, update, horse, race and win, and what was typed stays | 2026-12-24 | - | 2026-12-24 | - |  |
 | The admin really deletes a made-up account | 2026-12-24 | - | 2026-12-24 | - | iPhone, iOS 26: its server was older than the merged one. Android: not certain which server version it ran on. |
+| A review account is invited with the switch, and shows its label | never | - | never | - |  |
 | A member really deletes their own made-up account | never | - | never | - |  |
 | A password is really changed (use a throw-away one): this phone stays signed in, another one is signed out | 2026-12-24 | - | 2026-12-24 | never | iPhone, iOS 26: changed twice; the phone stayed signed in and its new pass was renewed at once. Android: as the other phone: signed out by itself at the first pull-down after its pass ran out. |
 | An invited person sets a password from the email and agrees to the rules | - | - | - | never |  |
@@ -75,3 +76,4 @@
 | The admin drags the trainers into a new order | never | - | never | - |  |
 | Add race and New update for a trainer who has no horse yet | never | - | never | - |  |
 | The release build opens, also without internet, and a link, Arabic, dark and Share work | - | - | 2026-12-24 | never |  |
+| Members' photos and notifications leave the phone at Sign out | - | - | - | - |  |

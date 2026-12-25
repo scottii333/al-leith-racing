@@ -1,10 +1,25 @@
 import type { Member } from '../auth/member.js';
 import { UpdateCommentPolicy, UpdatePolicy } from './updates.policy.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
 const otherTrainer: Member = { ...trainer, id: 'p2' };
-const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
-const admin: Member = { id: 'p4', fullName: 'Admin', role: 'system_admin' };
+const owner: Member = {
+  id: 'p3',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
+const admin: Member = {
+  id: 'p4',
+  fullName: 'Admin',
+  role: 'system_admin',
+  isReview: false,
+};
 // The trainer's own account is the one an update is posted under (decision 0063).
 const update = { trainerId: trainer.id };
 // A trainer the admin made an owner keeps their old updates, but no longer a trainer's say over them.
