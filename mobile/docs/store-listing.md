@@ -10,7 +10,7 @@ In this order. "Time" is written only where the store or the service states it. 
 
 | # | What must be done first | Who | Time |
 |---|---|---|---|
-| 1 | The live server exists and holds the public content: reviewers use the real app on it ([go-live.md](./go-live.md#b-production-on-aws), group B) | Owner clicks, lead prepares and checks | Email service (SES): first answer [within 96 hours](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) |
+| 1 | The live server exists and holds the public content: reviewers use the real app on it (go-live.md, [Part 2](./go-live.md#part-2-the-free-part-of-production-on-aws) and [Part 4](./go-live.md#part-4-the-paid-part-of-production-on-aws)) | Owner clicks, lead prepares and checks | Email service (SES): first answer [within 96 hours](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) |
 | 2 | The privacy policy says what the app does ([list](#what-does-not-match-yet)) and a lawyer has read it with the Terms | Lead writes, lawyer reads, owner approves | Not known |
 | 3 | The nightly clean-up really deletes on the live server, because the policy promises 30 days ([decision 0122](./decisions/0122-nightly-clean-up.md)) | Owner says yes, lead switches it on | |
 | 4 | Written permission for every photo and video (owner item 3) | Owner | |
