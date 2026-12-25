@@ -30,12 +30,12 @@ export function buildProfile(
 }
 
 /**
- * How many updates to state. Only the newest page is asked, so a full page may have more behind it
- * and reads "50+": a fact, where "50" might not be.
+ * How many updates to state: "50+" while there are more than the ones loaded, a fact where "50" is not. A
+ * list that asks only for its newest page cannot say (`more`), so a full page counts as having more.
  */
-export function postCountOf(profile: Profile, pageSize = UPDATES_PAGE_SIZE) {
+export function postCountOf(profile: Profile, more?: boolean) {
   const count = profile.posts.length;
-  return { count, atLeast: count >= pageSize };
+  return { count, atLeast: more ?? count >= UPDATES_PAGE_SIZE };
 }
 
 /** Splits the posts into rows of three, so the grid can draw only the rows on screen. */

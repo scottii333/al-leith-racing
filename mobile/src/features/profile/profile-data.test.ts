@@ -55,7 +55,12 @@ describe('postCountOf', () => {
 
   it('says "at least" for a full page, as more may be behind it (facts only)', () => {
     expect(postCountOf(buildProfile(owner, many(50), []))).toEqual({ count: 50, atLeast: true });
-    expect(postCountOf(buildProfile(owner, many(3), []), 3).atLeast).toBe(true);
+  });
+
+  it('follows the list when it says whether there is more, as a trainer’s own updates do', () => {
+    const profile = buildProfile(owner, many(63), []);
+    expect(postCountOf(profile, false)).toEqual({ count: 63, atLeast: false });
+    expect(postCountOf(profile, true)).toEqual({ count: 63, atLeast: true });
   });
 });
 

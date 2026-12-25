@@ -9,6 +9,7 @@ export const SAVE_PROBLEM_WORDS: Record<SaveProblem, MessageKey> = {
   refused: 'saveProblem.refused',
   words: 'saveProblem.words',
   'daily-files': 'saveProblem.dailyFiles',
+  'daily-adds': 'saveProblem.dailyAdds',
   // The same advice as a list that could not load, so it is written once.
   network: 'loadProblem.note',
   unavailable: 'saveProblem.unavailable',

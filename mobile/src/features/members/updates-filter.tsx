@@ -19,16 +19,33 @@ type Feed = ReturnType<typeof useOwnerFeed>;
 
 const NOTHING_ON: FeedChoice = { trainers: [], unseen: false };
 
+/** "26 updates", or "50+ updates" while our server has older ones that are not loaded yet. */
+function countLine(feed: Feed, { t, language }: ReturnType<typeof useTranslation>) {
+  const number = countToShow(feed.state, feed.posts.length, feed.hasMore);
+  if (number === undefined) return undefined;
+  const count = String(number);
+  if (feed.hasMore) return t('profile.postCountAtLeast', { count });
+  return t(`trainerFilter.updates.${pluralForm(number, language)}`, { count });
+}
+
+/** The words on the sheet's button, with the same "+" while older updates are not loaded yet. */
+function showLabel(number: number, more: boolean, words: ReturnType<typeof useTranslation>) {
+  const { t, language } = words;
+  const count = String(number);
+  if (!more) return t(`trainerFilter.showUpdates.${pluralForm(number, language)}`, { count });
+  return number === 0
+    ? t('trainerFilter.showUpdatesAny')
+    : t('trainerFilter.showUpdatesAtLeast', { count });
+}
+
 /** The owner's search bar, Filter button and "26 updates" line on Updates (approved design C). */
 export function UpdatesFilterBar({ feed, edge }: { feed: Feed; edge: number }) {
-  const { t, language } = useTranslation();
-  const count = countToShow(feed.state, feed.posts.length);
+  const words = useTranslation();
+  const { t, language } = words;
   const nameOf = (id: string) => feed.trainers.find((trainer) => trainer.id === id)?.name ?? '';
   const summary = summaryLine([
-    count === undefined
-      ? undefined
-      : t(`trainerFilter.updates.${pluralForm(count, language)}`, { count: String(count) }),
-    feed.filter.hidden ? t('trainerFilter.unseen') : undefined,
+    countLine(feed, words),
+    feed.filter.met ? t('trainerFilter.unseen') : undefined,
     trainersPart(feed.filter.trainers, nameOf, (n) =>
       t(`trainerFilter.trainers.${pluralForm(n, language)}`, { count: String(n) }),
     ),
@@ -50,19 +67,15 @@ export function UpdatesFilterBar({ feed, edge }: { feed: Feed; edge: number }) {
 
 /** The Filter sheet on Updates: Show (All or Unseen), then the trainers to tick. */
 export function UpdatesFilterSheet({ feed }: { feed: Feed }) {
-  const { t, language } = useTranslation();
+  const words = useTranslation();
+  const { t } = words;
   return (
     <FilterSheet
       visible={feed.picking}
       title={t('trainerFilter.title')}
       applied={choiceOf(feed.filter)}
       cleared={NOTHING_ON}
-      showLabel={(choice) => {
-        const count = feed.countFor(choice);
-        return t(`trainerFilter.showUpdates.${pluralForm(count, language)}`, {
-          count: String(count),
-        });
-      }}
+      showLabel={(choice) => showLabel(feed.countFor(choice), feed.hasMore, words)}
       onApply={feed.apply}
       onClose={() => feed.setPicking(false)}
     >

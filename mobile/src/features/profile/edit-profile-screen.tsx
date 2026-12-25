@@ -6,6 +6,7 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { size, spacing } from '@/constants/theme';
+import { backOnce } from '@/hooks/use-back';
 import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { useHeldSave } from '@/hooks/use-close-page';
 import { useSheetBottom } from '@/hooks/use-sheet-bottom';
@@ -58,7 +59,7 @@ export function EditProfileScreen() {
           <TextButton
             label={t('profile.edit.cancel')}
             disabled={busy}
-            onPress={() => router.back()}
+            onPress={backOnce(() => router.back())}
           />
         </View>
         <Text accessibilityRole="header" className="text-label font-semibold text-foreground">

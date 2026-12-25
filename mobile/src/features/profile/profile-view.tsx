@@ -10,7 +10,7 @@ import { pullDownControl } from '@/components/ui/pull-down';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { size, spacing } from '@/constants/theme';
 import type { FeedPost } from '@/features/members/feed-post';
-import { useBack } from '@/hooks/use-back';
+import { backOnce, useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { mayReportMember } from '@/features/report/report-target';
@@ -45,6 +45,8 @@ type ProfileViewProps = {
   posts: readonly FeedPost[] | undefined;
   /** Where those updates stand while they load. */
   postLoad: Loadable;
+  /** Whether our server has older updates than these, when the list can say. */
+  morePosts?: boolean;
   /** The pull-down that asks our server again for the updates and horses. */
   pull?: PullDown;
   /** Opens Add horse; only a trainer's own page passes it, and it shows in the empty Horses tab. */
@@ -88,6 +90,7 @@ export function ProfileView(props: ProfileViewProps) {
               own={own}
               horsesCounted={horsesReady}
               postsCounted={postsReady}
+              morePosts={props.morePosts}
               pull={pull}
             />
             <View className="self-center" style={{ width: '100%' }}>
@@ -175,7 +178,11 @@ function TopButtons({ passed, own, opened, owner }: TopButtonsProps) {
     <ScrollHeader
       passed={passed}
       title={name}
-      start={opened ? { label: t('profile.back'), icon: arrowBack(), onPress: back } : undefined}
+      start={
+        opened
+          ? { label: t('profile.back'), icon: arrowBack(), onPress: backOnce(back) }
+          : undefined
+      }
       end={end}
       scrim
     />

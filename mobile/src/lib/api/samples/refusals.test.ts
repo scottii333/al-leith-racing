@@ -63,9 +63,8 @@ describe('the refusals the app looks for by code', () => {
     expect(saveProblemFor((await refusalOf('daily_upload_limit')).answer)).toBe('daily-files');
   });
 
-  it('gets the code when a trainer added the most horses or races of a day', async () => {
-    const { answer } = await refusalOf('daily_add_limit');
-    expect(answer).toMatchObject({ problem: 'unavailable', code: 'daily_add_limit' });
+  it('hears that a trainer added the most horses or races of a day', async () => {
+    expect(saveProblemFor((await refusalOf('daily_add_limit')).answer)).toBe('daily-adds');
   });
 });
 
