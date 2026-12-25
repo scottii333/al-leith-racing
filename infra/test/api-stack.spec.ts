@@ -527,7 +527,7 @@ describe('api stack: push to phones (decision 0110)', () => {
     expect(JSON.stringify(taskEnvironment(template))).not.toContain('PUSH_');
   });
 
-  it('lets the server create endpoints only on that application, and use only the endpoints under it', () => {
+  it('lets the server act only on that application and the endpoints under it', () => {
     const statements = statementsOf(stackWith(applicationArn), 'TaskRole');
     const sns = statements.filter((s) =>
       asList(s.Action).some((a) => a.startsWith('sns:')),
@@ -541,13 +541,13 @@ describe('api stack: push to phones (decision 0110)', () => {
     expect(create.Resource).toBe(applicationArn);
     expect(asList(use.Action).sort()).toEqual([
       'sns:DeleteEndpoint',
-      'sns:GetEndpointAttributes',
       'sns:Publish',
-      'sns:SetEndpointAttributes',
     ]);
-    expect(use.Resource).toBe(
+    // SNS checks the application's address even for a publish to one phone.
+    expect([...(use.Resource as string[])].sort()).toEqual([
+      applicationArn,
       'arn:aws:sns:eu-north-1:123456789012:endpoint/APNS/alr-preview-ios/*',
-    );
+    ]);
     expect(sns).toHaveLength(2);
   });
 

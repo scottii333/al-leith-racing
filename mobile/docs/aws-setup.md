@@ -400,10 +400,10 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - **Apple side (owner, 2026-12-21):** the key "Midline Push" (type APNs, both Sandbox and Production) was made at developer.apple.com, Keys, and Push Notifications was turned on in the Apple record of the Preview app (`com.alleithracing.app.preview`). The key file is downloaded once only; it is kept outside the repository, and the owner decides where.
 - **AWS side (owner, 2026-12-22, console, Stockholm, preview account):** SNS, Mobile, Push notifications, Create platform application: name `alr-preview-ios`, platform Apple iOS/VoIP/MacOS, push service iOS, sandbox box **not** ticked (a TestFlight build uses Apple's production server; to be proven on the owner's iPhone), authentication **Token**, the key file, its key ID, the team ID and the bundle ID. The platform shows **Apple iOS (production)**, status Enabled.
 - **Checked read-only (Claude, 2026-12-22):** `aws sns list-platform-applications` and `get-platform-application-attributes` show it enabled with the right team and bundle ID. The address of the application holds the account number, so it is kept out of the repository and passed to the deploy.
-- **Deploy (done by 2026-12-22: the server's task has `PUSH_APNS_APPLICATION_ARN`; the command, to repeat on later deploys):** `npx cdk deploy -c env=preview alr-preview-api -c apiCertificateArn=<certificate> -c alarmEmail=<mailbox> -c pushApnsApplicationArn=<the application's address>`. Read `cdk diff` first: the only changes must be the server's role (five SNS actions) and the new setting `PUSH_APNS_APPLICATION_ARN` in the task definition (so a new revision). On 2026-12-22 the **Deploy backend** workflow had to run once after it, because a stack deploy put the first image back. Since 2026-12-25 a deploy also needs `-c serverImage=<the image that runs now>` and keeps that image; the whole command is under "Turning the nightly clean-up on" below.
-- **If the phone later gets "access denied" from SNS:** the AWS page of allowed actions lists no resource type for the endpoint actions, so the narrow addresses may be refused. Then the server's logs say so, and the owner is asked before the permission is widened.
+- **Deploy (done by 2026-12-22: the server's task has `PUSH_APNS_APPLICATION_ARN`; the command, to repeat on later deploys):** `npx cdk deploy -c env=preview alr-preview-api -c apiCertificateArn=<certificate> -c alarmEmail=<mailbox> -c pushApnsApplicationArn=<the application's address>`. Read `cdk diff` first: the only changes must be the server's role (its SNS actions: five at first, three since step 25) and the new setting `PUSH_APNS_APPLICATION_ARN` in the task definition (so a new revision). On 2026-12-22 the **Deploy backend** workflow had to run once after it, because a stack deploy put the first image back. Since 2026-12-25 a deploy also needs `-c serverImage=<the image that runs now>` and keeps that image; the whole command is under "Turning the nightly clean-up on" below.
+- **If the phone later gets "access denied" from SNS:** the AWS page of allowed actions lists no resource type for the endpoint actions, so the narrow addresses may be refused. Then the server's logs say so, and the owner is asked before the permission is widened. This happened on 2026-12-25: see step 25.
 
-- **Not yet proven:** no push has reached a real phone. SNS shows no phone addresses until the first push, which is normal.
+- **Not yet proven (2026-12-25):** a test sent by hand from the SNS console reached the owner's iPhone, but no push sent by our server has. SNS shows no phone addresses until the first push, which is normal.
 - **Build 5 (2026-12-22):** it crashed about 30 seconds after opening once push was allowed (a loop asking for the push address). Fixed by an over-the-air update ([#615](https://github.com/scottii333/al-leith-racing/pull/615)), confirmed on the owner's iPhone the same day.
 
 ### Step 24: preparing Android push (2026-12-22, owner)
@@ -412,6 +412,57 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - SNS platform application `alr-preview-android` (Google FCM, token sign-in) in Stockholm, checked read-only: enabled. The Google service account key went into SNS only, and is never in the repository.
 - EAS file variable `GOOGLE_SERVICES_JSON` (environment `preview`, visibility secret) holds `google-services.json`.
 - **Still to do:** the app code, the server's sending, the permission in `infra/`, and the first Android build.
+
+### Step 25: the push permission fix (2026-12-25, owner)
+
+Why: no push arrived, and the server's log said SNS refused to publish on the application's address. The code now names that address too (decision 0110, update 2026-12-25). Only Preview changes; production gets the right permission from the same code at its first deploy.
+
+On the owner's computer, in the repository's `infra` folder. Start only while no **Deploy backend** run is busy on GitHub, and merge no server change until step 5 is done.
+
+1. Get the code:
+
+   ```sh
+   git switch main && git pull && npm ci
+   ```
+
+2. Sign in to the preview account. The last line prints its 12 digits.
+
+   ```sh
+   export ALR_ENV=preview AWS_PROFILE=al-leith-racing-preview AWS_REGION=eu-north-1
+   aws login --profile $AWS_PROFILE
+   export ALR_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+   echo "$ALR_ACCOUNT_ID"
+   ```
+
+3. Read the four values; this changes nothing:
+
+   ```sh
+   ALARM=appdev@midline-investment.com
+   CERT=$(aws acm list-certificates --query "CertificateSummaryList[?DomainName=='api-preview.al-leithracing.com'].CertificateArn" --output text)
+   PUSH=$(aws sns list-platform-applications --query "PlatformApplications[?ends_with(PlatformApplicationArn, '/alr-preview-ios')].PlatformApplicationArn" --output text)
+   IMAGE=$(aws ecs describe-task-definition --query 'taskDefinition.containerDefinitions[0].image' --output text --task-definition "$(aws ecs describe-services --cluster alr-preview-api --services alr-preview-api --query 'services[0].taskDefinition' --output text)")
+   printf '%s\n' "$CERT" "$PUSH" "$IMAGE"
+   ```
+
+   You see three addresses, one on each line. If one is empty, says `None` or shows two, stop and ask.
+
+4. The plan. It changes nothing:
+
+   ```sh
+   npx cdk diff alr-preview-api --exclusively -c serverImage=${IMAGE:?} -c apiCertificateArn=${CERT:?} -c alarmEmail=${ALARM:?} -c pushApnsApplicationArn=${PUSH:?}
+   ```
+
+   Expected: the SNS permissions of the server's role. The server, migration and clean-up definitions may also change their image line, and only that (GitHub deployed since the last `cdk deploy`). Anything else: stop and ask.
+
+5. Build it, and type `y`:
+
+   ```sh
+   npx cdk deploy alr-preview-api --exclusively -c serverImage=${IMAGE:?} -c apiCertificateArn=${CERT:?} -c alarmEmail=${ALARM:?} -c pushApnsApplicationArn=${PUSH:?}
+   ```
+
+   If it fails, AWS goes back to the image of the last `cdk deploy`, which is older than the server that ran: run **Deploy backend** once for preview by hand. If it says `UPDATE_ROLLBACK_FAILED`, stop and ask.
+
+6. See that it works. Make one new notification for the phone (a signed-out phone gets new wins; an owner or the system admin also gets a trainer's new update), because news older than 10 minutes is never pushed. It shows on the lock screen, and the `Push round:` line in the log says `1 sent` or more. Then, as a member, sign out on the phone: no `SNS did not delete the endpoint` line may appear.
 
 ## The network as code (written 2026-12-20, decision 0094; preview deployed 2026-12-21, production not yet)
 
