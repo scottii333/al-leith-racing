@@ -4,6 +4,8 @@
 
 **Update 2026-12-23:** The addresses for posting and editing an update now exist and ask for the rules agreement.
 
+**Update 2026-12-26:** The Arabic of rules 2, 3 and 4 and of the line above **I agree** was corrected; the meaning is unchanged and no member has agreed in production, so `COMMUNITY_RULES_VERSION` stays 1.
+
 **In plain words:** every member agrees to the 6 community rules once, right after their first sign-in, before they reach the members' area. Our server remembers when they agreed and to which version of the rules. When the rules change, everyone is asked again.
 
 ## Why we need it

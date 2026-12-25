@@ -36,7 +36,7 @@ function timeWords(time: string, language: Language): string {
   return time.includes(':') ? time : translate(language, 'report.seconds', { time });
 }
 
-/** Arabic says "99 ألف" for round thousands below a million; other amounts keep their digits. */
+/** Arabic round thousands below a million are worded in ar.json, in digits: "ألف" would need plural forms. */
 function prizeAmount(prize: number, language: Language): string {
   if (language === 'ar' && prize >= 1000 && prize < 1_000_000 && prize % 1000 === 0) {
     return translate(language, 'report.thousand', { count: String(prize / 1000) });
