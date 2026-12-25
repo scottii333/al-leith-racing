@@ -105,7 +105,7 @@ function useUnlock() {
   return { busy, unlock, usePassword };
 }
 
-/** The latest win's photo, as on Sign in, with the unlock button and the password way in. */
+/** The same photo as on Sign in, with the unlock button and the password way in. */
 function UnlockOverPhoto({ win }: { win: PublicWin }) {
   return <UnlockLayout win={win} caption={usePhotoCaption(win)} />;
 }

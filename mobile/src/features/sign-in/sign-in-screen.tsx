@@ -39,7 +39,6 @@ type Props = {
 export function SignInScreen(props: Props) {
   const win = latestPhotoWin(usePublicContent().wins);
 
-  if (!win) return null;
   return (
     <>
       {/* White clock and battery over the dark photo. It goes away with Sign in, so the next page sets its own. */}
@@ -85,7 +84,7 @@ function PhotoHeading({
   title,
   subtitle,
 }: {
-  caption: string;
+  caption?: string;
   title: string;
   subtitle: string;
 }) {
@@ -95,7 +94,7 @@ function PhotoHeading({
       exiting={FadeOut.duration(KEYBOARD_FADE_MS).reduceMotion(ReduceMotion.System)}
       className="gap-sm px-xs"
     >
-      <Eyebrow className="text-eyebrow text-hero-text">{caption}</Eyebrow>
+      {caption ? <Eyebrow className="text-eyebrow text-hero-text">{caption}</Eyebrow> : null}
       <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
         {title}
       </Text>
@@ -104,8 +103,8 @@ function PhotoHeading({
   );
 }
 
-/** The form sits low over a photo that fills the screen. */
-function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: PublicWin }) {
+/** The form sits low over a photo that fills the screen; with no win it is the dark page, never a blank one. */
+function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win?: PublicWin }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
   const { scrollRef, keyboardOpen } = useKeepFormAboveKeyboard();
@@ -116,7 +115,7 @@ function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: P
 
   return (
     <View className="flex-1 bg-hero-scrim">
-      <SignInPhoto win={win} />
+      {win ? <SignInPhoto win={win} /> : null}
       {/* iPhone makes room under the form by itself; Android draws under the keyboard, so the
           page shrinks above it there. */}
       <KeyboardAvoidingView
