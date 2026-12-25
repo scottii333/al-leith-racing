@@ -145,8 +145,8 @@ describe.skipIf(process.env.TEST_AS_APP_ROLE)(
         expect(await count()).toBe(1);
       });
 
-      it('are not told about a horse, a race, a like, a comment or a reply of the other group, and are told about their own', async () => {
-        for (const kind of ['horseAdded', 'raceAdded']) {
+      it('are not told about an update, a horse, a race, a like, a comment or a reply of the other group, and are told about their own', async () => {
+        for (const kind of ['newPost', 'horseAdded', 'raceAdded']) {
           expect(await told(own.owner, kind)).toContain(own.trainer.id);
           expect(await told(own.owner, kind)).not.toContain(other.trainer.id);
         }

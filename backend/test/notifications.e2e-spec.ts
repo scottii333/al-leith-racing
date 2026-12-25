@@ -1,23 +1,37 @@
 import type { INestApplication } from '@nestjs/common';
+import { and, eq, inArray } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
-import { updates } from '../src/database/schema/index.js';
+import {
+  devices,
+  notifications,
+  profiles,
+  updates,
+} from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
 import { daysFromToday } from './support/dates.js';
 import { seedStable } from './support/seed.js';
+import { updateTools } from './support/update-tools.js';
 
 describe('Notifications (e2e)', () => {
   let app: INestApplication<App>;
   let db: Database;
+  let made: Awaited<ReturnType<typeof createTestApp>>;
   let s: Awaited<ReturnType<typeof seedStable>>;
   let updateId: string;
   const server = () => app.getHttpServer();
   const listFor = (token: string) =>
     request(server()).get('/notifications').set(as(token)).expect(200);
+  const { upload, post } = updateTools(
+    () => server(),
+    () => made.storage,
+    () => s,
+  );
 
   beforeAll(async () => {
-    ({ app, db } = await createTestApp());
+    made = await createTestApp();
+    ({ app, db } = made);
     s = await seedStable(db, 'notices');
     const [update] = await db
       .insert(updates)
@@ -199,6 +213,131 @@ describe('Notifications (e2e)', () => {
         .expect(204);
       expect(await kindsFor(s.token.owner)).not.toContain('raceAdded');
       expect((await count()).body.count).toBe(unreadBefore - 1);
+    });
+  });
+
+  describe("a trainer's new update (R3, R10)", () => {
+    type Line = { kind: string; update: { id: string } | null };
+    const linesAbout = async (token: string, id: string) =>
+      ((await listFor(token)).body.items as Line[]).filter(
+        (item) => item.update?.id === id,
+      );
+    const unread = async (token: string) =>
+      (
+        await request(server())
+          .get('/notifications/unread-count')
+          .set(as(token))
+          .expect(200)
+      ).body.count as number;
+    const newPosts = () =>
+      db.select().from(notifications).where(eq(notifications.kind, 'newPost'));
+
+    it('tells the owners and the admin, never a trainer, a removed account or a public user', async () => {
+      const { id } = await post(1, { horseId: s.horseOne.id });
+      for (const token of [s.token.owner, s.token.admin]) {
+        const lines = await linesAbout(token, id);
+        expect(lines).toHaveLength(1);
+        expect(lines[0]).toMatchObject({
+          kind: 'newPost',
+          readAt: null,
+          actor: { id: s.accounts.one.id, fullName: s.accounts.one.fullName },
+          update: {
+            id,
+            horse: { slug: s.horseOne.slug, name: s.horseOne.name },
+          },
+        });
+      }
+      for (const token of [s.token.one, s.token.two])
+        expect(await linesAbout(token, id)).toEqual([]);
+      const neverTold = await db
+        .select({ id: notifications.id })
+        .from(notifications)
+        .innerJoin(profiles, eq(profiles.id, notifications.profileId))
+        .where(
+          and(
+            eq(notifications.updateId, id),
+            inArray(profiles.cognitoId, [s.token.removed, s.token.user]),
+          ),
+        );
+      expect(neverTold).toEqual([]);
+    });
+
+    it("pushes it once to an owner's iPhone, never to the trainer's", async () => {
+      const [mine, trainers] = ['a1'.repeat(32), 'b2'.repeat(32)];
+      await db.insert(devices).values([
+        { profileId: s.accounts.owner.id, pushToken: mine, platform: 'ios' },
+        { profileId: s.accounts.one.id, pushToken: trainers, platform: 'ios' },
+      ]);
+      const { id } = await post(1);
+      await made.pushService.flush();
+      await made.pushService.flush();
+
+      const pushes = made.push
+        .pushesTo(mine)
+        .filter((push) => push.message.data?.updateId === id);
+      expect(pushes).toHaveLength(1);
+      expect(pushes[0]!.message.data).toMatchObject({ kind: 'newPost' });
+      expect(made.push.pushesTo(trainers)).toEqual([]);
+      await db
+        .delete(devices)
+        .where(inArray(devices.pushToken, [mine, trainers]));
+    });
+
+    it('tells them once when the same post is sent twice, at the same moment or later', async () => {
+      const clientId = '0193b6a2-7c1e-7d3a-9f00-6a5b4c3d2e1f';
+      const media = [{ key: await upload() }];
+      const send = () =>
+        request(server())
+          .post('/updates')
+          .set(as(s.token.one))
+          .send({ clientId, media })
+          .expect(201);
+      const [first, second] = await Promise.all([send(), send()]);
+      const later = await send();
+
+      expect(second.body.id).toBe(first.body.id);
+      expect(later.body.id).toBe(first.body.id);
+      for (const token of [s.token.owner, s.token.admin])
+        expect(await linesAbout(token, first.body.id)).toHaveLength(1);
+    });
+
+    it('tells nobody when the post is refused', async () => {
+      const before = (await newPosts()).length;
+      const media = [{ key: await upload() }];
+      // Another trainer's horse.
+      await request(server())
+        .post('/updates')
+        .set(as(s.token.one))
+        .send({ media, horseId: s.horseTwo.id })
+        .expect(400);
+      await request(server())
+        .post('/updates')
+        .set(as(s.token.owner))
+        .send({ media })
+        .expect(403);
+      expect(await newPosts()).toHaveLength(before);
+    });
+
+    it('hides the line while the update is removed, and brings the same one back when it is restored', async () => {
+      const { id } = await post(1);
+      const [line] = await linesAbout(s.token.owner, id);
+      const before = await unread(s.token.owner);
+      const saved = (await newPosts()).length;
+
+      await request(server())
+        .delete(`/updates/${id}`)
+        .set(as(s.token.one))
+        .expect(204);
+      expect(await linesAbout(s.token.owner, id)).toEqual([]);
+      expect(await unread(s.token.owner)).toBe(before - 1);
+
+      await request(server())
+        .post(`/updates/${id}/restore`)
+        .set(as(s.token.admin))
+        .expect(204);
+      expect(await linesAbout(s.token.owner, id)).toEqual([line]);
+      expect(await unread(s.token.owner)).toBe(before);
+      expect(await newPosts()).toHaveLength(saved);
     });
   });
 });
