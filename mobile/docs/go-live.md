@@ -2,7 +2,7 @@
 
 **In plain words:** one list, in order, from an empty production project to "both stores can review the app", and then to the release. Each step says why, what to click or type, what you should see, what it costs, what can go wrong and how we check it. The reasons and the long explanations stay in the linked pages.
 
-**State (2026-12-25):** Preview runs on AWS and its app is on the owner's iPhone. The production project was checked empty on 2026-12-26 (only its budget), and the Apple app record exists. Nothing has been sent to a store. The commands were checked against the code in `infra/` with a made-up account number; nobody has run them in a production account yet.
+**State (2026-12-26):** Preview runs on AWS and its app is on the owner's iPhone. In production the owner has done steps 5 to 7 and 10 to 12: the budget, the AWS tool's helper, the private network and the sign-in pool exist. There is no database, file store or server there yet. The app knows production's sign-in (step 14), and the Apple app record exists. Nothing has been sent to a store. The commands of the steps not yet run were checked against the code in `infra/` with a made-up account number only.
 
 ## How to use it
 
