@@ -108,7 +108,7 @@ For the store app these steps have their place in the whole order: [go-live.md](
 
 ## Store answers already in `app.json`
 
-- **Encryption:** the app only uses the phone's standard encryption (HTTPS and the secure store), so `usesNonExemptEncryption` is `false`. Apple then stops asking the export question on every upload.
+- **Encryption:** `usesNonExemptEncryption` is `false`, so Apple does not ask the export question on every upload. HTTPS and secure storage come from the phone, and our own code encrypts no data. The sign-in library (`amazon-cognito-identity-js`) also does a password proof (SRP) inside the app, for authentication only. That this counts as exempt is our reading of [Apple's table](https://developer.apple.com/help/app-store-connect/reference/export-compliance-documentation-for-encryption), which does not name sign-in. France is decided apart (owner item 13 in [store-listing.md](./store-listing.md#what-still-waits-for-the-owner)).
 - **Photo access message:** "Used only when you pick a profile photo or a video to post." It says exactly what the app opens; Apple rejects a message that does not match what the app does. Until 2026-12-15 it also named a cover photo, which the app no longer has ([decision 0038](./decisions/0038-account-is-settings.md)).
 - **Face ID message:** "Used only to open the app without your password."
 - These two messages are part of the native app, so a change to them reaches phones only with the next build, never with an over-the-air update.
