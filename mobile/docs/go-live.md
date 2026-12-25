@@ -1,8 +1,8 @@
 # Go live: the road to the App Store and Google Play
 
-**In plain words:** one list, in order, from "production does not exist" to "both stores can review the app", and then to the release. Each step says why, what to click or type, what you should see, what it costs, what can go wrong and how we check it. The reasons and the long explanations stay in the linked pages.
+**In plain words:** one list, in order, from an empty production project to "both stores can review the app", and then to the release. Each step says why, what to click or type, what you should see, what it costs, what can go wrong and how we check it. The reasons and the long explanations stay in the linked pages.
 
-**State (2026-12-24):** Preview runs on AWS and its app is on the owner's iPhone. Production does not exist, and nothing has been sent to a store. The commands were checked against the code in `infra/` with a made-up account number; nobody has run them in a production account yet.
+**State (2026-12-25):** Preview runs on AWS and its app is on the owner's iPhone. The production project is made and, as far as we know, empty. Nothing has been sent to a store. The commands were checked against the code in `infra/` with a made-up account number; nobody has run them in a production account yet.
 
 ## How to use it
 
@@ -22,7 +22,7 @@
 | 2 | Lawyer and Arabic reader | Owner | Today | Their fee | 0 | No |
 | 3 | Try everything in the Preview app | Owner | Today | 0 | 0 | No |
 | 4 | Finish the code the release needs | Claude | Today | 0 | 0 | No |
-| 5 | Make the production project | Owner | Today | 0 | 0 | No |
+| 5 | Check the production project | Owner | Today | 0 | 0 | Made, check open |
 | 6 | The monthly budget | Owner | After 5 | 0 | 0 | No |
 | 7 | Sign in on the Mac, and the settings file | Owner | After 5 | 0 | 0 | No |
 | 8 | The certificate of our address | Owner | After 7 | 0 | 0 | No |
@@ -64,7 +64,7 @@
 
 "About 35" is the estimate with logs, photos and calls of a small group ([decision 0121](./decisions/0121-production-starts-small.md)). It does not hold the web firewall (step 41).
 
-**What can be done today, in this order:** 1, 2, 3, 5 to 13, 15 and 17. Together they cost less than 1 dollar a month. The first step that costs real money is 20.
+**What can be done today, in this order:** 1, 2, 3, 5 to 13, 15 and 17 (step 5 is only a look). Together they cost less than 1 dollar a month. The first step that costs real money is 20.
 
 ## Part 1. Answers, and people who need time
 
@@ -106,13 +106,12 @@ Production runs the same code as Preview. A mistake found here costs nothing.
 
 The same steps were done for Preview in December 2026; what happened there is in [aws-setup.md](./aws-setup.md#the-preview-account-made-2026-12-20-decision-0104).
 
-### 5. Make the production project
+### 5. Check the production project
 
-A project is a separate AWS account. Live data then never shares a place with test data ([decision 0115](./decisions/0115-production-in-stockholm.md)).
+A project is a separate AWS account. Live data then never shares a place with test data ([decision 0115](./decisions/0115-production-in-stockholm.md)). You already made it, so do not make a second one.
 
-1. Open [settings.aws.com](https://settings.aws.com/), then **Project**, **Create project**.
-2. Name: `Al Leith Racing Production`. Press **Create**.
-3. Open the project, **Overview**, **Additional Info**. Read the Region and the account number (12 digits).
+1. Open [settings.aws.com](https://settings.aws.com/), then **Project**, **Al Leith Racing Production**.
+2. **Overview**, **Additional Info**. Read the Region and the account number (12 digits), and send both in the chat.
 
 **You see:** the Region is Europe (Stockholm), `eu-north-1`.
 **Can go wrong:** another Region: stop, make nothing in it, and say so. A button **Explore advanced features** or **Activate advanced features**: never press it. Activating [cannot be undone and removes every spend limit](https://docs.aws.amazon.com/accounts/latest/reference/activate-advanced-features.html).
@@ -135,7 +134,7 @@ AWS sends a mail when the bill grows. A budget only warns, it never stops anythi
 
 Every later command needs the same few values. Written once in a file, none can be forgotten. The file holds addresses and names only, never a password, and it stays on your Mac.
 
-1. Type `aws login --profile al-leith-racing-production`. The browser opens: choose the project **Al Leith Racing Production**. Region: `eu-north-1`.
+1. Open a **new** terminal window: the one used for Preview still holds Preview's values. Type `aws login --profile al-leith-racing-production`. If it asks for the AWS Region, type `eu-north-1` (it offers `us-east-1`). The browser opens: choose the project **Al Leith Racing Production**. If it asks to set up AWS skills for your AI agent, answer `n`.
 2. Paste this whole block in the terminal, once. It makes the file. Pasted a second time, it empties the values you filled in:
 
 ```sh
@@ -168,9 +167,10 @@ END
 chmod 600 ~/.alr-production
 ```
 
-3. Type `open -e ~/.alr-production`. Fill in the account number and the mailbox, directly after the `=`, without a space. Save.
+3. Type `open -e ~/.alr-production`. Fill in the account number and the mailbox, directly after the `=`, without a space. Save. `CERT` and `PUSH` stay empty for now.
+4. Do the lines below once now: they are the check of this step.
 
-**Every time you work on production,** open a new terminal in the `infra` folder of the project and type:
+**Every time you work on production,** open a new terminal in the `infra` folder of the project (the line you type on ends with `infra %`) and type:
 
 ```sh
 git switch main && git pull && npm ci
@@ -180,7 +180,14 @@ aws sts get-caller-identity --query Account --output text
 ```
 
 **You see:** the last line prints the 12 digits of the production project.
-**Can go wrong:** another number means another project: stop. After you change the file, type `source ~/.alr-production` again. **Use this terminal for production only and close it afterwards.** A Preview command typed here would go to the production account.
+**Can go wrong:**
+
+- Another number means another project: stop.
+- "Profile ... is already configured to use session ...": another project was chosen in the browser. Answer `n`, and sign in again with the right one.
+- Later, "Your session has expired" or "no credentials have been configured": the sign-in has ended. Type `aws login --profile $AWS_PROFILE` and then your last command again.
+- `git` refuses: stop and paste the lines. The next steps would build old code.
+
+After you change the file, type `source ~/.alr-production` again. **Use this terminal for production only and close it afterwards.** A Preview command typed here would go to the production account.
 **Check:** the last line above.
 
 ### 8. The certificate of our address
@@ -191,9 +198,9 @@ The app may only talk to an address that proves it is ours, `https://api.al-leit
 2. Domain name `api.al-leithracing.com`. Leave export off (an exportable certificate costs money). **DNS validation**. Key algorithm RSA 2048. **Request**.
 3. Open the certificate. It shows a CNAME name and a CNAME value.
 4. In cPanel (Namecheap hosting) open **Zone Editor**, `al-leithracing.com`, **Manage**, add a **CNAME** record. In the name field put only the part before `.al-leithracing.com`; in the record field the whole CNAME value.
-5. Copy the certificate's ARN into the settings file, after `CERT=`.
+5. Copy the certificate's ARN into the settings file, after `CERT=`. Save, and type `source ~/.alr-production`.
 
-**You see:** "Pending validation", then **Issued**. For Preview this took about 20 minutes.
+**You see:** "Pending validation", then **Issued**. For Preview this took about 20 minutes. You can go on with the next steps while you wait: it must be **Issued** before step 25.
 **Can go wrong:** a certificate made in another Region or project cannot be used, and the tool refuses it in step 21: its ARN must hold `eu-north-1`. AWS stops trying after 72 hours; then ask again. Never delete the CNAME, AWS renews the certificate with it.
 **Check:** `aws acm describe-certificate --certificate-arn $CERT --query Certificate.Status` says `ISSUED`.
 
@@ -208,7 +215,7 @@ Invitations and reset codes will come from our own domain. AWS checks new sender
 
 **You see:** a case at AWS. The first answer comes [within 96 hours](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html).
 **Can go wrong:** AWS asks how we use it. Answer: only invitations and password codes, only to members the stable invited. AWS [lists SES in the Free plan](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html), but we have not tried it; if AWS refuses, do this step after step 19.
-**Check:** `aws sesv2 get-account --query ProductionAccessEnabled` says `true`.
+**Check:** `aws sesv2 get-account --query ProductionAccessEnabled` says `false` until AWS has said yes, then `true`. Do not wait for it: go on with step 10.
 
 ### 10. The helper of the AWS tool
 
@@ -232,24 +239,36 @@ First the plan. It changes nothing. Paste what it prints in the chat and wait fo
 npx cdk diff alr-production-network
 ```
 
-Then build it, and answer `y` when it asks:
+In a plan of something new every change starts with `[+]` (a plain `+` in the tables), and the last line says `Number of stacks with differences: 1`. A line about "feature flags" is harmless.
+
+Then build it. It lists the new permissions and asks `Do you wish to deploy these changes? (y/n)`: type `y` and press Enter.
 
 ```sh
 npx cdk deploy alr-production-network --no-rollback
 ```
 
-Every stack goes this way: the plan, the go, then the build. Never paste two blocks at once, because the tool would take the next line as your answer.
+Every stack goes this way: the plan, the go, then the build. Never paste two blocks at once: the build would start before anyone has read the plan.
+
+- **The question** comes only when permissions or network doors are added, so in every first deploy here except `auth` (step 12). With `n` it says "Deployment cancelled" and nothing is built.
+- **`--exclusively`** is in the commands of steps 20, 21 and 25, because `data` and `api` stand on other stacks. Without it the tool takes those along too. With it, the plan and the build are about the one stack you named. Never leave it out: in step 21 the tool would also change the finished `network`.
 
 **You see:** a green line with `alr-production-network` (about 1 minute in Preview).
 **Can go wrong:** every first deploy in production uses `--no-rollback`. The reason, and what to do when one stops: [below](#when-a-first-deploy-stops).
-**Check:** `aws cloudformation describe-stacks --stack-name alr-production-network --query 'Stacks[0].StackStatus'` says `CREATE_COMPLETE`, and `aws ec2 describe-nat-gateways --query 'NatGateways[].State'` is empty (one would cost about 33 a month).
+**Check:** `aws cloudformation describe-stacks --stack-name alr-production-network --query 'Stacks[0].StackStatus'` says `CREATE_COMPLETE`, and `aws ec2 describe-nat-gateways --query 'NatGateways[].State'` shows `[]`, so none (one would cost about 33 a month).
 
 ### 12. `auth`: sign-in
 
 It makes the live list of accounts. Nobody can sign up; people are invited. Free up to 10,000 people a month.
 
+The plan:
+
 ```sh
 npx cdk diff alr-production-auth
+```
+
+After the go, build it. There is no question this time, it starts at once:
+
+```sh
 npx cdk deploy alr-production-auth --no-rollback
 ```
 
@@ -260,8 +279,15 @@ npx cdk deploy alr-production-auth --no-rollback
 
 It makes the private store for files, and a second one that keeps the record of who asked for which file. About 0.02 for each GB a month.
 
+The plan:
+
 ```sh
 npx cdk diff alr-production-media
+```
+
+After the go, build it, and answer `y`:
+
+```sh
 npx cdk deploy alr-production-media --no-rollback
 ```
 
@@ -296,7 +322,7 @@ AWS needs Apple's key to send a notification to an iPhone. Skip this step if pus
 1. In the production project, Region Stockholm, open **Amazon SNS**, **Mobile**, **Push notifications**, **Create platform application**.
 2. Name `alr-production-ios`. Platform **Apple iOS/VoIP/MacOS**, push service **iOS**. Leave the sandbox box **empty**.
 3. Authentication **Token**: the key file "Midline Push", its key ID, the team ID, and the bundle ID `com.alleithracing.app`.
-4. Copy the application's ARN into the settings file, after `PUSH=`.
+4. Copy the application's ARN into the settings file, after `PUSH=`. Save, and type `source ~/.alr-production`.
 
 **You see:** **Apple iOS (production)**, status Enabled.
 **Can go wrong:** Apple lets you download a key file only once. If it is lost, ask first; do not make a new one alone.
@@ -333,9 +359,16 @@ The Free plan refuses the 14 days of backups that live data needs. Do this just 
 
 One small PostgreSQL database with 14 days of backups, encrypted, reached only by our server. It is protected against deleting.
 
+The plan:
+
 ```sh
-npx cdk diff alr-production-data
-npx cdk deploy alr-production-data --no-rollback
+npx cdk diff alr-production-data --exclusively
+```
+
+After the go, build it, and answer `y`:
+
+```sh
+npx cdk deploy alr-production-data --exclusively --no-rollback
 ```
 
 **You see:** about 11 minutes of waiting, then a green line.
@@ -348,17 +381,17 @@ npx cdk deploy alr-production-data --no-rollback
 The server starts from an image, and the image needs a place first. So this deploy makes everything around the server: the image store, passwords, permissions and the first five alarms. `withServer=false` belongs to this one deploy only.
 
 ```sh
-npx cdk diff alr-production-api \
+npx cdk diff alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \
   -c withServer=false
 ```
 
-Then the same with `deploy` and `--no-rollback`:
+After the go, the same with `deploy` and `--no-rollback`. Answer `y`:
 
 ```sh
-npx cdk deploy alr-production-api \
+npx cdk deploy alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \
@@ -403,11 +436,16 @@ REPO=$(alr-out api RepositoryUri)
 aws ecr get-login-password | docker login --username AWS --password-stdin "${REPO%%/*}"
 docker build --platform linux/amd64 --provenance=false --sbom=false -t "${REPO}:bootstrap" ../backend
 docker image inspect "${REPO}:bootstrap" --format '{{.Architecture}} {{.Os}}'
+```
+
+**You see:** `Login Succeeded`, and `amd64 linux` as the last line. If one of them is missing, stop here and paste the lines. Only when both are there, send it:
+
+```sh
 docker push "${REPO}:bootstrap"
 ```
 
-**You see:** `Login Succeeded`, then `amd64 linux`, then the parts being sent. If it does not say `amd64 linux`, do not push.
-**Can go wrong:** the name `bootstrap` can be used once only. After a wrong push, tell Claude.
+**You see:** the parts being sent.
+**Can go wrong:** "Cannot connect to the Docker daemon": open Docker Desktop and start this step again. The name `bootstrap` can be used once only. After a wrong push, tell Claude.
 **Check:** `aws ecr describe-images --repository-name alr-production-api --query 'imageDetails[].imageTags'` shows `bootstrap`.
 
 ### 24. Build the tables
@@ -427,17 +465,17 @@ alr-once dist/database/migrate.command.js
 The same command as in step 21, with `serverImage=bootstrap` in place of `withServer=false`: start from the image of step 23. It adds the server, the gateway in front of it, our address, the nightly clean-up and six more alarms.
 
 ```sh
-npx cdk diff alr-production-api \
+npx cdk diff alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \
   -c serverImage=bootstrap
 ```
 
-Then build it. There is no `--no-rollback` this time: the stack exists now, so AWS can go back by itself if something fails.
+After the go, build it and answer `y`. There is no `--no-rollback` this time: the stack exists now, so AWS can go back by itself if something fails.
 
 ```sh
-npx cdk deploy alr-production-api \
+npx cdk deploy alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \
@@ -446,7 +484,7 @@ npx cdk deploy alr-production-api \
 
 **You see:** `ApiDomainTarget`, needed in step 26 (about 3 minutes in Preview).
 **Price:** server 9.90, its internet address 3.65, its private name 0.50, six alarms 0.60.
-**Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. AWS goes back by itself and removes what this deploy made, the gateway's empty log too, so repair the cause and type the `deploy` lines again. If it still says that `/alr/production/api-gateway` "already exists", stop and ask. One mail `alr-production-CleanUpMissed` before the first night is normal.
+**Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. AWS goes back by itself and removes what this deploy made, the gateway's empty log too, so repair the cause and type the `deploy` lines again. "No export named `alr-production-network:...`": `--exclusively` was left out in step 21; stop and paste the line. If it still says that `/alr/production/api-gateway` "already exists", stop and ask. One mail `alr-production-CleanUpMissed` before the first night is normal.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].[runningCount,desiredCount]'` says `1` and `1`.
 
 **From now on, every deploy of this stack uses exactly these three values, and the image that runs then** ([how](#the-values-and-what-happens-when-one-is-forgotten)). Never `bootstrap` again.
@@ -533,7 +571,7 @@ It replaces the hand-made image by one that GitHub built and tested, and proves 
 2. The Backend check runs first. Then GitHub waits: **Review deployments**, tick the place, **Approve and deploy**.
 
 **You see:** a green run. Its summary names a copy of the database, `alr-production-predeploy-...`.
-**Can go wrong:** Preview needed three tries, and both mistakes are repaired in the code. The step that copies the database has never run anywhere, because Preview skips it. If it is red, the live server was not touched: paste the red lines in the chat.
+**Can go wrong:** green, but nobody asked you to approve: the switch of step 29, number 3, is not on, and nothing was deployed. Preview needed three tries, and both mistakes are repaired in the code. The step that copies the database has never run anywhere, because Preview skips it. If it is red, the live server was not touched: paste the red lines in the chat.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].deployments[].[rolloutState,taskDefinition]'` shows one line with `COMPLETED`.
 
 **Every later `cdk deploy` of `api`** is told which image runs now, so the server stays on it ([the values](#the-values-and-what-happens-when-one-is-forgotten)). Do it in a quiet hour, because the server restarts once.
@@ -660,6 +698,7 @@ These are done before real members join:
 | Send Preview many calls at once, to see what one small server can take (decision 0121) | Claude | 0 |
 | Choose the web firewall ([#559](https://github.com/scottii333/al-leith-racing/issues/559)), see below | Owner | 7 or 32 |
 | Our own email sender, and a second step at sign-in for admins ([#560](https://github.com/scottii333/al-leith-racing/issues/560)). Needs step 9 | Claude | Cents |
+| Read the nightly clean-up's report for a few nights, then switch its deleting on in production too ([decision 0122](./decisions/0122-nightly-clean-up.md)). The privacy policy promises that a removed photo is gone within 30 days | Both | 0 |
 | Empty the development data ([#377](https://github.com/scottii333/al-leith-racing/issues/377)) | Owner | 0 |
 
 **The web firewall.** Its answer comes before real traffic. The gateway's limits and the server's own limit for each person work from step 25 on.
@@ -717,10 +756,10 @@ IMAGE=$(alr-image)
 echo "$IMAGE"
 ```
 
-It ends with `alr-production-api:` and the commit that runs. Then the plan, the go, and the same lines with `deploy`:
+It ends with `alr-production-api:` and the commit that runs. Then the plan, the go, and the same lines with `deploy`. When only the image changes there is no question, and it starts at once:
 
 ```sh
-npx cdk diff alr-production-api \
+npx cdk diff alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \

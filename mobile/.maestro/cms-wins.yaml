@@ -69,9 +69,9 @@ env:
 - tapOn: 'Search wins'
 - inputText: 'Abbaye'
 - extendedWaitUntil:
-    visible: 'Open .*Hidden.*|Open .*'
+    visible: 'Open Miss Yechance.*Hidden.*|Open Miss Yechance.*'
     timeout: 10000
-- tapOn: 'Open .*'
+- tapOn: 'Open Miss Yechance.*'
 - extendedWaitUntil:
     visible: 'Edit win'
     timeout: 5000
@@ -90,11 +90,11 @@ env:
     visible: 'Win hidden'
     timeout: 20000
 - extendedWaitUntil:
-    visible: 'Open .*Hidden.*'
+    visible: 'Open Miss Yechance.*Hidden.*'
     timeout: 10000
 
 # Bring it back: the question, "Win brought back", and the pill is gone.
-- tapOn: 'Open .*Hidden.*'
+- tapOn: 'Open Miss Yechance.*Hidden.*'
 - extendedWaitUntil:
     visible: 'Edit win'
     timeout: 5000
@@ -109,4 +109,4 @@ env:
 - extendedWaitUntil:
     visible: 'Win brought back'
     timeout: 20000
-- assertNotVisible: 'Open .*Hidden.*'
+- assertNotVisible: 'Open Miss Yechance.*Hidden.*'
