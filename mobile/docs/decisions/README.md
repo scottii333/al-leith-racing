@@ -129,6 +129,7 @@
 | [0123](./0123-photos-leave-without-their-place.md) | The app takes the place where a photo or video was taken out of the file, on the phone, before it is sent | Accepted, built |
 | [0124](./0124-a-log-of-what-was-tested.md) | One log holds the last result of every screen test and every check by hand, and a script says what to test again after a change | Accepted, built |
 | [0125](./0125-review-accounts-are-a-closed-group.md) | The accounts of Apple's and Google's reviewers see only each other's posts, and members never see theirs; the mark is set in the invite and never changes | Accepted, built |
+| [0126](./0126-android-recent-apps-hide-members-pages.md) | While someone is signed in, Android's recent-apps screen shows an empty page; members' own screenshots keep working | Accepted, built |
 
 ## Template for a new decision
 
