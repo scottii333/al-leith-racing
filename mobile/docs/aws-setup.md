@@ -482,7 +482,7 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 | Part | Name | Notes |
 |---|---|---|
 | Sign-in pool | `alr-<place>-members` | Same settings as the table "User pool" above. Production: deletion protection on and the pool is kept if the stack is deleted. |
-| App client | `al-leith-racing-mobile-<place>` | SRP only, no secret, 15-minute pass, 30-day rotating refresh pass. |
+| App client | `al-leith-racing-mobile-<place>` | SRP only, no secret, 15-minute pass, 30-day rotating refresh pass. The app may read the email and write only `locale` (a language field nothing uses): an email is set by the invite and never changed from a phone. Changing these lists keeps the same client ID. |
 
 **What the owner will do later (each one small step, Claude guides and checks read-only):**
 
@@ -492,7 +492,9 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 4. Production email sender: Cognito's own sender allows about 50 emails a day. Production is in Stockholm ([decision 0115](./decisions/0115-production-in-stockholm.md)), and AWS lets a Stockholm pool send through SES in Stockholm. So in the production project the owner verifies `al-leithracing.com` (DKIM) and asks for production access in SES **Stockholm** (`eu-north-1`). Then a small setting that points the pool at that address is added in its own pull request.
 5. The server's permission for the pool (the same shape as `alr-dev-api-cognito-members`) belongs to the later `api` stack, not to this one.
 
-**Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/` (the tests and the AWS Solutions rules pass in all three places). A read-only `describe-user-pool` and `describe-user-pool-client` of the development pool on 2026-12-20 were compared with the code, field by field; the only differences are the five listed in decision 0095.
+**Since 2026-12-24 the app client lists its fields:** the owner deploys `alr-preview-auth` once more (`cdk diff`, then `cdk deploy`), then tries sign-in, the first sign-in with a temporary password, Forgot password and Change password.
+
+**Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/` (the tests and the AWS Solutions rules pass in all three places). A read-only `describe-user-pool` and `describe-user-pool-client` of the development pool on 2026-12-20 were compared with the code, field by field; the only differences were the five listed in decision 0095 then (the app client's field lists came later).
 
 ## Preview and production: the media bucket as code (written 2026-12-20, decision 0096; preview deployed 2026-12-21, production not yet)
 

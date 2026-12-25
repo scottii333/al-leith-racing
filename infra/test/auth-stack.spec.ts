@@ -128,6 +128,34 @@ describe('auth stack: the phone app client', () => {
     },
   );
 
+  it.each(['development', 'preview', 'production'])(
+    'lets a pass read the email and change only the language field in %s',
+    (place) => {
+      template(place).hasResourceProperties('AWS::Cognito::UserPoolClient', {
+        ReadAttributes: ['email'],
+        WriteAttributes: ['locale'],
+      });
+    },
+  );
+
+  // Cognito lets every app write the fields a pool demands, whatever the list above says.
+  it('demands no field when an account is made', () => {
+    const pool = Object.values(
+      template('production').findResources('AWS::Cognito::UserPool'),
+    )[0]!.Properties;
+
+    expect(pool.Schema).toBeUndefined();
+  });
+
+  // Installed apps carry the client's id, and a new name here would make a new client with a new id.
+  it('stays the same client when its settings change', () => {
+    const clients = template('preview').findResources(
+      'AWS::Cognito::UserPoolClient',
+    );
+
+    expect(Object.keys(clients)).toEqual(['UserPoolMobileClient046093C2']);
+  });
+
   it('prints the pool and client ids and nothing secret', () => {
     const outputs = template('preview').toJSON().Outputs as Record<
       string,
