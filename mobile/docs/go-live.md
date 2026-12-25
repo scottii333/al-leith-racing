@@ -134,7 +134,7 @@ AWS sends a mail when the bill grows. A budget only warns, it never stops anythi
 
 Every later command needs the same few values. Written once in a file, none can be forgotten. The file holds addresses and names only, never a password, and it stays on your Mac.
 
-1. Type `aws login --profile al-leith-racing-production`. The browser opens: choose the project **Al Leith Racing Production**. Region: `eu-north-1`.
+1. Open a **new** terminal window: the one used for Preview still holds Preview's values. Type `aws login --profile al-leith-racing-production`. If it asks for the AWS Region, type `eu-north-1` (it offers `us-east-1`). The browser opens: choose the project **Al Leith Racing Production**. If it asks to set up AWS skills for your AI agent, answer `n`.
 2. Paste this whole block in the terminal, once. It makes the file. Pasted a second time, it empties the values you filled in:
 
 ```sh
@@ -167,9 +167,10 @@ END
 chmod 600 ~/.alr-production
 ```
 
-3. Type `open -e ~/.alr-production`. Fill in the account number and the mailbox, directly after the `=`, without a space. Save.
+3. Type `open -e ~/.alr-production`. Fill in the account number and the mailbox, directly after the `=`, without a space. Save. `CERT` and `PUSH` stay empty for now.
+4. Do the lines below once now: they are the check of this step.
 
-**Every time you work on production,** open a new terminal in the `infra` folder of the project and type:
+**Every time you work on production,** open a new terminal in the `infra` folder of the project (the line you type on ends with `infra %`) and type:
 
 ```sh
 git switch main && git pull && npm ci
@@ -179,7 +180,14 @@ aws sts get-caller-identity --query Account --output text
 ```
 
 **You see:** the last line prints the 12 digits of the production project.
-**Can go wrong:** another number means another project: stop. After you change the file, type `source ~/.alr-production` again. **Use this terminal for production only and close it afterwards.** A Preview command typed here would go to the production account.
+**Can go wrong:**
+
+- Another number means another project: stop.
+- "Profile ... is already configured to use session ...": another project was chosen in the browser. Answer `n`, and sign in again with the right one.
+- Later, "Your session has expired" or "no credentials have been configured": the sign-in has ended. Type `aws login --profile $AWS_PROFILE` and then your last command again.
+- `git` refuses: stop and paste the lines. The next steps would build old code.
+
+After you change the file, type `source ~/.alr-production` again. **Use this terminal for production only and close it afterwards.** A Preview command typed here would go to the production account.
 **Check:** the last line above.
 
 ### 8. The certificate of our address
@@ -190,9 +198,9 @@ The app may only talk to an address that proves it is ours, `https://api.al-leit
 2. Domain name `api.al-leithracing.com`. Leave export off (an exportable certificate costs money). **DNS validation**. Key algorithm RSA 2048. **Request**.
 3. Open the certificate. It shows a CNAME name and a CNAME value.
 4. In cPanel (Namecheap hosting) open **Zone Editor**, `al-leithracing.com`, **Manage**, add a **CNAME** record. In the name field put only the part before `.al-leithracing.com`; in the record field the whole CNAME value.
-5. Copy the certificate's ARN into the settings file, after `CERT=`.
+5. Copy the certificate's ARN into the settings file, after `CERT=`. Save, and type `source ~/.alr-production`.
 
-**You see:** "Pending validation", then **Issued**. For Preview this took about 20 minutes.
+**You see:** "Pending validation", then **Issued**. For Preview this took about 20 minutes. You can go on with the next steps while you wait; only step 21 needs it.
 **Can go wrong:** a certificate made in another Region or project cannot be used, and the tool refuses it in step 21: its ARN must hold `eu-north-1`. AWS stops trying after 72 hours; then ask again. Never delete the CNAME, AWS renews the certificate with it.
 **Check:** `aws acm describe-certificate --certificate-arn $CERT --query Certificate.Status` says `ISSUED`.
 
@@ -207,7 +215,7 @@ Invitations and reset codes will come from our own domain. AWS checks new sender
 
 **You see:** a case at AWS. The first answer comes [within 96 hours](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html).
 **Can go wrong:** AWS asks how we use it. Answer: only invitations and password codes, only to members the stable invited. AWS [lists SES in the Free plan](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html), but we have not tried it; if AWS refuses, do this step after step 19.
-**Check:** `aws sesv2 get-account --query ProductionAccessEnabled` says `true`.
+**Check:** `aws sesv2 get-account --query ProductionAccessEnabled` says `false` until AWS has said yes, then `true`. Do not wait for it: go on with step 10.
 
 ### 10. The helper of the AWS tool
 
@@ -295,7 +303,7 @@ AWS needs Apple's key to send a notification to an iPhone. Skip this step if pus
 1. In the production project, Region Stockholm, open **Amazon SNS**, **Mobile**, **Push notifications**, **Create platform application**.
 2. Name `alr-production-ios`. Platform **Apple iOS/VoIP/MacOS**, push service **iOS**. Leave the sandbox box **empty**.
 3. Authentication **Token**: the key file "Midline Push", its key ID, the team ID, and the bundle ID `com.alleithracing.app`.
-4. Copy the application's ARN into the settings file, after `PUSH=`.
+4. Copy the application's ARN into the settings file, after `PUSH=`. Save, and type `source ~/.alr-production`.
 
 **You see:** **Apple iOS (production)**, status Enabled.
 **Can go wrong:** Apple lets you download a key file only once. If it is lost, ask first; do not make a new one alone.
