@@ -239,24 +239,36 @@ First the plan. It changes nothing. Paste what it prints in the chat and wait fo
 npx cdk diff alr-production-network
 ```
 
-Then build it, and answer `y` when it asks:
+In a plan of something new every line starts with `[+]`, and the last line says `Number of stacks with differences: 1`. A line about "feature flags" is harmless.
+
+Then build it. It lists the new permissions and asks `Do you wish to deploy these changes? (y/n)`: type `y` and press Enter.
 
 ```sh
 npx cdk deploy alr-production-network --no-rollback
 ```
 
-Every stack goes this way: the plan, the go, then the build. Never paste two blocks at once, because the tool would take the next line as your answer.
+Every stack goes this way: the plan, the go, then the build. Never paste two blocks at once: the build would start before anyone has read the plan.
+
+- **The question** comes only when permissions or network doors are added, so in every first deploy here except `auth` (step 12). With `n` it says "Deployment cancelled" and nothing is built.
+- **`--exclusively`** is in the commands of steps 20, 21 and 25, because `data` and `api` stand on other stacks. Without it the tool takes those along too. With it, the plan and the build are about the one stack you named. Never leave it out: in step 21 the tool would also change the finished `network`.
 
 **You see:** a green line with `alr-production-network` (about 1 minute in Preview).
 **Can go wrong:** every first deploy in production uses `--no-rollback`. The reason, and what to do when one stops: [below](#when-a-first-deploy-stops).
-**Check:** `aws cloudformation describe-stacks --stack-name alr-production-network --query 'Stacks[0].StackStatus'` says `CREATE_COMPLETE`, and `aws ec2 describe-nat-gateways --query 'NatGateways[].State'` is empty (one would cost about 33 a month).
+**Check:** `aws cloudformation describe-stacks --stack-name alr-production-network --query 'Stacks[0].StackStatus'` says `CREATE_COMPLETE`, and `aws ec2 describe-nat-gateways --query 'NatGateways[].State'` shows `[]`, so none (one would cost about 33 a month).
 
 ### 12. `auth`: sign-in
 
 It makes the live list of accounts. Nobody can sign up; people are invited. Free up to 10,000 people a month.
 
+The plan:
+
 ```sh
 npx cdk diff alr-production-auth
+```
+
+After the go, build it. There is no question this time, it starts at once:
+
+```sh
 npx cdk deploy alr-production-auth --no-rollback
 ```
 
@@ -267,8 +279,15 @@ npx cdk deploy alr-production-auth --no-rollback
 
 It makes the private store for files, and a second one that keeps the record of who asked for which file. About 0.02 for each GB a month.
 
+The plan:
+
 ```sh
 npx cdk diff alr-production-media
+```
+
+After the go, build it, and answer `y`:
+
+```sh
 npx cdk deploy alr-production-media --no-rollback
 ```
 
@@ -340,9 +359,16 @@ The Free plan refuses the 14 days of backups that live data needs. Do this just 
 
 One small PostgreSQL database with 14 days of backups, encrypted, reached only by our server. It is protected against deleting.
 
+The plan:
+
 ```sh
-npx cdk diff alr-production-data
-npx cdk deploy alr-production-data --no-rollback
+npx cdk diff alr-production-data --exclusively
+```
+
+After the go, build it, and answer `y`:
+
+```sh
+npx cdk deploy alr-production-data --exclusively --no-rollback
 ```
 
 **You see:** about 11 minutes of waiting, then a green line.
@@ -355,17 +381,17 @@ npx cdk deploy alr-production-data --no-rollback
 The server starts from an image, and the image needs a place first. So this deploy makes everything around the server: the image store, passwords, permissions and the first five alarms. `withServer=false` belongs to this one deploy only.
 
 ```sh
-npx cdk diff alr-production-api \
+npx cdk diff alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \
   -c withServer=false
 ```
 
-Then the same with `deploy` and `--no-rollback`:
+After the go, the same with `deploy` and `--no-rollback`. Answer `y`:
 
 ```sh
-npx cdk deploy alr-production-api \
+npx cdk deploy alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \
@@ -434,17 +460,17 @@ alr-once dist/database/migrate.command.js
 The same command as in step 21, with `serverImage=bootstrap` in place of `withServer=false`: start from the image of step 23. It adds the server, the gateway in front of it, our address, the nightly clean-up and six more alarms.
 
 ```sh
-npx cdk diff alr-production-api \
+npx cdk diff alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \
   -c serverImage=bootstrap
 ```
 
-Then build it. There is no `--no-rollback` this time: the stack exists now, so AWS can go back by itself if something fails.
+After the go, build it and answer `y`. There is no `--no-rollback` this time: the stack exists now, so AWS can go back by itself if something fails.
 
 ```sh
-npx cdk deploy alr-production-api \
+npx cdk deploy alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \
@@ -453,7 +479,7 @@ npx cdk deploy alr-production-api \
 
 **You see:** `ApiDomainTarget`, needed in step 26 (about 3 minutes in Preview).
 **Price:** server 9.90, its internet address 3.65, its private name 0.50, six alarms 0.60.
-**Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. AWS goes back by itself and removes what this deploy made, the gateway's empty log too, so repair the cause and type the `deploy` lines again. If it still says that `/alr/production/api-gateway` "already exists", stop and ask. One mail `alr-production-CleanUpMissed` before the first night is normal.
+**Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. AWS goes back by itself and removes what this deploy made, the gateway's empty log too, so repair the cause and type the `deploy` lines again. "No export named `alr-production-network:...`": `--exclusively` was left out in step 21; stop and paste the line. If it still says that `/alr/production/api-gateway` "already exists", stop and ask. One mail `alr-production-CleanUpMissed` before the first night is normal.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].[runningCount,desiredCount]'` says `1` and `1`.
 
 **From now on, every deploy of this stack uses exactly these three values, and the image that runs then** ([how](#the-values-and-what-happens-when-one-is-forgotten)). Never `bootstrap` again.
@@ -724,10 +750,10 @@ IMAGE=$(alr-image)
 echo "$IMAGE"
 ```
 
-It ends with `alr-production-api:` and the commit that runs. Then the plan, the go, and the same lines with `deploy`:
+It ends with `alr-production-api:` and the commit that runs. Then the plan, the go, and the same lines with `deploy`. When only the image changes there is no question, and it starts at once:
 
 ```sh
-npx cdk diff alr-production-api \
+npx cdk diff alr-production-api --exclusively \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
   -c pushApnsApplicationArn=${PUSH:?} \
