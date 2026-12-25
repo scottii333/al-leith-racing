@@ -36,7 +36,7 @@ export function SignInPhoto({ win }: { win: PublicWin }) {
 }
 
 /** "Karama Al Leith · Marseille · 5 November 2026": which win the photo shows. */
-export function usePhotoCaption(win: PublicWin) {
+export function usePhotoCaption(win: PublicWin | undefined) {
   const { language } = useTranslation();
-  return `${win.horse} · ${win.venue} · ${formatDate(win.isoDate, language)}`;
+  return win && `${win.horse} · ${win.venue} · ${formatDate(win.isoDate, language)}`;
 }
