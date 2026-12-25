@@ -86,6 +86,88 @@ describe('PushService', () => {
     expect(repository.claimNotifications).toHaveBeenCalledTimes(2);
   });
 
+  // Behaves like the table: a claimed line is gone until it is put back.
+  function waiting(repository: ReturnType<typeof make>['repository']) {
+    let due = [notice('n1', 'a')];
+    repository.claimNotifications.mockImplementation(async () => due.splice(0));
+    repository.releaseNotifications.mockImplementation(async (ids) => {
+      due = ids.map((id) => notice(id, 'a'));
+    });
+    repository.phonesOf.mockResolvedValue([phone('p1', 'a')]);
+  }
+
+  it('tries a line three times at most', async () => {
+    const { service, sender, repository, answers } = make();
+    waiting(repository);
+    answers.set('endpoint:p1', 'failed');
+
+    await service.flush();
+    await vi.advanceTimersByTimeAsync(RETRY_AFTER_MS * 6);
+
+    expect(sender.send).toHaveBeenCalledTimes(3);
+  });
+
+  it('never puts back a push that may have gone, and says so in the log', async () => {
+    const { service, sender, repository, answers } = make();
+    const logged = vi.spyOn(Logger.prototype, 'log');
+    waiting(repository);
+    answers.set('endpoint:p1', 'unsure');
+
+    await service.flush();
+    await vi.advanceTimersByTimeAsync(RETRY_AFTER_MS * 3);
+
+    expect(sender.send).toHaveBeenCalledTimes(1);
+    expect(repository.releaseNotifications).not.toHaveBeenCalled();
+    expect(logged).toHaveBeenCalledWith(
+      expect.stringContaining('0 failed, 1 maybe sent'),
+    );
+  });
+
+  it.each(['claimNotifications', 'claimWinsForVisitors'] as const)(
+    'asks again after a short database error in %s',
+    async (step) => {
+      const { service, repository } = make();
+      repository[step].mockRejectedValueOnce(new Error('database away'));
+      await service.flush();
+
+      await vi.advanceTimersByTimeAsync(RETRY_AFTER_MS);
+
+      expect(repository[step]).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('puts a line back in the next round when putting it back failed', async () => {
+    const { service, sender, repository, answers } = make();
+    waiting(repository);
+    repository.releaseNotifications.mockRejectedValueOnce(
+      new Error('database away'),
+    );
+    answers.set('endpoint:p1', 'failed');
+    await service.flush();
+    answers.clear();
+
+    await vi.advanceTimersByTimeAsync(RETRY_AFTER_MS);
+
+    expect(repository.releaseNotifications).toHaveBeenLastCalledWith(['n1']);
+    expect(sender.send).toHaveBeenCalledTimes(2);
+  });
+
+  it('puts a win back in the next round when putting it back failed', async () => {
+    const { service, repository, answers } = make();
+    repository.claimWinsForVisitors.mockResolvedValueOnce([
+      { id: 'w1', slug: 'w' },
+    ]);
+    repository.visitorPhones.mockResolvedValue([phone('v1')]);
+    repository.releaseWins.mockRejectedValueOnce(new Error('database away'));
+    answers.set('endpoint:v1', 'failed');
+    await service.flush();
+
+    await vi.advanceTimersByTimeAsync(RETRY_AFTER_MS);
+
+    expect(repository.releaseWins).toHaveBeenCalledTimes(2);
+    expect(repository.releaseWins).toHaveBeenLastCalledWith(['w1']);
+  });
+
   it('asks nothing more after shutdown', async () => {
     const { service, repository, answers } = make();
     repository.claimNotifications.mockResolvedValueOnce([notice('n1', 'a')]);

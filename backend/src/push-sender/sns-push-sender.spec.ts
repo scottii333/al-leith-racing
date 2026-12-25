@@ -1,4 +1,4 @@
-import { createServer } from 'node:http';
+import { createServer, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { Logger } from '@nestjs/common';
 import {
@@ -30,15 +30,43 @@ function make(result: object = {}) {
     if (result instanceof Error) throw result;
     return result;
   });
-  const sender = new SnsPushSender(APPLICATION, {
-    send,
-  } as unknown as SNSClient);
+  const client = { send } as unknown as SNSClient;
+  const sender = new SnsPushSender(APPLICATION, client, client);
   return { sender, send };
 }
 
-const failing = (name: string) => Object.assign(new Error('boom'), { name });
+// An error as SNS answers it: with the answer's status.
+const failing = (name: string, httpStatusCode = 400) =>
+  Object.assign(new Error('boom'), { name, $metadata: { httpStatusCode } });
+
+// A server on this computer in the place of SNS, which the SDK finds through its own setting.
+async function fakeSns(answer: (response: ServerResponse) => void) {
+  let requests = 0;
+  const server = createServer((request, response) => {
+    requests++;
+    request.resume();
+    request.on('end', () => answer(response));
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  vi.stubEnv('AWS_ENDPOINT_URL_SNS', url);
+  vi.stubEnv('AWS_ACCESS_KEY_ID', 'test');
+  vi.stubEnv('AWS_SECRET_ACCESS_KEY', 'test');
+  vi.stubEnv('AWS_SESSION_TOKEN', '');
+  vi.stubEnv('AWS_PROFILE', '');
+  const close = () => {
+    server.closeAllConnections();
+    server.close();
+  };
+  return { url, close, requests: () => requests };
+}
 
 describe('SnsPushSender', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
   it('asks SNS for the phone address with the application and the token, and nothing about the person', async () => {
     const { sender, send } = make({ EndpointArn: ENDPOINT });
 
@@ -102,7 +130,6 @@ describe('SnsPushSender', () => {
     'ThrottledException',
     'InternalErrorException',
     'InvalidParameterException',
-    'TimeoutError',
   ])(
     'says "try again later" and never throws when SNS answers %s',
     async (name) => {
@@ -112,6 +139,36 @@ describe('SnsPushSender', () => {
     },
   );
 
+  it('says "try again" only when SNS certainly did not take the push', async () => {
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const answer = async (error: object) =>
+      make(Object.assign(new Error('boom'), error)).sender.send(
+        ENDPOINT,
+        MESSAGE,
+      );
+    const never = {
+      name: 'TimeoutError',
+      message: 'the request socket did not establish a connection with it',
+    };
+
+    expect(await answer(failing('Throttling'))).toBe('failed');
+    expect(await answer(failing('InternalErrorException', 503))).toBe('failed');
+    expect(await answer({ code: 'ECONNREFUSED' })).toBe('failed');
+    expect(await answer({ code: 'ENOTFOUND' })).toBe('failed');
+    expect(await answer({ name: 'CredentialsProviderError' })).toBe('failed');
+    expect(await answer(never)).toBe('failed');
+    // Sent, then no clear answer: the phone may already have it.
+    expect(await answer({ name: 'TimeoutError', code: 'ETIMEDOUT' })).toBe(
+      'unsure',
+    );
+    expect(await answer({ name: 'TimeoutError', code: 'ECONNRESET' })).toBe(
+      'unsure',
+    );
+    expect(await answer({ name: 'AbortError' })).toBe('unsure');
+    // An answer that started as a success and could not be read.
+    expect(await answer({ $metadata: { httpStatusCode: 200 } })).toBe('unsure');
+  });
+
   it('writes why SNS refused a push, without the phone address or token', async () => {
     const logged = vi
       .spyOn(Logger.prototype, 'warn')
@@ -120,7 +177,10 @@ describe('SnsPushSender', () => {
       new Error(
         `arn:aws:sts::123456789012:assumed-role/task/abc may not use ${ENDPOINT} or ${APPLICATION} for ${TOKEN}\nx-amz-security-token:FAKE`,
       ),
-      { name: 'AuthorizationErrorException' },
+      {
+        name: 'AuthorizationErrorException',
+        $metadata: { httpStatusCode: 403 },
+      },
     );
     // Whether it was the application or a phone's address stays, for a permission fix; the account and ids do not.
     const why =
@@ -138,32 +198,70 @@ describe('SnsPushSender', () => {
     logged.mockRestore();
   });
 
-  it('gives up a call SNS never answers, so later pushes do not wait behind it', async () => {
-    const silent = createServer(() => undefined);
-    await new Promise<void>((done) => silent.listen(0, '127.0.0.1', done));
+  it('publishes once, even when SNS answers with an error', async () => {
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const sns = await fakeSns((response) => response.writeHead(503).end());
+    try {
+      const sender = new SnsPushSender(APPLICATION);
+
+      expect(await sender.send(ENDPOINT, MESSAGE)).toBe('failed');
+      expect(sns.requests()).toBe(1);
+    } finally {
+      sns.close();
+    }
+  });
+
+  it.each([
+    ['never answers', () => undefined],
+    [
+      'never finishes its answer',
+      (response: ServerResponse) => {
+        response.writeHead(200);
+        response.write('<PublishResponse');
+      },
+    ],
+  ])(
+    'ends a publish when SNS %s, and does not repeat it',
+    async (_, answer) => {
+      vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+      const sns = await fakeSns(answer);
+      try {
+        const sender = new SnsPushSender(
+          APPLICATION,
+          undefined,
+          undefined,
+          200,
+        );
+
+        expect(await sender.send(ENDPOINT, MESSAGE)).toBe('unsure');
+        expect(sns.requests()).toBe(1);
+      } finally {
+        sns.close();
+      }
+    },
+  );
+
+  it('ends a try SNS never answers at the request limit, which the SDK only warns about by itself', async () => {
+    const logged = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    const sns = await fakeSns(() => undefined);
     const settings = snsSettings(APPLICATION);
-    // The real settings with a shorter wait, pointed at a server on this computer that never answers.
+    // The real settings with a shorter wait.
     const client = new SNSClient({
       ...settings,
       maxAttempts: 1,
       requestHandler: { ...settings.requestHandler, requestTimeout: 100 },
-      endpoint: `http://127.0.0.1:${(silent.address() as AddressInfo).port}`,
-      credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
     });
-    const logged = vi
-      .spyOn(Logger.prototype, 'warn')
-      .mockImplementation(() => undefined);
     try {
-      const sender = new SnsPushSender(APPLICATION, client);
+      const sender = new SnsPushSender(APPLICATION, client, client);
 
-      expect(await sender.send(ENDPOINT, MESSAGE)).toBe('failed');
+      expect(await sender.send(ENDPOINT, MESSAGE)).toBe('unsure');
       expect(logged).toHaveBeenCalledExactlyOnceWith(
         expect.stringContaining('TimeoutError'),
       );
     } finally {
-      logged.mockRestore();
-      silent.closeAllConnections();
-      silent.close();
+      sns.close();
     }
   });
 

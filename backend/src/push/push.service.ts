@@ -11,11 +11,12 @@ import {
 
 const BATCH = 100;
 const AT_ONCE = 10;
+const MAX_TRIES = 3;
 // Long enough for a passing trouble to end, short enough for several tries before the news is too old.
 export const RETRY_AFTER_MS = 60_000;
 
 type Outcome = PushResult | 'skipped';
-type Counts = { sent: number; dead: number; failed: number };
+type Counts = Record<PushResult, number>;
 
 // What the app needs to open the right page on a tap: the kind and the ids, never words a person wrote.
 function dataOf(
@@ -55,6 +56,11 @@ export class PushService implements OnModuleDestroy {
   private running: Promise<void> | undefined;
   private again = false;
   private retry: NodeJS.Timeout | undefined;
+  // Tries used by each line that was put back; a restart starts the count again.
+  private readonly tries = new Map<string, number>();
+  // Lines that could not be put back still count as sent, so they are kept here until it works.
+  private readonly owedNotifications = new Set<string>();
+  private readonly owedWins = new Set<string>();
 
   constructor(
     private readonly sender: PushSender,
@@ -91,6 +97,7 @@ export class PushService implements OnModuleDestroy {
         if (await this.round()) this.again = true;
       } catch (error) {
         this.log.error(`Push round failed. ${codeOf(error)}`);
+        this.retryLater();
       }
     } while (this.again);
     this.running = undefined;
@@ -107,7 +114,10 @@ export class PushService implements OnModuleDestroy {
       }
       return found;
     };
-    const counts: Counts = { sent: 0, dead: 0, failed: 0 };
+    const counts: Counts = { sent: 0, dead: 0, failed: 0, unsure: 0 };
+    // First of all, so a line an earlier round could not put back can be claimed again.
+    await this.releaseNotifications([]);
+    await this.releaseWins([]);
     const notices = await this.repository.claimNotifications(BATCH);
     await this.pushNotifications(notices, endpointOf, counts);
     // Claimed only now, so a failure above leaves the wins for the next round.
@@ -115,7 +125,7 @@ export class PushService implements OnModuleDestroy {
     await this.pushWinsToVisitors(news, endpointOf, counts);
     if (notices.length === 0 && news.length === 0) return false;
     this.log.log(
-      `Push round: ${notices.length} notifications, ${news.length} wins for visitors, ${counts.sent} sent, ${counts.dead} phones removed, ${counts.failed} failed`,
+      `Push round: ${notices.length} notifications, ${news.length} wins for visitors, ${counts.sent} sent, ${counts.dead} phones removed, ${counts.failed} failed, ${counts.unsure} maybe sent`,
     );
     // With nothing getting through, the same lines would be claimed again at once, over and over.
     if (counts.sent === 0 && counts.failed > 0) return false;
@@ -135,16 +145,40 @@ export class PushService implements OnModuleDestroy {
     }
   }
 
-  private async releaseNotifications(ids: string[]): Promise<void> {
-    if (ids.length === 0) return;
-    await this.repository.releaseNotifications(ids);
+  private releaseNotifications(ids: string[]): Promise<void> {
+    return this.putBack(this.owedNotifications, ids, (all) =>
+      this.repository.releaseNotifications(all),
+    );
+  }
+
+  private releaseWins(ids: string[]): Promise<void> {
+    return this.putBack(this.owedWins, ids, (all) =>
+      this.repository.releaseWins(all),
+    );
+  }
+
+  private async putBack(
+    owed: Set<string>,
+    ids: string[],
+    release: (all: string[]) => Promise<void>,
+  ): Promise<void> {
+    for (const id of ids) owed.add(id);
+    if (owed.size === 0) return;
+    await release([...owed]);
+    owed.clear();
     this.retryLater();
   }
 
-  private async releaseWins(ids: string[]): Promise<void> {
-    if (ids.length === 0) return;
-    await this.repository.releaseWins(ids);
-    this.retryLater();
+  // A line goes back only if it certainly reached nobody and has a try left; otherwise its count is dropped.
+  private goesBack(id: string, outcomes: Outcome[]): boolean {
+    const tried = (this.tries.get(id) ?? 0) + 1;
+    const back =
+      outcomes.length > 0 &&
+      outcomes.every((o) => o === 'failed') &&
+      tried < MAX_TRIES;
+    if (back) this.tries.set(id, tried);
+    else this.tries.delete(id);
+    return back;
   }
 
   private async pushNotifications(
@@ -175,8 +209,7 @@ export class PushService implements OnModuleDestroy {
           ),
         ),
       );
-      if (own.length > 0 && outcomes.every((o) => o === 'failed'))
-        retry.push(notice.id);
+      if (this.goesBack(notice.id, outcomes)) retry.push(notice.id);
     });
     await this.releaseNotifications(retry);
   }
@@ -201,8 +234,7 @@ export class PushService implements OnModuleDestroy {
           await this.deliver(phone, 'newWin', data, endpointOf, counts),
         );
       });
-      if (phones.length > 0 && outcomes.every((o) => o === 'failed'))
-        retry.push(win.id);
+      if (this.goesBack(win.id, outcomes)) retry.push(win.id);
     }
     await this.releaseWins(retry);
   }
