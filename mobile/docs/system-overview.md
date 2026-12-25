@@ -75,7 +75,7 @@ Development never touches live data. See [environments](./environments).
 | AWS: Cognito, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS, SES, set up with the CDK (`infra/`) | Partly built: network, database, sign-in, files, server and GitHub deploy role are code in `infra/` and deployed to Preview (2026-12-21). CloudFront, the web firewall, AppSync Events and SES are not built. Production is not set up ([deploy-flow.md](./deploy-flow.md)) |
 | The old sign-in practice copy on this computer | Removed (2026-12-16, issue #128); development signs in with Cognito test accounts for every role ([local-accounts.md](./local-accounts.md)) |
 | Biometric unlock (Face ID or fingerprint) | Built (2026-12-05), when the app opens |
-| Push notifications (SNS to Apple and Google) | Built for iPhone in the Preview app; arrival on a phone not yet confirmed. Android not built ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)) |
+| Push notifications (SNS to Apple and Google) | Built for iPhone in the Preview app; new-win and new-horse pushes reached a real iPhone on 2026-12-25. Android not built ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)) |
 | Environments, AWS hosting, EAS build profiles | Development and Preview set up, EAS build profiles in `eas.json`; production not set up |
 | Maestro screen tests | Built: sign-in flow passed on an iPhone simulator |
 

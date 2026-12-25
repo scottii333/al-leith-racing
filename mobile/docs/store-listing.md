@@ -14,7 +14,7 @@ In this order. "Time" is written only where the store or the service states it. 
 | 2 | The privacy policy says what the app does ([list](#what-does-not-match-yet)) and a lawyer has read it with the Terms | Lead writes, lawyer reads, owner approves | Not known |
 | 3 | The nightly clean-up really deletes on the live server, because the policy promises 30 days ([decision 0122](./decisions/0122-nightly-clean-up.md)) | Owner says yes, lead switches it on | |
 | 4 | Written permission for every photo and video (owner item 3) | Owner | |
-| 5 | Push on a real iPhone proven, or left out of the first release (owner item 1) | Owner | |
+| 5 | Push on a real iPhone proven, or left out of the first release (owner item 1) | Owner | Arrived 2026-12-25; tap not tried |
 | 6 | All Arabic read: this page, the two iPhone questions, the community rules, the policy and the Terms (owner item 8) | Native Arabic reader | Not known |
 | 7 | Apple's newest agreement accepted, the app made in both stores, then one store build of each. The first Android file is uploaded by hand | Owner, lead guides | |
 | 8 | The two review accounts with sample posts, and a contact person ([store-review-access.md](./store-review-access.md)) | Owner | |
@@ -27,7 +27,7 @@ In this order. "Time" is written only where the store or the service states it. 
 
 | # | To decide or do | Advice, and why it matters |
 |---|---|---|
-| 1 | **Are notifications to a locked phone (push) part of the first release?** | Yes on iPhone, once one has arrived on a real phone in Preview. Android later: it is not built. It changes one Apple privacy answer (Device ID) and the privacy policy |
+| 1 | **Are notifications to a locked phone (push) part of the first release?** | Yes on iPhone, once one has arrived on a real phone in Preview (new-win and new-horse pushes did on 2026-12-25; a tap is not tried yet). Android later: it is not built. It changes one Apple privacy answer (Device ID) and the privacy policy |
 | 2 | **The privacy policy:** name the company MIDLINE INVESTMENT L.L.C in it or not ([#566](https://github.com/scottii333/al-leith-racing/issues/566)), then a lawyer's reading | Yes, name it: Apple shows that company as the seller, and Google wants the company of the store page, or the app, named in the policy. The policy and both stores' answers must say the same |
 | 3 | **Rights to every photo and video** in the app and in the pictures. Known open question: Spareo's photo carries the photographer's signature (`client/docs/achievements-data.md`) | Ask in writing, or replace the photo. Apple 2.3.9 and the Content Rights question |
 | 4 | **A name, phone number and email** for the reviewers, and the two review accounts ([store-review-access.md](./store-review-access.md)) | A person who answers the same day. Without a working sign-in the app is refused |

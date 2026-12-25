@@ -337,7 +337,7 @@ See [decision 0008](./decisions/0008-realtime.md).
 
 ## 8. A push notification reaches a closed app (iPhone, built in code)
 
-In the Preview app only (decision 0110). Arrival on a real phone is not yet confirmed, and Android push is not built.
+In the Preview app only (decision 0110). New-win and new-horse pushes reached a real iPhone on 2026-12-25, and Android push is not built.
 
 ```mermaid
 sequenceDiagram
@@ -408,7 +408,7 @@ sequenceDiagram
 | Profile and horse photos | The same private S3 bucket, under the person's or the horse's own folder; each read gives a 1-hour link (`photoUrl`) | Only the trainer who added a horse changes its photo; each member changes their own (checked in our API) | Built in the app (2026-12-19, rule R29); tried against the development bucket on the simulator |
 | Photos and videos | Private S3 bucket (`alr-dev-media-<dev account number>` in development), files sent with short-lived links from our API (built 2026-12-19, decision 0085) and shown through short-lived signed links; the old development test clips use free Mixkit links. CloudFront in front of it is planned | By permission, checked in our API | Upload and reading built in development (2026-12-19); Preview has its own bucket; production is not set up and CloudFront is not built |
 | Who watched each update ("Seen by") | Our database (`update_views`; PostgreSQL on this computer today, RDS when deployed): an owner's or the admin's Play is sent through `POST /updates/<id>/views`, the list read through `GET /updates/<id>/views`; a copy in the trainer's phone memory while the app is open, under their own account, wiped at sign-out | Only the trainer who posted the update (checked in our API) | Built (2026-12-16, issue #156, [0034](./decisions/0034-seen-by.md)). Live updates Planned |
-| Phone addresses for push (tokens) | `devices` table in our database | Our API only | Built (iPhone); arrival of a push not yet confirmed |
+| Phone addresses for push (tokens) | `devices` table in our database | Our API only | Built (iPhone); new-win and new-horse pushes reached a real iPhone on 2026-12-25 |
 | Public wins, Team trainers, stable horses and stable numbers | Our database (schema `content`), read through `GET /content` (no sign-in, one answer). A copy in the phone's memory while the app is open, and a bundled snapshot in the app for the first start and no internet | Everyone | The reader, the loader and the snapshot are built (2026-12-20, section 9); the public screens read it since 2026-12-20 ([decision 0092](./decisions/0092-cms-for-public-content.md)) |
 | Race days | A bundled file (`src/lib/data/race-days.json`) | Everyone | Bundled; no screen shows it today |
 | Words | `src/messages/en.json`, `ar.json` | Everyone | Built |
