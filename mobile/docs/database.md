@@ -161,7 +161,7 @@ erDiagram
     int field_size "2 to 40"
     int prize_aed "the winner's share"
     text report_en_ar "may be empty"
-    timestamptz visitors_pushed_at "since 2026-12-22: pushed to phones with no account"
+    timestamptz visitors_pushed_at "since 2026-12-22: push to phones with no account done, or not needed"
     text photo_key "content/wins/<its id>/<file>"
     text photo_alt_en_ar
     int photo_focus_x "0 to 100"

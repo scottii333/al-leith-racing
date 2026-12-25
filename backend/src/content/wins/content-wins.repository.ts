@@ -15,6 +15,7 @@ import { notifyMembers } from '../../notifications/notifications.repository.js';
 import { slugBase, slugCandidate } from '../slug.js';
 import { referenceNotFound, winConflict } from './content-win-errors.js';
 import type { TranslatedWin } from './content-wins.schemas.js';
+import { isWinNews } from './win-news.js';
 
 // Content is a few dozen rows, so the admin lists hold it all (contract, section 4); the totals cap what a wrong script can add (section 5).
 export const MAX_LISTED = 500;
@@ -77,7 +78,7 @@ export class ContentWinsRepository {
     return byWin;
   }
 
-  // The win, its trainers, its admin-record line and every member's notification are saved together, or not at all.
+  // The win, its trainers, its admin-record line and any notifications are saved together, or not at all.
   async create(member: Member, input: TranslatedWin): Promise<string> {
     for (let attempt = 1; ; attempt += 1) {
       try {
@@ -110,9 +111,15 @@ export class ContentWinsRepository {
       `${horse.name} ${fields.raceNameEn} ${fields.raceDate.slice(0, 4)}`,
       'win',
     );
+    const news = isWinNews(fields.raceDate);
     const [row] = await tx
       .insert(wins)
-      .values({ ...fields, slug: slugCandidate(base, attempt) })
+      .values({
+        ...fields,
+        slug: slugCandidate(base, attempt),
+        // The push to phones with no account takes any new unmarked win, so an old one is marked at once (decision 0112).
+        visitorsPushedAt: news ? null : sql`now()`,
+      })
       .returning({ id: wins.id });
     const winId = row!.id;
     await this.linkTrainers(tx, winId, trainerIds);
@@ -122,7 +129,8 @@ export class ContentWinsRepository {
       targetTable: 'wins',
       targetId: winId,
     });
-    await notifyMembers(tx, { kind: 'newWin', winId, actorId: member.id });
+    if (news)
+      await notifyMembers(tx, { kind: 'newWin', winId, actorId: member.id });
     return winId;
   }
 
