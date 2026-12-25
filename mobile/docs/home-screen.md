@@ -10,7 +10,7 @@
 4. **The stable in numbers:** a navy tile with the owner's 30 wins since July 2025, and smaller tiles for 103+ horses and 14 stables.
 5. **The team:** portrait cards with name and role. Any card, and **All 14**, opens the Team tab. No stories and no separate profile page (owner's choice).
 6. **Our story:** one photo, one sentence and the four countries, each with its flag. It is not a button, because there is no About page yet.
-7. **Privacy policy and Terms** (since 2026-12-24): one quiet line that ends the page, for anyone, with no account needed. Each opens our website's page inside the app, in the app's language, the same pages as in Settings.
+7. **Privacy policy, Terms and Contact us** (since 2026-12-24, Contact us since 2026-12-26): one quiet line that ends the page, for anyone, with no account needed. Each opens our website's page inside the app, in the app's language. Privacy policy and Terms are the same pages as in Settings; Contact us is the website's contact page, because Settings' own Contact us screen is for members.
 
 ## Layout
 
@@ -27,7 +27,7 @@ Phones only ([decision 0082](./decisions/0082-phones-only.md)). One column as ab
 | Numbers | `stable-numbers.tsx` (the stable numbers of the public content, see below) |
 | Team | `team-row.tsx`, `team-card.tsx` (initials when a portrait is missing) |
 | Our story | `our-story.tsx` |
-| Privacy policy and Terms | `policy-links.tsx`; what a tap does is `src/hooks/use-website-page.ts` ([shared-pieces.md](./shared-pieces.md#website-pages--srchooksuse-website-pagets)) |
+| Privacy policy, Terms and Contact us | `policy-links.tsx`; what a tap does is `src/hooks/use-website-page.ts` ([shared-pieces.md](./shared-pieces.md#website-pages--srchooksuse-website-pagets)) |
 | Opening a report | `src/components/wins/open-win.ts` |
 | Country flags | `src/components/ui/country-flag.tsx` |
 | Glass label on photos | `src/components/ui/glass-chip.tsx` |
@@ -51,7 +51,7 @@ flowchart LR
   home --> share["Share"] --> menu["Phone's share menu"]
   home --> seeall["See all"] --> wins["Wins tab"]
   home --> team["A team card / All 14"] --> teamtab["Team tab"]
-  home --> policy["Privacy policy / Terms"] --> website["Our website's page, inside the app"]
+  home --> policy["Privacy policy / Terms / Contact us"] --> website["Our website's page, inside the app"]
   report --> back["Back"] --> home
   report --> trainer["Trainer's name"] --> sheet2["Trainer sheet"]
 ```

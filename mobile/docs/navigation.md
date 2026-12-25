@@ -20,7 +20,7 @@ The header (`src/features/home/home-header.tsx`) has today's date, the name, a *
 
 **Public pages for a signed-in person (since 2026-12-21, [#583](https://github.com/scottii333/al-leith-racing/issues/583), owner's choice):** the members' Updates header (trainer, owner and admin) has a globe button, **Public pages**, beside the bell. It opens this Home on top of the members' area (`PublicPagesButton`, `src/features/members/public-pages-button.tsx`); the menu's last tab then says Account and returns, and Back does too. The bell on this Home still opens the public list. Closing the app and opening it again lands in the members' area as before. Maestro: `.maestro/public-pages.yaml`.
 
-**The end of Home (since 2026-12-24):** Privacy policy and Terms, for anyone without signing in. They open our website's pages in the phone's own browser sheet over the app; closing it returns to the same place on Home. Members also have them in Settings. Why there: [home-screen.md](./home-screen.md#why-the-policy-links-are-at-the-end-of-home).
+**The end of Home (since 2026-12-24):** Privacy policy, Terms and Contact us (since 2026-12-26), for anyone without signing in. They open our website's pages in the phone's own browser sheet over the app; closing it returns to the same place on Home. Members also have Privacy policy, Terms and their own Contact us screen in Settings. Why there: [home-screen.md](./home-screen.md#why-the-policy-links-are-at-the-end-of-home).
 
 The round buttons are glass on iPhone with iOS 26 or newer, and plain white circles with a soft shadow elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the header mirrors.
 

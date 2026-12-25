@@ -205,7 +205,7 @@ Apple works out the rating from the answers. With these answers it is **13+**, b
 | Question | Answer | Why |
 |---|---|---|
 | Parental controls · Age assurance | No · No | The app has neither |
-| Unrestricted web access | No | Inside the app only our own Privacy and Terms pages open, and there is no place to type a web address (`mobile/src/hooks/use-website-page.ts`). Contact us opens WhatsApp, the email app or Instagram, outside the app (`contact-screen.tsx`) |
+| Unrestricted web access | No | Inside the app only our own Privacy, Terms and Contact pages open, and there is no place to type a web address (`mobile/src/hooks/use-website-page.ts`). The members' Contact us screen opens WhatsApp, the email app or Instagram, outside the app (`contact-screen.tsx`) |
 | User-generated content | Yes | Members post photos, videos, comments and replies ([spec.md](./spec.md), R4, R6, R27) |
 | Social media | Yes | Members like and comment on updates in a feed. This gives 13+ |
 | Social media turned off for people under 13 | No | The app does not ask for an age |
@@ -250,7 +250,7 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 
 ### Review notes
 
-3648 of 4000 bytes. English only. Fill in the four places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md). Apple refuses notes that miss what the app is for, the tested phones, the services it uses or a working account ([Apple's list](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)). If push is left out (owner item 1), take out "Apple notifications" and "or notifications".
+3662 of 4000 bytes. English only. Fill in the four places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md). Apple refuses notes that miss what the app is for, the tested phones, the services it uses or a working account ([Apple's list](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)). If push is left out (owner item 1), take out "Apple notifications" and "or notifications".
 
 - **Sign-in required:** on.
 - **User name:** `[REVIEW OWNER EMAIL - OWNER TO FILL IN]`
@@ -263,7 +263,7 @@ WHAT IT IS FOR
 The public part shows the stable's wins, race reports and trainers to anyone who follows horse racing, and has a short horse game. In the members' area the stable's trainers post updates about the horses for the horses' owners. The app is free, sells nothing and has no advertising.
 
 PUBLIC PART, NO ACCOUNT
-On the first screen, slide the button to enter. The bottom menu has five icons: Home, Team, Game, Wins and Sign in. Search and the notifications list are at the top of Home. The Privacy Policy and the Terms are at the end of Home, and in Settings for members.
+On the first screen, slide the button to enter. The bottom menu has five icons: Home, Team, Game, Wins and Sign in. Search and the notifications list are at the top of Home. The Privacy Policy, the Terms and Contact us are at the end of Home; members have them in Settings.
 
 HORSE GAME, NO ACCOUNT
 Tap the middle icon of the bottom menu (Game), then Play. It is a short 3D horse race against four rivals controlled by the phone, and it turns the picture sideways. It is inside the app and works without internet. It has no betting, no coins and nothing to buy. The best time stays on the phone.
