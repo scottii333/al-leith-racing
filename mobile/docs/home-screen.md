@@ -4,7 +4,7 @@
 
 ## What the person sees, top to bottom
 
-1. **Header:** today's date in small capitals, "Al Leith Racing" in the display font (Fraunces), a round **bell** (Notifications: the stable's newest wins, see `posts-notifications-settings.md`) and a round **Search** button beside it (Liquid Glass on new iPhones; [search-screen.md](./search-screen.md)). Sign in is in the bottom menu since 2026-12-15. The header scrolls with the page; a strip behind the clock keeps the page from running under it.
+1. **Header:** today's date in small capitals, "Al Leith Racing" in the display font (Fraunces), a round **bell** (Notifications: the stable's newest wins, with a red number of the new ones this phone has not seen, see `posts-notifications-settings.md`) and a round **Search** button beside it (Liquid Glass on new iPhones; [search-screen.md](./search-screen.md)). Sign in is in the bottom menu since 2026-12-15. The header scrolls with the page; a strip behind the clock keeps the page from running under it.
 2. **Latest result:** the three newest wins **in the UAE** as big photo cards that **swipe sideways**, with lines that follow your finger and show which one is open ([decision 0031](./decisions/0031-page-dots.md)). Each card has a glass label ("Latest result · Group 3", gold for a Group 1), a **Share** button, the headline ("Al Laith wins at Abu Dhabi"), the race and date, and **Read the report**. Tapping anywhere on the card also opens the report.
 3. **Latest wins:** the next five wins in the UAE as cards with the facts **written under the photo** (horse, race, racecourse and date). A sideways row. **See all** opens the Wins tab.
 4. **The stable in numbers:** a navy tile with the owner's 30 wins since July 2025, and smaller tiles for 103+ horses and 14 stables.
