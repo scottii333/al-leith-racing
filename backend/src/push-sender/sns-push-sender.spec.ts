@@ -111,7 +111,9 @@ describe('SnsPushSender', () => {
       .spyOn(Logger.prototype, 'warn')
       .mockImplementation(() => undefined);
     const refused = Object.assign(
-      new Error(`not allowed on ${ENDPOINT} for ${TOKEN} by policy`),
+      new Error(
+        `not allowed on ${ENDPOINT} for ${TOKEN} by policy\nx-amz-security-token:FAKE`,
+      ),
       { name: 'AuthorizationErrorException' },
     );
 

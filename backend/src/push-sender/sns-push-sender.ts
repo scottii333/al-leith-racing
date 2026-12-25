@@ -23,10 +23,11 @@ const DEAD_ENDPOINT = new Set([
 
 const nameOf = (error: unknown) => (error as { name?: string }).name;
 
-// Why SNS refused, for our log. Its words can name the phone's address or token, so both are cut out.
+// Why SNS refused, for our log. Later lines can quote the whole signed request, and the first can name an address or token, so those never get in.
 const reasonOf = (error: unknown) => {
   const { name = 'Error', message = '' } = error as Partial<Error>;
-  return `${name}: ${message.replace(/arn:\S+|[0-9a-f]{32,}/gi, '…')}`;
+  const [firstLine = ''] = message.split('\n');
+  return `${name}: ${firstLine.replace(/arn:\S+|[0-9a-f]{32,}/gi, '…')}`;
 };
 
 // The application (made by hand in SNS) holds Apple's key, so this code never sees it. AWS access comes from the task role.
