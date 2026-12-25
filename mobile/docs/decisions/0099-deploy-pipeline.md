@@ -27,7 +27,7 @@
 
 ## Cons and risks (what it costs)
 
-- **Drift from `cdk deploy`:** the image moves outside CloudFormation. A later `cdk deploy` of the `api` stack would put back the image written in the stack, unless the stack reads the current one. The `api` stack must therefore not pin an image tag that CI replaces (see the notes in `infra/README.md`).
+- **Drift from `cdk deploy`:** the image moves outside CloudFormation. So a later `cdk deploy` of the `api` stack must be told which image runs, and stops when it is not (`serverImage`, [0098](./0098-server-as-code.md), 2026-12-25).
 - The role names must match what the `api` stack makes (`alr-<place>-api` for the image store, cluster, service and task family; roles named `alr-<place>-api-...`). A test pins the names on this side; the `api` stack uses the same helper (`deployNames`).
 - Two statements use `*` because AWS offers no narrower target: the login token for the image store, and reading or registering a task definition. cdk-nag reports the wildcards; the one suppression names this decision.
 - GitHub's repository id is written in `infra/lib/config/deploy-names.ts`. If the repository is moved to another owner or re-created, trust fails (safely) until the id and name are updated and the stack is deployed again.

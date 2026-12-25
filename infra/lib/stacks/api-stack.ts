@@ -36,6 +36,7 @@ import {
 import type { Construct } from 'constructs';
 import type { EnvironmentConfig } from '../config/load-config.js';
 import { deployNames } from '../config/deploy-names.js';
+import { serverImageTag } from '../config/deploy-values.js';
 import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
 import { ApiAlarms } from './api-alarms.js';
@@ -45,7 +46,6 @@ import { DATABASE_USERS } from './data-stack.js';
 import { mediaBucketName } from './media-stack.js';
 
 export const SERVER_PORT = 3000;
-export const FIRST_IMAGE_TAG = 'bootstrap';
 /** Members' own folders: the server may also delete here, for account deletion (decision 0096). */
 export const ACCOUNT_FOLDERS = ['updates', 'horses', 'profiles'] as const;
 /** The public team and wins photos the admin manages: read and write only, never delete (decision 0096). */
@@ -143,10 +143,10 @@ export class ApiStack extends AlrStack {
       removalPolicy: removal,
     });
 
-    // The owner pushes this first image by hand; after that the deploy workflow puts each new image in a new copy of the definition (decision 0099).
+    // The owner pushes the first image by hand; after that the deploy workflow brings each new one, and a deploy from here is told which one runs (decision 0098).
     const image = ContainerImage.fromEcrRepository(
       this.repository,
-      FIRST_IMAGE_TAG,
+      serverImageTag(this, config, withServer),
     );
     const platform = {
       cpuArchitecture: CpuArchitecture.X86_64,

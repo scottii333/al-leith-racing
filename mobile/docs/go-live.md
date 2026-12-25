@@ -152,6 +152,9 @@ PUSH=                      # step 16, the push application's address (ARN)
 # Reads one address that a stack printed, for example: alr-out api RepositoryUri
 alr-out() { aws cloudformation describe-stacks --stack-name "alr-production-$1" --query "Stacks[0].Outputs[?OutputKey=='$2'].OutputValue" --output text; }
 
+# Prints the image the server runs now. Every later deploy of the api stack needs it.
+alr-image() { aws ecs describe-task-definition --task-definition "$(aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].taskDefinition' --output text)" --query 'taskDefinition.containerDefinitions[0].image' --output text; }
+
 # Runs one command of our server once on AWS, waits, and prints how it ended. 0 is good.
 alr-once() {
   local net="awsvpcConfiguration={subnets=[$(alr-out api PublicSubnetIds)],securityGroups=[$(alr-out api ServerSecurityGroupId)],assignPublicIp=ENABLED}"
@@ -421,13 +424,14 @@ alr-once dist/database/migrate.command.js
 
 ### 25. Start the server
 
-The same command as in step 21, **without** `withServer=false`. It adds the server, the gateway in front of it, our address, the nightly clean-up and six more alarms.
+The same command as in step 21, with `serverImage=bootstrap` in place of `withServer=false`: start from the image of step 23. It adds the server, the gateway in front of it, our address, the nightly clean-up and six more alarms.
 
 ```sh
 npx cdk diff alr-production-api \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
-  -c pushApnsApplicationArn=${PUSH:?}
+  -c pushApnsApplicationArn=${PUSH:?} \
+  -c serverImage=bootstrap
 ```
 
 Then build it. There is no `--no-rollback` this time: the stack exists now, so AWS can go back by itself if something fails.
@@ -436,7 +440,8 @@ Then build it. There is no `--no-rollback` this time: the stack exists now, so A
 npx cdk deploy alr-production-api \
   -c apiCertificateArn=${CERT:?} \
   -c alarmEmail=${ALARM:?} \
-  -c pushApnsApplicationArn=${PUSH:?}
+  -c pushApnsApplicationArn=${PUSH:?} \
+  -c serverImage=bootstrap
 ```
 
 **You see:** `ApiDomainTarget`, needed in step 26 (about 3 minutes in Preview).
@@ -444,7 +449,7 @@ npx cdk deploy alr-production-api \
 **Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. AWS goes back by itself and removes what this deploy made, the gateway's empty log too, so repair the cause and type the `deploy` lines again. If it still says that `/alr/production/api-gateway` "already exists", stop and ask. One mail `alr-production-CleanUpMissed` before the first night is normal.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].[runningCount,desiredCount]'` says `1` and `1`.
 
-**From now on, every deploy of this stack uses exactly these three values** ([what happens without them](#the-values-and-what-happens-when-one-is-forgotten)).
+**From now on, every deploy of this stack uses exactly these three values, and the image that runs then** ([how](#the-values-and-what-happens-when-one-is-forgotten)). Never `bootstrap` again.
 
 ### 26. Point our address at the server, and test it
 
@@ -531,7 +536,7 @@ It replaces the hand-made image by one that GitHub built and tested, and proves 
 **Can go wrong:** Preview needed three tries, and both mistakes are repaired in the code. The step that copies the database has never run anywhere, because Preview skips it. If it is red, the live server was not touched: paste the red lines in the chat.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].deployments[].[rolloutState,taskDefinition]'` shows one line with `COMPLETED`.
 
-**After every later `cdk deploy` of `api` that changes the server,** run this workflow once more with the commit that ran before it, because such a deploy puts the first image back. Do both in a quiet hour: until the workflow is finished, members use that older server.
+**Every later `cdk deploy` of `api`** is told which image runs now, so the server stays on it ([the values](#the-values-and-what-happens-when-one-is-forgotten)). Do it in a quiet hour, because the server restarts once.
 
 ## Part 5. The store app
 
@@ -699,9 +704,29 @@ This way is in [AWS's own guide](https://docs.aws.amazon.com/AWSCloudFormation/l
 |---|---|---|
 | `ALR_ENV`, `ALR_ACCOUNT_ID` | Step 7 | The tool stops with a plain message. Nothing happens |
 | `withServer=false` | Only in step 21 | Forgotten in step 21: the server cannot start, and the deploy fails. **Given again later: the server is removed and the app goes off.** Stop and ask: a log that stays behind blocks a simple second try |
+| `serverImage` | `bootstrap` in step 25 only. Later: the image that runs now, see below | The tool stops with a plain message. Nothing happens. **With `bootstrap` given again later, the first, old server comes back, or none can start** |
 | `apiCertificateArn` | Step 8 | Our address is removed and the app cannot reach the server. When it is back, `ApiDomainTarget` is new, so step 26 is done again |
 | `alarmEmail` | Your mailbox | No alarm mails. When it is back, the mail must be confirmed again |
 | `pushApnsApplicationArn` | Step 16 | The server can no longer send push, and nothing says so |
 | `originSecretRound` | Only when changing the origin secret ([infra/README.md](../../infra/README.md#the-origin-secret-who-can-read-it-and-how-to-change-it)) | Nothing |
+
+**A later deploy of `api`,** while no **Deploy backend** run is busy on GitHub:
+
+```sh
+IMAGE=$(alr-image)
+echo "$IMAGE"
+```
+
+It ends with `alr-production-api:` and the commit that runs. Then the plan, the go, and the same lines with `deploy`:
+
+```sh
+npx cdk diff alr-production-api \
+  -c apiCertificateArn=${CERT:?} \
+  -c alarmEmail=${ALARM:?} \
+  -c pushApnsApplicationArn=${PUSH:?} \
+  -c serverImage=${IMAGE:?}
+```
+
+If such a deploy fails, AWS goes back to the image of its own last `cdk deploy`, which can be an older server. Then run step 30 again with the commit that ran before.
 
 So always read the `diff` first. A line that starts with `[-]` removes something: stop and ask.

@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "synth": "cdk synth --quiet",
-    "synth:all": "for e in development preview production; do cdk synth --quiet -c env=$e || exit 1; done",
+    "synth:all": "for e in development preview production; do cdk synth --quiet -c env=$e -c serverImage=bootstrap || exit 1; done",
     "diff": "cdk diff"
   },
   "dependencies": {

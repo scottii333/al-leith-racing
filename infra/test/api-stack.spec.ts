@@ -414,7 +414,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     template.resourceCountIs('AWS::ECS::TaskDefinition', 3);
   });
 
-  it('holds only the first image, the deploy workflow puts every other one in', () => {
+  it('starts a new place from the first image', () => {
     for (const family of ['api', 'migrate', 'cleanup']) {
       const image = JSON.stringify(
         taskDefinition(family).ContainerDefinitions[0].Image,
@@ -467,6 +467,43 @@ describe('api stack: first deploy with no server yet', () => {
     template.resourceCountIs('AWS::ECS::Service', 0);
     template.resourceCountIs('AWS::Scheduler::Schedule', 0);
     template.resourceCountIs('AWS::ApplicationAutoScaling::ScalableTarget', 0);
+  });
+});
+
+describe('api stack: the image of a place that already runs', () => {
+  const store = '123456789012.dkr.ecr.eu-north-1.amazonaws.com/alr-preview-api';
+  const tag = '0a453e5200000000000000000000000000000000';
+  const imagesOf = (serverImage: string) =>
+    Object.values(
+      Template.fromStack(
+        buildPlace('preview', { serverImage }).app.node.findChild(
+          'alr-preview-api',
+        ) as Stack,
+      ).findResources('AWS::ECS::TaskDefinition'),
+    ).map((task) =>
+      JSON.stringify(task.Properties.ContainerDefinitions[0].Image),
+    );
+
+  it('puts the running image in the server, the migration and the clean-up', () => {
+    const images = imagesOf(`${store}:${tag}`);
+
+    expect(images).toHaveLength(3);
+    for (const image of images) {
+      expect(image).toContain(`:${tag}"`);
+      expect(image).not.toContain('bootstrap');
+    }
+  });
+
+  it.each([
+    tag,
+    'None',
+    `${store}:`,
+    `${store}:${tag} other`,
+    `${store}@sha256:${'a'.repeat(64)}`,
+    `${store.replace('preview', 'production')}:${tag}`,
+    `${store.replace('123456789012', '999999999999')}:${tag}`,
+  ])('refuses %s', (serverImage) => {
+    expect(() => imagesOf(serverImage)).toThrow(/serverImage must be/);
   });
 });
 
