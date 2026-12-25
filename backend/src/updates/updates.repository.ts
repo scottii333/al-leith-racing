@@ -12,6 +12,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
+import { isNewUpdateStillTold } from '../notifications/flood-limit.js';
 import {
   notifyOwnersAndAdmin,
   notifyUpdateTrainer,
@@ -231,11 +232,12 @@ export class UpdatesRepository {
           status: 'ready',
         })),
       );
-      await notifyOwnersAndAdmin(tx, {
-        kind: 'newPost',
-        updateId: row.id,
-        actorId: member.id,
-      });
+      if (await isNewUpdateStillTold(tx, member.id))
+        await notifyOwnersAndAdmin(tx, {
+          kind: 'newPost',
+          updateId: row.id,
+          actorId: member.id,
+        });
       return { id: row.id };
     });
   }

@@ -262,6 +262,37 @@ describe('Notifications (e2e)', () => {
       expect(neverTold).toEqual([]);
     });
 
+    it('tells of 20 a day from one trainer, removed ones counting, and saves the rest quietly', async () => {
+      const two = { trainerId: s.accounts.two.id, postedBy: s.accounts.two.id };
+      const asTwo = async () => {
+        const key = await upload('image/jpeg', 1000, s.token.two);
+        const res = await request(server())
+          .post('/updates')
+          .set(as(s.token.two))
+          .send({ media: [{ key }] })
+          .expect(201);
+        return (res.body as { id: string }).id;
+      };
+      // One from before the last 24 hours, which must not count.
+      const yesterday = new Date(Date.now() - 25 * 60 * 60 * 1000);
+      await db.insert(updates).values({ ...two, createdAt: yesterday });
+      await db
+        .insert(updates)
+        .values(
+          Array.from({ length: 19 }, () => ({ ...two, deletedAt: new Date() })),
+        );
+
+      const twentieth = await asTwo();
+      expect(await linesAbout(s.token.owner, twentieth)).toHaveLength(1);
+      const twentyFirst = await asTwo();
+      expect(await linesAbout(s.token.owner, twentyFirst)).toEqual([]);
+      expect(await linesAbout(s.token.admin, twentyFirst)).toEqual([]);
+      await request(server())
+        .get(`/updates/${twentyFirst}`)
+        .set(as(s.token.owner))
+        .expect(200);
+    });
+
     it("pushes it once to an owner's iPhone, never to the trainer's", async () => {
       const [mine, trainers] = ['a1'.repeat(32), 'b2'.repeat(32)];
       await db.insert(devices).values([
