@@ -107,7 +107,7 @@ For the store app these steps have their place in the whole order: [go-live.md](
 
 ## Store answers already in `app.json`
 
-- **Encryption:** the app only uses the phone's standard encryption (HTTPS and the secure store), so `usesNonExemptEncryption` is `false`. Apple then stops asking the export question on every upload.
+- **Encryption:** `usesNonExemptEncryption` is `false`, so Apple does not ask the export question on every upload. HTTPS and secure storage come from the phone, and our own code encrypts no data. The sign-in library (`amazon-cognito-identity-js`) also does a password proof (SRP) inside the app, for authentication only. That this counts as exempt is our reading of [Apple's table](https://developer.apple.com/help/app-store-connect/reference/export-compliance-documentation-for-encryption), which does not name sign-in. France is decided apart (owner item 13 in [store-listing.md](./store-listing.md#what-still-waits-for-the-owner)).
 - **Photo access message (iPhone):** "Used only when you pick photos or videos for your profile, a horse, an update, a win or a trainer." These are all the places that open the picker; add a new one here, because Apple rejects a message that does not match what the app does. The phone's own picker opens without asking, so members normally never see this message.
 - **Face ID message:** "Used only to open the app without your password."
 - **Both in Arabic too:** under `locales` in `app.json`, shown when the iPhone uses the app in Arabic. They are the only questions of our own in a store build: the words of the notifications question are Apple's, and the local network one is for development only.
