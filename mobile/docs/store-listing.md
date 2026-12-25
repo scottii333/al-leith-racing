@@ -12,7 +12,7 @@ In this order. "Time" is written only where the store or the service states it. 
 |---|---|---|---|
 | 1 | The live server exists and holds the public content: reviewers use the real app on it (go-live.md, [Part 2](./go-live.md#part-2-the-free-part-of-production-on-aws) and [Part 4](./go-live.md#part-4-the-paid-part-of-production-on-aws)) | Owner clicks, lead prepares and checks | Email service (SES): first answer [within 96 hours](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) |
 | 2 | The privacy policy says what the app does ([list](#what-does-not-match-yet)) and a lawyer has read it with the Terms | Lead writes, lawyer reads, owner approves | Not known |
-| 3 | The nightly clean-up really deletes on the live server, because the policy promises 30 days ([decision 0122](./decisions/0122-nightly-clean-up.md)) | Owner says yes, lead switches it on | |
+| 3 | The nightly clean-up really deletes on the live server, because the policy promises 30 days ([decision 0122](./decisions/0122-nightly-clean-up.md)). Switched on in the code with the owner's yes (2026-12-26); it starts when the live server is deployed ([go-live.md](./go-live.md), step 25) | Owner deploys, lead checks its first line | |
 | 4 | Written permission for every photo and video (owner item 3) | Owner | |
 | 5 | Push on a real iPhone proven, or left out of the first release (owner item 1) | Owner | Arrived 2026-12-25; tap not tried |
 | 6 | All Arabic read: this page, the two iPhone questions, the community rules, the policy and the Terms (owner item 8) | Native Arabic reader | Not known |

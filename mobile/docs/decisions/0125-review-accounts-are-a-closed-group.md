@@ -2,7 +2,7 @@
 
 **State:** Accepted (asked for in issue #523), built   **Date:** 2026-12-24
 
-**In plain words:** Apple and Google try the real app with two accounts we make for them. Those two see only each other's posts, and the members never see anything of theirs. The switch is in the invite, and nobody can change it later.
+**In plain words:** Apple and Google try the real app with accounts we make for them. Those accounts see only each other's posts, and the members never see anything of theirs. The switch is in the invite, and nobody can change it later.
 
 ## What we decided
 

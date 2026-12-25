@@ -24,10 +24,7 @@ const REGION_OF: Record<AppVariant, string> = {
 type KnownValues = { userPoolIds: string[]; clientIds: string[]; apiHosts: string[] };
 export type Known = Record<AppVariant, KnownValues>;
 
-/**
- * The public values of each kind of build, so one can never be built or updated with another's.
- * Production's pool and app client go in the day they exist; until then it is refused (docs/environments.md).
- */
+/** The public values of each kind of build, so one can never be built or updated with another's. */
 export const KNOWN: Known = {
   development: {
     userPoolIds: ['eu-north-1_iZByxbCxz'],
@@ -39,7 +36,11 @@ export const KNOWN: Known = {
     clientIds: ['1aepfm7pe15jto5k326lmsiepi'],
     apiHosts: ['api-preview.al-leithracing.com'],
   },
-  production: { userPoolIds: [], clientIds: [], apiHosts: ['api.al-leithracing.com'] },
+  production: {
+    userPoolIds: ['eu-north-1_WKUsrXtmj'],
+    clientIds: ['2k1li5lsmvffd4ot5jti6tvggh'],
+    apiHosts: ['api.al-leithracing.com'],
+  },
 };
 
 const WORD_FOR: Record<keyof KnownValues, string> = {
