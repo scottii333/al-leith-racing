@@ -16,6 +16,7 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import type { PublicWin } from '@/features/public-content/public-views';
+import { latestPhotoWin } from '@/features/public-content/select-public';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
 import { backOnce } from '@/hooks/use-back';
@@ -32,11 +33,11 @@ type Props = {
 };
 
 /**
- * Sign in and its next steps, full screen: the photo of the latest win, with the form in a solid
+ * Sign in and its next steps, full screen: the photo of the latest win that has one, with the form in a solid
  * card.
  */
 export function SignInScreen(props: Props) {
-  const win = usePublicContent().wins[0];
+  const win = latestPhotoWin(usePublicContent().wins);
 
   if (!win) return null;
   return (

@@ -9,6 +9,7 @@ import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import type { PublicWin } from '@/features/public-content/public-views';
+import { latestPhotoWin } from '@/features/public-content/select-public';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
 import { useBiometricName } from '@/hooks/use-biometric-name';
@@ -33,7 +34,7 @@ const SLIDE_MS = 800;
  * pressed, and the password is always there instead (decisions 0013 and 0109).
  */
 export function UnlockScreen() {
-  const win = usePublicContent().wins[0];
+  const win = latestPhotoWin(usePublicContent().wins);
   // With no win to show, the screen still has its button, so nobody is left on a blank layer (issue 586).
   return win ? <UnlockOverPhoto win={win} /> : <UnlockLayout />;
 }
