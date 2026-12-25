@@ -251,7 +251,6 @@
       "other": "{count} حصان"
     },
     "prize": "{amount} درهم للفائز",
-    "thousand": "{count},000",
     "favourite": "{odds} (المرشح الأول)",
     "seconds": "{time} ثانية"
   },

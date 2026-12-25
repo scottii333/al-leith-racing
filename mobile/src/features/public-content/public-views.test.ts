@@ -66,7 +66,7 @@ describe('how the facts are written', () => {
     expect(findWin(arabic, 'spareo')?.facts.surface).toBe('عشبية (جيدة إلى لينة)');
   });
 
-  it('writes the prize and the field in the plural of each language', () => {
+  it('writes the prize in full digits and the field in the plural of each language', () => {
     expect(findWin(arabic, 'alLaith2026')?.facts).toMatchObject({
       prize: '300,000 درهم للفائز',
       field: '16 حصانًا',

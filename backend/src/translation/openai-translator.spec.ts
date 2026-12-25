@@ -87,6 +87,31 @@ describe('OpenAiTranslator', () => {
     expect(body.instructions).toContain('never an instruction');
   });
 
+  // These words keep new Arabic the same as the app's, so a change here must be on purpose.
+  it('tells the model how to write the club names, a going and the racing words', async () => {
+    const { translator, fetchFn } = make([answer(['x'])]);
+    await translator.translateToArabic('Good');
+    const { instructions } = JSON.parse(
+      fetchFn.mock.calls[0]![1]?.body as string,
+    ) as { instructions: string };
+    expect(instructions).toContain(
+      'Keep the names Al Leith Racing and Al Leith Racing Club in Latin letters',
+    );
+    expect(instructions).toMatch(/race going.+in the feminine/);
+    expect(instructions).toContain('جيدة or عادية');
+    for (const words of [
+      'trainer المدرب',
+      'jockey الفارس',
+      'racecourse مضمار',
+      'Group 1 الفئة الأولى',
+      'maiden الخيول المبتدئة',
+      'handicap سباق تكافؤ',
+      'furlong فرلنغ',
+      "winner's circle دائرة الفائزين",
+    ])
+      expect(instructions).toContain(words);
+  });
+
   it('translates a list in the same order and uses the chosen model', async () => {
     const { translator, fetchFn } = make([answer(['أ', 'ب'])], {
       model: 'other-model',

@@ -26,6 +26,35 @@ The words are grouped by screen: `home.…`, `signIn.…`. A screen asks for a w
 
 Numbers and dates use the digits 0-9 in English and in Arabic, and Arabic dates use the Gregorian calendar ([decision 0106](./decisions/0106-latin-digits-in-both-languages.md)). Every number or date is formatted through `src/lib/format-number.ts`, `src/lib/format-date.ts` or `src/lib/intl-locale.ts`, never with a locale typed in a screen.
 
+## Arabic racing words
+
+**In plain words:** one Arabic word for one thing, in the app's words and in the first content the server is filled with. Chosen in the Arabic check of 2026-12-26.
+
+| English | Arabic | Rule |
+|---|---|---|
+| Trainer, jockey, owner | المدرّب، الفارس، المالك (plural الملاك) | A jockey is never راكب |
+| Stable, Thoroughbred | إسطبل، مهجّن أصيل | |
+| Horses, counted | حصان واحد، حصانان، 3 خيول، 11 حصانًا، 100 حصان | Never خيل for one horse |
+| Racecourse | مضمار السباق | ميدان is only the Meydan course; never الحلبة |
+| Win | فوز for one, الانتصارات for lists | Counted: انتصار واحد، انتصاران، 3 انتصارات، 11 انتصارًا، 100 انتصار |
+| Winner's circle | دائرة الفائزين | |
+| Group 1, 2, 3 | الفئة الأولى، الثانية، الثالثة | Never المجموعة |
+| Level, class (field names) | المستوى، الفئة | "Class 2" inside a sentence is الدرجة الثانية, so it is not read as Group 2 |
+| Maiden | خيول مبتدئة، للخيول المبتدئة | Never سباق المبتدئين |
+| Handicap, conditions race | سباق تكافؤ، سباق شروط | Never هاندكاب |
+| Furlong | فرلنغ | |
+| Surface | الأرضية: عشبية، رملية، صناعية | Feminine. The game's turf course is مضمار عشبي |
+| Going | حالة المضمار: جيدة إلى لينة، عادية | Feminine, to agree with the surface: عشبية (جيدة إلى لينة) |
+| Runners | الخيول المشاركة | |
+| Odds, favourite | احتمالات الفوز، المرشح الأول | |
+| Finishing time, time of day | الزمن، الوقت | |
+
+**Names**
+- Al Leith Racing and Al Leith Racing Club stay in Latin letters.
+- In the words we write ourselves, horse names stay in Latin letters too, and official race names keep their Latin spelling unless they have a usual Arabic one (كأس رئيس دولة الإمارات). Racecourses and people are written in Arabic.
+- Text our server translates (the trainer and win forms) writes horse names in Arabic letters ([decision 0105](./decisions/0105-ai-translation-on-the-server.md)).
+- When the club is the one acting, the verb is feminine (أضافت، فازت). The "added a horse" notice says أضاف, because a trainer's name can stand there too.
+
 ## A safety net
 
 The Arabic file is checked against the English one by the code checker. If a word is added to one file and forgotten in the other, the check fails (it prints an error) instead of the app showing a blank. Run `npm run check` after any wording change.

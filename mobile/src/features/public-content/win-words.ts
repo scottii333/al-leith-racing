@@ -36,14 +36,6 @@ function timeWords(time: string, language: Language): string {
   return time.includes(':') ? time : translate(language, 'report.seconds', { time });
 }
 
-/** Arabic round thousands below a million are worded in ar.json, in digits: "ألف" would need plural forms. */
-function prizeAmount(prize: number, language: Language): string {
-  if (language === 'ar' && prize >= 1000 && prize < 1_000_000 && prize % 1000 === 0) {
-    return translate(language, 'report.thousand', { count: String(prize / 1000) });
-  }
-  return formatNumber(prize, 'en');
-}
-
 /** Every fact a win has, in words of one language. A fact the win does not have is left out. */
 export function winFacts(win: ContentWin, language: Language): WinFacts {
   const pick = (en?: string, ar?: string) => (language === 'ar' ? ar : en);
@@ -60,9 +52,10 @@ export function winFacts(win: ContentWin, language: Language): WinFacts {
         : translate(language, `report.field.${pluralForm(win.fieldSize, language)}`, {
             count: String(win.fieldSize),
           }),
+    // In full and in one format for both languages: "ألف" after a figure would need Arabic plural forms.
     prize:
       win.prizeAed === undefined
         ? undefined
-        : translate(language, 'report.prize', { amount: prizeAmount(win.prizeAed, language) }),
+        : translate(language, 'report.prize', { amount: formatNumber(win.prizeAed, 'en') }),
   };
 }

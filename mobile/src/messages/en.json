@@ -251,7 +251,6 @@
       "other": "{count} runners"
     },
     "prize": "AED {amount} to the winner",
-    "thousand": "{count},000",
     "favourite": "{odds} favourite",
     "seconds": "{time} seconds"
   },
