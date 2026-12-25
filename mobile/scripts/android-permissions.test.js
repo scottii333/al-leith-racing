@@ -41,8 +41,8 @@ function askedPermissions() {
   });
 }
 
-// Google's own libraries are downloaded during a build and are not in node_modules, so the full
-// list is read with the command in docs/releasing.md.
+// Libraries downloaded during a build, such as Google's and the icon-number one, are not in
+// node_modules, so the full list is read with the command in docs/releasing.md.
 it('knows every Android permission a package asks for: a new one is kept or blocked on purpose', () => {
   const asked = askedPermissions();
   const known = [...Object.keys(KEPT), ...OFF_IN_APP_JSON, ...blocked];
