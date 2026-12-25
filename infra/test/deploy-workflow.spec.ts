@@ -159,8 +159,9 @@ describe('the deploy workflow: database copies', () => {
   });
 
   it('deletes old copies in production only, after the new copy is made', () => {
-    expect(step(DELETE_STEP).settings).toContain(
-      "if: env.PLACE == 'production'",
+    // The whole line, because anything added to the condition could run the delete outside production or after a failed copy.
+    expect(step(DELETE_STEP).settings).toMatch(
+      /^\s*if: env\.PLACE == 'production'$/m,
     );
     expect(lineOfStep(DELETE_STEP)).toBeGreaterThan(lineOfStep(COPY_STEP));
   });

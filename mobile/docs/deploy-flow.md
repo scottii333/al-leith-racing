@@ -23,7 +23,7 @@ Each place has its own AWS account, so its own keys, database, sign-in pool, pho
 | Build the app and send it to TestFlight, Google Play or the stores | The owner says yes to each one, then `eas build` and `eas submit` run | Never automatic. No workflow starts an app build ([releasing.md](./releasing.md)) |
 | Quick fixes to words, images and screens | `eas update` after the owner's yes | Same rule |
 
-**Why the deploy workflow cannot change AWS itself:** the role GitHub gets can send the server image, run the database migration and move the server to the new image. It cannot create or delete anything else (no network, no database, no sign-in pool, no keys, no CloudFormation). If the GitHub account were ever taken over, it could put another version of our server on, but not change the AWS setup itself. `cdk deploy` stays with the owner for that reason.
+**Why the deploy workflow cannot change the AWS setup:** the role GitHub gets can send the server image, run the database migration and move the server to the new image. In production it can also copy the database, and delete the copies named `alr-production-predeploy-...`. AWS limits that delete by the name only: the 14 days are in the workflow's script, so a changed workflow could delete such a copy of any age. It cannot create or delete anything else: no network, no database, no sign-in pool, no keys, no CloudFormation, and no automatic or hand-made copy. If the GitHub account were ever taken over, it could put another version of our server on and delete those copies, but not change the AWS setup itself. `cdk deploy` stays with the owner for that reason.
 
 ## The order, from nothing to live
 
@@ -148,7 +148,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 3. Checks the settings exist, then gets a pass from AWS that lasts at most one hour. GitHub proves who it is with a short-lived token; AWS accepts it only for this repository, this workflow, the `main` branch and this place's GitHub Environment.
 4. Builds the server image from `backend/` and sends it to the place's image store, tagged with the commit id. A repeat run for the same commit reuses the image.
 5. Makes a new version of the server's definition that differs only in the image (the owner's own settings stay).
-6. Production only: copies the database.
+6. Production only: copies the database, then deletes its own earlier copies that are older than 14 days. A delete that fails only warns.
 7. Makes a new version of the migration's own definition (`alr-<place>-migrate`, the only one with the owner's and master's database passwords) with the same image, runs it as a one-off task (it makes the two database users, then applies the change files) and stops if it fails.
 8. Moves the server to the new image and waits until AWS says it is steady. When the new server does not start, AWS puts the old one back by itself; the run sees that the running version is not the one it sent, and turns red.
 9. Gives the nightly clean-up (`alr-<place>-cleanup`, [decision 0122](./decisions/0122-nightly-clean-up.md)) the same image, so its next night runs the new code. A place without a clean-up yet is skipped.
