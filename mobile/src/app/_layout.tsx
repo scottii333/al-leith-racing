@@ -16,6 +16,7 @@ import { guardAlerts } from '@/features/launch/guard-alerts';
 import { setAppScreens } from '@/features/launch/held-page';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
 import { HiddenWhenCovered, LockCover } from '@/features/launch/lock-cover';
+import { hideFromRecentsWhileSignedIn } from '@/features/launch/recents-cover';
 import { startUp } from '@/features/launch/start-up';
 import { SwitcherCover } from '@/features/launch/switcher-cover';
 import { openTappedPage } from '@/features/launch/tapped-page';
@@ -37,6 +38,9 @@ void SplashScreen.preventAutoHideAsync();
 
 // An alert left open must not act once the app has locked.
 guardAlerts();
+
+// Android's recent-apps screen must not show a member's pages.
+hideFromRecentsWhileSignedIn();
 
 // A push that arrives while the app is open still shows.
 showPushWhileOpen();

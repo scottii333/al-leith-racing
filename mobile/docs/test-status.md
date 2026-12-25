@@ -55,7 +55,7 @@
 | The unlock screen comes up over a running game | - | never | never | never |  |
 | A full-screen video turns sideways and comes back | never | never | never | - |  |
 | Unlock with Face ID or a fingerprint: on opening, after a minute away, over open sheets and before a link | 2026-12-23 | - | 2026-12-23 | 2026-12-23 | Real phone: an iPhone, only the lock over open sheets. |
-| The picture of the app in the phone's app switcher | never | - | never | - |  |
+| The picture of the app in the phone's app switcher | never | - | 2026-12-25 | - | Android: Android 15 emulator, signed in: empty after Home, swipe and another app, dark, Arabic, full-screen video; shows again after sign-out. Straight to recent apps shows the live page (0126). Android 12 and older, split screen and real phones not tried. |
 | Photos and videos leave the phone without the place where they were taken | 2026-12-24 | - | 2026-12-24 | never | iPhone, iOS 26: HEIC, JPEG and MP4, looked into the files before and after Post. Android: two JPEG and one MP4, looked into the files before and after Post. |
 | A push arrives on the phone and a tap opens its page | - | - | - | never |  |
 | The question and the card that turn notifications on | 2026-12-22 | - | - | - |  |

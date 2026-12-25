@@ -1,5 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
+import appJson from '../app.json';
 import {
   assertBuildSettings,
   buildAppConfig,
@@ -253,6 +254,15 @@ describe('goesToPhones', () => {
   );
 });
 
+describe('the iPhone questions in app.json', () => {
+  it('have an Arabic version for Face ID and photos, for iPhone only', () => {
+    const arabic = expect.stringMatching(/[\u0600-\u06FF]/);
+    expect(appJson.expo.locales.ar).toEqual({
+      ios: { NSFaceIDUsageDescription: arabic, NSPhotoLibraryUsageDescription: arabic },
+    });
+  });
+});
+
 describe('buildAppConfig', () => {
   it('gives preview its own name, ID, package and link scheme, so it sits beside the store app', () => {
     const config = buildAppConfig(fromAppJson, 'preview');
@@ -271,19 +281,43 @@ describe('buildAppConfig', () => {
     }
   });
 
-  it('removes the overlay and storage permissions from preview and production, not development', () => {
-    const blocked = (variant: 'development' | 'preview' | 'production') =>
-      buildAppConfig(fromAppJson, variant).android?.blockedPermissions;
-    for (const variant of ['preview', 'production'] as const) {
+  const blocked = (variant: AppVariant) =>
+    buildAppConfig(fromAppJson, variant).android?.blockedPermissions;
+
+  it.each(['preview', 'production'] as const)(
+    'removes the permissions the app does not use from %s',
+    (variant) => {
       expect(blocked(variant)).toEqual(
         expect.arrayContaining([
           'android.permission.SYSTEM_ALERT_WINDOW',
           'android.permission.READ_EXTERNAL_STORAGE',
           'android.permission.WRITE_EXTERNAL_STORAGE',
+          'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+          'com.sec.android.provider.badge.permission.WRITE',
         ]),
       );
-    }
+    },
+  );
+
+  it('removes nothing from development, whose menu needs the overlay', () => {
     expect(blocked('development')).toEqual([]);
+  });
+
+  const pluginsOf = (variant: AppVariant) =>
+    buildAppConfig({ ...fromAppJson, plugins: ['expo-router'] }, variant).plugins;
+
+  it.each(['preview', 'production'] as const)(
+    'leaves the developer link start out of %s and keeps the other plugins',
+    (variant) => {
+      expect(pluginsOf(variant)).toEqual([
+        'expo-router',
+        ['expo-dev-client', { addGeneratedScheme: false }],
+      ]);
+    },
+  );
+
+  it('keeps the developer link start in development', () => {
+    expect(pluginsOf('development')).toEqual(['expo-router']);
   });
 
   it('keeps every other setting from app.json', () => {
