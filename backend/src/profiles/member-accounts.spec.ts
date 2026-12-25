@@ -116,6 +116,17 @@ describe('Cognito member accounts', () => {
     );
   });
 
+  it('answers 409 when Cognito will not send an invite again, because the password is already chosen', async () => {
+    const { accounts } = setUp(() =>
+      Promise.reject(named('UnsupportedUserStateException')),
+    );
+    await expect(accounts.sendInvite('in@example.com')).rejects.toMatchObject({
+      status: 409,
+      message: 'This member has already signed in',
+    });
+    expect(log).not.toHaveBeenCalled();
+  });
+
   it('answers 503 for any other refusal, and logs only the reason, never the email', async () => {
     const { accounts } = setUp(() =>
       Promise.reject(named('NotAuthorizedException')),

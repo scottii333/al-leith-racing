@@ -16,6 +16,7 @@ import {
 import { alias } from 'drizzle-orm/pg-core';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { Member } from '../auth/member.js';
+import { madeInGroupOf } from '../auth/member-visibility.js';
 import type { Database } from '../database/database.js';
 import {
   pgConstraint,
@@ -104,6 +105,7 @@ export class ReportsRepository {
             isNull(parentComment.deletedAt),
             ne(profiles.role, 'system_admin'),
             updateVisibleTo(member),
+            madeInGroupOf(member, updateComments.profileId),
           ),
         );
       return row && { kind, ...row };
@@ -117,6 +119,7 @@ export class ReportsRepository {
           eq(profiles.id, id),
           ne(profiles.status, 'removed'),
           inArray(profiles.role, [...REPORTABLE_ROLES]),
+          madeInGroupOf(member, profiles.id),
           member.role === 'trainer'
             ? or(ne(profiles.role, 'trainer'), eq(profiles.id, member.id))
             : undefined,

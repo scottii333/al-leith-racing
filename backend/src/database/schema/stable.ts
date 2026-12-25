@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   date,
   foreignKey,
@@ -32,10 +33,18 @@ export const horses = app.table(
     addedBy: uuid('added_by')
       .notNull()
       .references(() => profiles.id),
+    // Copied from the person who added it, only so the name rule below can tell the two groups apart (decision 0125).
+    isReview: boolean('is_review').notNull().default(false),
     createdAt: createdAt(),
     deletedAt: deletedAt(),
   },
   (t) => [
+    // The copy cannot be wrong: the pair must exist in profiles.
+    foreignKey({
+      name: 'horses_added_by_is_review_fkey',
+      columns: [t.addedBy, t.isReview],
+      foreignColumns: [profiles.id, profiles.isReview],
+    }),
     check('horses_slug_format', sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
     // R9: the same letters the app allows (Latin, accents but not the times and divide signs, ' . -), at most 30.
     check(
@@ -75,8 +84,9 @@ export const horses = app.table(
     // The upper limit moves with the calendar, so our API checks it; the database refuses only nonsense.
     check('horses_foaled_year', sql`${t.foaledYear} >= 1900`),
     // R9: not already in the stable, whatever the capitals. A removed horse does not count, so its name can be added again (decision 0077).
+    // Review accounts have their own names, so neither group is ever told about a horse it cannot see (decision 0125).
     uniqueIndex('horses_name_lower_key')
-      .on(sql`lower(${t.name})`)
+      .on(sql`lower(${t.name})`, t.isReview)
       .where(sql`${t.deletedAt} is null`),
     uniqueIndex('horses_slug_key')
       .on(t.slug)

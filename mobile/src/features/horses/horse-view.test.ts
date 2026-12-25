@@ -1,6 +1,7 @@
 import type { ServerHorse } from '@/lib/api/horses';
 import type { StableHorse } from '@/lib/data/stable-horses';
 
+import { pageAfterEdit } from './horse-editing';
 import { horsePageChoice, horseView } from './horse-view';
 
 const star: ServerHorse = { id: '1', key: 'sample-star', name: 'Sample Star', trainers: [] };
@@ -45,6 +46,30 @@ describe('horseView', () => {
     expect(horseView({ horses: own, key: 'sample-star', slow: false, failed: true }).show).toBe(
       'page',
     );
+  });
+});
+
+describe('a horse renamed in Edit horse, with its photo still on the way', () => {
+  it.each([
+    ["a member's horse", 'sample-star', 'new-star'],
+    ["a review account's horse", 'sample-star-r1', 'new-star-r1'],
+  ])('is never "not found": %s', (_whose, before, after) => {
+    const renamed = { ...star, key: after, name: 'New Star' };
+    const horses = [renamed];
+    // The page under the sheet still has the old link, and stays until the photo has been sent.
+    const opened = { key: before, id: star.id };
+    const page = { show: 'page', horse: renamed };
+    expect(horseView({ horses, key: before, opened, ...calm })).toEqual(page);
+    // Then it moves to the new link, where a new page has not shown anything yet.
+    expect(pageAfterEdit(before, after)).toBe(`/members/horse/${after}`);
+    expect(horseView({ horses, key: after, ...calm })).toEqual(page);
+  });
+
+  it('keeps the horse only for the link it was opened with, and only while our server lists it', () => {
+    const opened = { key: 'sample-star', id: star.id };
+    const gone = { show: 'not-found' };
+    expect(horseView({ horses: own, key: 'someone-elses', opened, ...calm })).toEqual(gone);
+    expect(horseView({ horses: [], key: 'sample-star', opened, ...calm })).toEqual(gone);
   });
 });
 

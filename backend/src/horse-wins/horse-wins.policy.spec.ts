@@ -1,10 +1,25 @@
 import type { Member } from '../auth/member.js';
 import { HorseWinPolicy } from './horse-wins.policy.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
 const otherTrainer: Member = { ...trainer, id: 'p2' };
-const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
-const admin: Member = { id: 'p4', fullName: 'Admin', role: 'system_admin' };
+const owner: Member = {
+  id: 'p3',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
+const admin: Member = {
+  id: 'p4',
+  fullName: 'Admin',
+  role: 'system_admin',
+  isReview: false,
+};
 const horse = { addedBy: trainer.id };
 // A trainer the admin made an owner keeps their old horses, but no longer a trainer's say over them.
 const formerTrainer: Member = { ...owner, id: trainer.id };

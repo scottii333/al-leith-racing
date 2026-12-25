@@ -1,5 +1,7 @@
 import {
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -10,7 +12,7 @@ import { PhotoFiles } from '../photos/photo-files.js';
 import type { PhotoUpload } from '../photos/photos.schemas.js';
 import { PushSender } from '../push-sender/push-sender.js';
 import { COMMUNITY_RULES_VERSION, mustAcceptRules } from './community-rules.js';
-import { MemberAccounts } from './member-accounts.js';
+import { ALREADY_SIGNED_IN, MemberAccounts } from './member-accounts.js';
 import { ProfilePolicy } from './profiles.policy.js';
 import { ProfilesRepository } from './profiles.repository.js';
 import { toPage } from '../common/paging.js';
@@ -32,8 +34,12 @@ export class ProfilesService {
     const own = await this.profiles.findOwn(member.id);
     if (!own) throw new NotFoundException('Account not found');
     const { rulesVersion, photoKey, ...account } = own;
+    // Cognito gives a pass only once the temporary password is replaced, so asking at all means they signed in (issue #194).
+    const firstTime = account.status === 'invited';
+    if (firstTime) await this.profiles.markSignedIn(member.id);
     return {
       ...account,
+      status: firstTime ? 'active' : account.status,
       photoUrl: await this.photos.url(photoKey),
       rulesToAccept: mustAcceptRules(rulesVersion, COMMUNITY_RULES_VERSION),
     };
@@ -68,8 +74,8 @@ export class ProfilesService {
     return this.pageOf(rows, limit);
   }
 
-  async trainers({ limit, after }: AccountsPage) {
-    const rows = await this.profiles.trainers(limit, after);
+  async trainers(member: Member, { limit, after }: AccountsPage) {
+    const rows = await this.profiles.trainers(member, limit, after);
     return this.pageOf(rows, limit);
   }
 
@@ -112,6 +118,21 @@ export class ProfilesService {
     }
     // Outside the undo: once saved and emailed, the account stays even if reading it back fails.
     return this.findOne(id);
+  }
+
+  // A temporary password works for 7 days; this has Cognito email a new one, which ends the old one (issue #193).
+  async inviteAgain(member: Member, id: string) {
+    await this.requireManageable(member, id);
+    const result = await this.profiles.inviteAgain(member, id, (email) =>
+      this.accounts.sendInvite(email),
+    );
+    if (result === 'gone') throw new NotFoundException('Account not found');
+    if (result === 'signed-in') throw new ConflictException(ALREADY_SIGNED_IN);
+    if (result === 'too-soon')
+      throw new HttpException(
+        'An invite was just sent. Try again in a minute.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
   }
 
   async rename(member: Member, id: string, fullName: string) {

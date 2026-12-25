@@ -6,8 +6,10 @@ import {
   isSelf,
   mayChange,
   mayDelete,
+  mayInviteAgain,
   memberView,
   sectionMembers,
+  statusWords,
 } from './member-list';
 
 const admin: Account = {
@@ -65,6 +67,14 @@ describe('sectionMembers', () => {
   });
 });
 
+describe('statusWords', () => {
+  it('says Invited until the first sign-in and Removed after a removal, and nothing for the rest', () => {
+    expect(statusWords(trainer)).toBe('admin.invited');
+    expect(statusWords({ ...trainer, status: 'removed' })).toBe('admin.removed');
+    expect(statusWords({ ...trainer, status: 'active' })).toBeUndefined();
+  });
+});
+
 describe('isSelf', () => {
   it('is true only for the signed-in account, matched by its id', () => {
     expect(isSelf(admin, signedIn)).toBe(true);
@@ -93,6 +103,21 @@ describe('mayChange (name, role and access alike)', () => {
   it("refuses the admin's own account even when another admin is signed in elsewhere", () => {
     const otherAdmin: Session = { role: 'system_admin', userId: owner.id };
     expect(mayChange(admin, otherAdmin)).toBe(false);
+  });
+});
+
+describe('mayInviteAgain', () => {
+  it('only for an owner or trainer who was invited and has not signed in yet', () => {
+    expect(mayInviteAgain(trainer, signedIn)).toBe(true);
+    expect(mayInviteAgain(owner, signedIn)).toBe(true);
+    expect(mayInviteAgain({ ...trainer, status: 'active' }, signedIn)).toBe(false);
+    expect(mayInviteAgain({ ...trainer, status: 'removed' }, signedIn)).toBe(false);
+  });
+
+  it('never for the admin themselves or another admin', () => {
+    expect(mayInviteAgain({ ...admin, status: 'invited' }, signedIn)).toBe(false);
+    const other: Account = { ...admin, id: owner.id, status: 'invited' };
+    expect(mayInviteAgain(other, signedIn)).toBe(false);
   });
 });
 

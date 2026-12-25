@@ -19,6 +19,7 @@ const member = (rulesVersion: number | null): SignedInMember => ({
   id: 'p1',
   fullName: 'Member',
   role: 'owner',
+  isReview: false,
   rulesVersion,
 });
 
@@ -82,6 +83,7 @@ const ALLOWED_WITHOUT_RULES = new Set([
   // The system admin's tools: club facts, accounts, closing reports, bringing items back.
   'RaceDaysController.create',
   'ProfilesController.invite',
+  'ProfilesController.inviteAgain',
   'ProfilesController.rename',
   'ReportsController.close',
   'UpdatesController.restore',

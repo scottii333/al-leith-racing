@@ -99,7 +99,7 @@ Production runs the same code as Preview. A mistake found here costs nothing.
 ### 4. Finish the code the release needs (Claude)
 
 - Correct four facts in the app ([#248](https://github.com/scottii333/al-leith-racing/issues/248)) and [what does not match yet](./store-listing.md#what-does-not-match-yet), the privacy policy too.
-- Keep the review accounts apart from the members ([#523](https://github.com/scottii333/al-leith-racing/issues/523)). Step 36 waits for it.
+- Review accounts are kept apart from the members: built ([decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md)).
 - Android permissions and the other points of [#133](https://github.com/scottii333/al-leith-racing/issues/133). They change the native app, so they are merged before steps 33 and 34.
 
 ## Part 2. The free part of production on AWS
@@ -616,7 +616,7 @@ alr-once dist/profiles/first-admin.command.js --email "<the same mailbox>" --nam
 
 ### 36. The two review accounts
 
-The stores must be able to sign in. An owner and a trainer, never an admin, with a few plain sample posts: [store-review-access.md](./store-review-access.md#how-the-owner-makes-a-review-account-production). Waits for [#523](https://github.com/scottii333/al-leith-racing/issues/523) (step 4), so that a reviewer never sees a member's posts.
+The stores must be able to sign in. An owner and a trainer, never an admin, with a few plain sample posts: [store-review-access.md](./store-review-access.md#how-the-owner-makes-a-review-account-production). Turn on "Review account" in both invites: only then does a reviewer never see a member's posts ([decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md)).
 
 ### 37. Try everything with the store builds
 

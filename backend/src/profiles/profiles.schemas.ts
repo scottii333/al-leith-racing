@@ -42,6 +42,8 @@ export const inviteSchema = z.object({
   role: invitedRoleSchema,
   fullName: fullNameSchema,
   email: emailSchema,
+  // For the stores' reviewers only (decision 0125); an older app does not send it, and the account is then a member's.
+  isReview: z.boolean().default(false),
 });
 export type Invite = z.infer<typeof inviteSchema>;
 

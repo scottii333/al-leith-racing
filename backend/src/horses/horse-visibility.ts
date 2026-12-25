@@ -1,9 +1,10 @@
 import { and, eq, exists, isNull, type SQL } from 'drizzle-orm';
+import { madeInGroupOf } from '../auth/member-visibility.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { horses, horseTrainers } from '../database/schema/index.js';
 
-// R3 in the query itself: a trainer's horses are only those they train, so others are simply not found.
+// R3 and R38 in the query itself: a trainer's horses are only those they train, an owner's only their group's, and any other is simply not found.
 // A removed horse is never shown, to anyone.
 export function horseVisibleTo(db: Database, member: Member): SQL | undefined {
   const trainerId = ownTrainerOnly(member);
@@ -21,7 +22,7 @@ export function horseVisibleTo(db: Database, member: Member): SQL | undefined {
               ),
             ),
         )
-      : undefined,
+      : madeInGroupOf(member, horses.addedBy),
   );
 }
 

@@ -153,6 +153,8 @@ async function addReactions(
       and(
         inArray(profiles.role, ['owner', 'system_admin']),
         ne(profiles.status, 'removed'),
+        // A store reviewer's account never meets a member's update (R38).
+        eq(profiles.isReview, false),
         reactorEmails ? like(profiles.email, reactorEmails) : undefined,
       ),
     )

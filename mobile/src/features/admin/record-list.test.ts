@@ -29,6 +29,8 @@ const entry = (over: Partial<RecordEntry>): RecordEntry => ({
   ...over,
 });
 
+const AGAIN = entry({ account: KARL, details: { role: 'trainer', again: true } });
+
 const say = (language: 'en' | 'ar') => (key: MessageKey, values?: Record<string, string>) =>
   translate(language, key, values);
 const english = (e: RecordEntry) => plainSentence(recordSentence(e, say('en')));
@@ -38,6 +40,7 @@ describe('recordSentence', () => {
   it('says who did what to whom, in English', () => {
     const invite = entry({ account: KARL, details: { role: 'trainer' } });
     expect(english(invite)).toBe('Angel Scott invited Karl Burke as Trainer');
+    expect(english(AGAIN)).toBe('Angel Scott invited Karl Burke again');
     expect(english(entry({ action: 'rename', account: KARL }))).toBe(
       'Angel Scott corrected the name of Karl Burke',
     );
@@ -49,6 +52,7 @@ describe('recordSentence', () => {
   it('says it in Arabic too', () => {
     const invite = entry({ account: KARL, details: { role: 'trainer' } });
     expect(arabic(invite)).toBe('دعا Angel Scott Karl Burke بصفة مدرّب');
+    expect(arabic(AGAIN)).toBe('أعاد Angel Scott دعوة Karl Burke');
     expect(arabic(entry({ action: 'remove', account: KARL }))).toBe(
       'أزال Angel Scott وصول Karl Burke',
     );

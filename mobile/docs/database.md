@@ -24,13 +24,13 @@ There are three separate copies of the database: development (fake data), previe
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
-| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076). One photo of their own, kept in their own folder in S3 (decision 0089). `deleted_at` is set when the member deletes their own account (R21, decision 0097): the row stays, empty (name "Deleted account", an email and sign-in id made from its own number, status removed, no photo), because the admin record points at it; the database refuses a deleted account that is not also removed |
+| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076). One photo of their own, kept in their own folder in S3 (decision 0089). R38: `is_review` marks an account made for the stores' reviewers; it is set at the invite, never on a system admin, and the database refuses every later change of it (decision 0125). `deleted_at` is set when the member deletes their own account (R21, decision 0097): the row stays, empty (name "Deleted account", an email and sign-in id made from its own number, status removed, no photo), because the admin record points at it; the database refuses a deleted account that is not also removed |
 | People | `daily_uploads` | How many files, and how much, one member asked to send today | At most 200 files and 5 GB in a UAE day ([decision 0051](./decisions/0051-api-protection.md)); one row for each member, started again each day, so it never grows. Erased with the account |
 | Content | `trainers` | One trainer on the public Team page (never an account), with the Arabic spelling of the name, a short bio and photo description in both languages, one photo kept in its own folder, and hiding (`deleted_at`) | Place in the country from 1 without gaps (`position`, unique among shown trainers of a country); a name once among shown trainers, whatever the capitals; a link never twice, hidden rows included; a photo needs its description. `version` and `updated_at` move by themselves on every change (a trigger), so a save can say "only if still version N" |
 | Content | `horses` (public) | One horse shown in public, for the wins and the trainers' lists: name and country bred | R9 letters; a name once among shown horses; a link never twice. Not the app's horse: a trainer renaming or removing theirs never changes a public win (issue #221) |
 | Content | `trainer_horses` | One horse in a trainer's list on the Team page, in order | A horse once in a list, a place once |
 | Content | `stable_facts` | The stable's headline figures (one row only) and the date they are right to | None negative; a second row is refused |
-| Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). A horse with a win in its trainer's own Record keeps its name: only the system admin changes it. Public wins no longer count (they point at the public horse). A trainer can also give a horse a breed from a short list, a colour, a sire and a dam, all optional and checked by the database too ([decision 0087](./decisions/0087-horse-details.md)), and one photo, kept in the horse's own folder in S3 ([decision 0089](./decisions/0089-horse-and-profile-photos.md)). A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
+| Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). R38: `is_review` always equals the mark of the trainer who added it (the database checks it), so the stable and the review accounts each have their own names (decision 0125). A horse with a win in its trainer's own Record keeps its name: only the system admin changes it. Public wins no longer count (they point at the public horse). A trainer can also give a horse a breed from a short list, a colour, a sire and a dam, all optional and checked by the database too ([decision 0087](./decisions/0087-horse-details.md)), and one photo, kept in the horse's own folder in S3 ([decision 0089](./decisions/0089-horse-and-profile-photos.md)). A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
 | Content | `wins` | One win (public), pointing at a public horse | R15: facts only, every word in English and Arabic (R16: the optional pairs, such as margin, going, distance and jockey, are both or neither). A race report may be empty (the race record had none). Optional odds as written (`12/1`). Figures in range (field 2 to 40, prize 0 to 2,000,000,000, photo focus 0 to 100), a date from 2000, no word starting or ending with a space, and the same horse, day and race name only once among shown wins. Two photos, each in its own folder and each with its description. A link never twice, hidden rows included |
 | Content | `win_trainers` | One trainer credited with one win | — |
@@ -45,7 +45,7 @@ There are three separate copies of the database: development (fake data), previe
 | Messages | `notifications` | One notification for one person | R10: never about your own post. `push_sent_at` says the push was taken for sending ([decision 0112](./decisions/0112-push-sent-mark-and-visitors-new-wins.md)) |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
 | Messages | `reports` | One member's report about an update, a comment or an account, for the system admin ([decision 0075](./decisions/0075-reports.md)) | Points at exactly one thing; a known reason (spam, abuse, false, other); an explanation trimmed, 1 to 500 characters, required for "other"; never your own account; one open report per person per thing; open, or closed with who, when and what was done |
-| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report, an account deleted by its owner or by the admin) | R14: a record that cannot be changed (the database refuses any change or delete; the server's own database user is not even given the right to try, and cannot remove the triggers, decision 0101). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
+| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report, an account deleted by its owner or by the admin) | R14: a record that cannot be changed (the database refuses any change or delete; the server's own database user is not even given the right to try, and cannot remove the triggers, decision 0101). It holds ids, the action, the role of an invite and whether it was sent again, never a name or email (decision 0066) |
 
 ## 3. Table diagrams (ERD)
 
@@ -110,6 +110,7 @@ erDiagram
     role role "user, trainer, owner, system_admin"
     account_status status "invited, active, removed"
     text photo_key "profiles/<its id>/<file>, checked (0089)"
+    boolean is_review "for the stores' reviewers, fixed at the invite (0125)"
     timestamptz deleted_at "empty unless the member deleted the account (0097)"
     timestamptz created_at
     timestamptz updates_seen_at "last opened Updates"
@@ -118,7 +119,7 @@ erDiagram
   }
   horses {
     uuid id PK
-    text slug UK "miss-yechance; once among horses not removed; per trainer once 0081 is built"
+    text slug UK "miss-yechance; a review account's ends in -r1; once among horses not removed; per trainer once 0081 is built"
     text name UK "letters only, 30 max; once among horses not removed; per trainer once 0081 is built"
     text bred_in "GB, IRE, FR"
     text sex "colt, filly, gelding, mare, horse"
@@ -129,6 +130,7 @@ erDiagram
     text dam "1 to 80, trimmed (0087)"
     text photo_key "horses/<its id>/<file>, checked (0089)"
     uuid added_by FK
+    boolean is_review "the same as its trainer's (0125)"
     timestamptz created_at
     timestamptz deleted_at "empty unless removed"
   }
@@ -366,7 +368,7 @@ erDiagram
 
 ## 4. Who may do what with each table (CRUD matrix)
 
-**C** create, **R** read, **U** update, **D** delete. "Own" means rows that belong to that person or, for a trainer, to their own horses and updates. **Server** is our API doing it by itself (for example writing a notification). A **?** waits for decision 2 below. Our API enforces every cell and has a test for each one; the app is never trusted ([security.md](./security.md)).
+**C** create, **R** read, **U** update, **D** delete. "Own" means rows that belong to that person or, for a trainer, to their own horses and updates. **Server** is our API doing it by itself (for example writing a notification). A **?** waits for decision 2 below. Our API enforces every cell and has a test for each one; the app is never trusted ([security.md](./security.md)). For an owner and a trainer, "all" means all of their own group: the members, or the stores' review accounts (R38, decision 0125).
 
 | Table | Visitor | Trainer | Owner | System admin | Server |
 |---|---|---|---|---|---|

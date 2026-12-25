@@ -11,7 +11,9 @@ async function updatesSeenBy(role: Member['role']) {
   await db
     .select({ id: updates.id })
     .from(updates)
-    .where(updateVisibleTo({ id: 'p1', fullName: 'Member', role }));
+    .where(
+      updateVisibleTo({ id: 'p1', fullName: 'Member', role, isReview: false }),
+    );
   return { sql: plain(statements[0]!.sql), params: statements[0]!.params };
 }
 
@@ -28,12 +30,17 @@ describe('updateVisibleTo', () => {
     expect(params).toEqual(['p1']);
   });
 
-  it.each(['owner', 'system_admin'] as const)(
-    'shows the %s the updates of every trainer',
-    async (role) => {
-      const { sql, params } = await updatesSeenBy(role);
-      expect(sql).not.toContain('trainer_id');
-      expect(params).toEqual([]);
-    },
-  );
+  it('shows the owner the updates of every trainer in their group (R38)', async () => {
+    const { sql, params } = await updatesSeenBy('owner');
+    expect(sql).toContain(
+      'maker.id = "updates"."trainer_id" and maker.is_review = $1',
+    );
+    expect(params).toEqual([false]);
+  });
+
+  it('shows the system admin the updates of every trainer', async () => {
+    const { sql, params } = await updatesSeenBy('system_admin');
+    expect(sql).not.toContain('trainer_id');
+    expect(params).toEqual([]);
+  });
 });

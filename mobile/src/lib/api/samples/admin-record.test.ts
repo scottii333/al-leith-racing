@@ -18,6 +18,7 @@ const account = { id: sampleId(1), fullName: 'Olivia Owner', email: 'owner@examp
 /** Every line of the record, oldest first, one a day from 26 May. */
 const lines = [
   { action: 'invite', table: 'profiles', account, details: { role: 'owner' } },
+  { action: 'invite', table: 'profiles', account, details: { role: 'owner', account: 'review' } },
   { action: 'rename', table: 'profiles', account, details: {} },
   { action: 'change_role', table: 'profiles', account, details: { role: 'owner' } },
   { action: 'remove', table: 'profiles', account, details: {} },
@@ -37,6 +38,7 @@ const lines = [
   { action: 'hide', table: 'horses', details: {} },
   { action: 'reorder', table: 'trainers', details: {} },
   { action: 'update', table: 'stable_facts', details: {} },
+  { action: 'invite', table: 'profiles', account, details: { role: 'owner', again: true } },
 ].map((entry, n) => ({
   ...entry,
   id: n + 1,
