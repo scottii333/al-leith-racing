@@ -35,5 +35,6 @@ export function fakePhone(state: PermissionState, over: Partial<PushParts> = {})
     ...over,
   };
   const turnOff = () => void (current = 'denied');
-  return { parts, log, turnOff };
+  const turnOn = () => void (current = 'granted');
+  return { parts, log, turnOff, turnOn };
 }

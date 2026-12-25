@@ -11,6 +11,15 @@ describe('register', () => {
     expect(log.registered.map((sent) => sent.signedIn)).toEqual([true]);
   });
 
+  // The "Turn on" button, while a kept sign-in cannot be read yet (offline).
+  it('still asks when tapped, though it cannot send yet', async () => {
+    const { parts, log } = phone('undetermined', { nobodySignedIn: async () => false });
+
+    expect(await createPhoneRegistrar(parts).register(false, 'visitor', true)).toBe('failed');
+    expect(log.asked).toBe(1);
+    expect(log.registered).toHaveLength(0);
+  });
+
   it('registers a phone that already said yes, in the app language', async () => {
     const { parts, log } = phone('granted');
 

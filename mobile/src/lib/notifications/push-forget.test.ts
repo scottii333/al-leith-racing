@@ -62,6 +62,46 @@ describe('a sign-out our server never heard, with notifications switched off', (
     expect(log.forgotten).toHaveLength(0);
   });
 
+  it('is also resent when notifications were already off before anything was noted', async () => {
+    let online = false;
+    const { parts, log } = phone('denied');
+    parts.unregister = async (pushToken, signedIn) => {
+      if (online) log.forgotten.push({ pushToken, signedIn });
+      return online;
+    };
+    await createPhoneRegistrar(parts).forget(true);
+    online = true;
+
+    await createPhoneRegistrar(parts).register(false, 'visitor', false);
+
+    expect(log.forgotten).toEqual([{ pushToken: TOKEN, signedIn: false }]);
+  });
+
+  it('never forgets the phone of a member who is signed in, whatever the permission says', async () => {
+    const { parts, log, turnOff } = phone('granted');
+    const registrar = createPhoneRegistrar(parts);
+    await registrar.register(true, 'me', false);
+    turnOff();
+
+    expect(await registrar.register(true, 'me', false)).toBe('no-permission');
+    expect(log.forgotten).toHaveLength(0);
+  });
+
+  it('lets the same member register again in the same run, after their record was removed', async () => {
+    const { parts, log, turnOff, turnOn } = phone('granted');
+    const registrar = createPhoneRegistrar(parts);
+    await registrar.register(true, 'me', false);
+    turnOff();
+    // Signed out with no forget step, as when Cognito cancels the pass.
+    await registrar.register(false, 'visitor', false);
+    turnOn();
+
+    await registrar.register(true, 'me', false);
+
+    expect(log.forgotten).toHaveLength(1);
+    expect(log.registered).toHaveLength(2);
+  });
+
   it('says nothing for a visitor’s phone that no member used', async () => {
     const { parts, log } = phone('denied');
 

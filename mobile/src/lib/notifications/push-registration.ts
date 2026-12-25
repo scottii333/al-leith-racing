@@ -63,7 +63,11 @@ async function unregisterThisPhone({ parts, memory }: Ctx, signedIn: boolean): P
   memory.address ??= await parts.address();
   if (!memory.address) return false;
   const gone = await parts.unregister(memory.address, signedIn);
-  if (gone) parts.memberHeld.set(false);
+  if (gone) {
+    // With the record gone, the same news has to be sent again.
+    memory.lastSent = undefined;
+    parts.memberHeld.set(false);
+  }
   return gone;
 }
 
@@ -77,9 +81,11 @@ async function send(ctx: Ctx, who: Who, mayAsk: boolean, known?: string): Promis
   const { parts, memory } = ctx;
   if (!parts.isIphone) return 'unsupported';
   try {
+    // Asked first, so a tap on "Turn on" shows the phone's question even when nothing can be sent.
+    const allowed = await permitted(parts, mayAsk);
     // Our server would take a visitor message with this phone's key as a sign-out.
     if (!who.signedIn && !(await parts.nobodySignedIn())) return 'failed';
-    if (!(await permitted(parts, mayAsk))) return await withoutPermission(ctx, who);
+    if (!allowed) return await withoutPermission(ctx, who);
     memory.address = known ?? memory.address ?? (await parts.address());
     if (!memory.address) return 'failed';
     return await sendOnce(ctx, memory.address, who);
@@ -94,6 +100,8 @@ async function forgetNow(ctx: Ctx, signedIn: boolean): Promise<boolean> {
   ctx.memory.lastSent = undefined;
   if (!ctx.parts.isIphone) return false;
   try {
+    // Noted before asking, so a sign-out with no internet is still owed at the next start.
+    if (signedIn) ctx.parts.memberHeld.set(true);
     return await unregisterThisPhone(ctx, signedIn);
   } catch {
     return false;
