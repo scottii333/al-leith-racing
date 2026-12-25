@@ -23,7 +23,7 @@ import {
 import { PushRow } from './push-row';
 import { serverNoticeWords } from './server-notice-words';
 import { useMarkRead } from './use-mark-read';
-import { newWinSlugs, seenAfter, shownWinSlugs, VISITOR_WINS } from './visitor-new-wins';
+import { newWinSlugs, seenAfter, shownWins, VISITOR_WINS } from './visitor-new-wins';
 import { noticeWinsOf } from './win-notice';
 
 /**
@@ -45,7 +45,7 @@ function VisitorNotifications() {
   const [seenAtOpen] = useState(getSeenWins);
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
   const fresh = useMemo(
-    () => new Set(newWinSlugs(shownWinSlugs(content.wins), seenAtOpen)),
+    () => new Set(newWinSlugs(shownWins(content.wins), seenAtOpen)),
     [content, seenAtOpen],
   );
   useEffect(() => {
