@@ -401,7 +401,7 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - **AWS side (owner, 2026-12-22, console, Stockholm, preview account):** SNS, Mobile, Push notifications, Create platform application: name `alr-preview-ios`, platform Apple iOS/VoIP/MacOS, push service iOS, sandbox box **not** ticked (a TestFlight build uses Apple's production server; to be proven on the owner's iPhone), authentication **Token**, the key file, its key ID, the team ID and the bundle ID. The platform shows **Apple iOS (production)**, status Enabled.
 - **Checked read-only (Claude, 2026-12-22):** `aws sns list-platform-applications` and `get-platform-application-attributes` show it enabled with the right team and bundle ID. The address of the application holds the account number, so it is kept out of the repository and passed to the deploy.
 - **Deploy (done by 2026-12-22: the server's task has `PUSH_APNS_APPLICATION_ARN`; the command, to repeat on later deploys):** `npx cdk deploy -c env=preview alr-preview-api -c apiCertificateArn=<certificate> -c alarmEmail=<mailbox> -c pushApnsApplicationArn=<the application's address>`. Read `cdk diff` first: the only changes must be the server's role (five SNS actions) and the new setting `PUSH_APNS_APPLICATION_ARN` in the task definition (so a new revision). On 2026-12-22 the **Deploy backend** workflow had to run once after it, because a stack deploy put the first image back. Since 2026-12-25 a deploy also needs `-c serverImage=<the image that runs now>` and keeps that image; the whole command is under "Turning the nightly clean-up on" below.
-- **If the phone later gets "access denied" from SNS:** the AWS page of allowed actions lists no resource type for the endpoint actions, so the narrow addresses may be refused. Then the server's logs say so, and the owner is asked before the permission is widened.
+- **If the phone later gets "access denied" from SNS:** the AWS page of allowed actions lists no resource type for the endpoint actions, so the narrow addresses may be refused. Then the server's logs say so, and the owner is asked before the permission is widened. This happened on 2026-12-25: see step 25.
 
 - **Not yet proven:** no push has reached a real phone. SNS shows no phone addresses until the first push, which is normal.
 - **Build 5 (2026-12-22):** it crashed about 30 seconds after opening once push was allowed (a loop asking for the push address). Fixed by an over-the-air update ([#615](https://github.com/scottii333/al-leith-racing/pull/615)), confirmed on the owner's iPhone the same day.
@@ -412,6 +412,18 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - SNS platform application `alr-preview-android` (Google FCM, token sign-in) in Stockholm, checked read-only: enabled. The Google service account key went into SNS only, and is never in the repository.
 - EAS file variable `GOOGLE_SERVICES_JSON` (environment `preview`, visibility secret) holds `google-services.json`.
 - **Still to do:** the app code, the server's sending, the permission in `infra/`, and the first Android build.
+
+### Step 25: the push permission fix (2026-12-25, owner)
+
+Why: no push arrived, and the server's log said SNS refused to publish on the application's address. The code now names that address too (decision 0110, update 2026-12-25). Only Preview changes; production gets the right permission from the same code at its first deploy.
+
+On the owner's computer, in the repository's `infra` folder, while no **Deploy backend** run is busy on GitHub:
+
+1. `git switch main && git pull && npm ci`
+2. `export ALR_ENV=preview AWS_PROFILE=al-leith-racing-preview AWS_REGION=eu-north-1`, then `aws login --profile $AWS_PROFILE`, then `export ALR_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)`.
+3. Read the values (the four lines and `printf` of "Turning the nightly clean-up on" below).
+4. `npx cdk diff alr-preview-api --exclusively` with the four `-c` values. Expected: the SNS permissions of the server's role; the server, migration and clean-up definitions may also show a new image line (GitHub deployed since the last `cdk deploy`). Anything about the database, the sign-in pool or the files: stop and ask.
+5. `npx cdk deploy alr-preview-api --exclusively` with the same values, and `y`.
 
 ## The network as code (written 2026-12-20, decision 0094; preview deployed 2026-12-21, production not yet)
 

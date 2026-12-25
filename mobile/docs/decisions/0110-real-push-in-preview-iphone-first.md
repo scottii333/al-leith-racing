@@ -49,6 +49,10 @@
 
 On the first real iPhone, build 5 crashed about 30 seconds after opening, once push was allowed. Cause: when Apple gave the phone its address, our code asked Apple for the address again, which made Apple announce it again, which made our code ask again, without end. The Preview gateway counted about 21,000 `POST /devices` in one minute from that one phone (most answered "too many requests"), and the phone ran out of memory. Expo's own docs warn about this. The fix: the app never asks Apple again from that announcement, remembers the last thing it sent (address, person, language) and does not send the same twice, sends one at a time, and after sign-out ignores Apple's late announcements (`createPhoneRegistrar` in `src/lib/notifications/push-registration.ts`). The tests use a phone that answers every ask with an announcement, which the old tests did not. Lesson: a step that touches the real phone is not proven by the simulator.
 
+## Update 2026-12-25: AWS refused the narrow addresses, and the permission was widened
+
+In Preview no push arrived. The server's log said SNS refused `sns:Publish` on the **application's** address, although the server was publishing to one phone. The server's role (and the nightly clean-up's, for deleting) now names the application's address beside the phones' addresses, with the owner's yes, as step 2 says. It is still this one application and nothing else. The two "endpoint attributes" actions from step 2 are gone, because the code never calls them.
+
 ## Questions for the owner
 
 1. ~~Does the owner have the Midline Hub push key file (`.p8`)?~~ Answered 2026-12-21: no such key existed, so a new one was made (step 1).

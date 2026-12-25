@@ -74,6 +74,12 @@ const mediaObjectArn = (config: EnvironmentConfig, folder: string) =>
 const pushEndpointsArn = (applicationArn: string) =>
   `${applicationArn.replace(':app/', ':endpoint/')}/*`;
 
+// SNS checked the application's address for a publish to one phone (Preview, 2026-12-25), so it is named beside the phones' addresses.
+const pushAddresses = (applicationArn: string) => [
+  applicationArn,
+  pushEndpointsArn(applicationArn),
+];
+
 export interface ApiStackProps extends AlrStackProps {
   vpc: IVpc;
   apiSecurityGroup: ISecurityGroup;
@@ -485,10 +491,10 @@ export class ApiStack extends AlrStack {
       memberFiles: ACCOUNT_FOLDERS.map((folder) =>
         mediaObjectArn(config, `${folder}/*`),
       ),
-      pushEndpoints:
+      pushAddresses:
         pushApplicationArn === undefined
           ? undefined
-          : pushEndpointsArn(pushApplicationArn),
+          : pushAddresses(pushApplicationArn),
       scheduled: from.scheduled,
     });
     this.allowDatabaseKey(cleanUp.definition, props, [from.password.secretArn]);
@@ -497,7 +503,6 @@ export class ApiStack extends AlrStack {
 
   // Only the steps the server takes for a phone, and only on this one application and its own endpoints (decision 0110).
   private grantPushAccess(task: FargateTaskDefinition, applicationArn: string) {
-    const endpointsArn = pushEndpointsArn(applicationArn);
     task.taskRole.addToPrincipalPolicy(
       new PolicyStatement({
         effect: Effect.ALLOW,
@@ -508,13 +513,8 @@ export class ApiStack extends AlrStack {
     task.taskRole.addToPrincipalPolicy(
       new PolicyStatement({
         effect: Effect.ALLOW,
-        actions: [
-          'sns:GetEndpointAttributes',
-          'sns:SetEndpointAttributes',
-          'sns:DeleteEndpoint',
-          'sns:Publish',
-        ],
-        resources: [endpointsArn],
+        actions: ['sns:DeleteEndpoint', 'sns:Publish'],
+        resources: pushAddresses(applicationArn),
       }),
     );
   }
