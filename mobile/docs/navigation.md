@@ -6,7 +6,7 @@
 
 | Tab | Address | File | State |
 |---|---|---|---|
-| Home | `/home` | `src/app/(tabs)/home.tsx` | Latest result, latest wins, numbers, team, our story, and links to the privacy policy and the terms. See [home-screen.md](./home-screen.md). |
+| Home | `/home` | `src/app/(tabs)/home.tsx` | Latest result, latest wins, numbers, team, our story, and links to the privacy policy, the terms and Contact us. See [home-screen.md](./home-screen.md). |
 | Team | `/team` | `src/app/(tabs)/team.tsx` | The trainers by country; a trainer opens a sheet. See [team-screen.md](./team-screen.md). |
 | Game | `/game-tab` | `src/app/(tabs)/game-tab.tsx` | A picture from the horse game, **Play**, the best time on this phone and how to play (`src/features/game/game-page.tsx`). Play opens the race full screen and sideways at `/game`, outside the menu; the X comes back here. Controller icon (`game-controller`). |
 | Wins | `/achievements` | `src/app/(tabs)/achievements.tsx` | Results at a glance, filters, every win by season. Renamed from "Achievements" on 2026-11-06 (approved design); the address stays `/achievements`, as on the website. See [wins-screen.md](./wins-screen.md). |

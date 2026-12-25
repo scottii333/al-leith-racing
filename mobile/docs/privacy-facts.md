@@ -2,13 +2,13 @@
 
 **In plain words:** this page lists, in one place, what the app and our server keep about people, why, where, and for how long. It is the source for three things that must say the same: the public Privacy page (issue [#133](https://github.com/scottii333/al-leith-racing/issues/133)), Apple's App Privacy answers and Google's Data safety form ([releasing.md](./releasing.md), "Privacy answers"). It is facts only: where a fact is not decided or not built yet, the line says so. It is not legal advice; a lawyer reads the final policy.
 
-**State (2026-12-25):** checked again against the code; the first list is from 2026-12-20. The website's Privacy Policy and Terms cover the website and the app since 2026-12-20 ([#519](https://github.com/scottii333/al-leith-racing/pull/519), [#521](https://github.com/scottii333/al-leith-racing/pull/521)); they are written from this page, so change them together. The owner's answers of 2026-12-20: the privacy contact is info@al-leithracing.com, the policy states no age limit, and "seen by" was to be removed. On 2026-12-24 the owner chose to keep "seen by", and the policy now says who sees it ([#520](https://github.com/scottii333/al-leith-racing/issues/520)).
+**State (2026-12-25):** checked again against the code; the first list is from 2026-12-20. Since 2026-12-26 it also covers the website's Contact page, which the app now opens. The website's Privacy Policy and Terms cover the website and the app since 2026-12-20 ([#519](https://github.com/scottii333/al-leith-racing/pull/519), [#521](https://github.com/scottii333/al-leith-racing/pull/521)); they are written from this page, so change them together. The owner's answers of 2026-12-20: the privacy contact is info@al-leithracing.com, the policy states no age limit, and "seen by" was to be removed. On 2026-12-24 the owner chose to keep "seen by", and the policy now says who sees it ([#520](https://github.com/scottii333/al-leith-racing/issues/520)).
 
 ## People
 
 | Who | What we keep | Why | Source |
 |---|---|---|---|
-| A visitor (no account) | No name, email or account. The app reads public pages, and the server's log keeps the internet address of each call (see "Server logs"); if the visitor turns notifications on, the server keeps the phone's push address (see "The phone") | Public content (team, horses, wins) | [decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md) |
+| A visitor (no account) | No account, and no name or email is needed. The app reads public pages, and the server's log keeps the internet address of each call (see "Server logs"); if the visitor turns notifications on, the server keeps the phone's push address (see "The phone"). Only a visitor who sends the form of the website's Contact page gives a name, email and mobile number (see "The Contact page") | Public content (team, horses, wins); answering an enquiry | [decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md), `client/src/lib/contact-schema.ts` |
 | A member (owner, trainer, system admin) | Email, full name, role, an optional profile photo, the time they agreed to the community rules and which version, the time they last looked at updates, and whether it is an account for the stores' reviewers | An account is by invitation only; the system admin invites everyone | `backend/src/database/schema/people.ts`, [admin.md](./admin.md) |
 | A member's sign-in | Password and sign-in codes are held by Amazon Cognito, never by our server or the app | Sign-in | [sign-in.md](./sign-in.md), [security.md](./security.md) |
 
@@ -36,6 +36,16 @@
 
 We use no advertising, no tracking across other apps and no analytics tool that names a person.
 
+## The Contact page
+
+Since 2026-12-26 the end of the public Home has **Contact us**, which opens the website's Contact page inside the app, for anyone. Members have the app's own Contact us screen in Settings, which only opens WhatsApp, the email app or Instagram.
+
+| What | Detail | Source |
+|---|---|---|
+| The form | Full name, email address, mobile number (with its country, and whether it is on WhatsApp), the subject chosen and a message. All are needed to send it | `client/src/lib/contact-schema.ts` |
+| Where it goes | The website's server emails it to the stable through Resend. It is not saved in our database | `client/src/app/api/contact/route.ts` |
+| The robot check | Google reCAPTCHA ("I'm not a robot"): Google receives the internet address, technical details of the browser and how the box is used, and may set cookies | The website's Privacy Policy and Cookies Policy |
+
 ## Where it is kept and for how long
 
 | Thing | Where | How long |
@@ -48,6 +58,7 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 | Storage logs: who asked for which photo or video, as the internet address, the time and the file's name. The name holds the number of the account, horse, trainer or win it belongs to, never a name or an email | A second private bucket (Amazon S3) | **90 days** (`infra/lib/stacks/media-stack.ts`) |
 | Notifications that were read, and the push address of a phone with no account | Our database, and SNS for the push address | Removed by the nightly clean-up once it deletes: read notifications after 90 days, the push address when that phone did not open the app for 90 days ([decision 0122](./decisions/0122-nightly-clean-up.md)) |
 | Admin record | Our database | Kept. It holds no name or email, only which account ([decision 0066](./decisions/0066-account-deletion.md)) |
+| Messages from the Contact page | The stable's email mailbox, sent through Resend | As long as needed to deal with them and a reasonable time afterwards, then deleted (the website's Privacy Policy) |
 
 ## Deleting an account
 
@@ -62,7 +73,9 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 | Amazon Web Services | Sign-in (Cognito), database, storage, servers, logs, push to iPhones (SNS), email |
 | Expo | App updates, crash and speed numbers, screen names and country (random install ID only) |
 | OpenAI | Writing the Arabic of public content: when the admin saves a trainer or a win, the server sends OpenAI the new or changed English words: a trainer's name, biography and photo description, or a win's race words, names, report and photo descriptions. Nothing read from an account is sent; a public trainer can also be a member, but the public list is separate. Used only when the server has an OpenAI key |
-| Our website's hosting company (Vercel) | The Privacy Policy and Terms pages, which the app opens from our website. Its log keeps the internet address, the kind of browser, the page and the time |
+| Our website's hosting company (Vercel) | The Privacy Policy, Terms and Contact pages, which the app opens from our website. Its log keeps the internet address, the kind of browser, the page and the time |
+| Resend | Emails to the stable what a visitor sends from the website's Contact page, and from its account deletion page |
+| Google (reCAPTCHA) | The robot check on those two website pages |
 | Apple and Google | Apple delivers notifications to iPhones (Android push is not built); store accounts |
 
 **Still to confirm before the policy is final:** that the policy says members' data is kept in Sweden ([decision 0115](./decisions/0115-production-in-stockholm.md)); whether real push is in the first release (owner item 1 in [store-listing.md](./store-listing.md#what-still-waits-for-the-owner); if it is not, the policy's "only if you say yes" line is removed); the places where the policy and the code differ ([list](./store-listing.md#what-does-not-match-yet)); a lawyer's reading of the Privacy Policy and the Terms, and a native Arabic speaker's reading of the Arabic.
