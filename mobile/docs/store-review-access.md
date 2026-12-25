@@ -79,7 +79,7 @@ Apple warns that credentials that "expire or change before your review starts" c
 1. Change a password only **after** the store has finished reviewing (approved or rejected), never while a submission is waiting.
 2. Sign in to the production app as the review account, Settings, Change password (the current one, then a new one of at least 12 characters twice). Our server never sees either password.
 3. Put the new password in the company password manager, then in App Store Connect and Play Console **before the next submission**.
-4. If a reviewer deleted an account (it should be Review Delete), the system admin invites the same e-mail again (Members, Invite, **"Review account" on**), and steps 3 to 5 of "How the owner makes a review account" are repeated. If it was Review Owner or Review Trainer, repeat steps 6 to 8 too.
+4. If a reviewer deleted an account (it should be Review Delete), the system admin invites the same e-mail again (Members, Invite, **"Review account" on**), and steps 3 to 5 of "How the owner makes a review account" are repeated. A new password goes into the password manager and both stores, as in step 3 above. For Review Owner, repeat steps 7 and 8 too (the comment and its reply went with the account). For Review Trainer, repeat steps 6 to 8 (the horses, posts and race went with it).
 5. If a password was shared by mistake, change it at once and check the admin record (Account, Admin, Record) for what the account did.
 
 ## What keeps the two systems apart

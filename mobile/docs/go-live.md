@@ -601,16 +601,17 @@ Claude goes through [the build rules](./releasing.md#4-build-requirements), with
 
 The free Expo plan has 15 iPhone builds a month, shared with Midline Hub, so Claude asks for your yes first.
 
-**First, a clean folder.** A cloud build sends the project folder to Expo as it is on your Mac, leaving out what git ignores. So half-done work would end up in the store app, and a stray private file would be sent along. In the `mobile` folder, type:
+**First, a fresh copy.** A cloud build sends the whole project folder (not only `mobile`) to Expo as it is on your Mac, leaving out only what the `.gitignore` files list. `git status` also hides files that are listed elsewhere on your Mac, so "clean" does not prove that no private or half-done file goes along. So the store apps are built from a new copy, which holds only what is on `main`. In a terminal, type:
 
 ```sh
-git switch main && git pull && npm ci && git status
+git clone https://github.com/scottii333/al-leith-racing.git ~/alr-release
+cd ~/alr-release/mobile && npm ci
 ```
 
-**You see:** `Your branch is up to date with 'origin/main'.` and `nothing to commit, working tree clean`. If it lists any file, changed or new, stop and paste the lines.
+**You see:** `Cloning into ...`, then `added ... packages`. If it says that `alr-release` already exists, type `rm -rf ~/alr-release` and start again. Build both store apps (this step and step 34) in `~/alr-release/mobile`. When both are sent, delete the copy: `cd ~ && rm -rf ~/alr-release`.
 
 1. Make a temporary Apple key, as in [aws-setup.md, step 21](./aws-setup.md#step-21-apple-access-and-the-first-preview-build-2026-12-21).
-2. In the `mobile` folder, type these with your own values after each `=`, without a space. The first is where the key file is on your Mac:
+2. In `~/alr-release/mobile`, type these with your own values after each `=`, without a space. The first is where the key file is on your Mac:
 
 ```sh
 export EXPO_ASC_API_KEY_PATH=
@@ -638,7 +639,7 @@ npx eas-cli@latest env:exec production "APP_VARIANT=production npx eas-cli@lates
 
 Google accepts the first file of a new app only by hand.
 
-First, the same [clean folder check](#33-iphone-build-to-testflight) as in step 33.
+Build from the same [fresh copy](#33-iphone-build-to-testflight) as in step 33. If you have deleted it, make it again.
 
 ```sh
 npx eas-cli@latest env:exec production "APP_VARIANT=production npx eas-cli@latest build --profile production --platform android"
@@ -708,7 +709,6 @@ These are done before real members join:
 | Send Preview many calls at once, to see what one small server can take (decision 0121) | Claude | 0 |
 | Choose the web firewall ([#559](https://github.com/scottii333/al-leith-racing/issues/559)), see below | Owner | 7 or 32 |
 | Our own email sender, and a second step at sign-in for admins ([#560](https://github.com/scottii333/al-leith-racing/issues/560)). Needs step 9 | Claude | Cents |
-| Read the nightly clean-up's report for a few nights, then switch its deleting on in production too ([decision 0122](./decisions/0122-nightly-clean-up.md)). The privacy policy promises that a removed photo is gone within 30 days | Both | 0 |
 | Empty the development data ([#377](https://github.com/scottii333/al-leith-racing/issues/377)) | Owner | 0 |
 
 **The web firewall.** Its answer comes before real traffic. The gateway's limits and the server's own limit for each person work from step 25 on.
@@ -720,9 +720,9 @@ These are done before real members join:
 
 Both are estimates from the price list. Neither is built yet.
 
-**The nightly clean-up, deleting for real.** The privacy policy promises that a removed photo is gone within 30 days, so production must delete before real members join ([decision 0122](./decisions/0122-nightly-clean-up.md)). This is a change in the code, not a click: the pull request "Infra: production really deletes the photos and videos nobody needs" (branch `feature/production-deletes-old-photos`), not merged on 2026-12-26.
+**The nightly clean-up, deleting for real.** The privacy policy promises that a removed photo is gone within 30 days, so production must delete before real members join ([decision 0122](./decisions/0122-nightly-clean-up.md)). This is a change in the code, not a click: "Infra: production really deletes the photos and videos nobody needs", on the branch `feature/production-deletes-old-photos`. On 2026-12-26 it had no pull request yet and was not merged.
 
-1. See whether it is merged. Open a production terminal ([step 7](#7-sign-in-on-the-mac-and-the-settings-file), "Every time you work on production") and type `grep -c "cleanUpDeletes: true" lib/config/environments.ts`. `1` means merged. `0` means not yet: ask Claude for that pull request.
+1. See whether it is merged. Open a production terminal ([step 7](#7-sign-in-on-the-mac-and-the-settings-file), "Every time you work on production") and type `grep -c "cleanUpDeletes: true" lib/config/environments.ts`. `1` means merged. `0` means not yet: ask Claude to open its pull request.
 2. Merged **before** step 25: nothing else to do. Step 25 switches it on.
 3. Merged **after** step 25: make [a later deploy of `api`](#the-values-and-what-happens-when-one-is-forgotten), with the image that runs now. The `diff` shows a new permission to delete members' files, and `CLEAN_UP_DELETES` going from `false` to `true`. Then `deploy`, and answer `y`.
 4. The next morning: `aws logs tail /alr/production/cleanup --since 24h`. The line starts with `Clean-up finished.`, without "report only". The "Deleted" number is small next to "Files of members", the files "over the limit" and "with an unknown name" are 0, and the photos in the app still show. If not, disable the schedule `alr-production-cleanup` (EventBridge Scheduler) and ask.
