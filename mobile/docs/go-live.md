@@ -462,7 +462,7 @@ alr-once dist/database/migrate.command.js
 
 ### 25. Start the server
 
-The same command as in step 21, with `serverImage=bootstrap` in place of `withServer=false`: start from the image of step 23. It adds the server, the gateway in front of it, our address, the nightly clean-up and six more alarms.
+The same command as in step 21, with `serverImage=bootstrap` in place of `withServer=false`: start from the image of step 23. It adds the server, the gateway in front of it, our address, the nightly clean-up and six more alarms. Here the clean-up really deletes from its first night ([decision 0122](./decisions/0122-nightly-clean-up.md)), so the new permissions include deleting members' files and forgetting unused phones.
 
 ```sh
 npx cdk diff alr-production-api --exclusively \
@@ -698,7 +698,7 @@ These are done before real members join:
 | Send Preview many calls at once, to see what one small server can take (decision 0121) | Claude | 0 |
 | Choose the web firewall ([#559](https://github.com/scottii333/al-leith-racing/issues/559)), see below | Owner | 7 or 32 |
 | Our own email sender, and a second step at sign-in for admins ([#560](https://github.com/scottii333/al-leith-racing/issues/560)). Needs step 9 | Claude | Cents |
-| Read the nightly clean-up's report for a few nights, then switch its deleting on in production too ([decision 0122](./decisions/0122-nightly-clean-up.md)). The privacy policy promises that a removed photo is gone within 30 days | Both | 0 |
+| Read the nightly clean-up's line on the first mornings after step 25 (`aws logs tail /alr/production/cleanup --since 24h`). Deleting is already on in production (owner, 2026-12-26, [decision 0122](./decisions/0122-nightly-clean-up.md)), because the privacy policy promises that a removed photo is gone within 30 days. The line starts with "Clean-up finished.", the files "over the limit" and "with an unknown name" are 0, and the photos in the app still show | Both | 0 |
 | Empty the development data ([#377](https://github.com/scottii333/al-leith-racing/issues/377)) | Owner | 0 |
 
 **The web firewall.** Its answer comes before real traffic. The gateway's limits and the server's own limit for each person work from step 25 on.
