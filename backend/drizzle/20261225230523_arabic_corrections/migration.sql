@@ -5,7 +5,10 @@ FROM (VALUES
   ('karl-burke', 'يدرّب Miss Yechance، الفائزة بسباق Prix de l''Abbaye de Longchamp (المجموعة الأولى) وسباق World Trophy (المجموعة الثالثة) عام 2026.', 'يدرّب Miss Yechance، الفائزة بسباق Prix de l''Abbaye de Longchamp (الفئة الأولى) وسباق World Trophy (الفئة الثالثة) عام 2026.'),
   ('antonio-cintra', 'يشارك خوليو أولاسكواغا في تدريب Vercors، الفائز بسباق Emaar Velocity Handicap في ميدان في مارس 2026.', 'يدرّب بالشراكة مع خوليو أولاسكواغا الحصان Vercors، الفائز بسباق Emaar Velocity Handicap في ميدان في مارس 2026.'),
   ('julio-olascoaga', 'يشارك أنطونيو سينترا في تدريب Vercors، الفائز بسباق Emaar Velocity Handicap في ميدان في مارس 2026.', 'يدرّب بالشراكة مع أنطونيو سينترا الحصان Vercors، الفائز بسباق Emaar Velocity Handicap في ميدان في مارس 2026.'),
-  ('ahmad-bin-harmash', 'مقرّه في Al Aasfa Racing Stables.', 'مقرّه في إسطبلات العاصفة.')
+  ('ahmad-bin-harmash', 'مقرّه في Al Aasfa Racing Stables.', 'مقرّه في إسطبلات العاصفة.'),
+  -- A database filled before 24 December 2026 still holds these shorter bios, so their Arabic is corrected to match the shorter English beside it.
+  ('antonio-cintra', 'يشارك خوليو أولاسكواغا في التدريب.', 'يدرّب بالشراكة مع خوليو أولاسكواغا.'),
+  ('julio-olascoaga', 'يشارك أنطونيو سينترا في التدريب.', 'يدرّب بالشراكة مع أنطونيو سينترا.')
 ) AS m("slug", "old_text", "new_text")
 WHERE t."slug" = m."slug" AND t."bio_ar" = m."old_text";--> statement-breakpoint
 

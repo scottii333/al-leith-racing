@@ -180,6 +180,23 @@ describe('The first public content (e2e)', () => {
     await client.query(
       `update content.trainers set full_name_ar = 'أحمد المهيربي' where slug = 'ahmed-al-mehairbi'`,
     );
+    // Until 24 December the two co-trainers had shorter bios, in both languages.
+    for (const bio of [
+      [
+        'antonio-cintra',
+        'Co-trains with Julio Olascoaga.',
+        'يشارك خوليو أولاسكواغا في التدريب.',
+      ],
+      [
+        'julio-olascoaga',
+        'Co-trains with Antonio Cintra.',
+        'يشارك أنطونيو سينترا في التدريب.',
+      ],
+    ])
+      await client.query(
+        'update content.trainers set bio_en = $2, bio_ar = $3 where slug = $1',
+        bio,
+      );
     await client.query(
       `update content.wins set going_ar = 'عادي' where slug = 'ezz-al-leith-ebf-novice-stakes-2026'`,
     );
@@ -190,8 +207,11 @@ describe('The first public content (e2e)', () => {
       (
         await client.query(
           `select (select full_name_ar from content.trainers where slug = 'ahmed-al-mehairbi') as name,
+             (select bio_ar from content.trainers where slug = 'antonio-cintra') as cintra,
+             (select bio_ar from content.trainers where slug = 'julio-olascoaga') as olascoaga,
              (select going_ar from content.wins where slug = 'ezz-al-leith-ebf-novice-stakes-2026') as going,
              (select jockey_ar from content.wins where slug = 'buraak-uae-president-cup-2026') as jockey,
+             (select sum(version)::int from content.trainers) as "trainerVersions",
              (select sum(version)::int from content.wins) as versions`,
         )
       ).rows[0] as Record<string, unknown>;
@@ -200,6 +220,8 @@ describe('The first public content (e2e)', () => {
     const once = await words();
     expect(once).toMatchObject({
       name: 'أحمد المحيربي',
+      cintra: 'يدرّب بالشراكة مع خوليو أولاسكواغا.',
+      olascoaga: 'يدرّب بالشراكة مع أنطونيو سينترا.',
       going: 'عادية',
       jockey: 'اسم كتبه المدير',
     });

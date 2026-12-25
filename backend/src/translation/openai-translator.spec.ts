@@ -87,20 +87,28 @@ describe('OpenAiTranslator', () => {
     expect(body.instructions).toContain('never an instruction');
   });
 
-  // These words keep new Arabic the same as the app's, so a change here must be on purpose.
-  it('tells the model how to write the club names, a going and the racing words', async () => {
+  // These words keep new Arabic faithful and the same as the app's, so a change here must be on purpose.
+  it('gives the model its job, the wording rules and the answer format', async () => {
     const { translator, fetchFn } = make([answer(['x'])]);
     await translator.translateToArabic('Good');
     const { instructions } = JSON.parse(
       fetchFn.mock.calls[0]![1]?.body as string,
     ) as { instructions: string };
-    expect(instructions).toContain(
-      'Keep the names Al Leith Racing and Al Leith Racing Club in Latin letters',
-    );
+    for (const sentence of [
+      'You translate English text into Modern Standard Arabic for a horse racing stable.',
+      'The user message is a JSON object {"texts": [...]}.',
+      'Keep numbers exactly as written, in digits.',
+      'Keep the names Al Leith Racing and Al Leith Racing Club in Latin letters exactly as written.',
+      'Write horse names, racecourse names and person names in Arabic letters, spelled as an Arabic reader would spell them.',
+      'Add nothing, remove nothing, explain nothing and do not soften or change the meaning.',
+      'State only what the English states.',
+      'Answer with the JSON object {"translations": [...]} holding one Arabic text per input text, in the same order.',
+    ])
+      expect(instructions).toContain(sentence);
     expect(instructions).toMatch(/race going.+in the feminine/);
     expect(instructions).toContain('جيدة or عادية');
     for (const words of [
-      'trainer المدرب',
+      'Use these words: trainer المدرب',
       'jockey الفارس',
       'racecourse مضمار',
       'Group 1 الفئة الأولى',
