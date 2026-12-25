@@ -19,6 +19,7 @@ import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useShareWin } from '@/features/public-content/use-share-win';
 import { useTranslation } from '@/i18n';
+import { useContent } from '@/lib/content/use-content';
 import { useSession } from '@/lib/session';
 import { wordLines } from '@/lib/word-lines';
 
@@ -101,12 +102,14 @@ export function WinReport({ winKey }: { winKey: string | undefined }) {
   const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
   const { wins } = usePublicContent();
   const win = findWin(wins, winKey);
+  // A win just added may still be on its way, such as after its push was tapped.
+  const { asking } = useContent();
   const signedIn = useSession() !== undefined;
   if (!win)
     return (
       <ScreenPlaceholder
         title={t('home.title')}
-        message={t('report.notFound')}
+        message={asking ? t('loadProblem.refreshing') : t('report.notFound')}
         back={{ label: t('report.back'), fallback: signedIn ? '/members/home' : '/home' }}
       />
     );

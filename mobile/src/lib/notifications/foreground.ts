@@ -8,7 +8,12 @@ export const FOREGROUND_BEHAVIOR = {
   shouldSetBadge: false,
 } as const;
 
-/** Call once when the app starts. */
-export function showPushWhileOpen(): void {
-  Notifications.setNotificationHandler({ handleNotification: async () => FOREGROUND_BEHAVIOR });
+/** Call once when the app starts. `arrived` runs for each push that comes while the app is open. */
+export function showPushWhileOpen(arrived: () => void): void {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => {
+      arrived();
+      return FOREGROUND_BEHAVIOR;
+    },
+  });
 }

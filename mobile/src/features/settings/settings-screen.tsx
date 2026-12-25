@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/icon';
 import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { AdminGroup } from '@/features/admin/admin-group';
+import { usePushRow } from '@/features/notifications/use-push-row';
 import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -71,13 +72,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
           />
         </SettingsGroup>
         <SettingsGroup title={t('settings.app')}>
-          <SettingsRow
-            label={t('settings.notifications')}
-            sub={t('settings.notificationsSub')}
-            icon="bell"
-            kind="external"
-            onPress={() => void Linking.openSettings()}
-          />
+          <NotificationsRow />
           <SettingsRow
             label={t('settings.language')}
             value={t(`language.${language}`)}
@@ -91,6 +86,22 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
       </Animated.ScrollView>
       <AndroidStatusBarStrip />
     </>
+  );
+}
+
+/** Until iOS was asked once, its Settings lists no Notifications to switch on, so the row asks instead. */
+function NotificationsRow() {
+  const { t } = useTranslation();
+  const { row, press } = usePushRow();
+  const asks = row === 'ask';
+  return (
+    <SettingsRow
+      label={t('settings.notifications')}
+      sub={asks ? undefined : t('settings.notificationsSub')}
+      icon="bell"
+      kind={asks ? 'action' : 'external'}
+      onPress={() => void (asks ? press() : Linking.openSettings())}
+    />
   );
 }
 

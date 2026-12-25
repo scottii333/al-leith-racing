@@ -25,7 +25,8 @@ export function useContent() {
   });
   const content: Content = query.data ?? contentLoader.lastGood() ?? SNAPSHOT;
   const source: ContentSource = content === SNAPSHOT ? 'snapshot' : 'server';
-  return { content, source, refresh: async () => void (await query.refetch()) };
+  const asking = query.isFetching;
+  return { content, source, asking, refresh: async () => void (await query.refetch()) };
 }
 
 /** Asks our server again at once, for after the admin saved a change on this phone (R32). */
