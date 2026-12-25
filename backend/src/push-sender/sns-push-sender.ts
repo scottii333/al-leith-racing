@@ -23,6 +23,13 @@ const DEAD_ENDPOINT = new Set([
 
 const nameOf = (error: unknown) => (error as { name?: string }).name;
 
+// Why SNS refused, for our log. Later lines can quote the whole signed request, and the first can name an address or token, so those never get in.
+const reasonOf = (error: unknown) => {
+  const { name = 'Error', message = '' } = error as Partial<Error>;
+  const [firstLine = ''] = message.split('\n');
+  return `${name}: ${firstLine.replace(/arn:\S+|[0-9a-f]{32,}/gi, '…')}`;
+};
+
 // The application (made by hand in SNS) holds Apple's key, so this code never sees it. AWS access comes from the task role.
 export class SnsPushSender extends PushSender {
   readonly configured = true;
@@ -50,7 +57,8 @@ export class SnsPushSender extends PushSender {
       );
       if (!made.EndpointArn) throw new Error('no address');
       return made.EndpointArn;
-    } catch {
+    } catch (error) {
+      this.logger.warn(`SNS made no phone address. ${reasonOf(error)}`);
       throw new PushError('endpoint_failed');
     }
   }
@@ -75,7 +83,9 @@ export class SnsPushSender extends PushSender {
       );
       return 'sent';
     } catch (error) {
-      return DEAD_ENDPOINT.has(nameOf(error) ?? '') ? 'dead' : 'failed';
+      if (DEAD_ENDPOINT.has(nameOf(error) ?? '')) return 'dead';
+      this.logger.warn(`SNS did not send a push. ${reasonOf(error)}`);
+      return 'failed';
     }
   }
 

@@ -106,6 +106,33 @@ describe('SnsPushSender', () => {
     },
   );
 
+  it('writes why SNS refused a push, without the phone address or token', async () => {
+    const logged = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    const refused = Object.assign(
+      new Error(
+        `not allowed on ${ENDPOINT} for ${TOKEN} by policy\nx-amz-security-token:FAKE`,
+      ),
+      { name: 'AuthorizationErrorException' },
+    );
+
+    expect(await make(refused).sender.send(ENDPOINT, MESSAGE)).toBe('failed');
+    await make(refused)
+      .sender.endpointFor(TOKEN)
+      .catch(() => undefined);
+
+    expect(logged.mock.calls).toEqual([
+      [
+        'SNS did not send a push. AuthorizationErrorException: not allowed on … for … by policy',
+      ],
+      [
+        'SNS made no phone address. AuthorizationErrorException: not allowed on … for … by policy',
+      ],
+    ]);
+    logged.mockRestore();
+  });
+
   it('refuses a push bigger than Apple takes, and sends nothing', async () => {
     const { sender, send } = make();
     const big = { ...MESSAGE, body: 'x'.repeat(MAX_PAYLOAD_BYTES) };
