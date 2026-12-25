@@ -10,6 +10,7 @@
 4. **The stable in numbers:** a navy tile with the owner's 30 wins since July 2025, and smaller tiles for 103+ horses and 14 stables.
 5. **The team:** portrait cards with name and role. Any card, and **All 14**, opens the Team tab. No stories and no separate profile page (owner's choice).
 6. **Our story:** one photo, one sentence and the four countries, each with its flag. It is not a button, because there is no About page yet.
+7. **Privacy policy and Terms** (since 2026-12-24): one quiet line that ends the page, for anyone, with no account needed. Each opens our website's page inside the app, in the app's language, the same pages as in Settings.
 
 ## Layout
 
@@ -26,6 +27,7 @@ Phones only ([decision 0082](./decisions/0082-phones-only.md)). One column as ab
 | Numbers | `stable-numbers.tsx` (the stable numbers of the public content, see below) |
 | Team | `team-row.tsx`, `team-card.tsx` (initials when a portrait is missing) |
 | Our story | `our-story.tsx` |
+| Privacy policy and Terms | `policy-links.tsx`; what a tap does is `src/hooks/use-website-page.ts` ([shared-pieces.md](./shared-pieces.md#website-pages--srchooksuse-website-pagets)) |
 | Opening a report | `src/components/wins/open-win.ts` |
 | Country flags | `src/components/ui/country-flag.tsx` |
 | Glass label on photos | `src/components/ui/glass-chip.tsx` |
@@ -49,9 +51,20 @@ flowchart LR
   home --> share["Share"] --> menu["Phone's share menu"]
   home --> seeall["See all"] --> wins["Wins tab"]
   home --> team["A team card / All 14"] --> teamtab["Team tab"]
+  home --> policy["Privacy policy / Terms"] --> website["Our website's page, inside the app"]
   report --> back["Back"] --> home
   report --> trainer["Trainer's name"] --> sheet2["Trainer sheet"]
 ```
+
+## Why the policy links are at the end of Home
+
+Apple (guideline 5.1.1) and Google ask for the privacy policy inside the app. Until 2026-12-24 only signed-in members had it, in Settings. Three places were weighed:
+
+| Place | For | Against |
+|---|---|---|
+| **The end of Home (chosen)** | Every visitor lands on Home, and needs no account to scroll it. The line closes the story of the stable, in the same link style as "See all" | A scroll to the end of the page |
+| Sign in | One tap from every public page | Only people with an account have a reason to open it, and every line added to the card leaves less room above the keyboard |
+| The public menu or the top of Home | Always in view | The menu has five items already, its most. A third button beside the bell and Search would give a legal page the weight of a main action |
 
 ## To change it
 
