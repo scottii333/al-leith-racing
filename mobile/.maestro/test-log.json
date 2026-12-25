@@ -71,9 +71,10 @@
         "ios27": {},
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "650796b0",
-            "content": "47f08cba0a3f"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "c42a4d5834fe",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -98,9 +99,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "d98e38a8",
-            "note": "tried on the release build."
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "07974bd76931",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -126,9 +128,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "d98e38a8",
-            "note": "tried on the release build."
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "743627bbd51b",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -154,9 +157,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "d98e38a8",
-            "note": "tried on the release build."
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "d90ce39b6d42",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -181,9 +185,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "d98e38a8",
-            "note": "tried on the release build."
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "ff68e39aca0c",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -208,9 +213,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "650796b0",
-            "content": "259b0e2ca992"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "259b0e2ca992",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -233,8 +239,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "fd085fe4aef7",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -265,8 +273,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "29a237b30f75",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -289,8 +299,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "49fdaff0"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "5535cf4f6001",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -313,8 +325,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "49fdaff0"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "8e13332f39ae",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -354,8 +368,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "4c25c28f5e3b",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -378,8 +394,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "09f6c6a5"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "8bb9e769edd0",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -412,8 +430,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "57fc5e187088",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -455,8 +475,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "185af54795b9",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -490,8 +512,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "50b6d26596e6",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -516,8 +540,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-23",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "aae32b782476",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -544,8 +570,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-23",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "79117808b959",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -575,8 +603,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "d60f2f6170fe",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -607,8 +637,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "7b5238a23304",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -635,8 +667,10 @@
         "ios27": {},
         "android": {
           "pass": {
-            "date": "2026-12-23",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "8c696ff63cff",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -662,8 +696,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-23",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "c11412ae5282",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -708,8 +744,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "a700c28eebf8",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -745,8 +783,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-23",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "23ae1fd8ae8e",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -777,8 +817,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-23",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "37d249d59bbf",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -812,8 +854,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "f799ec583f51",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -838,8 +882,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "daf9de1f03de",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -865,8 +911,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "23ca886193a2",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -906,8 +954,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "b9701c1c8ca8",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -941,9 +991,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c",
-            "note": "sometimes needs a second run."
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "77d4eda90d9f",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -973,8 +1024,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "2a3c2f938c89",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -1007,8 +1060,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "5e7b432469cb",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -1057,9 +1112,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "unknown",
-            "note": "not certain which server version it ran on."
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "3cf66792beb2",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -1087,8 +1143,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "239f69c0a95f",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -1116,8 +1174,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "13dc89c140a4",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -1145,8 +1205,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "798e65ebe5ce",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -1174,8 +1236,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "582106fe62ba",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -1203,8 +1267,10 @@
         },
         "android": {
           "pass": {
-            "date": "2026-12-24",
-            "commit": "9b39dd8c"
+            "date": "2026-12-25",
+            "commit": "4e4285c8",
+            "content": "04570265ed0a",
+            "note": "Android 15 emulator, full round of 25 Dec (app code of 3eb52e1d)"
           }
         }
       }
@@ -1509,7 +1575,10 @@
         "mobile/src/lib/api/members.ts",
         "backend/src/auth/member-visibility.ts"
       ],
-      "results": { "ios26": {}, "android": {} }
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
     },
     "own-account-deletion": {
       "name": "A member really deletes their own made-up account",
