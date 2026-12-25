@@ -1,8 +1,8 @@
 import { ApiFailure, type ApiAnswer, type ApiProblem, type ApiRequest } from '@/lib/api/client';
 import {
-  loadFeed,
   loadTrainerUpdates,
   loadUpdate,
+  loadUpdatePage,
   readUpdate,
   readUpdatePage,
   updateIdOf,
@@ -85,19 +85,33 @@ describe('readUpdatePage', () => {
   });
 });
 
-describe('loadFeed', () => {
-  it('asks for the newest page and reads it', async () => {
-    const call = server(yes({ items: [row], next: null }));
-    await expect(loadFeed(call)).resolves.toHaveLength(1);
+describe('loadUpdatePage', () => {
+  it('reads a page and where the next one starts', async () => {
+    const call = server(yes({ items: [row], next: ID }));
+    await expect(loadUpdatePage('/updates?limit=50', call)).resolves.toMatchObject({
+      updates: [{ id: ID }],
+      next: ID,
+    });
     expect(call).toHaveBeenCalledWith('/updates?limit=50');
   });
 
+  it.each([
+    ['no mark', null],
+    ['a mark that is not an update id', `${ID}&limit=500`],
+    ['a mark of the wrong kind', 50],
+  ])('is the last page with %s', async (_, next) => {
+    const page = await loadUpdatePage('/updates', server(yes({ items: [row], next })));
+    expect(page.next).toBeNull();
+  });
+
   it('says why when our API gives nothing back', async () => {
-    await expect(loadFeed(server(no('network')))).rejects.toEqual(new ApiFailure('network'));
+    await expect(loadUpdatePage('/updates', server(no('network')))).rejects.toEqual(
+      new ApiFailure('network'),
+    );
   });
 
   it('treats an answer of the wrong shape as a server problem', async () => {
-    await expect(loadFeed(server(yes('not a page')))).rejects.toMatchObject({
+    await expect(loadUpdatePage('/updates', server(yes('not a page')))).rejects.toMatchObject({
       problem: 'unavailable',
     });
   });

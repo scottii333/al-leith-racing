@@ -41,7 +41,18 @@ describe('inviteSchema (R14, decision 0063)', () => {
       role: 'trainer',
       fullName: 'Karl Burke',
       email: 'karl@example.com',
+      isReview: false,
     });
+  });
+
+  it('takes the review mark only as a real yes, never a word or a number (decision 0125)', () => {
+    expect(inviteSchema.parse({ ...invite, isReview: true }).isReview).toBe(
+      true,
+    );
+    for (const isReview of ['true', 1, null])
+      expect(inviteSchema.safeParse({ ...invite, isReview }).success).toBe(
+        false,
+      );
   });
 
   it('never invites an admin, and needs every box', () => {

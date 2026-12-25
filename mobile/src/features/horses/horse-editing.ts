@@ -5,7 +5,7 @@ import {
   isHorseSex,
   tidyText,
 } from '@/lib/data/horse-input';
-import { horseKey, type StableHorse } from '@/lib/data/stable-horses';
+import type { StableHorse } from '@/lib/data/stable-horses';
 
 /** The horse the form edits, as Edit horse is opened with it. */
 export type HorseEditing = {
@@ -17,9 +17,17 @@ export type HorseEditing = {
   photoUrl?: string;
   /** True when the horse has wins, which keep its name (decision 0077). */
   hasWins: boolean;
-  /** Called with the saved name, so the page can open the horse's new link. */
-  onSaved: (name: string) => void;
+  /** Called with the horse's link as our server answered it; nothing when only the photo changed. */
+  onSaved: (key: string | undefined) => void;
 };
+
+/**
+ * The page to open after Edit: a new name is a new link, so the page moves to the one our server made.
+ * Nothing when the link stayed the same, so the page stays too.
+ */
+export function pageAfterEdit(now: string, saved: string | undefined) {
+  return saved && saved !== now ? (`/members/horse/${saved}` as const) : undefined;
+}
 
 /** The boxes of Edit horse, filled in from the horse. */
 export function startOfHorse(horse: StableHorse): HorseInput {
@@ -58,11 +66,11 @@ export function horseChanged(form: HorseInput, start: HorseInput): boolean {
  */
 export function checkHorseForm(
   form: HorseInput,
-  existing: readonly { key: string }[],
+  existing: readonly { id?: string; name: string }[],
   thisYear: number,
   editing?: HorseEditing,
 ) {
-  const own = editing ? horseKey(editing.start.name) : undefined;
-  const others = existing.filter((horse) => horse.key !== own);
+  // By its id: when an answer got lost, the list may already hold this horse under its new name.
+  const others = editing ? existing.filter((horse) => horse.id !== editing.id) : existing;
   return checkHorse(form, others, thisYear, editing?.hasWins ? editing.start.name : undefined);
 }

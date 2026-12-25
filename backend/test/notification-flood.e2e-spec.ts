@@ -99,7 +99,10 @@ describe('Notification flooding by a trainer (e2e)', () => {
       })),
     );
     const refused = await addHorse(s.token.one, 'One Too Many').expect(429);
-    expect(refused.body.message).toBe('Too many horses added today');
+    expect(refused.body).toMatchObject({
+      message: 'Too many horses added today',
+      errorCode: 'daily_add_limit',
+    });
     await addHorse(s.token.two, 'Other Trainer Horse').expect(201);
   });
 
@@ -120,6 +123,9 @@ describe('Notification flooding by a trainer (e2e)', () => {
       })),
     );
     const refused = await addRace(s.token.one, 'One Too Many').expect(429);
-    expect(refused.body.message).toBe('Too many races added today');
+    expect(refused.body).toMatchObject({
+      message: 'Too many races added today',
+      errorCode: 'daily_add_limit',
+    });
   });
 });

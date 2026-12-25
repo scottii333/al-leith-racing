@@ -156,6 +156,8 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 
 Rolling back: deploy the previous good commit the same way (its check runs first, about 3 minutes). A database change is never undone by a rollback, so each migration must keep the previous version of the server working for one release (add first, remove later).
 
+Before going back to a release without [decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md), remove the access of the review accounts (Members, their page, **Remove access**): that older server does not keep the two groups apart. What they posted then shows to the members until the server is new again; delete the accounts instead when that must not happen.
+
 ## Testers and reviewers: which environment they use
 
 | Who | Gets | Environment | Why |
@@ -164,7 +166,7 @@ Rolling back: deploy the previous good commit the same way (its check runs first
 | Apple App Review and Google Play review of the store app | The **store** app with two review accounts (an owner and a trainer, never an admin) | **Production** | Both stores test the exact app that ships, and it talks to the production server. Switching servers only for reviewers is not allowed. So the review accounts live in the production pool. |
 | The owner and Claude | The development build | Development | Fake data on this computer |
 
-How review stays safe, decided 2026-12-20 (the lead's choice under the owner's standing instruction, plan section 4.1): the reviewers are checked **before launch**, when production holds only the stable's public facts and a few clearly labelled sample entries made by the review trainer. After launch the two accounts stay, are named "Review Owner" and "Review Trainer" so they stand out in the admin record, and their passwords sit in the company password manager, never in the repository. Their passwords are set permanent (a new account's temporary password ends after 7 days). A review owner can read what every owner can read; if real members make that too open, the next step is a flag that shows review accounts only their own content. The texts to paste in both stores, how a review account is made and how its password is changed after a review: [store-review-access.md](./store-review-access.md).
+How review stays safe, decided 2026-12-20 (the lead's choice under the owner's standing instruction, plan section 4.1): the reviewers are checked **before launch**, when production holds only the stable's public facts and a few clearly labelled sample entries made by the review trainer. After launch the two accounts stay, are named "Review Owner" and "Review Trainer" so they stand out in the admin record, and their passwords sit in the company password manager, never in the repository. Their passwords are set permanent (a new account's temporary password ends after 7 days). Our server keeps them apart from the members, in both directions ([decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md)). The texts to paste in both stores, how a review account is made and how its password is changed after a review: [store-review-access.md](./store-review-access.md).
 
 ## Phone app releases
 

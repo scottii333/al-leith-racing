@@ -18,6 +18,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 
+import { FeedEnd } from './feed-end';
 import type { FeedPost } from './feed-post';
 import { PostCard } from './post-card';
 import { PostCardPlaceholders } from './post-card-placeholder';
@@ -101,6 +102,12 @@ export function MembersHome() {
         ItemSeparatorComponent={PostGap}
         ListEmptyComponent={<FeedEmpty feed={feed} width={feedWidth} edge={paddingLeft} />}
         refreshControl={pullDownControl(feed.state === 'ready' ? pull : undefined)}
+        ListFooterComponent={
+          <FeedEnd end={feed.end} onRetry={feed.loadMore} width={feedWidth} edge={paddingLeft} />
+        }
+        onEndReached={feed.onEndReached}
+        // One screen ahead, so older updates are usually there before the reader reaches the end.
+        onEndReachedThreshold={1}
         ListHeaderComponent={<UpdatesHeader feed={feed} width={feedWidth} edge={paddingLeft} />}
         contentInsetAdjustmentBehavior="never"
         // `flexGrow` lets the empty block fill the free space and sit in its middle.
@@ -129,6 +136,8 @@ function FeedEmpty({ feed, width, edge }: { feed: Feed; width: number; edge: num
       </View>
     );
   }
+  // Older updates may still match: the end of the list shows how looking for them goes.
+  if (feed.hasMore) return null;
   if (feed.filtering) return <EmptyBlock icon="search" muted text={t('members.feed.empty')} />;
   // Only a trainer posts, so only a trainer is offered the button.
   const action = feed.trainer

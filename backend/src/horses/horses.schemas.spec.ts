@@ -1,7 +1,9 @@
+import type { Member } from '../auth/member.js';
 import { uaeYear } from '../common/uae-date.js';
 import {
   createHorseSchema,
   HORSE_BREEDS,
+  horseLink,
   horseSlug,
 } from './horses.schemas.js';
 
@@ -98,5 +100,22 @@ describe('horseSlug', () => {
     expect(horseSlug('Miss Yechance')).toBe('miss-yechance');
     expect(horseSlug("Étoile D'Or")).toBe('etoile-d-or');
     expect(horseSlug('Zoé')).toBe('zoe');
+  });
+});
+
+describe('horseLink (R38)', () => {
+  const trainer = (isReview: boolean): Member => ({
+    id: 't1',
+    fullName: 'Tara Trainer',
+    role: 'trainer',
+    isReview,
+  });
+
+  it('gives a review account an ending no member’s horse can have', () => {
+    expect(horseLink(trainer(false), 'Miss Yechance')).toBe('miss-yechance');
+    expect(horseLink(trainer(true), 'Miss Yechance')).toBe('miss-yechance-r1');
+    expect(
+      createHorseSchema.safeParse({ name: 'Miss Yechance R1' }).success,
+    ).toBe(false);
   });
 });

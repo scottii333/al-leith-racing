@@ -21,8 +21,19 @@
 
 The review accounts are an **owner** and a **trainer**, never the system admin, so a reviewer cannot change the stable's data or other people's accounts.
 
-- Make them **before launch**, while production holds only the stable's public facts. Then the owner account sees nothing private: the only updates, horses and races are those the review trainer account posts on purpose (a few clearly named samples, free stock video or a plain photo, no real person's face or data).
-- An owner account sees **every** trainer's updates, races and horses by design. So after launch, **do not give a store reviewer the owner account for a later update without checking what real members have posted**. If that is a worry, the answer is a small server change: mark review accounts so a review owner sees only content from review accounts (the deploy plan calls it R2). It is not built; say so before the first update after launch.
+Our server marks the two accounts as **review accounts** and keeps them apart from the members, in both directions ([decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md), rule R38):
+
+| | A review account | A member |
+|---|---|---|
+| Updates, horses, races, a trainer's wins, the Trainers list and profiles | Only those of review accounts | Never those of review accounts |
+| Likes, comments, replies, "Seen by" and every number | Only from review accounts | Never from review accounts |
+| Notifications and push | About review accounts, and public news (a new public win, a race day) without the admin's name | Never about a review account |
+| A link to something of the other side | "Not found", like a link that never existed | The same |
+| Public pages, race days, the horse game | Like everyone | Like everyone |
+
+- So the review owner sees **only what the review trainer posts**: a few clearly named samples, free stock video or a plain photo, no real person's face or data.
+- The system admin sees both, and "Review account" on the two in Members, on their pages and in the Admin record. A reviewer's report is in Reports, but does not ring the admin's bell.
+- The mark is given in the invite and **nobody can change it later**, the admin and the account itself included.
 - Keep them: the stores check again on every update. Never delete them.
 
 ## How the owner makes a review account (production)
@@ -30,11 +41,12 @@ The review accounts are an **owner** and a **trainer**, never the system admin, 
 The owner makes every AWS click and every store entry; Claude never does ([root `CLAUDE.md`](../../CLAUDE.md)).
 
 1. Install the first **production** build (from TestFlight internal testing or Play internal testing, which need no store review) and sign in as the production system admin, made with a one-time task on AWS ([go-live.md](./go-live.md), step 35).
-2. Account, Admin, Members, Invite. Name **Review Owner**, role **Owner**, an e-mail address the company controls (a plus-address such as `<company mailbox>+review-owner@<domain>` works). Repeat for **Review Trainer**, role **Trainer**. The invitation e-mail holds a temporary password that lasts **7 days**.
-3. On a phone, sign in with the temporary password and **choose the real password** (the Set your password screen). The account then shows as "Confirmed" in Cognito. A temporary password left unused would expire and get the app rejected. Choose a long password of your own; no one-time codes are asked anywhere (multi-factor sign-in is off, and Face ID is optional after signing in).
-4. Agree to the community rules on the first sign-in, as every member does.
-5. Sign in as **Review Trainer**: add two sample horses ("Review Horse One", "Review Horse Two") and post one short update (a photo or a video) on each, and add one race. Sign in as **Review Owner** and check they appear. Keep the posts plain and non-sensitive.
-6. Put both passwords in the company password manager. Never in the repository, chat or documents.
+2. Account, Admin, Members, Invite. Name **Review Owner**, role **Owner**, an e-mail address the company controls (a plus-address such as `<company mailbox>+review-owner@<domain>` works), and **turn on "Review account"**. Tap Send: the question must say "Review account: it sees only other review accounts." If it does not, tap Cancel and turn the switch on. Repeat for **Review Trainer**, role **Trainer**. The invitation e-mail holds a temporary password that lasts **7 days**.
+3. In Members, check that **both** say "Review account" under the name. If one does not, open it, tap Delete account, and invite it again with the switch on. Do this before anyone signs in with it.
+4. On a phone, sign in with the temporary password and **choose the real password** (the Set your password screen). The account then shows as "Confirmed" in Cognito. A temporary password left unused would expire and get the app rejected. Choose a long password of your own; no one-time codes are asked anywhere (multi-factor sign-in is off, and Face ID is optional after signing in).
+5. Agree to the community rules on the first sign-in, as every member does.
+6. Sign in as **Review Trainer**: add two sample horses ("Review Horse One", "Review Horse Two") and post one short update (a photo or a video) on each, and add one race. Sign in as **Review Owner** and check that they appear, and nothing else. Keep the posts plain and non-sensitive.
+7. Put both passwords in the company password manager. Never in the repository, chat or documents.
 
 ## What to paste in the stores
 
@@ -56,7 +68,7 @@ Once the preview system is deployed (steps with the commands: [backend deploy.md
 1. Run the migration, make the first system admin and sign in once to choose its password.
 2. Run the public content task. Preview has **no sample data** ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)), so the members' area starts empty.
 3. In the preview app, as the admin: Account, Admin, Members, Invite one account per tester (a trainer adds the first horses, races and updates; an owner then sees them). Give each tester their e-mail and tell them to sign in within 7 days and choose a password.
-4. For TestFlight external review, invite a **Preview Review Owner** and **Preview Review Trainer** the same way and paste them into Test Information.
+4. For TestFlight external review, invite a **Preview Review Owner** and **Preview Review Trainer** the same way, with "Review account" on, and paste them into Test Information.
 
 ## Changing a review password after a review
 
@@ -65,7 +77,7 @@ Apple warns that credentials that "expire or change before your review starts" c
 1. Change a password only **after** the store has finished reviewing (approved or rejected), never while a submission is waiting.
 2. Sign in to the production app as the review account, Settings, Change password (the current one, then a new one of at least 12 characters twice). Our server never sees either password.
 3. Put the new password in the company password manager, then in App Store Connect and Play Console **before the next submission**.
-4. If a reviewer deleted the account, the system admin invites the same e-mail again (Members, Invite), and steps 3 to 5 of "How the owner makes a review account" are repeated.
+4. If a reviewer deleted the account, the system admin invites the same e-mail again (Members, Invite, **"Review account" on**), and steps 3 to 6 of "How the owner makes a review account" are repeated.
 5. If a password was shared by mistake, change it at once and check the admin record (Account, Admin, Record) for what the account did.
 
 ## What keeps the two systems apart
@@ -87,7 +99,8 @@ The guard knows the exact pool IDs and addresses only after each system exists: 
 
 - [ ] The production system is up, and both review accounts sign in on a phone with the production build.
 - [ ] Both show "Confirmed" in Cognito; the passwords in the password manager match the stores.
-- [ ] The review trainer's sample posts are there; nothing real or private is visible to the review owner.
+- [ ] Both say "Review account" in Members.
+- [ ] The review trainer's sample posts are there, and the review owner sees nothing else.
 - [ ] The notes and sign-in details from [store-listing.md](./store-listing.md) are pasted in both stores, with a working contact.
 - [ ] The firewall does not block countries.
 - [ ] The preview app's Test Information holds the preview accounts, not the production ones.

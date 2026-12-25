@@ -6,7 +6,7 @@ import {
   filterCount,
   filterFeed,
   filterOf,
-  watchedIds,
+  meetUpdates,
 } from './feed-filter';
 
 const KARL = { id: 'acct-karl', name: 'Karl Burke' };
@@ -41,7 +41,7 @@ describe('the owner feed filter', () => {
   it('hides the updates already watched when Unseen was turned on', () => {
     const first = burke[0];
     if (!first) throw new Error('Karl Burke has no update');
-    const filter = { trainers: [KARL.id], hidden: new Set([first.key]) };
+    const filter = { trainers: [KARL.id], met: new Map([[first.key, true]]) };
     expect(filterFeed(posts, filter, '')).toEqual(burke.slice(1));
     expect(filterCount(filter)).toBe(2);
   });
@@ -62,43 +62,61 @@ describe('the owner feed filter', () => {
   });
 });
 
-describe('watchedIds', () => {
-  it('takes the updates our server says this person watched (seenByMe), for Unseen', () => {
-    const updates = [
-      { id: 'u-1', seenByMe: true },
-      { id: 'u-2', seenByMe: false },
-      { id: 'u-3', seenByMe: true },
-    ];
-    expect(watchedIds(updates)).toEqual(new Set(['u-1', 'u-3']));
-    expect(watchedIds([])).toEqual(new Set());
+describe('Unseen, with older pages coming in', () => {
+  const seen = (id: string, seenByMe: boolean) => ({ id, seenByMe });
+  const unseen = filterOf(
+    { trainers: [], unseen: true },
+    EVERY_UPDATE,
+    [seen('u-1', true), seen('u-2', false)],
+    14,
+  );
+  const shown = (filter: typeof unseen) => filterFeed(posts, filter, '').map((one) => one.key);
+
+  it('hides what our server says was already watched (seenByMe)', () => {
+    expect(shown(unseen)).toEqual(['u-2', 'u-3']);
+  });
+
+  it('hides the watched updates of a page that arrives later', () => {
+    const later = meetUpdates(unseen, [seen('u-1', true), seen('u-2', false), seen('u-3', true)]);
+    expect(shown(later)).toEqual(['u-2']);
+  });
+
+  it('keeps a video on screen that is watched while Unseen is on', () => {
+    const played = meetUpdates(unseen, [seen('u-1', true), seen('u-2', true)]);
+    expect(played).toBe(unseen);
+    expect(shown(played)).toContain('u-2');
+  });
+
+  it('notes nothing while Unseen is off', () => {
+    expect(meetUpdates(EVERY_UPDATE, [seen('u-1', true)])).toBe(EVERY_UPDATE);
   });
 });
 
 describe('the Updates filter sheet', () => {
-  const watched = () => new Set(['a']);
+  const updates = [{ id: 'a', seenByMe: true }];
 
-  it('turns the choice into a filter; Unseen notes what was watched by then', () => {
-    const chosen = filterOf({ trainers: ['burke'], unseen: false }, EVERY_UPDATE, watched, 14);
+  it('turns the choice into a filter; Unseen notes the updates loaded by then', () => {
+    const chosen = filterOf({ trainers: ['burke'], unseen: false }, EVERY_UPDATE, updates, 14);
     expect(chosen).toEqual({ trainers: ['burke'] });
-    const unseen = filterOf({ trainers: [], unseen: true }, EVERY_UPDATE, watched, 14);
-    expect(unseen.hidden).toEqual(new Set(['a']));
+    const unseen = filterOf({ trainers: [], unseen: true }, EVERY_UPDATE, updates, 14);
+    expect(unseen.met).toEqual(new Map([['a', true]]));
   });
 
-  it('keeps what an Unseen already on had hidden, so a playing video stays', () => {
-    const earlier = { trainers: [], hidden: new Set(['b']) };
-    const again = filterOf({ trainers: [], unseen: true }, earlier, watched, 14);
-    expect(again.hidden).toBe(earlier.hidden);
+  it('keeps the notes of an Unseen already on, so a playing video stays', () => {
+    const earlier = { trainers: [], met: new Map([['a', false]]) };
+    const again = filterOf({ trainers: [], unseen: true }, earlier, updates, 14);
+    expect(again.met).toBe(earlier.met);
   });
 
   it('saves every trainer ticked as every trainer, and reads a filter back', () => {
     const every = filterOf(
       { trainers: ['burke', 'cintra'], unseen: false },
       EVERY_UPDATE,
-      watched,
+      updates,
       2,
     );
     expect(every).toEqual({ trainers: [] });
-    expect(choiceOf({ trainers: ['burke'], hidden: new Set() })).toEqual({
+    expect(choiceOf({ trainers: ['burke'], met: new Map() })).toEqual({
       trainers: ['burke'],
       unseen: true,
     });
@@ -111,5 +129,11 @@ describe('countToShow', () => {
     expect(countToShow('problem', 0)).toBe(0);
     expect(countToShow('shimmer', 0)).toBeUndefined();
     expect(countToShow('quiet', 0)).toBeUndefined();
+  });
+
+  it('never says 0 while older updates may still match', () => {
+    expect(countToShow('ready', 0, true)).toBeUndefined();
+    expect(countToShow('ready', 3, true)).toBe(3);
+    expect(countToShow('ready', 0, false)).toBe(0);
   });
 });

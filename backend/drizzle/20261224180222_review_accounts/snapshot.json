@@ -1,0 +1,238 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "054355c4-7b84-403b-a621-74920278e35b",
+  "prevIds": [
+    "5816469f-285e-4208-9e1b-ef7bded7a56d"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "profiles",
+        "is_review"
+      ],
+      "writes": [
+        "s|col|app.profiles.is_review",
+        "n|col|app.profiles.is_review",
+        "e|col|app.profiles.is_review"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "horses",
+        "is_review"
+      ],
+      "writes": [
+        "s|col|app.horses.is_review",
+        "n|col|app.horses.is_review",
+        "e|col|app.horses.is_review"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "horses",
+        "horses_name_lower_key"
+      ],
+      "writes": [
+        "s|idx|app.horses_name_lower_key",
+        "n|idx|app.horses_name_lower_key",
+        "e|idx|app.horses_name_lower_key",
+        "n|rel|app.horses_name_lower_key"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|col|app.horses.is_review"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "84702f8327cf0534"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "app",
+        "profiles"
+      ],
+      "writes": [
+        "s|uq|app.profiles.profiles_id_is_review_key",
+        "n|uq|app.profiles.profiles_id_is_review_key",
+        "e|uq|app.profiles.profiles_id_is_review_key",
+        "n|con|app.profiles.profiles_id_is_review_key",
+        "n|rel|app.profiles_id_is_review_key"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.profiles.id",
+        "n|col|app.profiles.is_review"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "horses"
+      ],
+      "writes": [
+        "s|fk|app.horses.horses_added_by_is_review_fkey",
+        "n|fk|app.horses.horses_added_by_is_review_fkey",
+        "e|fk|app.horses.horses_added_by_is_review_fkey",
+        "n|con|app.horses.horses_added_by_is_review_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.horses.added_by",
+        "n|col|app.horses.is_review",
+        "n|col|app.profiles.id",
+        "n|col|app.profiles.is_review",
+        "e|uniqueness|app.profiles.id.is_review"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|app.profiles.profiles_review_role",
+        "n|ck|app.profiles.profiles_review_role",
+        "e|ck|app.profiles.profiles_review_role",
+        "n|con|app.profiles.profiles_review_role"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.profiles.is_review",
+        "n|col|app.profiles.role"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "profiles",
+        "name": "is_review",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "is_review",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "horses_added_by_is_review_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "added_by",
+          "is_review"
+        ],
+        "schemaTo": "app",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id",
+          "is_review"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "profiles",
+        "name": "profiles_id_is_review_key",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "is_review"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "profiles",
+        "name": "profiles_review_role",
+        "value": "not \"is_review\" or \"role\" in ('trainer', 'owner')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"app\",\"horses_name_lower_key\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "lower(\"name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "is_review",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ]
+      }
+    }
+  ]
+}

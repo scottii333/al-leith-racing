@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { arrowBack } from '@/components/ui/arrow-icons';
 import { GlassPill } from '@/components/ui/glass-pill';
-import { useBack } from '@/hooks/use-back';
+import { backOnce, useBack } from '@/hooks/use-back';
 
 type PageHeaderProps = {
   /** Left out where the canvas draws only Back, such as an account's page. */
@@ -34,7 +34,7 @@ export function PageHeader({ title, backLabel, trailing, ...target }: PageHeader
   const back = () => (target.backTo !== undefined ? router.dismissTo(target.backTo) : goBack());
   return (
     <View className="flex-row items-center gap-compact">
-      <GlassPill label={backLabel} icon={arrowBack()} onPress={back} />
+      <GlassPill label={backLabel} icon={arrowBack()} onPress={backOnce(back)} />
       {title ? (
         <Text
           accessibilityRole="header"

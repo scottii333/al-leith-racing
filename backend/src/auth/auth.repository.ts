@@ -16,6 +16,7 @@ export class AuthRepository {
         id: profiles.id,
         fullName: profiles.fullName,
         role: profiles.role,
+        isReview: profiles.isReview,
         rulesVersion: profiles.rulesVersion,
       })
       .from(profiles)

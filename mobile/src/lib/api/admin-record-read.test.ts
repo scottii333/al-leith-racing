@@ -32,6 +32,11 @@ describe('readRecordEntry', () => {
     });
   });
 
+  it('reads an invite that was sent again', () => {
+    const again = readRecordEntry({ ...invite, details: { role: 'trainer', kind: 'again' } });
+    expect(again?.details).toEqual({ role: 'trainer', again: true });
+  });
+
   it('has no account for a deleted one, so the screen says "Deleted account"', () => {
     const entry = readRecordEntry({ ...invite, action: 'remove', details: {}, target: null });
     expect(entry?.table).toBe('profiles');

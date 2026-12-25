@@ -66,8 +66,8 @@ describe('checkHorse', () => {
     });
   });
 
-  it('compares the name with the horses it is given, by their link key', () => {
-    const own = [{ key: 'new-star' }];
+  it('compares the name with the names of the horses it is given', () => {
+    const own = [{ name: 'New Star' }];
     expect(checkHorse({ name: 'new  STAR' }, own, 2026)).toEqual({
       ok: false,
       problems: ['duplicate'],

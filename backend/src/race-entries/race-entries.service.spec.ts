@@ -4,7 +4,12 @@ import { uaeToday } from '../common/uae-date.js';
 import type { RaceEntriesRepository } from './race-entries.repository.js';
 import { RaceEntriesService } from './race-entries.service.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
 const input = {
   horseId: 'h1',
   raceName: 'Test Stakes',

@@ -1,6 +1,6 @@
 import {
   type HorseWin,
-  horseKey,
+  nameKey,
   horsePhoto,
   horseRecord,
   splitName,
@@ -31,16 +31,16 @@ describe('stable horses', () => {
     expect(splitName('Odd (XYZ)')).toEqual({ name: 'Odd (XYZ)' });
   });
 
-  it('makes a link-safe key from a name', () => {
-    expect(horseKey('Miss Yechance')).toBe('miss-yechance');
-    expect(horseKey('N. Au Dessus')).toBe('n-au-dessus');
-    expect(horseKey("Ska de l'Aigle")).toBe('ska-de-l-aigle');
+  it('writes a name without capitals, spaces and marks, to compare it with another', () => {
+    expect(nameKey('Miss Yechance')).toBe('miss-yechance');
+    expect(nameKey('N. Au Dessus')).toBe('n-au-dessus');
+    expect(nameKey("Ska de l'Aigle")).toBe('ska-de-l-aigle');
   });
 
   it('keeps accented letters as plain ones, so "Étoile" never clashes with "Toile" (R9)', () => {
-    expect(horseKey("Étoile D'Or")).toBe('etoile-d-or');
-    expect(horseKey('Zoé')).toBe('zoe');
-    expect(horseKey('Éé')).toBe('ee');
+    expect(nameKey("Étoile D'Or")).toBe('etoile-d-or');
+    expect(nameKey('Zoé')).toBe('zoe');
+    expect(nameKey('Éé')).toBe('ee');
   });
 
   it('finds a horse from our server by the account that trains it, never by a Team page key', () => {

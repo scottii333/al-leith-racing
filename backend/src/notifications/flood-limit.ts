@@ -9,6 +9,18 @@ export const RACES_PER_DAY = 100;
 
 const LAST_DAY = sql`now() - interval '24 hours'`;
 
+// The app decides by `errorCode`: "slow down" passes in a minute, this only within a day.
+const dayIsFull = (message: string) =>
+  new HttpException(
+    {
+      statusCode: 429,
+      error: 'Too Many Requests',
+      message,
+      errorCode: 'daily_add_limit',
+    },
+    HttpStatus.TOO_MANY_REQUESTS,
+  );
+
 type Counted = PgTable & { addedBy: PgColumn; createdAt: PgColumn };
 
 // Removed things still count, or adding and removing in a loop would never reach the limit.
@@ -27,8 +39,7 @@ export async function refuseAboveDailyLimit(
     .select({ count: sql<number>`count(*)::int` })
     .from(table)
     .where(and(eq(table.addedBy, memberId), gte(table.createdAt, LAST_DAY)));
-  if (row!.count >= limit)
-    throw new HttpException(message, HttpStatus.TOO_MANY_REQUESTS);
+  if (row!.count >= limit) throw dayIsFull(message);
 }
 
 // The same person adding the same thing again within a day is not news, so the owners hear about it once.

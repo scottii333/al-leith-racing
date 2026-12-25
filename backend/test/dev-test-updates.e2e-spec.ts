@@ -101,6 +101,7 @@ describe('The development test updates (e2e)', () => {
         id: stable.accounts.owner.id,
         fullName: stable.accounts.owner.fullName,
         role: 'owner' as const,
+        isReview: false,
       };
       const repository = new UpdatesRepository(tx as unknown as Database);
       const feed = (await repository.feed(owner, { limit: 50 })).filter(

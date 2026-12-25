@@ -12,8 +12,11 @@ export const CONTACT = {
 
 const WEBSITE = 'https://al-leithracing.com';
 
+/** The website's pages that the app opens. */
+export type WebsitePage = 'privacy' | 'terms';
+
 /** A website page in the app's language, for example https://al-leithracing.com/ar/privacy. */
-export function websitePage(language: 'en' | 'ar', page: 'privacy' | 'terms'): string {
+export function websitePage(language: 'en' | 'ar', page: WebsitePage): string {
   return `${WEBSITE}/${language}/${page}`;
 }
 

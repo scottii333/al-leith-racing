@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { TextField } from '@/components/ui/text-field';
+import { SettingsGroup, SettingsSwitchRow } from '@/features/settings/settings-rows';
 import { useClosePage } from '@/hooks/use-close-page';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
@@ -23,7 +24,12 @@ export function InviteSheet() {
   const { t } = useTranslation();
   const router = useRouter();
   const close = useClosePage('admin-members');
-  const [form, setForm] = useState<InviteForm>({ name: '', email: '', role: 'trainer' });
+  const [form, setForm] = useState<InviteForm>({
+    name: '',
+    email: '',
+    role: 'trainer',
+    isReview: false,
+  });
   const [problems, setProblems] = useState<InviteProblem[]>([]);
   const field = useNextField(2);
   const invite = useInviteMember();
@@ -71,6 +77,14 @@ export function InviteSheet() {
         error={error('emailMissing', 'emailWrong')}
       />
       <RoleFields role={form.role} onRole={(role) => set({ role })} />
+      <SettingsGroup>
+        <SettingsSwitchRow
+          label={t('admin.reviewAccount')}
+          icon="shield"
+          value={form.isReview}
+          onChange={(isReview) => set({ isReview })}
+        />
+      </SettingsGroup>
     </SheetFrame>
   );
 }
