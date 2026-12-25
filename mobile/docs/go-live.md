@@ -19,7 +19,7 @@
 | # | Step | Who | When | Adds | So far | Done |
 |---|---|---|---|---|---|---|
 | 1 | Answer the open questions | Owner | Today | 0 | 0 | No |
-| 2 | Lawyer and Arabic reader | Owner | Today | Their fee | 0 | No |
+| 2 | Check the policy, the Terms and the Arabic | Claude | Today | 0 | 0 | No |
 | 3 | Try everything in the Preview app | Owner | Today | 0 | 0 | No |
 | 4 | Finish the code the release needs | Claude | Today | 0 | 0 | No |
 | 5 | Check the production project | Owner | Today | 0 | 0 | 2026-12-26 |
@@ -53,7 +53,7 @@
 | 33 | iPhone build to TestFlight | Owner | After 15, 30, 32 | 0 | About 33 | No |
 | 34 | Android build to Google's internal test | Owner | After 17, 30, 32 | 0 | About 33 | No |
 | 35 | The first system admin | Owner | After 33 or 34 | 0 | About 33 | No |
-| 36 | The two review accounts | Owner | After 4, 35 | 0 | About 33 | No |
+| 36 | The review accounts | Owner | After 4, 35 | 0 | About 33 | No |
 | 37 | Try everything with the store builds | Owner | After 36 | 0 | About 33 | No |
 | 38 | Pictures | Both | After 37 | 0 | About 33 | No |
 | 39 | The last checklist | Claude | After 18, 38 | 0 | About 33 | No |
@@ -66,7 +66,7 @@
 
 **What can be done today, in this order:** 1, 2, 3, 5 to 13, 15 and 17 (step 5 is only a look). Together they cost less than 1 dollar a month. The first step that costs real money is 20.
 
-## Part 1. Answers, and people who need time
+## Part 1. Answers and checks
 
 ### 1. Answer the open questions
 
@@ -80,13 +80,13 @@ Some later steps cannot start without these answers.
 | Keep `production`, the name in today's code | Nothing to build. GitHub already has this Environment | Vercel made it and uses it too. If it is ever deleted and Vercel makes it again, it comes back without our rules |
 | A name of our own, `production-server` (advice) | Only our deploy uses it | One small code change, merged before step 29 |
 
-### 2. Lawyer and Arabic reader
+### 2. Check the policy, the Terms and the Arabic (Claude)
 
-Both stores ask for a privacy policy, and it must be right in both languages. Other people need time for this, so start early.
+Both stores ask for a privacy policy, and it must be right in both languages. The owner decided on 2026-12-26 that no lawyer and no hired Arabic reader is needed: Claude checks both. Claude's check is not legal advice, so a legal mistake is still the company's.
 
-1. Give a lawyer the privacy policy and the Terms ([#566](https://github.com/scottii333/al-leith-racing/issues/566)).
-2. Give a native Arabic speaker the Arabic of the app, of both pages and of the store texts.
-3. Paste their remarks in the chat. Claude makes the corrections.
+1. Claude reads the privacy policy and the Terms against what the app and the server really do ([privacy-facts.md](./privacy-facts.md)).
+2. Claude reads the Arabic of the app, of both pages and of the store texts.
+3. You answer what only you can decide ([#566](https://github.com/scottii333/al-leith-racing/issues/566)). A change to the two pages goes out only with your yes, because merging it publishes the website.
 
 ### 3. Try everything in the Preview app
 
@@ -603,8 +603,17 @@ Claude goes through [the build rules](./releasing.md#4-build-requirements), with
 
 The free Expo plan has 15 iPhone builds a month, shared with Midline Hub, so Claude asks for your yes first.
 
+**First, a fresh copy.** A cloud build sends the whole project folder (not only `mobile`) to Expo as it is on your Mac, leaving out only what the `.gitignore` files list. `git status` also hides files that are listed elsewhere on your Mac, so "clean" does not prove that no private or half-done file goes along. So the store apps are built from a new copy, which holds only what is on `main`. In a terminal, type:
+
+```sh
+git clone https://github.com/scottii333/al-leith-racing.git ~/alr-release
+cd ~/alr-release/mobile && npm ci
+```
+
+**You see:** `Cloning into ...`, then `added ... packages`. If it says that `alr-release` already exists, type `rm -rf ~/alr-release` and start again. Build both store apps (this step and step 34) in `~/alr-release/mobile`. When both are sent, delete the copy: `cd ~ && rm -rf ~/alr-release`.
+
 1. Make a temporary Apple key, as in [aws-setup.md, step 21](./aws-setup.md#step-21-apple-access-and-the-first-preview-build-2026-12-21).
-2. In the `mobile` folder, type these with your own values after each `=`, without a space. The first is where the key file is on your Mac:
+2. In `~/alr-release/mobile`, type these with your own values after each `=`, without a space. The first is where the key file is on your Mac:
 
 ```sh
 export EXPO_ASC_API_KEY_PATH=
@@ -631,6 +640,8 @@ npx eas-cli@latest env:exec production "APP_VARIANT=production npx eas-cli@lates
 ### 34. Android build to Google's internal test
 
 Google accepts the first file of a new app only by hand.
+
+Build from the same [fresh copy](#33-iphone-build-to-testflight) as in step 33. If you have deleted it, make it again.
 
 ```sh
 npx eas-cli@latest env:exec production "APP_VARIANT=production npx eas-cli@latest build --profile production --platform android"
@@ -659,9 +670,9 @@ alr-once dist/profiles/first-admin.command.js --email "<the same mailbox>" --nam
 **Can go wrong:** it works only once, because it refuses when an admin already exists. So compare the User ID with the screen before you press Enter: with a wrong one nobody can sign in as admin, and you cannot repair it by typing the line again. If that happens, stop and tell Claude.
 **Check:** `aws logs tail /alr/production/migrate --since 15m` says `Created the system admin profile`.
 
-### 36. The two review accounts
+### 36. The review accounts
 
-The stores must be able to sign in. An owner and a trainer, never an admin, with a few plain sample posts: [store-review-access.md](./store-review-access.md#how-the-owner-makes-a-review-account-production). Turn on "Review account" in both invites: only then does a reviewer never see a member's posts ([decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md)).
+The stores must be able to sign in. Three accounts, never an admin: an owner, a trainer, and a second owner that is only for trying Delete account. They need a few plain sample posts, a comment with a reply and one watched video: [store-review-access.md](./store-review-access.md#how-the-owner-makes-a-review-account-production). Turn on "Review account" in all three invites: only then does a reviewer never see a member's posts ([decision 0125](./decisions/0125-review-accounts-are-a-closed-group.md)).
 
 ### 37. Try everything with the store builds
 
@@ -680,7 +691,7 @@ Step 3 again, now with the live app on a real iPhone and a real Android phone. I
 
 1. Apple: choose the build, then **Manually release this version**. Google: switch **Managed publishing** on. An approval then does not publish by itself.
 2. Send both.
-3. From now until both answer: the server and the website stay on, no password of a review account changes, and nothing is deployed that can wait.
+3. From now until both answer: the server and the website stay on, no password of a review account changes, nothing is deployed that can wait, and [no over-the-air update changes a feature](./releasing.md#rules-for-builds-submissions-and-quick-fixes) (rule 7).
 
 **You see:** "Waiting for Review" at Apple, "In review" at Google. Apple: [90% in less than 48 hours](https://developer.apple.com/distribute/app-review/). Google: [up to seven days, longer in exceptional cases](https://support.google.com/googleplay/android-developer/answer/9859751).
 
@@ -696,7 +707,7 @@ These are done before real members join:
 
 | What | Who | Price a month |
 |---|---|---|
-| Practise bringing the database back from a backup, once ([decision 0121](./decisions/0121-production-starts-small.md)) | Owner | Cents, for the hours the second database exists |
+| Practise bringing the database back from a backup, once, on Preview ([decision 0121](./decisions/0121-production-starts-small.md), [the steps](../../backend/docs/runbook.md#4-bring-the-database-back)) | Owner | Cents, for the hours the second database exists |
 | Send Preview many calls at once, to see what one small server can take (decision 0121) | Claude | 0 |
 | Choose the web firewall ([#559](https://github.com/scottii333/al-leith-racing/issues/559)), see below | Owner | 7 or 32 |
 | Our own email sender, and a second step at sign-in for admins ([#560](https://github.com/scottii333/al-leith-racing/issues/560)). Needs step 9 | Claude | Cents |
@@ -711,6 +722,8 @@ These are done before real members join:
 
 Both are estimates from the price list. Neither is built yet.
 
+**The nightly clean-up** deletes for real in production from step 25 on, as the privacy policy promises ([decision 0122](./decisions/0122-nightly-clean-up.md)). If its check on the first mornings (step 25) was not done yet, do it now.
+
 ### 42. Release in both stores
 
 Press release in both on the same day. Apple needs [up to 24 hours](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option) to show it.
@@ -721,7 +734,7 @@ Press release in both on the same day. Apple needs [up to 24 hours](https://deve
 2. You invite the real members in the app: Account, Admin, Members, Invite.
 3. Keep the review accounts working: the stores sign in again at every update.
 4. Meet the [store dates of 2027](./releasing.md#dates-to-watch). The first is 12 January.
-5. Cutting off an account, copying the database and changing a secret: [the runbook](../../backend/docs/runbook.md).
+5. Cutting off an account, copying the database, changing a secret and bringing the database back: [the runbook](../../backend/docs/runbook.md).
 
 ## When something goes wrong
 

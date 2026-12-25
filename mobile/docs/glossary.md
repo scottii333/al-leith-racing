@@ -29,7 +29,7 @@
 | **Migration** | A saved, numbered instruction that changes the database (for example "add a table"). Run in order, the same way everywhere. |
 | **Mermaid** | The way our diagrams are drawn from plain text. |
 | **NativeWind / Tailwind** | A way of styling the app using short class names such as `bg-primary` (the main colour as background). |
-| **Over-the-air update** | Sending a small fix to phones without going through the App Store again. Only for words, images and screen code, never for new phone features. |
+| **Over-the-air update** | Sending a small fix to phones without going through the App Store again. Only for fixes, words and pictures, never for new features or games. |
 | **STRIDE** | A checklist of six ways an attacker can misuse a system (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege), checked on every arrow that crosses a trust boundary. |
 | **Trust boundary** | A line where data passes from a place we do not control (a phone, the internet) to one we do. Everything crossing it is checked. |
 | **UUID** | A long id that cannot be guessed from another one. We plan UUIDv7, which also sorts by time. |

@@ -28,7 +28,7 @@
 - If the server stops right after marking and before sending, that push is lost (it is still in the bell). Accepted: a push is a courtesy.
 - A push is "at most once": if a send is accepted but the phone is off, Apple holds it for a while; we do not retry that.
 - One more `UPDATE` on each notification and each new win.
-- Arabic words must be checked by a native speaker before the store release.
+- Arabic words must be checked by a native speaker before the store release. Changed 2026-12-26: Claude checks them, and no reader is hired ([go-live.md](../go-live.md), step 2).
 
 ## Other options we turned down, and why
 
