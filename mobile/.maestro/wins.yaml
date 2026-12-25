@@ -71,7 +71,8 @@ env:
 - extendedWaitUntil:
     visible: 'Results at a glance'
     timeout: 10000
-- assertVisible: '29 since July 2025 · 22 with full race records'
+# The admin can change both numbers, so any number is right here.
+- assertVisible: '[0-9]+ since July 2025 · [0-9]+ with full race records'
 # The feature card is the latest win in the UAE, not a Group win abroad.
 - assertVisible: 'Latest win in the UAE.*Al Laith.*'
 - assertVisible: 'Wins in the UAE.*16.*'

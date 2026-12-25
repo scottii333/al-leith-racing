@@ -40,7 +40,7 @@ Our server marks the two accounts as **review accounts** and keeps them apart fr
 
 The owner makes every AWS click and every store entry; Claude never does ([root `CLAUDE.md`](../../CLAUDE.md)).
 
-1. Install the first **production** build (from TestFlight internal testing or Play internal testing, which need no store review) and sign in as the production system admin, made with `npm run admin:first` ([backend deploy.md](../../backend/docs/deploy.md)).
+1. Install the first **production** build (from TestFlight internal testing or Play internal testing, which need no store review) and sign in as the production system admin, made with a one-time task on AWS ([go-live.md](./go-live.md), step 35).
 2. Account, Admin, Members, Invite. Name **Review Owner**, role **Owner**, an e-mail address the company controls (a plus-address such as `<company mailbox>+review-owner@<domain>` works), and **turn on "Review account"**. Tap Send: the question must say "Review account: it sees only other review accounts." If it does not, tap Cancel and turn the switch on. Repeat for **Review Trainer**, role **Trainer**. The invitation e-mail holds a temporary password that lasts **7 days**.
 3. In Members, check that **both** say "Review account" under the name. If one does not, open it, tap Delete account, and invite it again with the switch on. Do this before anyone signs in with it.
 4. On a phone, sign in with the temporary password and **choose the real password** (the Set your password screen). The account then shows as "Confirmed" in Cognito. A temporary password left unused would expire and get the app rejected. Choose a long password of your own; no one-time codes are asked anywhere (multi-factor sign-in is off, and Face ID is optional after signing in).

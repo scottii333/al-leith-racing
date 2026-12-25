@@ -5,6 +5,7 @@ import { isAppLocked } from './app-lock';
 import {
   getSignedInLanding,
   isRestoringSignIn,
+  landedAfterSignIn,
   openWhenSignedIn,
   signedInLanding,
   startUp,
@@ -115,5 +116,11 @@ describe('openWhenSignedIn', () => {
   it('lands on a page tapped while Face ID was asked for', () => {
     openWhenSignedIn('/members/(horses)/horse/miss-yechance');
     expect(getSignedInLanding()).toBe('/members/(horses)/horse/miss-yechance');
+  });
+
+  it('uses the page once, so a later unlock opens the members home again', () => {
+    openWhenSignedIn('/members/(horses)/horse/miss-yechance');
+    landedAfterSignIn();
+    expect(getSignedInLanding()).toBe('/members/home');
   });
 });

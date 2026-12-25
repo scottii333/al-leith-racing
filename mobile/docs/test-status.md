@@ -75,3 +75,4 @@
 | The admin drags the trainers into a new order | never | - | never | - |  |
 | Add race and New update for a trainer who has no horse yet | never | - | never | - |  |
 | The release build opens, also without internet, and a link, Arabic, dark and Share work | - | - | 2026-12-24 | never |  |
+| Members' photos and notifications leave the phone at Sign out | - | - | - | - |  |

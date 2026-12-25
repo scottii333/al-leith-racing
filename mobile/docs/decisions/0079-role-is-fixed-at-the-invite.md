@@ -2,7 +2,7 @@
 
 **State:** Accepted (owner's choice, 2026-12-17). Built the same day: the app's Change role sheet and our server's `PATCH /members/<id>/role` are removed. Deleting an account, which this rests on, is not built yet (issue [#205](https://github.com/scottii333/al-leith-racing/issues/205)).
 
-**Update 2026-12-23:** A member can now delete their own account (`DELETE /me`, [0097](./0097-how-an-account-is-deleted.md)). The system admin still cannot permanently delete someone else's account: `DELETE /members/<id>` only removes access. So the "Delete, then Invite again" fix below works only if the person deletes their own account first.
+**Update 2026-12-24:** A member can delete their own account ([0097](./0097-how-an-account-is-deleted.md)), and the system admin can delete someone else's ([0117](./0117-the-admin-deletes-an-account.md)). So "Delete, then Invite again" below works as written.
 
 **In plain words:** nobody can change an account's role, not even the system admin. If an account was invited with the wrong role, the system admin deletes the account and invites the person again with the right role, using the same email.
 

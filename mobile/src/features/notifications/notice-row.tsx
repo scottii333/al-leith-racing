@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { spacing } from '@/constants/theme';
-import { useOpenScreen } from '@/hooks/use-open-screen';
+import { claimAppOpen, useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 
@@ -46,9 +46,11 @@ export function NoticeRow({ line, onOpen }: { line: Line; onOpen: () => void }) 
       onPress={() => {
         onOpen();
         const tab = tabOfList(line.href);
-        // A tab's own list cannot be pushed from inside another tab, so switch to that tab instead.
-        if (tab) navigation.navigate(tab as never);
-        else openScreen(line.href);
+        if (!tab) return openScreen(line.href);
+        // A tab's own list cannot be pushed from inside another tab, so switch to that tab, and
+        // take the lock here so the second tap of a double tap opens nothing in it.
+        // eslint-disable-next-line no-restricted-syntax
+        if (claimAppOpen()) navigation.navigate(tab as never);
       }}
       className={`active:opacity-70 ${line.unread ? 'bg-tint' : ''}`}
     >

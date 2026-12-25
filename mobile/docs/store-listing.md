@@ -507,7 +507,7 @@ Found on 2026-12-24 while writing this page. The answers above follow **the code
 | Photo permission message | `mobile/app.json` | Also name horse photos and photos in updates (needs a new build) |
 | Privacy policy link | The app | Give visitors a link too; today it is in Settings, for members (Apple 5.1.1(i)) |
 | "The private app" | The website's app page (`membersApp` in `client/messages/en.json`) | Say it is a public listing with a private members' area |
-| Wins since July 2025 | The app's saved copy says 29 (5 in the UK), the website counts 30 (6 in the UK) | Correct the app ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |
+| Wins since July 2025 | The app's saved copy says 30 (6 in the UK) since 2026-12-24, as the website counts. The numbers our server holds may still say 29 and 5 | The admin sets 30 and 6 (Account, Admin, Content, Stable numbers) ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |
 
 ## Where the facts come from
 

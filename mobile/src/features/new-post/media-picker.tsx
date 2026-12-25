@@ -133,8 +133,17 @@ function MediaTile({ item, size: side }: { item: EditMedia; size: number | undef
     );
   }
   if (!side) {
+    // The key starts afresh when another file becomes the first, so it never shows the last one's time.
     return (
-      <UpdateVideo uri={item.uri} active width={box.width} height={box.height} words={words} />
+      <UpdateVideo
+        key={item.uri}
+        uri={item.uri}
+        seconds={item.seconds}
+        active
+        width={box.width}
+        height={box.height}
+        words={words}
+      />
     );
   }
   // A video the update already holds shows its still behind the play mark.
