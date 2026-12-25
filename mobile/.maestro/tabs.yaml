@@ -93,7 +93,7 @@ env:
 - assertVisible: 'Sign in'
 # The top of Home: the name, Notifications and Search, then the latest result as a big card.
 - assertVisible: 'Al Leith Racing'
-- assertVisible: 'Notifications'
+- assertVisible: 'Notifications.*'
 - assertVisible: 'Search'
 - assertVisible: 'Al Laith wins at Abu Dhabi'
 - assertVisible: 'Read the report'

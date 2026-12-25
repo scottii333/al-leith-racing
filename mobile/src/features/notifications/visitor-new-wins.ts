@@ -20,3 +20,11 @@ export function newWinSlugs(
   const known = new Set(seen);
   return shown.filter((slug) => !known.has(slug));
 }
+
+// Everything ever seen is kept, so the app's older built-in copy or a removed win cannot make an old one new again.
+export function seenAfter(
+  wins: readonly { slug: string }[],
+  seen: readonly string[] | undefined,
+): string[] {
+  return [...new Set([...(seen ?? []), ...wins.map((win) => win.slug)])];
+}

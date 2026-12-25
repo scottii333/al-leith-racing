@@ -2,7 +2,7 @@ import { formatNumber } from '@/lib/format-number';
 
 import { bellNumber, bellSpoken } from './bell-number';
 import { buildVisitorNotices } from './notifications';
-import { newWinSlugs, shownWinSlugs, VISITOR_WINS } from './visitor-new-wins';
+import { newWinSlugs, seenAfter, shownWinSlugs, VISITOR_WINS } from './visitor-new-wins';
 import { noticeWinsOf } from './win-notice';
 import { SNAPSHOT } from '@/lib/content/snapshot';
 
@@ -37,13 +37,39 @@ describe('newWinSlugs', () => {
     expect(newWinSlugs(['n2', 'n1', ...slugs.slice(0, 3)], slugs)).toEqual(['n2', 'n1']);
   });
 
-  it('stays at nothing when a seen win is later removed', () => {
-    expect(newWinSlugs(['a', 'b', 'c', 'd'], slugs)).toEqual([]);
-  });
-
   it('is nothing when there are no wins', () => {
     expect(newWinSlugs([], undefined)).toEqual([]);
     expect(newWinSlugs([], slugs)).toEqual([]);
+  });
+});
+
+describe('what stays seen', () => {
+  const win = (slug: string) => ({ slug });
+  // The server's list: one win newer than the app's built-in copy, and two beyond the five shown.
+  const server = ['n1', 'a', 'b', 'c', 'd', 'e', 'f'].map(win);
+  const builtIn = server.slice(1);
+  const unseen = (wins: { slug: string }[], seen: string[]) =>
+    newWinSlugs(shownWinSlugs(wins), seen);
+
+  it('does not bring old wins back while only the built-in copy is there', () => {
+    const seen = seenAfter(server, undefined);
+    expect(unseen(builtIn, seen)).toEqual([]);
+    expect(unseen(server, seenAfter(builtIn, seen))).toEqual([]);
+  });
+
+  it('counts only the really new win when it arrives after the page opened', () => {
+    const seenAtOpen = seenAfter(builtIn, undefined);
+    expect(unseen(builtIn, seenAtOpen)).toEqual([]);
+    expect(unseen(server, seenAtOpen)).toEqual(['n1']);
+  });
+
+  it('does not make an old win new when a removal moves it into the five', () => {
+    const without = server.filter((one) => one.slug !== 'b');
+    expect(unseen(without, seenAfter(server, undefined))).toEqual([]);
+  });
+
+  it('keeps each win once', () => {
+    expect(seenAfter([win('a'), win('b')], ['b', 'z'])).toEqual(['b', 'z', 'a']);
   });
 });
 

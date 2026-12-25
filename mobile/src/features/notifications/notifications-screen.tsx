@@ -23,7 +23,7 @@ import {
 import { PushRow } from './push-row';
 import { serverNoticeWords } from './server-notice-words';
 import { useMarkRead } from './use-mark-read';
-import { newWinSlugs, shownWinSlugs, VISITOR_WINS } from './visitor-new-wins';
+import { newWinSlugs, seenAfter, shownWinSlugs, VISITOR_WINS } from './visitor-new-wins';
 import { noticeWinsOf } from './win-notice';
 
 /**
@@ -41,20 +41,16 @@ function VisitorNotifications() {
     () => buildVisitorNotices(noticeWinsOf(content).slice(0, VISITOR_WINS)),
     [content],
   );
-  const shown = useMemo(() => shownWinSlugs(content.wins), [content]);
-  // Decided once, before this visit marks the wins seen, so they stay under New while it is open.
-  const [fresh] = useState(() => new Set(newWinSlugs(shown, getSeenWins())));
-  const [read, setRead] = useState<ReadonlySet<string>>(
-    () =>
-      new Set(
-        notices
-          .filter((notice) => notice.kind !== 'newWin' || !fresh.has(notice.win.slug))
-          .map((notice) => notice.key),
-      ),
+  // Read before this visit saves anything: wins arriving later are judged by it, and new ones stay under New.
+  const [seenAtOpen] = useState(getSeenWins);
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
+  const fresh = useMemo(
+    () => new Set(newWinSlugs(shownWinSlugs(content.wins), seenAtOpen)),
+    [content, seenAtOpen],
   );
   useEffect(() => {
-    if (shown.length > 0) saveSeenWins(shown);
-  }, [shown]);
+    if (content.wins.length > 0) saveSeenWins(seenAfter(content.wins, getSeenWins()));
+  }, [content]);
   const lines = notices.map((notice): Line => {
     const { who, text, href } = noticeWords(notice, language);
     return {
@@ -62,7 +58,7 @@ function VisitorNotifications() {
       who,
       text,
       href,
-      unread: !read.has(notice.key),
+      unread: notice.kind === 'newWin' && fresh.has(notice.win.slug) && !opened.has(notice.key),
       avatar: <ClubAvatar />,
     };
   });
@@ -70,7 +66,7 @@ function VisitorNotifications() {
     <NoticeList
       lines={lines}
       fallback="/home"
-      onOpen={(line) => setRead((before) => new Set(before).add(line.key))}
+      onOpen={(line) => setOpened((before) => new Set(before).add(line.key))}
       header={<PushRow />}
     />
   );

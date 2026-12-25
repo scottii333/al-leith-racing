@@ -26,6 +26,16 @@ describe('seen wins on the phone', () => {
     expect(getSeenWins()).toBeUndefined();
   });
 
+  it('reads what an earlier start of the app saved', () => {
+    jest.isolateModules(() => {
+      const storage = jest.requireMock<{ getItemSync: jest.Mock }>('expo-sqlite/kv-store');
+      storage.getItemSync.mockReturnValueOnce('["a","b"]');
+      const started = jest.requireActual<{ getSeenWins: typeof getSeenWins }>('./seen-wins');
+      expect(started.getSeenWins()).toEqual(['a', 'b']);
+      expect(storage.getItemSync).toHaveBeenCalledWith('visitor-seen-wins');
+    });
+  });
+
   it('keeps what was saved and gives it back at once', () => {
     saveSeenWins(['a', 'b']);
     expect(Storage.setItemSync).toHaveBeenCalledWith('visitor-seen-wins', '["a","b"]');
