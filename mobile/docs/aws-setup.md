@@ -488,7 +488,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 
 ## Preview and production: the server as code (written 2026-12-20, decision 0098; preview deployed 2026-12-21, production not yet)
 
-**In plain words:** the server (our NestJS API) is written in `infra/` (the `api` stack): an image store, a small always-on container on Fargate, its logs, its secrets and the exact permissions it needs, a separate one-off task for database changes (decision 0101) and a small nightly clean-up (decision 0122, not deployed yet). API Gateway in front of it and the alarms are in the same stack.
+**In plain words:** the server (our NestJS API) is written in `infra/` (the `api` stack): an image store, a small always-on container on Fargate, its logs, its secrets and the exact permissions it needs, a separate one-off task for database changes (decision 0101) and a small nightly clean-up (decision 0122, in Preview since 2026-12-25; it only reports). API Gateway in front of it and the alarms are in the same stack.
 
 | Part | Name | Notes |
 |---|---|---|
@@ -497,7 +497,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 | Migration task | `alr-<place>-migrate`, container `migrate` | A separate definition for database changes: it alone has the owner's and the master's database passwords. The running server never does (decision 0101) |
 | Roles | `alr-<place>-api-task`, `alr-<place>-api-execution`; `alr-<place>-api-migrate-task`, `alr-<place>-api-migrate-execution` | The server's task role: six media folders (delete only in three) and four Cognito steps. Its execution role: pull the image, write logs, read its three secrets (origin, OpenAI key, database password) and open the database key for the last. The migration's task role has no permission; its execution role reads the three database passwords and opens the key for them |
 | Secrets | `alr/<place>/api/origin-secret`, `alr/<place>/api/openai-key`, `alr/<place>/database/server`, `alr/<place>/database/owner` | All made by Secrets Manager. The two database ones are encrypted with the database's own key. Nobody types or reads them (the master one, `alr/<place>/database/master`, is made by RDS in the data stack) |
-| Nightly clean-up (not deployed yet) | `alr-<place>-cleanup`, container `cleanup` | Started by a schedule at 23:40 UTC. Three own roles; it may delete only where `cleanUpDeletes` is switched on (decision 0122) |
+| Nightly clean-up (Preview since 2026-12-25, only reports) | `alr-<place>-cleanup`, container `cleanup` | Started by a schedule at 23:40 UTC. Three own roles; it may delete only where `cleanUpDeletes` is switched on (decision 0122) |
 | Logs | `/alr/<place>/api`, `/alr/<place>/migrate`, `/alr/<place>/cleanup`, `/alr/<place>/api-gateway` | Kept 14, 30 or 90 days |
 | Alarms | Topic `alr-<place>-alarms`, eleven alarms named `alr-<place>-...` | Mail goes to the address given at deploy time; about 1 a month |
 | Front door | HTTP API `alr-<place>-api` with a private connection (VPC link) | Created with the service (step 5 below). Adds the origin secret header; cap 20 calls a second in preview, 50 in production, and a smaller cap on each of the five open addresses (`/health`, `/ready`, `/content`, `POST /devices`, `POST /devices/unregister`) |
@@ -517,7 +517,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 10. **Changing a database password (owner step, any time):** for the two new users, put the new value in `alr/<place>/database/server` (or `.../owner`) in Secrets Manager (`aws secretsmanager put-secret-value`, with a value you generate, never printed), then run the **Deploy backend** workflow once (or step 4 and a service restart): the migration sets it on the database user and the restarted server reads it. For the master user, change it in RDS and in `alr/<place>/database/master` together; nothing else holds a copy.
 11. **The OpenAI key (owner step, decision 0111):** the `api` stack makes the secret `alr/<place>/api/openai-key` with a throwaway value. After the deploy, in your own terminal (nothing is shown or kept in history): `read -rs KEY` and paste the key, then `aws secretsmanager put-secret-value --secret-id alr/<place>/api/openai-key --secret-string "$KEY" --region eu-north-1 --profile al-leith-racing-<place>`, then `unset KEY`. Restart the server so it reads the new value: `aws ecs update-service --cluster alr-<place>-api --service alr-<place>-api --force-new-deployment`. In OpenAI's settings, set a monthly spending limit for this key. Claude checks read-only: `aws secretsmanager describe-secret` (name, description and "has a value" only, never the value). Until it is done, saving a trainer or win says "Could not translate. Try again." and saves nothing.
 
-**Turning the nightly clean-up on (owner steps, decision 0122; not done yet):**
+**Turning the nightly clean-up on (owner steps, decision 0122).** Preview: steps 1 to 4 done by the owner on 2026-12-25. The plan showed what step 3 expects and nothing else, the server came back on the same image, and its health addresses answered. Steps 5 to 8 are still to do. Production: not done.
 
 1. On GitHub, Actions: the newest **Deploy backend** run for preview is green and no run is busy. Merge no server change until step 4 is done.
 2. In a new terminal, in the `infra` folder. First sign in, with the 12 digits of the preview project in the third line:
@@ -552,10 +552,10 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
    ```
 
    Expected: new things named `cleanup`, one new alarm, the media bucket's old copies going from 30 to 14 days with one more rule (`expire-empty-names`), and at the gateway one new route, `POST /devices/unregister`, with its own cap. The definitions of the server and the migration (`ServerTask` and `MigrateTask`, both with the word `replace`) change in one thing, the image: under each you see `[-] ":bootstrap"` and `[+]` with the commit that runs. The database and the deploy role do not change. A `[-]` at the very left of a line removes a whole part: stop and ask. A `[-]` further to the right is the old value of a change, and there are three: the two images and the 30 days.
-4. Build it, with the same lines:
+4. Build it, with the same lines. `--exclusively` leaves every other stack alone. It shows the new permissions and asks `(y/n)`: type `y`.
 
    ```sh
-   npx cdk deploy alr-preview-media alr-preview-api \
+   npx cdk deploy alr-preview-media alr-preview-api --exclusively \
      -c serverImage=${IMAGE:?} \
      -c apiCertificateArn=${CERT:?} \
      -c alarmEmail=${ALARM:?} \
