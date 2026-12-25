@@ -1,10 +1,16 @@
-import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
 import { record, wholeNumber } from '@/lib/api/read';
-import { feedQuery, loadFeed } from '@/lib/api/updates';
+import { feedQuery } from '@/lib/api/updates';
+import { feedPages, stopOlderPage } from '@/lib/api/updates-feed';
 import { clearOnSignOut, type Session, seesAllTrainers, useSession } from '@/lib/session';
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
@@ -59,7 +65,7 @@ export type FeedMoment = {
   newest: string | undefined;
   fetching: boolean;
   failed: boolean;
-  /** When the feed's last good answer arrived, in milliseconds. */
+  /** When the feed's newest page last arrived, in milliseconds. */
   answeredAt: number;
   /** When the person opened Updates this time, in milliseconds. */
   openedAt: number;
@@ -73,6 +79,28 @@ export type FeedMoment = {
 export function shouldMarkSeen(moment: FeedMoment): boolean {
   const fresh = !moment.fetching && !moment.failed && moment.answeredAt >= moment.openedAt;
   return fresh && moment.newest !== undefined && moment.newest !== moment.lastMarked;
+}
+
+/** The open feed as this phone holds it: its newest page and how its last request went. */
+type OpenFeed = {
+  data?: { pages: readonly { updates: readonly { id: string }[]; at: number }[] };
+  isFetching: boolean;
+  isFetchingNextPage: boolean;
+  isError: boolean;
+  isFetchNextPageError: boolean;
+};
+
+/** Where the newest page stands. Loading an older one, or failing to, says nothing about new updates. */
+export function newestPageMoment(
+  feed: OpenFeed,
+): Pick<FeedMoment, 'newest' | 'fetching' | 'failed' | 'answeredAt'> {
+  const newestPage = feed.data?.pages[0];
+  return {
+    newest: newestShown(newestPage?.updates),
+    fetching: feed.isFetching && !feed.isFetchingNextPage,
+    failed: feed.isError && !feed.isFetchNextPageError,
+    answeredAt: newestPage?.at ?? 0,
+  };
 }
 
 /** The newest update each signed-in person last marked seen, so the same mark is never sent twice. */
@@ -111,22 +139,21 @@ export async function markUpdatesSeen({ call, client, session, newest }: MarkSee
 export function useUpdatesSeen() {
   const client = useQueryClient();
   const session = useSession();
-  const { key, on } = feedQuery(session);
   // The same saved feed as the screen's, so this adds no request of its own.
-  const feed = useQuery({ queryKey: key, queryFn: () => loadFeed(), enabled: on });
+  const feed = useInfiniteQuery(feedPages(session));
   const { refetch } = feed;
-  // A request already on its way is kept, not started again.
-  const refresh = useCallback(() => refetch({ cancelRefetch: false }), [refetch]);
+  const refresh = useCallback(async () => {
+    // An older page on its way says nothing about new updates; any other request is kept, not started again.
+    await stopOlderPage(client, feedQuery(session).key);
+    await refetch({ cancelRefetch: false });
+  }, [client, session, refetch]);
   const markSeen = useCallback(
     (newest: string) => markUpdatesSeen({ call: callApi, client, session, newest }),
     [client, session],
   );
   return {
-    allowed: on && mayCountUnseen(session),
-    newest: newestShown(feed.data),
-    fetching: feed.isFetching,
-    failed: feed.isError,
-    answeredAt: feed.dataUpdatedAt,
+    allowed: mayCountUnseen(session),
+    ...newestPageMoment(feed),
     lastMarked: lastMarkedFor(session),
     refresh,
     markSeen,

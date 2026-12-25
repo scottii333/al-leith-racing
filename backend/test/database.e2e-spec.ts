@@ -5,6 +5,9 @@ import { Client } from 'pg';
 import {
   auditLog,
   contentHorses,
+  DAILY_UPLOAD_BYTES,
+  DAILY_UPLOAD_FILES,
+  dailyUploads,
   devices,
   horses,
   horseTrainers,
@@ -25,7 +28,7 @@ import {
   updateViews,
   wins,
 } from '../src/database/schema/index.js';
-import { HORSE_BREEDS } from '../src/horses/horses.schemas.js';
+import { HORSE_BREEDS, horseSlug } from '../src/horses/horses.schemas.js';
 
 // Checks that the database itself refuses bad data, even if a bug gets past our API.
 // Each test runs inside a transaction that is rolled back, so the practice data stays clean.
@@ -313,6 +316,51 @@ describe('Database rules (e2e)', () => {
     ).toBeUndefined();
   });
 
+  it('keeps the mark of a review account as the invite made it, never on a system admin (R38, decision 0125)', async () => {
+    const mark = (isReview: boolean) => ({
+      cognitoId: 'test-cognito-review',
+      email: 'review@example.com',
+      fullName: 'Test Reviewer',
+      isReview,
+    });
+    expect(
+      await refusal(() =>
+        db.insert(profiles).values({ ...mark(true), role: 'system_admin' }),
+      ),
+    ).toBe(CHECK);
+    const [reviewer] = await db
+      .insert(profiles)
+      .values({ ...mark(true), role: 'trainer' })
+      .returning();
+    for (const { id, isReview } of [reviewer!, s.trainer])
+      expect(
+        await refusal(() =>
+          db
+            .update(profiles)
+            .set({ isReview: !isReview })
+            .where(eq(profiles.id, id)),
+        ),
+      ).toBe(CHECK);
+
+    const horse = (addedBy: string, isReview: boolean, name = 'Test Horse') =>
+      db
+        .insert(horses)
+        .values({ slug: `${horseSlug(name)}-r1`, name, addedBy, isReview })
+        .returning();
+    // A horse carries its trainer's mark, so each group has a name once.
+    for (const [trainer, isReview] of [
+      [s.trainer.id, true],
+      [reviewer!.id, false],
+    ] as const)
+      expect(await refusal(() => horse(trainer, isReview, 'Wrong Mark'))).toBe(
+        FOREIGN_KEY,
+      );
+    await horse(reviewer!.id, true);
+    expect(await refusal(() => horse(reviewer!.id, true, 'TEST HORSE'))).toBe(
+      UNIQUE,
+    );
+  });
+
   it('lets a trainer enter only a horse they train, with checked limits (R7)', async () => {
     const entry = {
       horseId: s.horse.id,
@@ -460,6 +508,23 @@ describe('Database rules (e2e)', () => {
         db.insert(updateMedia).values({ ...video, mediaKey: 'test/two.mp4' }),
       ),
     ).toBe(UNIQUE);
+  });
+
+  it('never holds more than one day of uploads for a member, nor more than the day allows (issue #557)', async () => {
+    const day = (files: number, bytes: number) =>
+      db.insert(dailyUploads).values({
+        profileId: s.owner.id,
+        day: '2026-01-01',
+        files,
+        bytes,
+      });
+    expect(await refusal(() => day(DAILY_UPLOAD_FILES + 1, 1))).toBe(CHECK);
+    expect(await refusal(() => day(1, DAILY_UPLOAD_BYTES + 1))).toBe(CHECK);
+    expect(await refusal(() => day(0, 1))).toBe(CHECK);
+    expect(
+      await refusal(() => day(DAILY_UPLOAD_FILES, DAILY_UPLOAD_BYTES)),
+    ).toBeUndefined();
+    expect(await refusal(() => day(1, 1))).toBe(UNIQUE);
   });
 
   it('counts one like and one view per person (R5, R6)', async () => {
@@ -985,6 +1050,7 @@ describe('Database rules (e2e)', () => {
         .sort();
     expect(namesOf('table', 'app')).toEqual([
       'audit_log',
+      'daily_uploads',
       'devices',
       'horse_trainers',
       'horse_wins',
@@ -1014,6 +1080,7 @@ describe('Database rules (e2e)', () => {
     expect(namesOf('function', 'app')).toEqual([
       'audit_log_refuse_change',
       'horse_wins_at_most_200',
+      'review_mark_is_fixed',
     ]);
     expect(namesOf('function', 'content')).toEqual(['touch_row']);
     expect(namesOf('list', 'public')).toEqual([]);

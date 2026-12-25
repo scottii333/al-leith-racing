@@ -6,11 +6,6 @@
     "readReport": "Read the report",
     "share": "Share",
     "resultOf": "Result {current} of {total}",
-    "game": {
-      "label": "Game",
-      "title": "Ride Miss Yechance",
-      "play": "Play"
-    },
     "latestWins": "Latest wins",
     "seeAll": "See all",
     "numbers": {
@@ -29,9 +24,32 @@
       "eyebrow": "Our story",
       "heading": "A Libyan stable, from Libya to the UAE, the UK and France.",
       "imageAlt": "The jockey in blue silks and the winning team hold up trophy plates at the presentation at Abu Dhabi"
-    }
+    },
+    "terms": "Terms"
   },
   "game": {
+    "title": "Ride Miss Yechance",
+    "imageAlt": "Miss Yechance and her rider jump a hedge in the game",
+    "play": "Play",
+    "best": "Best time {time}",
+    "distance": "600 m",
+    "surface": "Turf",
+    "runners": "5 runners",
+    "how": "How to play",
+    "steps": {
+      "lane": {
+        "title": "Change lane",
+        "note": "Arrows, or swipe left and right"
+      },
+      "jump": {
+        "title": "Jump",
+        "note": "Over hedges and hay, or swipe up"
+      },
+      "boost": {
+        "title": "Boost",
+        "note": "8 horseshoes fill it"
+      }
+    },
     "problem": "Could not open the game"
   },
   "signIn": {
@@ -109,6 +127,7 @@
   "tabs": {
     "home": "Home",
     "team": "Team",
+    "game": "Game",
     "achievements": "Wins",
     "search": "Search",
     "signIn": "Sign in"
@@ -132,6 +151,8 @@
     "signedOut": "Your sign-in has ended. Sign in again, then try again.",
     "refused": "Our server did not accept this. Nothing was saved.",
     "words": "Some words are not allowed. Change them, then try again.",
+    "dailyFiles": "Today's limit for photos and videos is reached. Try again tomorrow.",
+    "dailyAdds": "The limit for 24 hours is reached. Try again tomorrow.",
     "unavailable": "Saving is not available right now. Try again in a few minutes."
   },
   "welcome": {
@@ -348,7 +369,8 @@
     "feed": {
       "search": "Search trainers or horses",
       "empty": "No updates match your choice.",
-      "cantLoad": "Could not load updates"
+      "cantLoad": "Could not load updates",
+      "cantLoadMore": "Could not load more"
     }
   },
   "races": {
@@ -614,6 +636,7 @@
     "photoTooLarge": "A photo must be under 10 MB.",
     "count": "{count} of {max}",
     "photo": "Photo",
+    "notLoaded": "Could not load",
     "postFailed": "Could not post. Try again.",
     "posted": "Update posted",
     "leaveTitle": "Leave while posting?",
@@ -631,7 +654,8 @@
     "remove": "Remove",
     "removed": "Update removed",
     "cantRemove": "Could not remove this update",
-    "edited": "edited"
+    "edited": "edited",
+    "notLoadedNote": "Media that could not load stays in the update."
   },
   "biometric": {
     "faceId": "Face ID",
@@ -714,6 +738,7 @@
     "missing": "Enter your current password.",
     "wrongCurrent": "The current password is not right.",
     "changed": "Password changed",
+    "othersStay": "Your other phones may still be signed in. Change it again to sign them out.",
     "cantChange": "Password not changed",
     "rule": "At least {min} characters.",
     "show": "Show",
@@ -910,6 +935,8 @@
       "many": "Show {count} updates",
       "other": "Show {count} updates"
     },
+    "showUpdatesAtLeast": "Show {count}+ updates",
+    "showUpdatesAny": "Show updates",
     "showRaces": {
       "zero": "No races to show",
       "one": "Show 1 race",
@@ -999,7 +1026,9 @@
       "owner": "Owners",
       "trainer": "Trainers"
     },
+    "invited": "Invited",
     "removed": "Removed",
+    "reviewAccount": "Review account",
     "open": "Open {name}",
     "noMatch": "No one matches your search.",
     "cantLoad": "Could not load members",
@@ -1031,8 +1060,11 @@
       "send": "Send",
       "confirm": "Send an invite to {email}?",
       "confirmNote": "{name} joins as {role} and gets a 7-day temporary password by email.",
+      "confirmReview": "Review account: it sees only other review accounts.",
       "sent": "Invite sent to {email}",
       "sentNote": "If they cannot find it, ask them to check Junk.",
+      "notReview": "A normal account was made",
+      "notReviewNote": "Delete {email} now: it is not a review account.",
       "errors": {
         "taken": "This email already has an account.",
         "signedOut": "Your sign-in ended. Sign in again.",
@@ -1040,6 +1072,13 @@
         "network": "Could not reach our server. Try again.",
         "unavailable": "Not available right now. Try again soon."
       }
+    },
+    "inviteAgain": {
+      "send": "Send invite again",
+      "ask": "Send the invite again to {email}?",
+      "text": "{name} gets a new 7-day temporary password by email. The old one stops working.",
+      "sent": "Invite sent again",
+      "signedIn": "This member has already signed in."
     },
     "fields": {
       "name": "Full name",
@@ -1153,6 +1192,7 @@
     },
     "lines": {
       "invited": "{who} invited {name}",
+      "invitedAgain": "{who} invited {name} again",
       "asRole": "{name} as {role}",
       "renamed": "{who} corrected the name of {name}",
       "removed": "{who} removed access of {name}",
@@ -1246,7 +1286,8 @@
     "wrongType": "Choose a JPEG, PNG or HEIC photo.",
     "pickFailed": "Could not open the photo. Try again.",
     "notSent": "The photo did not arrive. Try again.",
-    "keptNotSent": "Saved, but the photo did not arrive."
+    "keptNotSent": "Saved, but the photo did not arrive.",
+    "keptDailyFiles": "Saved without the photo. Today's limit is reached, try again tomorrow."
   },
   "adminContent": {
     "title": "Content",

@@ -6,6 +6,7 @@ import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
 import {
   auditLog,
+  dailyUploads,
   devices,
   horses,
   horseTrainers,
@@ -30,9 +31,12 @@ import { seedStable } from './support/seed.js';
 // Every table with a column that points at an account. A new one must be handled by account deletion (R21) before it is added here.
 const POINTS_AT_ACCOUNTS = [
   'audit_log.actor_id',
+  'daily_uploads.profile_id',
   'devices.profile_id',
   'horse_wins.added_by',
   'horses.added_by',
+  // One link together with added_by: a horse carries its trainer's review mark (decision 0125).
+  'horses.is_review',
   'horse_trainers.trainer_id',
   'notifications.actor_id',
   'notifications.profile_id',
@@ -119,6 +123,9 @@ describe('A member deletes their own account (e2e, R21)', () => {
         updateId: theirs!.id,
       },
     ]);
+    await db
+      .insert(dailyUploads)
+      .values({ profileId: one, day: '2026-01-01', files: 1, bytes: 1 });
     await db.insert(devices).values({
       profileId: one,
       platform: 'ios',
@@ -271,6 +278,7 @@ describe('A member deletes their own account (e2e, R21)', () => {
     for (const [table, column] of [
       [updateLikes, updateLikes.profileId],
       [updateViews, updateViews.profileId],
+      [dailyUploads, dailyUploads.profileId],
       [devices, devices.profileId],
     ] as const)
       expect(await db.select().from(table).where(eq(column, one))).toEqual([]);
@@ -488,7 +496,7 @@ describe('A member deletes their own account (e2e, R21)', () => {
 
   it('lists every column that points at an account, so a new one cannot be forgotten', async () => {
     const result = await db.execute<{ link: string }>(sql`
-      select c.conrelid::regclass::text || '.' || a.attname as link
+      select distinct c.conrelid::regclass::text || '.' || a.attname as link
       from pg_constraint c
       join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
       where c.contype = 'f' and c.confrelid = 'app.profiles'::regclass

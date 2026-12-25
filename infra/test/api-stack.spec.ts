@@ -11,7 +11,7 @@ import { buildPlace, templateOf } from './helpers.js';
 const TASKS = {
   development: { min: 1, max: 2 },
   preview: { min: 1, max: 2 },
-  production: { min: 2, max: 4 },
+  production: { min: 1, max: 2 },
 };
 
 type Statement = {
@@ -391,12 +391,17 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
       .map((role) => role.Properties.RoleName)
       .sort();
     expect(roleNames).toEqual([
+      `${names.taskRolePrefix}cleanup-execution`,
+      `${names.taskRolePrefix}cleanup-task`,
       `${names.taskRolePrefix}execution`,
       `${names.taskRolePrefix}migrate-execution`,
       `${names.taskRolePrefix}migrate-task`,
       `${names.taskRolePrefix}task`,
+      // Only for the nightly schedule: outside the prefix, so the deploy role cannot hand it to anything.
+      `alr-${place}-cleanup-schedule`,
     ]);
     expect(taskDefinition('migrate').Family).toBe(names.migrateFamily);
+    expect(taskDefinition('cleanup').Family).toBe(names.cleanUpFamily);
   });
 
   it('has one container in each definition, so the deploy can swap the image of the first and run the migration on the migrate one', () => {
@@ -405,11 +410,12 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     expect(containers).toHaveLength(1);
     expect(containers[0].Name).toBe('api');
     expect(taskDefinition('migrate').ContainerDefinitions).toHaveLength(1);
-    template.resourceCountIs('AWS::ECS::TaskDefinition', 2);
+    expect(taskDefinition('cleanup').ContainerDefinitions).toHaveLength(1);
+    template.resourceCountIs('AWS::ECS::TaskDefinition', 3);
   });
 
-  it('holds only the first image, the deploy workflow puts every other one in', () => {
-    for (const family of ['api', 'migrate']) {
+  it('starts a new place from the first image', () => {
+    for (const family of ['api', 'migrate', 'cleanup']) {
       const image = JSON.stringify(
         taskDefinition(family).ContainerDefinitions[0].Image,
       );
@@ -456,10 +462,48 @@ describe('api stack: first deploy with no server yet', () => {
 
   it('makes the image store, the task definition and the secrets, but no service, no copies, no scaling', () => {
     template.resourceCountIs('AWS::ECR::Repository', 1);
-    template.resourceCountIs('AWS::ECS::TaskDefinition', 2);
+    template.resourceCountIs('AWS::ECS::TaskDefinition', 3);
     template.resourceCountIs('AWS::SecretsManager::Secret', 4);
     template.resourceCountIs('AWS::ECS::Service', 0);
+    template.resourceCountIs('AWS::Scheduler::Schedule', 0);
     template.resourceCountIs('AWS::ApplicationAutoScaling::ScalableTarget', 0);
+  });
+});
+
+describe('api stack: the image of a place that already runs', () => {
+  const store = '123456789012.dkr.ecr.eu-north-1.amazonaws.com/alr-preview-api';
+  const tag = '0a453e5200000000000000000000000000000000';
+  const imagesOf = (serverImage: string) =>
+    Object.values(
+      Template.fromStack(
+        buildPlace('preview', { serverImage }).app.node.findChild(
+          'alr-preview-api',
+        ) as Stack,
+      ).findResources('AWS::ECS::TaskDefinition'),
+    ).map((task) =>
+      JSON.stringify(task.Properties.ContainerDefinitions[0].Image),
+    );
+
+  it('puts the running image in the server, the migration and the clean-up', () => {
+    const images = imagesOf(`${store}:${tag}`);
+
+    expect(images).toHaveLength(3);
+    for (const image of images) {
+      expect(image).toContain(`:${tag}"`);
+      expect(image).not.toContain('bootstrap');
+    }
+  });
+
+  it.each([
+    tag,
+    'None',
+    `${store}:`,
+    `${store}:${tag} other`,
+    `${store}@sha256:${'a'.repeat(64)}`,
+    `${store.replace('preview', 'production')}:${tag}`,
+    `${store.replace('123456789012', '999999999999')}:${tag}`,
+  ])('refuses %s', (serverImage) => {
+    expect(() => imagesOf(serverImage)).toThrow(/serverImage must be/);
   });
 });
 
@@ -483,7 +527,7 @@ describe('api stack: push to phones (decision 0110)', () => {
     expect(JSON.stringify(taskEnvironment(template))).not.toContain('PUSH_');
   });
 
-  it('lets the server create endpoints only on that application, and use only the endpoints under it', () => {
+  it('lets the server act only on that application and the endpoints under it', () => {
     const statements = statementsOf(stackWith(applicationArn), 'TaskRole');
     const sns = statements.filter((s) =>
       asList(s.Action).some((a) => a.startsWith('sns:')),
@@ -497,13 +541,13 @@ describe('api stack: push to phones (decision 0110)', () => {
     expect(create.Resource).toBe(applicationArn);
     expect(asList(use.Action).sort()).toEqual([
       'sns:DeleteEndpoint',
-      'sns:GetEndpointAttributes',
       'sns:Publish',
-      'sns:SetEndpointAttributes',
     ]);
-    expect(use.Resource).toBe(
+    // SNS checks the application's address even for a publish to one phone.
+    expect([...(use.Resource as string[])].sort()).toEqual([
+      applicationArn,
       'arn:aws:sns:eu-north-1:123456789012:endpoint/APNS/alr-preview-ios/*',
-    );
+    ]);
     expect(sns).toHaveLength(2);
   });
 

@@ -6,7 +6,7 @@ export type ApiProblem =
   'no-pass' | 'signed-out' | 'refused' | 'not-found' | 'conflict' | 'network' | 'unavailable';
 
 /**
- * A refusal may carry our server's `errorCode` (a 400, 409 or 503 only), such as `version_conflict`, so a
+ * A refusal may carry our server's `errorCode` (a 400, 409, 429 or 503 only), such as `version_conflict`, so a
  * form can tell "someone changed this" from "this name is taken". It is never the server's message.
  */
 export type ApiAnswer =
@@ -32,6 +32,8 @@ export type ApiClientParts = {
   timeoutMs?: number;
   /** Runs when our server refuses a call until the rules are agreed; it never fails (decision 0076). */
   onRulesNotAgreed?: () => Promise<void>;
+  /** Runs when there is no pass to send; the call does not wait for it. */
+  onNoPass?: () => Promise<void>;
 };
 
 /** Long enough for a slow phone network, short enough that a stuck call does not spin forever. */
@@ -62,9 +64,9 @@ async function problemOf(
 
 const ERROR_CODE = /^[a-z][a-z_]{0,39}$/;
 
-/** The code on our server's 400, 409 or 503, when it has one of the shape it makes; nothing otherwise. */
+/** The code on our server's 400, 409, 429 or 503, when it has one of the shape it makes; nothing otherwise. */
 async function errorCodeOf(response: Response): Promise<string | undefined> {
-  if (![400, 409, 503].includes(response.status)) return undefined;
+  if (![400, 409, 429, 503].includes(response.status)) return undefined;
   try {
     const code = record(await response.json())?.errorCode;
     return typeof code === 'string' && ERROR_CODE.test(code) ? code : undefined;
@@ -143,7 +145,10 @@ export function createApiClient(parts: ApiClientParts) {
     if (!parts.baseUrl || !staysOnApi(path)) return { ok: false, problem: 'unavailable' };
     const pass = await parts.getPass();
     // Kept apart from a 401: a pass that could not be renewed offline is not a refusal by our API.
-    if (!pass) return { ok: false, problem: 'no-pass' };
+    if (!pass) {
+      void parts.onNoPass?.();
+      return { ok: false, problem: 'no-pass' };
+    }
     return exchange<ApiAnswer>(
       { send, timeoutMs },
       `${parts.baseUrl}${path}`,

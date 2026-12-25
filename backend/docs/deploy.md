@@ -50,6 +50,10 @@ docker run --rm -p 127.0.0.1:3000:3000 \
 curl localhost:3000/ready
 ```
 
+## When the AWS setup around the server changes
+
+A new version of the server goes out through GitHub. A new setting, size or permission goes out through the owner's `cdk deploy` of the `api` stack, and that one is told which image runs now: `-c serverImage=<address>`. It then starts the server, the migration and the nightly clean-up from that same image, and it stops with a message when that value, or one of the certificate, the alarm mailbox and the push application, is missing. The read-only command that prints the address, and what to do when such a deploy fails: [infra/README.md](../../infra/README.md#the-values-of-the-api-stack). The full lines for each place: [aws-setup.md](../../mobile/docs/aws-setup.md) (Preview, "Turning the nightly clean-up on") and [go-live.md](../../mobile/docs/go-live.md#the-values-and-what-happens-when-one-is-forgotten) (production).
+
 ## The database link: TLS
 
 The link between the server and RDS is encrypted and checked (OWASP ASVS 12.3, AWS RDS guide "Using SSL with a PostgreSQL DB instance"). Two settings do it, both read by the same code for the server and for every one-off task (`src/database/connection.ts`):
@@ -77,15 +81,15 @@ The change files in `drizzle/` are applied by a small command inside the same im
 | On AWS it runs as the **migration user** (`alr_owner`), not the server's user, and first uses the master user to make the two users (next section) | The running server then holds no right to build or change anything |
 | Exit code 0 prints `The database is up to date.`; 1 prints `Not migrated:` and the reason. The password is never printed | A pipeline can act on the code; people can read the reason in CloudWatch |
 | Files are forward-only. Never edit one that has run anywhere; write a new file ([CLAUDE.md](../CLAUDE.md)). A release keeps working with the previous release's code for one version (add first, remove in a later release) | Rolling back means starting the previous image, and the database stays as it is |
-| Before each production run, take an RDS snapshot | The only way back from a change that went wrong |
+| Before each production run, take an RDS snapshot (the deploy workflow does it; by hand: [runbook.md](./runbook.md#2-copy-the-database-before-a-risky-change)) | The only way back from a change that went wrong |
 
-Shape of the run (the release pipeline runs it, or the owner; never an AI tool). The real names are in `infra/` (decision 0098): cluster and task definition family `alr-<place>-api`, the container is called `api`, and the network settings are the service's own (public rooms, the server's door, a public address):
+Shape of the run (the release pipeline runs it, or the owner; never an AI tool). The real names are in `infra/` (decisions 0098 and 0101): cluster `alr-<place>-api`, task definition `alr-<place>-migrate` with the container `migrate`, and the network settings are the service's own (public rooms, the server's door, a public address). Without `--overrides` that definition runs the migration:
 
 ```sh
-aws ecs run-task --cluster <cluster> --task-definition <api task> \
+aws ecs run-task --cluster alr-<place>-api --task-definition alr-<place>-migrate \
   --launch-type FARGATE --network-configuration <same subnets and security group as the server> \
-  --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/database/migrate.command.js"]}]}'
-aws ecs wait tasks-stopped --cluster <cluster> --tasks <task arn>
+  --overrides '{"containerOverrides":[{"name":"migrate","command":["node","dist/database/migrate.command.js"]}]}'
+aws ecs wait tasks-stopped --cluster alr-<place>-api --tasks <task arn>
 # then read the task's exit code: 0 continues the release, anything else stops it
 ```
 
@@ -127,6 +131,7 @@ On this computer none of this runs: the practice database has one user that does
 | `dist/database/migrate.command.js` | yes | yes | yes | Builds and updates the tables. Makes no member |
 | `dist/profiles/first-admin.command.js` | yes | yes | yes | The first system admin, once per database. Refuses while one exists |
 | `dist/database/content-seed/content-seed.command.js` | yes | yes | yes | The first public content: real facts, no member; its slugs equal the app's bundled snapshot ([content-api.md](./content-api.md)) |
+| `dist/cleanup/cleanup.command.js` | yes | yes | yes | The nightly clean-up (decision 0122). Has its own definition, `alr-<place>-cleanup`, started by a schedule; only reports until the place is switched on |
 | `dist/seed/dev-test-updates.command.js` | yes, only with a database on this computer | refuses | refuses | Fake updates for the practice database |
 | `dist/seed/preview-seed.command.js` (`npm run seed:preview`) | refuses (a computer is not preview) | yes, but not run (decision 0108) | refuses, with its own message | Sample members, horses, races, wins and updates |
 
@@ -136,10 +141,12 @@ All of them connect the way the server does: encrypted, with the database's cert
 
 **In plain words:** preview and production start the same way, with the real public content and no made-up data ([decision 0108](../../mobile/docs/decisions/0108-preview-has-no-sample-data.md)). Every AWS click is the owner's.
 
+**Production has its own order,** with every command written out: [go-live.md](../../mobile/docs/go-live.md), steps 24 to 36. There the public content comes before the first admin: the content needs no admin, and the admin's first password lasts only 7 days, so that account waits until the store build is on a phone. The list below is Preview's.
+
 1. Run the migration task.
 2. Create the first admin: in the Cognito pool of the place add the user (invite by e-mail), copy its "sub", then run the `first-admin` task with `--email`, `--name` and `--cognito-id`. Sign in once in the app and choose the password.
 3. Run the `content-seed` task (the public facts the Home screen needs).
-4. Invite the testers (preview) or the review accounts (production) from the app: Account, Admin, Members, Invite. In preview the members' area starts empty: a trainer adds their own horses, races and updates, and an owner then sees them.
+4. Invite the testers (preview) or the review accounts (production, with "Review account" on: [store-review-access.md](../../mobile/docs/store-review-access.md)) from the app: Account, Admin, Members, Invite. In preview the members' area starts empty: a trainer adds their own horses, races and updates, and an owner then sees them.
 
 Each step is safe to repeat.
 
@@ -160,9 +167,9 @@ What it adds (all names start with "Sample", e-mails end in `@example.test`, a d
 The owner runs it as a one-off task, like the migration (names are placeholders for what `infra/` creates):
 
 ```sh
-aws ecs run-task --cluster <cluster> --task-definition <api task> \
+aws ecs run-task --cluster alr-<place>-api --task-definition alr-<place>-migrate \
   --launch-type FARGATE --network-configuration <same as the server> \
-  --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/seed/preview-seed.command.js"]}]}'
+  --overrides '{"containerOverrides":[{"name":"migrate","command":["node","dist/seed/preview-seed.command.js"]}]}'
 ```
 
 Each step is safe to repeat. Checked on 2026-12-20 on this computer, with the built commands: with `APP_ENV` unset, `development` or `production` the command prints why and exits 1 without opening the database; with `preview` it adds the sample data, and a second run adds nothing; `first-admin` still works afterwards. Tests: `test/preview-seed.e2e-spec.ts` and `src/seed/preview-seed.safety.spec.ts`.

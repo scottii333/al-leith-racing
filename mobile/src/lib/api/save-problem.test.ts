@@ -1,4 +1,9 @@
-import { saveProblemFor, WORDS_NOT_ALLOWED_CODE } from '@/lib/api/save-problem';
+import {
+  DAILY_ADDS_CODE,
+  DAILY_FILES_CODE,
+  saveProblemFor,
+  WORDS_NOT_ALLOWED_CODE,
+} from '@/lib/api/save-problem';
 
 describe('saveProblemFor', () => {
   it.each([
@@ -17,5 +22,12 @@ describe('saveProblemFor', () => {
     const refused = { ok: false, problem: 'refused' } as const;
     expect(saveProblemFor({ ...refused, code: WORDS_NOT_ALLOWED_CODE })).toBe('words');
     expect(saveProblemFor({ ...refused, code: 'something_else' })).toBe('refused');
+  });
+
+  it('knows a full day from a busy server, because only one of them passes in a minute', () => {
+    const tooMany = { ok: false, problem: 'unavailable' } as const;
+    expect(saveProblemFor({ ...tooMany, code: DAILY_FILES_CODE })).toBe('daily-files');
+    expect(saveProblemFor({ ...tooMany, code: DAILY_ADDS_CODE })).toBe('daily-adds');
+    expect(saveProblemFor(tooMany)).toBe('unavailable');
   });
 });

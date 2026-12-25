@@ -9,11 +9,12 @@ import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import type { PublicWin } from '@/features/public-content/public-views';
+import { latestPhotoWin } from '@/features/public-content/select-public';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
 import { useBiometricName } from '@/hooks/use-biometric-name';
 import { useTheme } from '@/hooks/use-theme';
-import { useOpenScreen } from '@/hooks/use-open-screen';
+import { claimAppOpen, useOpenScreen } from '@/hooks/use-open-screen';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
@@ -22,6 +23,7 @@ import { useSession } from '@/lib/session';
 
 import { setAppCovered, setAppLocked, setSwitchingAccount } from './app-lock';
 import { dropHeldPage } from './held-page';
+import { landedAfterSignIn } from './start-up';
 import { unlockName } from './unlock-name';
 
 /** How long the Sign in page takes to slide over the unlock screen. */
@@ -32,19 +34,21 @@ const SLIDE_MS = 800;
  * pressed, and the password is always there instead (decisions 0013 and 0109).
  */
 export function UnlockScreen() {
-  const win = usePublicContent().wins[0];
+  const win = latestPhotoWin(usePublicContent().wins);
   // With no win to show, the screen still has its button, so nobody is left on a blank layer (issue 586).
   return win ? <UnlockOverPhoto win={win} /> : <UnlockLayout />;
 }
 
 /** To the public Home without signing out: the members' area stays locked (decision 0113). */
 function browseAsVisitor() {
+  // Search sits in the same corner of Home, so a second quick tap must not open it.
+  if (!claimAppOpen()) return;
   // A link waiting behind the lock would only bring this screen back.
   dropHeldPage();
+  landedAfterSignIn();
   setAppLocked(true);
   // Sheets left open over the members' pages go too, so none stays above the public Home.
   if (router.canDismiss()) router.dismissAll();
-  // eslint-disable-next-line no-restricted-syntax
   router.replace('/home');
   setAppCovered(false);
 }
@@ -101,7 +105,7 @@ function useUnlock() {
   return { busy, unlock, usePassword };
 }
 
-/** The latest win's photo, as on Sign in, with the unlock button and the password way in. */
+/** The same photo as on Sign in, with the unlock button and the password way in. */
 function UnlockOverPhoto({ win }: { win: PublicWin }) {
   return <UnlockLayout win={win} caption={usePhotoCaption(win)} />;
 }
@@ -128,9 +132,7 @@ function UnlockLayout({ win, caption }: UnlockLayoutProps) {
       >
         <View className="w-full max-w-form gap-lg">
           <View className="gap-sm px-xs">
-            {caption ? (
-              <Eyebrow className="opacity-90 text-eyebrow text-hero-text">{caption}</Eyebrow>
-            ) : null}
+            {caption ? <Eyebrow className="text-eyebrow text-hero-text">{caption}</Eyebrow> : null}
             <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
               {t('signIn.welcome')}
             </Text>
@@ -146,7 +148,7 @@ function UnlockLayout({ win, caption }: UnlockLayoutProps) {
               accessibilityRole="button"
               accessibilityState={{ busy: usePassword.busy }}
               onPress={usePassword.press}
-              className="active:opacity-60 min-h-touch items-center justify-center"
+              className="min-h-touch items-center justify-center active:opacity-70"
             >
               {usePassword.busy ? (
                 <ActivityIndicator color={theme.primary} />

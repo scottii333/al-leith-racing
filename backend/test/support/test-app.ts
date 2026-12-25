@@ -14,6 +14,7 @@ import { FakeMediaStorage } from './fake-media-storage.js';
 import { FakeMemberAccounts } from './fake-member-accounts.js';
 import { FakePushSender } from './fake-push-sender.js';
 import { FakeTranslator } from './fake-translator.js';
+import { as } from './pass.js';
 
 // Stands in for Cognito: the pass is the Cognito account id itself. Everything after it
 // (loading the member, roles, permissions) is the real code.
@@ -63,9 +64,7 @@ export async function createTestApp(
   };
 }
 
-export const as = (cognitoId: string) => ({
-  Authorization: `Bearer ${cognitoId}`,
-});
+export { as };
 
 // The same account, with a pass whose password was typed long ago or not dated at all.
 export const asLongAgo = (cognitoId: string) => as(`${cognitoId}|old`);

@@ -5,9 +5,24 @@ import {
 } from '../../test/support/recording-database.js';
 import { HorsesRepository, HORSES_LIST_MAX } from './horses.repository.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
-const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
-const admin: Member = { id: 'p4', fullName: 'Admin', role: 'system_admin' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
+const owner: Member = {
+  id: 'p3',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
+const admin: Member = {
+  id: 'p4',
+  fullName: 'Admin',
+  role: 'system_admin',
+  isReview: false,
+};
 
 const NOT_REMOVED = '"horses"."deleted_at" is null';
 
@@ -54,7 +69,7 @@ describe('HorsesRepository hides a removed horse', () => {
     const { db, statements } = recordingDatabase();
     const input = { name: 'Some Horse' };
     await expect(
-      new HorsesRepository(db).update('p1', 'h1', input),
+      new HorsesRepository(db).update(trainer, 'h1', input),
     ).resolves.toBe('not-found');
     const [select, ...others] = worked(statements);
     expect(select!.sql).toContain(NOT_REMOVED);

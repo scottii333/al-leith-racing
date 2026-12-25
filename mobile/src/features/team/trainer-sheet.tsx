@@ -6,7 +6,7 @@ import { size, spacing } from '@/constants/theme';
 import { findMember } from '@/features/public-content/select-public';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { TrainerDetails } from '@/features/team/trainer-details';
-import { useBack } from '@/hooks/use-back';
+import { backOnce, useBack } from '@/hooks/use-back';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 
@@ -40,7 +40,7 @@ export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
     >
       <View className="gap-sm" style={{ width: contentWidth }}>
         <View className="items-end">
-          <GlassPill label={t('team.close')} icon="close" onPress={close} />
+          <GlassPill label={t('team.close')} icon="close" onPress={backOnce(close)} />
         </View>
         <TrainerDetails member={member} width={contentWidth} />
       </View>

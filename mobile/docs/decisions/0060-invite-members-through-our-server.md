@@ -1,6 +1,6 @@
 # 0060 — Inviting members: our server asks Cognito, with a role and no key
 
-**State:** Accepted, built (owner's choice, 2026-12-15): the server, and the app's Invite screen, which asks to confirm the email before sending (issue #128). **Updated by [0063](./0063-public-content-and-app-accounts-apart.md):** an account is no longer linked to the public Team page, so Invite asks only full name, email and role: built on our server and in the app's Invite screen (PR #219).   **Date:** 2026-12-15
+**State:** Accepted, built (owner's choice, 2026-12-15): the server, and the app's Invite screen, which asks to confirm the email before sending (issue #128). **Updated by [0063](./0063-public-content-and-app-accounts-apart.md):** an account is no longer linked to the public Team page, so Invite asks only full name, email and role: built on our server and in the app's Invite screen (PR #219). **Updated 2026-12-24 (issue #193):** the admin can send an invite again until the person's first sign-in (`POST /members/:id/invite`), with the same `RESEND` call and the same permission, at most once a minute for one person.   **Date:** 2026-12-15
 
 **In plain words:** when the system admin invites someone in the app, the app sends the name, email and role to our server. Our server checks that the caller is the system admin, asks Cognito to make the sign-in account, saves the person in our database as "invited", writes the admin record, and only then has Cognito email the invite. The server reaches Cognito with AWS's official library and a borrowed one-hour permission (an IAM role), never a stored key.
 
@@ -38,4 +38,4 @@
 ## Reconsider when
 
 - Many invites go out at once (then send the emails in a queue).
-- The admin needs to resend an invite (issue #193) or invite a removed person again (issue #195).
+- The admin needs to invite a removed person again (issue #195).

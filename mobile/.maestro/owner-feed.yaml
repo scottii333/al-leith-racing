@@ -19,21 +19,20 @@ env:
 # The search bar, the round Filter button beside it and the count line sit above the Trainers row.
 - assertVisible: 'Search trainers or horses'
 - extendedWaitUntil:
-    visible: '\d+ updates'
+    visible: '\d+\+? updates'
     timeout: 10000
 - assertVisible: 'Trainers'
 
-# The Filter sheet: tick Karl Burke (the trainer accounts that posted, A to Z), then Show.
+# The Filter sheet: tick Karl Burke (every trainer account, A to Z), then Show.
 - tapOn: 'Filter'
 - extendedWaitUntil:
     visible: 'Clear all'
     timeout: 5000
 - assertVisible: 'Unseen.*'
-# The development data has one trainer who posted, so the first account in the list is his.
 - tapOn:
     id: 'pick-trainer-.*'
-    index: 0
-- tapOn: 'Show \d+ updates?'
+    text: 'Karl Burke'
+- tapOn: 'Show (\d+\+? )?updates?'
 # Ticking every trainer means no trainer filter, so with one trainer the button may show nothing on.
 - extendedWaitUntil:
     visible: 'Filter(, 1 on)?'
@@ -69,7 +68,7 @@ env:
     timeout: 20000
 - tapOn: 'Filter(, 1 on)?'
 - tapOn: 'Unseen.*'
-- tapOn: 'Show \d+ updates?'
+- tapOn: 'Show (\d+\+? )?updates?'
 - extendedWaitUntil:
     visible: '.* · Unseen.*'
     timeout: 5000
@@ -83,7 +82,7 @@ env:
     timeout: 10000
 - tapOn: 'Filter, [12] on'
 - tapOn: 'Clear all'
-- tapOn: 'Show \d+ updates'
+- tapOn: 'Show \d+\+? updates'
 - extendedWaitUntil:
     visible: 'See all 1'
     timeout: 5000

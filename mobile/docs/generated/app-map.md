@@ -9,10 +9,11 @@ An arrow means the screen has a link or navigation call to the other screen.
 ```mermaid
 flowchart LR
   n_achievements["/achievements"]
+  n_game_tab["/game-tab"]
+  n_game_tab --> n_game
   n_home["/home"]
   n_home --> n_achievements
   n_home --> n_team
-  n_home --> n_game
   n_home --> n_notifications
   n_home --> n_search
   n_sign_in_tab["/sign-in-tab"]
@@ -152,7 +153,8 @@ flowchart LR
 | Address | File | Opens |
 |---|---|---|
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
-| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/game`, `/notifications`, `/search` |
+| `/game-tab` | `src/app/(tabs)/game-tab.tsx` | `/game` |
+| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/search` |
 | `/sign-in-tab` | `src/app/(tabs)/sign-in-tab.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
@@ -285,13 +287,13 @@ flowchart TD
   nfeatures_community_rules["features/community-rules"] --> nmessages["messages"]
   nfeatures_edit_update["features/edit-update"] --> ncomponents_ui["components/ui"]
   nfeatures_edit_update["features/edit-update"] --> nconstants["constants"]
-  nfeatures_edit_update["features/edit-update"] --> nfeatures_members["features/members"]
   nfeatures_edit_update["features/edit-update"] --> nfeatures_new_post["features/new-post"]
   nfeatures_edit_update["features/edit-update"] --> nfeatures_post["features/post"]
   nfeatures_edit_update["features/edit-update"] --> nhooks["hooks"]
   nfeatures_edit_update["features/edit-update"] --> ni18n["i18n"]
   nfeatures_edit_update["features/edit-update"] --> nlib["lib"]
   nfeatures_game["features/game"] --> nassets["assets"]
+  nfeatures_game["features/game"] --> ncomponents_navigation["components/navigation"]
   nfeatures_game["features/game"] --> ncomponents_ui["components/ui"]
   nfeatures_game["features/game"] --> nconstants["constants"]
   nfeatures_game["features/game"] --> nfeatures_launch["features/launch"]
@@ -301,6 +303,8 @@ flowchart TD
   nfeatures_home["features/home"] --> ncomponents_ui["components/ui"]
   nfeatures_home["features/home"] --> ncomponents_wins["components/wins"]
   nfeatures_home["features/home"] --> nconstants["constants"]
+  nfeatures_home["features/home"] --> nfeatures_horses["features/horses"]
+  nfeatures_home["features/home"] --> nfeatures_notifications["features/notifications"]
   nfeatures_home["features/home"] --> nfeatures_public_content["features/public-content"]
   nfeatures_home["features/home"] --> nhooks["hooks"]
   nfeatures_home["features/home"] --> ni18n["i18n"]
@@ -352,6 +356,7 @@ flowchart TD
   nfeatures_new_post["features/new-post"] --> nlib["lib"]
   nfeatures_notifications["features/notifications"] --> ncomponents_ui["components/ui"]
   nfeatures_notifications["features/notifications"] --> nconstants["constants"]
+  nfeatures_notifications["features/notifications"] --> nfeatures_launch["features/launch"]
   nfeatures_notifications["features/notifications"] --> nfeatures_members["features/members"]
   nfeatures_notifications["features/notifications"] --> nfeatures_races["features/races"]
   nfeatures_notifications["features/notifications"] --> nhooks["hooks"]
@@ -371,6 +376,7 @@ flowchart TD
   nfeatures_profile["features/profile"] --> nfeatures_horses["features/horses"]
   nfeatures_profile["features/profile"] --> nfeatures_members["features/members"]
   nfeatures_profile["features/profile"] --> nfeatures_new_post["features/new-post"]
+  nfeatures_profile["features/profile"] --> nfeatures_post["features/post"]
   nfeatures_profile["features/profile"] --> nfeatures_races["features/races"]
   nfeatures_profile["features/profile"] --> nfeatures_report["features/report"]
   nfeatures_profile["features/profile"] --> nhooks["hooks"]
@@ -397,6 +403,7 @@ flowchart TD
   nfeatures_search["features/search"] --> ncomponents_ui["components/ui"]
   nfeatures_search["features/search"] --> ncomponents_wins["components/wins"]
   nfeatures_search["features/search"] --> nconstants["constants"]
+  nfeatures_search["features/search"] --> nfeatures_horses["features/horses"]
   nfeatures_search["features/search"] --> nfeatures_public_content["features/public-content"]
   nfeatures_search["features/search"] --> nfeatures_team["features/team"]
   nfeatures_search["features/search"] --> nhooks["hooks"]
@@ -406,6 +413,7 @@ flowchart TD
   nfeatures_settings["features/settings"] --> ncomponents_ui["components/ui"]
   nfeatures_settings["features/settings"] --> nconstants["constants"]
   nfeatures_settings["features/settings"] --> nfeatures_admin["features/admin"]
+  nfeatures_settings["features/settings"] --> nfeatures_notifications["features/notifications"]
   nfeatures_settings["features/settings"] --> nfeatures_profile["features/profile"]
   nfeatures_settings["features/settings"] --> nhooks["hooks"]
   nfeatures_settings["features/settings"] --> ni18n["i18n"]

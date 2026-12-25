@@ -1,4 +1,4 @@
-# Welcome screen (signed out), then the menu (Home, Team, Wins, Sign in), and Search beside
+# Welcome screen (signed out), then the menu (Home, Team, Game, Wins, Sign in), and Search beside
 # Notifications at the top of Home.
 #
 # Run (Maestro installed, the app open in a simulator):
@@ -93,13 +93,15 @@ env:
 - assertVisible: 'Sign in'
 # The top of Home: the name, Notifications and Search, then the latest result as a big card.
 - assertVisible: 'Al Leith Racing'
-- assertVisible: 'Notifications'
+- assertVisible: 'Notifications.*'
 - assertVisible: 'Search'
 - assertVisible: 'Al Laith wins at Abu Dhabi'
 - assertVisible: 'Read the report'
 
 - tapOn: 'Team'
 - assertVisible: 'Trainer of our Group 1 winner.*'
+- tapOn: 'Game'
+- assertVisible: 'Ride Miss Yechance'
 - tapOn: 'Wins'
 - assertVisible: 'Results at a glance'
 
@@ -114,6 +116,18 @@ env:
 - extendedWaitUntil:
     visible: 'Read the report'
     timeout: 10000
+
+# Home ends with the privacy policy and the terms, for a visitor who has no Settings. They open
+# our website, so the flow only checks that they are there.
+- scrollUntilVisible:
+    element: 'Privacy policy'
+    direction: DOWN
+    timeout: 40000
+- assertVisible: 'Terms'
+- scrollUntilVisible:
+    element: 'Search'
+    direction: UP
+    timeout: 40000
 
 # Last: Search opens over Home, ready to type.
 - tapOn: 'Search'

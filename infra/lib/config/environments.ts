@@ -30,10 +30,12 @@ export interface EnvironmentSettings {
   gatewayThrottle: {
     ratePerSecond: number;
     burst: number;
-    /** Own cap for the addresses open without sign-in that people really use (the public content, a phone registering). */
+    /** Own cap for the addresses open without sign-in that people really use (the public content, a phone registering or being forgotten). */
     publicPerSecond: number;
     publicBurst: number;
   };
+  /** True: the nightly clean-up deletes what nobody needs any more. False: it only reports (decision 0122). */
+  cleanUpDeletes: boolean;
   /** Days the server logs are kept. */
   logRetentionDays: number;
   /** The address the phone app calls. Our own domain, never an AWS-made one. */
@@ -60,6 +62,7 @@ export const ENVIRONMENT_SETTINGS: Record<
       publicPerSecond: 5,
       publicBurst: 10,
     },
+    cleanUpDeletes: false,
     logRetentionDays: 14,
     apiDomain: 'api-dev.al-leithracing.com',
   },
@@ -79,25 +82,28 @@ export const ENVIRONMENT_SETTINGS: Record<
       publicPerSecond: 5,
       publicBurst: 10,
     },
+    cleanUpDeletes: false,
     logRetentionDays: 30,
     apiDomain: 'api-preview.al-leithracing.com',
   },
   production: {
     defaultRegion: 'eu-north-1',
-    databaseMultiZone: true,
-    databaseSize: 'small',
-    databaseStorageGb: { start: 50, max: 200 },
+    // Starts as small as is safe for about 50 people. A disk can grow later but never shrink (decision 0121).
+    databaseMultiZone: false,
+    databaseSize: 'micro',
+    databaseStorageGb: { start: 20, max: 100 },
     databaseBackupDays: 14,
     keepDataOnDelete: true,
     serverCpu: 256,
     serverMemoryMiB: 512,
-    serverTasks: { min: 2, max: 4 },
+    serverTasks: { min: 1, max: 2 },
     gatewayThrottle: {
-      ratePerSecond: 100,
-      burst: 200,
-      publicPerSecond: 40,
-      publicBurst: 80,
+      ratePerSecond: 50,
+      burst: 100,
+      publicPerSecond: 20,
+      publicBurst: 40,
     },
+    cleanUpDeletes: false,
     logRetentionDays: 90,
     apiDomain: 'api.al-leithracing.com',
   },

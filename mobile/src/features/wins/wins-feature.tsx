@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GlassChip } from '@/components/ui/glass-chip';
+import { SwirlCover } from '@/components/ui/swirl-cover';
 import { DISPLAY_MAX_SCALE, palette, radius, size, withAlpha } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { PublicWin } from '@/features/public-content/public-views';
@@ -23,13 +24,17 @@ export function WinsFeature({ win, onPress }: { win: PublicWin; onPress: () => v
       className="bg-tint active:opacity-70"
       style={{ minHeight: size.featureCard, borderRadius: radius.hero, overflow: 'hidden' }}
     >
-      <Image
-        source={win.photo}
-        alt={win.alt}
-        contentFit="cover"
-        contentPosition={win.focus ?? 'center'}
-        style={StyleSheet.absoluteFill}
-      />
+      {win.photo ? (
+        <Image
+          source={win.photo}
+          alt={win.alt}
+          contentFit="cover"
+          contentPosition={win.focus ?? 'center'}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : (
+        <SwirlCover />
+      )}
       <View
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE }]}

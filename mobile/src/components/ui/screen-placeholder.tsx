@@ -8,7 +8,7 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import type { IconName } from '@/components/ui/icon';
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
-import { useBack } from '@/hooks/use-back';
+import { backOnce, useBack } from '@/hooks/use-back';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 
@@ -88,7 +88,7 @@ function SheetPlaceholder({ title, message, back, children }: ScreenPlaceholderP
       contentContainerStyle={[padding, top]}
     >
       <View className="items-end">
-        <GlassPill label={back.label} icon="close" onPress={close} />
+        <GlassPill label={back.label} icon="close" onPress={backOnce(close)} />
       </View>
       <View className="flex-1 items-center justify-center gap-sm">
         {title ? (

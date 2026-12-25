@@ -1,10 +1,17 @@
 import { setStatusBarStyle } from 'expo-status-bar';
-import { Keyboard, AppState, type AppStateStatus } from 'react-native';
+import { Keyboard, AppState, Platform, type AppStateStatus } from 'react-native';
 
 import { biometricUnlockIsOn } from '@/lib/auth';
 import { getSession } from '@/lib/session';
+import { systemPromptIsOpen } from '@/lib/system-prompt';
 
-import { isAppCovered, isAppLocked, setAppCovered } from './app-lock';
+import {
+  hidesFromSwitcher,
+  isAppCovered,
+  isAppLocked,
+  setAppCovered,
+  setAppHidden,
+} from './app-lock';
 import { releaseHeldPage } from './held-page';
 
 /**
@@ -38,8 +45,8 @@ export function createRelockWatcher(parts: Parts) {
     if (state === 'background') leftAt ??= parts.now();
     if (state !== 'active' || leftAt === undefined) return;
     const since = leftAt;
-    // Asked fresh each time: the switch may have been turned off since the app opened.
-    const due = isDue() && (await parts.faceIdIsOn().catch(() => false));
+    // Asked fresh each time: the switch may have been turned off since the app opened. A fault locks.
+    const due = isDue() && (await parts.faceIdIsOn().catch(() => true));
     // Cleared only now, so a link arriving while Face ID is checked still waits.
     if (leftAt === since) leftAt = undefined;
     if (due && mayCover()) parts.cover();
@@ -76,5 +83,20 @@ export function startRelockWatch() {
     },
     release: releaseHeldPage,
   }));
-  AppState.addEventListener('change', (state) => void onChange(state));
+  let latest: AppStateStatus | undefined;
+  AppState.addEventListener('change', (state) => {
+    latest = state;
+    hideWhenLeaving(state);
+    // Lifted last, so a lock that is due is drawn before the person's things could show.
+    void onChange(state).finally(() => {
+      if (state === 'active' && latest === 'active') setAppHidden(false);
+    });
+  });
+}
+
+/** The cover is for the iPhone, which tells the app before it takes its picture. */
+function hideWhenLeaving(state: AppStateStatus) {
+  if (Platform.OS !== 'ios') return;
+  const parts = { state, hasSession: getSession() !== undefined, promptOpen: systemPromptIsOpen() };
+  if (hidesFromSwitcher(parts)) setAppHidden(true);
 }

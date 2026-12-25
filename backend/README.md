@@ -40,7 +40,7 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | `npm run db:migrate` | Applies new migration files to the practice database. |
 | `npm run build` then `npm run db:migrate:built` | Applies the new migration files the way AWS does: from the built server, with `drizzle-orm` instead of Drizzle Kit. Safe to run again; says "The database is up to date." and exits 0, or says why not and exits 1. See [docs/deploy.md](./docs/deploy.md). |
 | `npm run db:studio` | Opens Drizzle Studio, a page to look at the practice data. |
-| `npm run build` then `npm run notifications:prune` | Deletes notifications that were read more than 90 days ago. Unread ones stay. Meant to run once a day as a scheduled task when deployed. |
+| `npm run build` then `npm run cleanup` | The nightly clean-up ([decision 0122](../mobile/docs/decisions/0122-nightly-clean-up.md)): counts the files, read notifications and unused phones nobody needs any more, in one line. It deletes them only with `CLEAN_UP_DELETES=true`. Needs `MEDIA_BUCKET`. |
 | `npm run build` then `npm run db:seed:dev` | Development only: adds 6 fake trainer updates with sample videos, likes, comments and views to the practice database, so the feed has something to show. Safe to run again; refuses any database that is not on this computer ([testing.md](./docs/testing.md#test-updates-for-development)). |
 | `npm run build` then `npm run seed:preview` | Not run in any deployed place since decision 0108; it can only run when `APP_ENV=preview`: adds sample members (on `example.test`), horses, races, wins and updates so testers see every screen; makes no sign-in account. Refuses unless `APP_ENV=preview`, so it never runs on this computer or in production ([docs/deploy.md](./docs/deploy.md#the-sample-data-command-not-run-in-any-deployed-place)). Safe to run again. |
 | `npm run build` then `npm run db:seed:content` | Adds the first public content (14 trainers, their horses, 22 wins, the stable numbers) from the app's own lists. Safe to run again: it adds only what is missing and never touches photos. `-- --overwrite` sets the listed words and figures back to the seed's. |
@@ -66,6 +66,6 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | `compose.yaml` | The practice database in Docker. |
 | `Dockerfile`, `.dockerignore` | The container image for AWS (ECS Fargate). |
 
-How it is built: [docs/architecture.md](./docs/architecture.md). Security: [docs/security.md](./docs/security.md). Deploying: [docs/deploy.md](./docs/deploy.md). Testing: [docs/testing.md](./docs/testing.md).
+How it is built: [docs/architecture.md](./docs/architecture.md). Security: [docs/security.md](./docs/security.md). Deploying: [docs/deploy.md](./docs/deploy.md). Testing: [docs/testing.md](./docs/testing.md). Cutting off an account, copying the database, changing a secret: [docs/runbook.md](./docs/runbook.md).
 
 Rules for working here: [CLAUDE.md](./CLAUDE.md). NestJS notes: [AGENTS.md](./AGENTS.md). Why these tools: [decision 0049](../mobile/docs/decisions/0049-nestjs-api-setup.md).

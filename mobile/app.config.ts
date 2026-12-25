@@ -20,19 +20,35 @@ const REGION_OF: Record<AppVariant, string> = {
   production: 'eu-north-1',
 };
 
+/** The public values that belong to one kind of build. */
+type KnownValues = { userPoolIds: string[]; clientIds: string[]; apiHosts: string[] };
+export type Known = Record<AppVariant, KnownValues>;
+
 /**
- * The addresses we already know for each kind of build, so one can never be built with another's.
- * An empty list means "not created yet": fill it in the day the stack exists (docs/environments.md).
+ * The public values of each kind of build, so one can never be built or updated with another's.
+ * Production's pool and app client go in the day they exist; until then it is refused (docs/environments.md).
  */
-const KNOWN: Record<AppVariant, { userPoolIds: string[]; apiHosts: string[] }> = {
-  development: { userPoolIds: ['eu-north-1_iZByxbCxz'], apiHosts: [] },
+export const KNOWN: Known = {
+  development: {
+    userPoolIds: ['eu-north-1_iZByxbCxz'],
+    clientIds: ['82grtij1d98if5jc703e5n9vj'],
+    apiHosts: [],
+  },
   preview: {
     userPoolIds: ['eu-north-1_bQJeWzA9g'],
+    clientIds: ['1aepfm7pe15jto5k326lmsiepi'],
     apiHosts: ['api-preview.al-leithracing.com'],
   },
-  production: { userPoolIds: [], apiHosts: ['api.al-leithracing.com'] },
+  production: { userPoolIds: [], clientIds: [], apiHosts: ['api.al-leithracing.com'] },
 };
 
+const WORD_FOR: Record<keyof KnownValues, string> = {
+  userPoolIds: 'pool',
+  clientIds: 'app client',
+  apiHosts: 'address',
+};
+
+const VARIANTS: AppVariant[] = ['development', 'preview', 'production'];
 const DEPLOYED: AppVariant[] = ['preview', 'production'];
 const NOT_LIVE_WORDS = ['dev', 'development', 'preview', 'staging', 'test', 'localhost'];
 const PRIVATE_HOST = /^(localhost|\d{1,3}(\.\d{1,3}){3}|\[.*\]|.*\.(local|internal|lan))$/;
@@ -43,7 +59,24 @@ function hostOf(url: string): string | undefined {
   return match?.[1]?.toLowerCase();
 }
 
-function addressProblems(variant: AppVariant, apiUrl: string | undefined): string[] {
+/** Says when a value is not one of this kind of build, and whose it is. */
+function ownerProblems(
+  known: Known,
+  variant: AppVariant,
+  kind: keyof KnownValues,
+  value: string,
+): string[] {
+  const problems: string[] = [];
+  const own = known[variant][kind];
+  if (own.length > 0 && !own.includes(value)) {
+    problems.push(`${value} is not a known ${variant} ${WORD_FOR[kind]} (KNOWN in app.config.ts).`);
+  }
+  const other = VARIANTS.find((name) => name !== variant && known[name][kind].includes(value));
+  if (other) problems.push(`${value} belongs to ${other}, so a ${variant} build must not use it.`);
+  return problems;
+}
+
+function addressProblems(known: Known, variant: AppVariant, apiUrl: string | undefined): string[] {
   if (!apiUrl) return ['EXPO_PUBLIC_API_URL is missing.'];
   const host = hostOf(apiUrl);
   if (!host) return ['EXPO_PUBLIC_API_URL must be an https address.'];
@@ -59,37 +92,48 @@ function addressProblems(variant: AppVariant, apiUrl: string | undefined): strin
   if (variant === 'preview' && !words.includes('preview')) {
     problems.push(`A preview build must use a preview address, not ${host}.`);
   }
-  const own = KNOWN[variant].apiHosts;
-  if (own.length > 0 && !own.includes(host)) {
-    problems.push(`${host} is not a known ${variant} address (KNOWN in app.config.ts).`);
-  }
-  const other = (Object.keys(KNOWN) as AppVariant[]).find(
-    (name) => name !== variant && KNOWN[name].apiHosts.includes(host),
-  );
-  if (other) problems.push(`${host} belongs to ${other}, so a ${variant} build must not use it.`);
-  return problems;
+  return [...problems, ...ownerProblems(known, variant, 'apiHosts', host)];
 }
 
-function poolProblems(variant: AppVariant, userPoolId: string, clientId: string | undefined) {
+function poolProblems(known: Known, variant: AppVariant, userPoolId: string | undefined): string[] {
+  if (!userPoolId) return ['EXPO_PUBLIC_COGNITO_USER_POOL_ID is missing.'];
   const problems: string[] = [];
   const region = POOL_ID.exec(userPoolId)?.[1];
   if (!region) problems.push('EXPO_PUBLIC_COGNITO_USER_POOL_ID is not a Cognito pool ID.');
   else if (region !== REGION_OF[variant]) {
     problems.push(`The pool is in ${region}, but ${variant} runs in ${REGION_OF[variant]}.`);
   }
+  return [...problems, ...ownerProblems(known, variant, 'userPoolIds', userPoolId)];
+}
+
+function clientProblems(known: Known, variant: AppVariant, clientId: string | undefined): string[] {
   if (!clientId || !/^[a-z0-9]+$/.test(clientId)) {
-    problems.push('EXPO_PUBLIC_COGNITO_CLIENT_ID is missing or not a Cognito client ID.');
+    return ['EXPO_PUBLIC_COGNITO_CLIENT_ID is missing or not a Cognito client ID.'];
   }
-  const own = KNOWN[variant].userPoolIds;
-  if (own.length > 0 && !own.includes(userPoolId)) {
-    problems.push(`${userPoolId} is not a known ${variant} pool (KNOWN in app.config.ts).`);
-  }
-  const other = (Object.keys(KNOWN) as AppVariant[]).find(
-    (name) => name !== variant && KNOWN[name].userPoolIds.includes(userPoolId),
+  return ownerProblems(known, variant, 'clientIds', clientId);
+}
+
+/** Without a pool and an app client to compare with, a wrong one could not be told from the right one. */
+function notSetUpYet(known: Known, variant: AppVariant): string[] {
+  const { userPoolIds, clientIds } = known[variant];
+  if (userPoolIds.length > 0 && clientIds.length > 0) return [];
+  return [
+    `${variant} is not set up yet: add its sign-in pool and app client to KNOWN in app.config.ts.`,
+  ];
+}
+
+/** Development may use anything except what belongs to a deployed environment. */
+function developmentProblems(known: Known, { apiUrl, userPoolId, clientId }: BuildSettings) {
+  const host = /^https?:\/\/([^\s/:?#]+)/.exec(apiUrl ?? '')?.[1]?.toLowerCase();
+  const ownerOf = (kind: keyof KnownValues, value: string | undefined) =>
+    DEPLOYED.find((name) => value && known[name][kind].includes(value));
+  return [
+    { owner: ownerOf('apiHosts', host), what: 'server' },
+    { owner: ownerOf('userPoolIds', userPoolId), what: 'sign-in pool' },
+    { owner: ownerOf('clientIds', clientId), what: 'app client' },
+  ].flatMap(({ owner, what }) =>
+    owner ? [`A development build must not use the ${owner} ${what}.`] : [],
   );
-  if (other)
-    problems.push(`${userPoolId} belongs to ${other}, so a ${variant} build must not use it.`);
-  return problems;
 }
 
 /**
@@ -97,24 +141,17 @@ function poolProblems(variant: AppVariant, userPoolId: string, clientId: string 
  * (preview, production) needs a public https server and its own sign-in pool; development may use
  * anything except the addresses of a deployed environment.
  */
-export function buildProblems(variant: AppVariant, settings: BuildSettings): string[] {
-  const { apiUrl, userPoolId, clientId } = settings;
-  if (!DEPLOYED.includes(variant)) {
-    const host = /^https?:\/\/([^\s/:?#]+)/.exec(apiUrl ?? '')?.[1]?.toLowerCase();
-    const hostOwner = DEPLOYED.find((name) => host && KNOWN[name].apiHosts.includes(host));
-    const poolOwner = DEPLOYED.find(
-      (name) => userPoolId && KNOWN[name].userPoolIds.includes(userPoolId),
-    );
-    return [
-      ...(hostOwner ? [`A development build must not use the ${hostOwner} server.`] : []),
-      ...(poolOwner ? [`A development build must not use the ${poolOwner} sign-in pool.`] : []),
-    ];
-  }
+export function buildProblems(
+  variant: AppVariant,
+  settings: BuildSettings,
+  known: Known = KNOWN,
+): string[] {
+  if (!DEPLOYED.includes(variant)) return developmentProblems(known, settings);
   return [
-    ...addressProblems(variant, apiUrl),
-    ...(userPoolId
-      ? poolProblems(variant, userPoolId, clientId)
-      : ['EXPO_PUBLIC_COGNITO_USER_POOL_ID is missing.']),
+    ...notSetUpYet(known, variant),
+    ...addressProblems(known, variant, settings.apiUrl),
+    ...poolProblems(known, variant, settings.userPoolId),
+    ...clientProblems(known, variant, settings.clientId),
   ];
 }
 
@@ -125,16 +162,21 @@ export function assertBuildSettings(variant: AppVariant, settings: BuildSettings
   throw new Error(`The ${variant} build is stopped:\n- ${problems.join('\n- ')}`);
 }
 
-const VARIANTS: AppVariant[] = ['development', 'preview', 'production'];
+/** True for a cloud build and for `expo export`, which `eas update` runs to make what phones download. */
+export function goesToPhones(env: NodeJS.ProcessEnv, command: string | undefined): boolean {
+  return env.EAS_BUILD === 'true' || command === 'export';
+}
 
 /**
- * Which kind of build this is. Outside a cloud build a missing value means development, so local
- * commands need no setting; a cloud build without one stops, so it can never be mistaken for another.
+ * Which kind of build this is. A missing value means development for local commands; what goes to
+ * phones must name its kind, so it can never be mistaken for another.
  */
-export function readAppVariant(value: string | undefined, isCloudBuild: boolean): AppVariant {
+export function readAppVariant(value: string | undefined, mustBeNamed: boolean): AppVariant {
   if (!value) {
-    if (isCloudBuild)
-      throw new Error('APP_VARIANT is missing: set it in the build profile in eas.json.');
+    if (mustBeNamed)
+      throw new Error(
+        'APP_VARIANT is missing: a build takes it from eas.json, an update from its command (docs/environments.md).',
+      );
     return 'development';
   }
   const variant = VARIANTS.find((name) => name === value);
@@ -157,20 +199,48 @@ const IDENTITY: Record<AppVariant, { name: string; id: string; scheme: string }>
   production: { name: 'Al Leith Racing', id: 'com.alleithracing.app', scheme: 'alleithracing' },
 };
 
+/** The unread number on the app's icon, which this app never sets: each phone maker has its own permission for it. */
+const ICON_BADGE_PERMISSIONS = [
+  'android.permission.READ_APP_BADGE',
+  'com.anddoes.launcher.permission.UPDATE_COUNT',
+  'com.htc.launcher.permission.READ_SETTINGS',
+  'com.htc.launcher.permission.UPDATE_SHORTCUT',
+  'com.huawei.android.launcher.permission.CHANGE_BADGE',
+  'com.huawei.android.launcher.permission.READ_SETTINGS',
+  'com.huawei.android.launcher.permission.WRITE_SETTINGS',
+  'com.majeur.launcher.permission.UPDATE_BADGE',
+  'com.oppo.launcher.permission.READ_SETTINGS',
+  'com.oppo.launcher.permission.WRITE_SETTINGS',
+  'com.sec.android.provider.badge.permission.READ',
+  'com.sec.android.provider.badge.permission.WRITE',
+  'com.sonyericsson.home.permission.BROADCAST_BADGE',
+  'com.sonymobile.home.permission.PROVIDER_INSERT_BADGE',
+  'me.everything.badger.permission.BADGE_COUNT_READ',
+  'me.everything.badger.permission.BADGE_COUNT_WRITE',
+];
+
 /**
- * Not needed by a store build: the development menu overlay and storage access that the phone's own
- * photo picker makes unnecessary. Google Play reviews every permission a release asks for.
+ * Asked for by a library but not needed by a store build (docs/releasing.md says why for each).
+ * Google Play reviews every permission a release asks for.
  */
 const RELEASE_BLOCKED_PERMISSIONS = [
   'android.permission.SYSTEM_ALERT_WINDOW',
   'android.permission.READ_EXTERNAL_STORAGE',
   'android.permission.WRITE_EXTERNAL_STORAGE',
+  'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+  ...ICON_BADGE_PERMISSIONS,
+];
+
+/** Without this, the developer package gives a store build a second link start that only development needs. */
+const NO_DEVELOPER_LINK: NonNullable<ExpoConfig['plugins']> = [
+  ['expo-dev-client', { addGeneratedScheme: false }],
 ];
 
 /** The app's settings for one kind of build, on top of the fixed ones in app.json. */
 export function buildAppConfig(config: ExpoConfig, variant: AppVariant): ExpoConfig {
   const { name, id, scheme } = IDENTITY[variant];
-  const blocked = variant === 'development' ? [] : RELEASE_BLOCKED_PERMISSIONS;
+  const isDevelopment = variant === 'development';
+  const blocked = isDevelopment ? [] : RELEASE_BLOCKED_PERMISSIONS;
   return {
     ...config,
     name,
@@ -181,12 +251,16 @@ export function buildAppConfig(config: ExpoConfig, variant: AppVariant): ExpoCon
       package: id,
       blockedPermissions: [...(config.android?.blockedPermissions ?? []), ...blocked],
     },
+    plugins: [...(config.plugins ?? []), ...(isDevelopment ? [] : NO_DEVELOPER_LINK)],
   };
 }
 
 /** What Expo reads: app.json plus what differs per kind of build, after the build guard passes. */
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const variant = readAppVariant(process.env.APP_VARIANT, process.env.EAS_BUILD === 'true');
+  const variant = readAppVariant(
+    process.env.APP_VARIANT,
+    goesToPhones(process.env, process.argv[2]),
+  );
   assertBuildSettings(variant, {
     apiUrl: process.env.EXPO_PUBLIC_API_URL,
     userPoolId: process.env.EXPO_PUBLIC_COGNITO_USER_POOL_ID,

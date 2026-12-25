@@ -1,6 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
+import { duringSystemPrompt } from '@/lib/system-prompt';
 import { sizeOfFile } from '@/lib/upload-file';
 
 /** The largest photo a member may choose: 10 MB, the same limit our server will check. */
@@ -59,15 +60,18 @@ function asSaved<T extends PickerAsset>(photo: T): T {
   return { ...photo, mimeType, fileSize: sizeOfFile(photo.uri) };
 }
 
+const openPicker = (options: ImagePicker.ImagePickerOptions) =>
+  duringSystemPrompt(() => ImagePicker.launchImageLibraryAsync(options));
+
 /**
  * Opens the phone's own photo picker and gives nothing when they cancel; the app sees only the
  * chosen photo. There is no crop step because it would open the slow old picker on iPhone.
  */
 export async function pickPhoto(): Promise<PhotoCheck | undefined> {
-  const result = await ImagePicker.launchImageLibraryAsync({
+  const result = await openPicker({
     mediaTypes: ['images'],
     quality: 0.8,
-    // The picture's location data is never read or kept by the app.
+    // The place where it was taken is never read here; `uploadFile` takes it out of the file before it is sent.
     exif: false,
   });
   const asset = result.canceled ? undefined : result.assets[0];
@@ -124,7 +128,7 @@ export function checkMedia(asset: MediaAsset): MediaCheck {
 
 /** Opens the phone's picker for up to `limit` photos or videos. Gives nothing when cancelled. */
 export async function pickMedia(limit: number): Promise<MediaCheck[] | undefined> {
-  const result = await ImagePicker.launchImageLibraryAsync({
+  const result = await openPicker({
     mediaTypes: ['images', 'videos'],
     allowsMultipleSelection: true,
     exif: false,
@@ -138,7 +142,7 @@ export async function pickMedia(limit: number): Promise<MediaCheck[] | undefined
 }
 
 /** Adds new choices to the update's media: the same file twice is kept once, and no more than `max`. */
-export function mergeMedia<T extends { uri: string }>(
+export function mergeMedia<T extends { uri?: string }>(
   current: readonly T[],
   added: readonly T[],
   max: number,

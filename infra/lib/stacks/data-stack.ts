@@ -139,7 +139,7 @@ export class DataStack extends AlrStack {
     if (!config.databaseMultiZone) {
       suppress(database, {
         id: 'AwsSolutions-RDS3',
-        reason: `A second copy costs about double and ${config.name} holds practice data that backups can restore; production has it.`,
+        reason: `A second copy costs about double. ${config.databaseBackupDays} day(s) of backups bring the data back; the copy is one word in environments.ts (decision 0121).`,
       });
     }
     if (!config.keepDataOnDelete) {

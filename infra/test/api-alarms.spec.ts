@@ -44,6 +44,7 @@ describe.each(ENVIRONMENT_NAMES)('alarms of %s', (place) => {
         'ServerMemoryHigh',
         'GatewayServerErrors',
         'GatewaySlow',
+        'CleanUpMissed',
       ]
         .map((name) => `alr-${place}-${name}`)
         .sort(),
@@ -96,6 +97,23 @@ describe.each(ENVIRONMENT_NAMES)('alarms of %s', (place) => {
     });
   });
 
+  it('warns when the nightly clean-up has not finished for two days, silence included', () => {
+    template.hasResourceProperties('AWS::Logs::MetricFilter', {
+      FilterPattern: '"Clean-up finished"',
+      MetricTransformations: [
+        Match.objectLike({ MetricName: 'CleanUpFinished', MetricValue: '1' }),
+      ],
+    });
+    template.hasResourceProperties('AWS::CloudWatch::Alarm', {
+      AlarmName: `alr-${place}-CleanUpMissed`,
+      ComparisonOperator: 'LessThanThreshold',
+      Threshold: 1,
+      Period: 86400,
+      EvaluationPeriods: 2,
+      TreatMissingData: 'breaching',
+    });
+  });
+
   it('watches the exact words the account deletion logs', () => {
     const code = readFileSync(
       fileURLToPath(
@@ -111,7 +129,7 @@ describe.each(ENVIRONMENT_NAMES)('alarms of %s', (place) => {
   });
 
   it('warns about a nearly full disk by the disk the place starts with', () => {
-    const start = { development: 20, preview: 20, production: 50 }[place];
+    const start = 20;
     template.hasResourceProperties('AWS::CloudWatch::Alarm', {
       AlarmName: `alr-${place}-DatabaseLowDisk`,
       Threshold: start * 1024 ** 3 * 0.1,
@@ -147,5 +165,6 @@ describe('alarms: mail address', () => {
     expect(names).toContain('alr-preview-DatabaseBusy');
     expect(names.some((name) => name.includes('NoServerRunning'))).toBe(false);
     expect(names.some((name) => name.includes('Gateway'))).toBe(false);
+    expect(names).not.toContain('alr-preview-CleanUpMissed');
   });
 });

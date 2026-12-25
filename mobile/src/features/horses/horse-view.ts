@@ -5,11 +5,16 @@ import type { StableHorse } from '@/lib/data/stable-horses';
 export type HorseView =
   { show: 'page'; horse: ServerHorse } | { show: 'not-found' | 'shimmer' | 'problem' | 'quiet' };
 
+/** The link a page was opened with, and our server's id of the horse it showed. */
+export type OpenedHorse = { key: string | undefined; id: string };
+
 type HorseAsk = {
   /** The horses our server lets this person see, or nothing while they load. */
   horses: readonly ServerHorse[] | undefined;
   /** The key from the link, which nobody checked yet. */
   key: string | undefined;
+  /** What this page showed before: a new name gives its horse a new link while the page is still open. */
+  opened?: OpenedHorse;
   slow: boolean;
   failed: boolean;
 };
@@ -18,10 +23,11 @@ type HorseAsk = {
  * Looks for the horse only among those our server sent, so for a trainer another trainer's horse,
  * or a made-up key, is "not found" (rule R3). The shimmer keeps its minimum time (decision 0064).
  */
-export function horseView({ horses, key, slow, failed }: HorseAsk): HorseView {
+export function horseView({ horses, key, opened, slow, failed }: HorseAsk): HorseView {
   if (slow) return { show: 'shimmer' };
   if (horses !== undefined) {
-    const horse = horses.find((own) => own.key === key);
+    const kept = opened && opened.key === key ? opened.id : undefined;
+    const horse = horses.find((own) => own.id === kept) ?? horses.find((own) => own.key === key);
     return horse ? { show: 'page', horse } : { show: 'not-found' };
   }
   return { show: failed ? 'problem' : 'quiet' };

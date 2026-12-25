@@ -38,7 +38,7 @@ describe('readUpdate files, feeling and horse', () => {
     ]);
   });
 
-  it('skips a file that cannot be shown yet, and a link that is not secure', () => {
+  it('keeps a file that cannot be shown, and never a link that is not secure', () => {
     const update = readUpdate({
       ...row,
       media: [
@@ -48,6 +48,8 @@ describe('readUpdate files, feeling and horse', () => {
       ],
     });
     expect(update?.media).toEqual([
+      { id: 'v-1', kind: 'video', url: undefined, posterUrl: undefined, seconds: 20 },
+      { id: 'v-2', kind: 'video', url: undefined, posterUrl: undefined, seconds: undefined },
       { id: 'v-3', kind: 'video', url: CLIP, posterUrl: undefined, seconds: undefined },
     ]);
   });
@@ -67,10 +69,7 @@ describe('readUpdate files, feeling and horse', () => {
     expect(readUpdate({ ...row, horse: null })?.horseId).toBeUndefined();
   });
 
-  it('keeps an update whose files cannot be shown yet, with no files', () => {
-    expect(readUpdate({ ...row, media: [{ id: 'v-1', kind: 'video', url: null }] })?.media).toEqual(
-      [],
-    );
+  it('keeps an update when the answer has no list of files', () => {
     expect(readUpdate({ ...row, media: 'none' })?.media).toEqual([]);
   });
 

@@ -6,12 +6,16 @@ import {
   NoMediaStorage,
   S3MediaStorage,
 } from '../storage/media-storage.js';
+import { DailyUploadsRepository } from './daily-uploads.repository.js';
 import { PhotoFiles } from './photo-files.js';
+import { UploadLinks } from './upload-links.js';
 
 // File storage is shared by updates, horses and members, so it is set up once here.
 @Module({
   providers: [
     PhotoFiles,
+    UploadLinks,
+    DailyUploadsRepository,
     {
       provide: MediaStorage,
       inject: [ConfigService],
@@ -21,6 +25,6 @@ import { PhotoFiles } from './photo-files.js';
       },
     },
   ],
-  exports: [MediaStorage, PhotoFiles],
+  exports: [MediaStorage, PhotoFiles, UploadLinks],
 })
 export class PhotosModule {}

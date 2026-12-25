@@ -6,7 +6,7 @@ import { buildPlace, templateOf } from './helpers.js';
 const THROTTLE = {
   development: { rate: 20, burst: 40 },
   preview: { rate: 20, burst: 40 },
-  production: { rate: 100, burst: 200 },
+  production: { rate: 50, burst: 100 },
 };
 
 const apiTemplate = (context: Record<string, unknown>) =>
@@ -41,6 +41,7 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
       'GET /health',
       'GET /ready',
       'POST /devices',
+      'POST /devices/unregister',
     ]);
   });
 
@@ -52,7 +53,7 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
     const open = {
       development: { rate: 5, burst: 10 },
       preview: { rate: 5, burst: 10 },
-      production: { rate: 40, burst: 80 },
+      production: { rate: 20, burst: 40 },
     }[place];
     expect(caps).toEqual({
       'GET /health': { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 4 },
@@ -62,6 +63,10 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
         ThrottlingBurstLimit: open.burst,
       },
       'POST /devices': {
+        ThrottlingRateLimit: open.rate,
+        ThrottlingBurstLimit: open.burst,
+      },
+      'POST /devices/unregister': {
         ThrottlingRateLimit: open.rate,
         ThrottlingBurstLimit: open.burst,
       },
@@ -78,7 +83,13 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
       template.findResources('AWS::ApiGatewayV2::Stage'),
     );
     const depends = JSON.stringify(stage?.DependsOn);
-    for (const id of ['Health', 'Ready', 'Content', 'Devices']) {
+    for (const id of [
+      'Health',
+      'Ready',
+      'Content',
+      'Devices',
+      'ForgetDevice',
+    ]) {
       expect(depends).toContain(id);
     }
   });
@@ -163,6 +174,16 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
     });
   });
 
+  it('keeps a used access log in production, but not the empty one of a failed first try', () => {
+    const production = place === 'production';
+
+    template.hasResource('AWS::Logs::LogGroup', {
+      Properties: { LogGroupName: `/alr/${place}/api-gateway` },
+      DeletionPolicy: production ? 'RetainExceptOnCreate' : 'Delete',
+      UpdateReplacePolicy: production ? 'Retain' : 'Delete',
+    });
+  });
+
   it('has no own address until the owner gives a certificate', () => {
     template.resourceCountIs('AWS::ApiGatewayV2::DomainName', 0);
     template.hasResourceProperties('AWS::ApiGatewayV2::Api', {
@@ -200,8 +221,15 @@ describe('api gateway: origin secret rotation round', () => {
 
 describe('api gateway: our own address', () => {
   const arn =
-    'arn:aws:acm:me-central-1:123456789012:certificate/11111111-2222-3333-4444-555555555555';
+    'arn:aws:acm:eu-north-1:123456789012:certificate/11111111-2222-3333-4444-555555555555';
   const template = apiTemplate({ apiCertificateArn: arn });
+
+  it('has no address of our own when it is left out on purpose', () => {
+    apiTemplate({ apiCertificateArn: 'none' }).resourceCountIs(
+      'AWS::ApiGatewayV2::DomainName',
+      0,
+    );
+  });
 
   it('serves our own domain with TLS 1.2 and switches the AWS-made address off', () => {
     template.hasResourceProperties('AWS::ApiGatewayV2::DomainName', {

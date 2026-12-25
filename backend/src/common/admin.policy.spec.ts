@@ -5,6 +5,7 @@ const member = (role: Member['role']): Member => ({
   id: 'p1',
   fullName: 'Member',
   role,
+  isReview: false,
 });
 
 describe('AdminPolicy', () => {

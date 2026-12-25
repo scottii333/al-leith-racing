@@ -3,6 +3,7 @@ import {
   featuredMember,
   findMember,
   findWin,
+  latestPhotoWin,
   latestUaeWins,
   membersIn,
   stableTiles,
@@ -40,6 +41,14 @@ describe('the wins', () => {
     expect(findWin(wins, 'nothing')).toBeUndefined();
   });
 
+  it('gives a screen built on a picture the newest win that has one', () => {
+    const [first, second] = wins;
+    const bare = { ...first!, photo: undefined, newsPhoto: undefined };
+    expect(latestPhotoWin([bare, second!])).toBe(second);
+    expect(latestPhotoWin([bare])).toBe(bare);
+    expect(latestPhotoWin([])).toBeUndefined();
+  });
+
   it('takes the latest wins in the UAE, skipping the ones already shown', () => {
     const uae = latestUaeWins(wins, 100);
     expect(uae.every((win) => win.country === 'uae')).toBe(true);
@@ -62,7 +71,7 @@ describe('the wins page lists', () => {
 describe('the numbers of Home', () => {
   it('shows the horse total with a plus because it is an "at least" figure', () => {
     expect(stableTiles(SNAPSHOT.stableFacts)).toEqual({
-      wins: '29',
+      wins: '30',
       small: [
         { key: 'horses', value: '103+' },
         { key: 'stables', value: '14' },

@@ -5,7 +5,12 @@ import {
 } from '../../test/support/recording-database.js';
 import { UpdatesRepository } from './updates.repository.js';
 
-const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
+const owner: Member = {
+  id: 'p3',
+  fullName: 'Owner',
+  role: 'owner',
+  isReview: false,
+};
 
 // The join names a horse only while it is not removed, and nothing else asks about the horse.
 const HORSE_NOT_REMOVED =

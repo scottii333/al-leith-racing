@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 
+import { photoLostWords } from '@/components/ui/save-problem-text';
 import { useTranslation } from '@/i18n';
 import { useEditHorse } from '@/lib/api/edit-horse';
 import { useAddHorse } from '@/lib/api/horses';
@@ -69,7 +70,7 @@ function useHorseFields(start: HorseInput, onDone: () => void) {
   };
 }
 
-type Sent = { result: Parameters<typeof outcomeOfAdd>[0]; id?: string };
+type Sent = { result: Parameters<typeof outcomeOfAdd>[0]; id?: string; key?: string };
 
 /**
  * Sends the checked horse: a new one to Add, or the edited one to Edit. An Edit that changed only
@@ -81,11 +82,12 @@ function useSendHorse(editing: HorseEditing | undefined) {
   return async (horse: CheckedHorse, boxesChanged: boolean): Promise<Sent> => {
     if (!editing) return add(horse);
     if (!boxesChanged) return { result: 'saved', id: editing.id };
-    return { result: await edit(editing.id, horse), id: editing.id };
+    const edited = await edit(editing.id, horse);
+    return { result: edited.result, id: editing.id, key: edited.horse?.key };
   };
 }
 
-/** Sends the chosen photo for a saved horse; false when it did not arrive, so the form can say so. */
+/** Sends the chosen photo for a saved horse and says how it ended, so the form can tell. */
 function useSendPhoto(choice: PhotoChoice) {
   const change = useChangeHorsePhoto();
   return (id: string | undefined) => sendChosenPhoto(choice, id, change);
@@ -99,7 +101,7 @@ type Fields = ReturnType<typeof useHorseFields>;
  */
 function useSaveHorse(
   fields: Fields,
-  existing: readonly { key: string }[],
+  existing: readonly { id?: string; name: string }[],
   editing: HorseEditing | undefined,
 ) {
   const { t } = useTranslation();
@@ -125,14 +127,12 @@ function useSaveHorse(
       setSaveProblem(outcome.saveProblem);
       return;
     }
-    const photoSent = await sendPhoto(sent.id);
+    const lost = photoLostWords(await sendPhoto(sent.id));
     // Cancel during the upload already closed the sheet, so closing and the toast would repeat.
     if (opened !== closes.current) return;
     cancel();
-    showToast(
-      t(photoSent ? (editing ? 'horseActions.updated' : 'addHorse.added') : 'photo.keptNotSent'),
-    );
-    editing?.onSaved(result.horse.name);
+    showToast(t(lost ?? (editing ? 'horseActions.updated' : 'addHorse.added')));
+    editing?.onSaved(sent.key);
   };
 }
 
@@ -142,7 +142,7 @@ function useSaveHorse(
  * signed-in trainer, and Save only for the trainer who added it (rule R9).
  */
 export function useHorseForm(
-  existing: readonly { key: string }[],
+  existing: readonly { id?: string; name: string }[],
   onDone: () => void,
   editing?: HorseEditing,
 ) {

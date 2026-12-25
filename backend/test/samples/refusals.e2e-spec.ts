@@ -1,10 +1,14 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import {
   contentHorses,
+  DAILY_UPLOAD_FILES,
+  dailyUploads,
+  horses,
   updates,
   wins,
 } from '../../src/database/schema/index.js';
 import { MAX_CONTENT_HORSES } from '../../src/content/horses/content-horses.schemas.js';
+import { HORSES_PER_DAY } from '../../src/notifications/flood-limit.js';
 import { CONTENT, seedSampleContent } from './sample-content.js';
 import { startSampleServer, type SampleServer } from './sample-server.js';
 import { PEOPLE } from './sample-stable.js';
@@ -111,6 +115,37 @@ describe.skipIf(process.env.TEST_AS_APP_ROLE)('samples: refusals', () => {
       by: 'owner',
       body: { body: 'What bullshit' },
       status: 400,
+    });
+  });
+
+  it('refuses one file too many in a day', async () => {
+    const { take, db } = server;
+    await db.insert(dailyUploads).values({
+      profileId: PEOPLE.trainer,
+      day: sql`(now() at time zone 'Asia/Dubai')::date`,
+      files: DAILY_UPLOAD_FILES,
+      bytes: 1,
+    });
+    await take('daily_upload_limit', 'POST /updates/uploads', {
+      by: 'trainer',
+      body: { contentType: 'image/jpeg', bytes: 1000 },
+      status: 429,
+    });
+  });
+
+  it('refuses one horse too many in a day', async () => {
+    const { take, db } = server;
+    await db.insert(horses).values(
+      Array.from({ length: HORSES_PER_DAY }, (_, i) => ({
+        slug: `daily-fill-${i}`,
+        name: `Daily Fill ${String.fromCharCode(65 + (i % 26))}${i < 26 ? 'a' : 'b'}`,
+        addedBy: PEOPLE.trainer,
+      })),
+    );
+    await take('daily_add_limit', 'POST /horses', {
+      by: 'trainer',
+      body: { name: 'One Too Many' },
+      status: 429,
     });
   });
 

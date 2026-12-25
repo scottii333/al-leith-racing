@@ -143,6 +143,23 @@ describe('pipeline stack: how GitHub Actions gets into AWS', () => {
     expect(sids('development')).not.toContain('SnapshotBeforeMigration');
   });
 
+  it('may tag only the copies it makes, never the database or another copy', () => {
+    const tagging = (place: string) =>
+      statementsOf(place).filter((s) =>
+        asList(s.Action).includes('rds:AddTagsToResource'),
+      );
+
+    expect(tagging('production')).toEqual([
+      expect.objectContaining({
+        Action: 'rds:AddTagsToResource',
+        Resource:
+          'arn:aws:rds:eu-north-1:123456789012:snapshot:alr-production-predeploy-*',
+      }),
+    ]);
+    expect(tagging('preview')).toEqual([]);
+    expect(tagging('development')).toEqual([]);
+  });
+
   it('keeps each place on its own names, so preview can never reach production', () => {
     for (const place of ['preview', 'production'] as const) {
       const other = place === 'preview' ? 'production' : 'preview';

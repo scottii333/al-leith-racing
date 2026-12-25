@@ -14,6 +14,7 @@ import {
   FargateTaskDefinition,
   OperatingSystemFamily,
   Protocol,
+  type RuntimePlatform,
   Secret as TaskSecret,
 } from 'aws-cdk-lib/aws-ecs';
 import {
@@ -35,15 +36,16 @@ import {
 import type { Construct } from 'constructs';
 import type { EnvironmentConfig } from '../config/load-config.js';
 import { deployNames } from '../config/deploy-names.js';
+import { optionalParts, serverImageTag } from '../config/deploy-values.js';
 import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
 import { ApiAlarms } from './api-alarms.js';
 import { ApiGateway } from './api-gateway.js';
+import { CleanUpTask } from './cleanup-task.js';
 import { DATABASE_USERS } from './data-stack.js';
 import { mediaBucketName } from './media-stack.js';
 
 export const SERVER_PORT = 3000;
-export const FIRST_IMAGE_TAG = 'bootstrap';
 /** Members' own folders: the server may also delete here, for account deletion (decision 0096). */
 export const ACCOUNT_FOLDERS = ['updates', 'horses', 'profiles'] as const;
 /** The public team and wins photos the admin manages: read and write only, never delete (decision 0096). */
@@ -72,6 +74,12 @@ const mediaObjectArn = (config: EnvironmentConfig, folder: string) =>
 const pushEndpointsArn = (applicationArn: string) =>
   `${applicationArn.replace(':app/', ':endpoint/')}/*`;
 
+// SNS checked the application's address for a publish to one phone (Preview, 2026-12-25), so it is named beside the phones' addresses.
+const pushAddresses = (applicationArn: string) => [
+  applicationArn,
+  pushEndpointsArn(applicationArn),
+];
+
 export interface ApiStackProps extends AlrStackProps {
   vpc: IVpc;
   apiSecurityGroup: ISecurityGroup;
@@ -83,7 +91,7 @@ export interface ApiStackProps extends AlrStackProps {
   mediaBucket: IBucket;
 }
 
-// The server as a container on Fargate, plus the one-off task for database changes. Plan: mobile/docs/decisions/0098-server-as-code.md.
+// The server as a container on Fargate, plus the one-off task for database changes and the nightly clean-up. Plan: mobile/docs/decisions/0098-server-as-code.md.
 export class ApiStack extends AlrStack {
   readonly repository: Repository;
   readonly cluster: Cluster;
@@ -141,10 +149,10 @@ export class ApiStack extends AlrStack {
       removalPolicy: removal,
     });
 
-    // The owner pushes this first image by hand; after that the deploy workflow puts each new image in a new copy of the definition (decision 0099).
+    // The owner pushes the first image by hand; after that the deploy workflow brings each new one, and a deploy from here is told which one runs (decision 0098).
     const image = ContainerImage.fromEcrRepository(
       this.repository,
-      FIRST_IMAGE_TAG,
+      serverImageTag(this, config, withServer),
     );
     const platform = {
       cpuArchitecture: CpuArchitecture.X86_64,
@@ -163,7 +171,12 @@ export class ApiStack extends AlrStack {
       ),
     });
     this.grantServerAccess(serverTask, props);
-    const pushApplicationArn = this.pushApplicationArn();
+    // Addresses that hold the account number, or a mailbox, so they come with each command and are never written in the repository (decisions 0098 and 0110).
+    const { certificateArn, alarmEmail, pushApplicationArn } = optionalParts(
+      this,
+      config,
+      withServer,
+    );
     if (pushApplicationArn !== undefined)
       this.grantPushAccess(serverTask, pushApplicationArn);
     this.allowDatabaseKey(serverTask, props, [serverPassword.secretArn]);
@@ -218,6 +231,14 @@ export class ApiStack extends AlrStack {
       vpc: props.vpc,
     });
 
+    const cleanUp = this.addCleanUpTask(props, {
+      image,
+      platform,
+      password: serverPassword,
+      pushApplicationArn,
+      scheduled: withServer,
+    });
+
     let gateway: ApiGateway | undefined;
     if (withServer) {
       this.service = this.addService(serverTask, props);
@@ -228,8 +249,7 @@ export class ApiStack extends AlrStack {
         serverPort: SERVER_PORT,
         service: this.service,
         originSecret: this.originSecret,
-        certificateArn: this.node.tryGetContext('apiCertificateArn') as
-          string | undefined,
+        certificateArn,
       });
       new CfnOutput(this, 'ApiUrl', { value: gateway.stage.url });
       if (gateway.domainTarget !== undefined)
@@ -242,13 +262,19 @@ export class ApiStack extends AlrStack {
       config,
       database: props.database,
       serverLogs: logGroup,
+      cleanUpLogs: withServer ? cleanUp.logGroup : undefined,
       service: this.service,
       gateway,
-      email: this.node.tryGetContext('alarmEmail') as string | undefined,
+      email: alarmEmail,
     });
     new CfnOutput(this, 'AlarmTopicArn', { value: alarms.topic.topicArn });
 
-    this.excuseSmallPlaces(serverTask, migrateTask, pushApplicationArn);
+    this.excuseSmallPlaces(
+      serverTask,
+      migrateTask,
+      cleanUp.definition,
+      pushApplicationArn,
+    );
     this.printAddresses(props);
   }
 
@@ -360,10 +386,7 @@ export class ApiStack extends AlrStack {
   private addMigrateTask(
     props: ApiStackProps,
     image: ContainerImage,
-    platform: {
-      cpuArchitecture: CpuArchitecture;
-      operatingSystemFamily: OperatingSystemFamily;
-    },
+    platform: RuntimePlatform,
     removal: RemovalPolicy,
     passwords: { owner: Secret; server: Secret },
   ) {
@@ -428,25 +451,58 @@ export class ApiStack extends AlrStack {
     return task;
   }
 
-  // The owner makes the platform application by hand and passes its address with -c pushApnsApplicationArn=...; it holds the account number, so it is never written in the repository (decision 0110).
-  private pushApplicationArn(): string | undefined {
-    const value = this.node.tryGetContext('pushApnsApplicationArn') as
-      string | undefined;
-    if (value === undefined || value === '') return undefined;
-    const { account, region } = this.config;
-    const pattern = new RegExp(
-      `^arn:aws:sns:${region}:${account}:app/APNS(_SANDBOX)?/[A-Za-z0-9_.-]{1,256}$`,
-    );
-    if (!pattern.test(value))
-      throw new Error(
-        `pushApnsApplicationArn must be an SNS Apple platform application in ${region} of this account, like arn:aws:sns:${region}:<account>:app/APNS/<name>.`,
-      );
-    return value;
+  // The nightly clean-up: the server's image, database user and front door, but its own roles (decision 0122).
+  private addCleanUpTask(
+    props: ApiStackProps,
+    from: {
+      image: ContainerImage;
+      platform: RuntimePlatform;
+      password: Secret;
+      pushApplicationArn: string | undefined;
+      scheduled: boolean;
+    },
+  ) {
+    const { config } = this;
+    const { pushApplicationArn } = from;
+    const cleanUp = new CleanUpTask(this, 'CleanUp', {
+      config,
+      cluster: this.cluster,
+      vpc: props.vpc,
+      securityGroup: props.apiSecurityGroup,
+      image: from.image,
+      platform: from.platform,
+      environment: {
+        NODE_ENV: 'production',
+        APP_ENV: config.name,
+        DATABASE_SSL: 'true',
+        DATABASE_URL: this.databaseAddress(
+          props.database,
+          DATABASE_USERS.server,
+        ),
+        AWS_REGION: this.region,
+        MEDIA_BUCKET: props.mediaBucket.bucketName,
+        ...(pushApplicationArn === undefined
+          ? {}
+          : { PUSH_APNS_APPLICATION_ARN: pushApplicationArn }),
+      },
+      databasePassword: from.password,
+      mediaBucket: props.mediaBucket,
+      looksInto: [...ACCOUNT_FOLDERS, 'content'].map((folder) => `${folder}/*`),
+      memberFiles: ACCOUNT_FOLDERS.map((folder) =>
+        mediaObjectArn(config, `${folder}/*`),
+      ),
+      pushAddresses:
+        pushApplicationArn === undefined
+          ? undefined
+          : pushAddresses(pushApplicationArn),
+      scheduled: from.scheduled,
+    });
+    this.allowDatabaseKey(cleanUp.definition, props, [from.password.secretArn]);
+    return cleanUp;
   }
 
   // Only the steps the server takes for a phone, and only on this one application and its own endpoints (decision 0110).
   private grantPushAccess(task: FargateTaskDefinition, applicationArn: string) {
-    const endpointsArn = pushEndpointsArn(applicationArn);
     task.taskRole.addToPrincipalPolicy(
       new PolicyStatement({
         effect: Effect.ALLOW,
@@ -457,13 +513,8 @@ export class ApiStack extends AlrStack {
     task.taskRole.addToPrincipalPolicy(
       new PolicyStatement({
         effect: Effect.ALLOW,
-        actions: [
-          'sns:GetEndpointAttributes',
-          'sns:SetEndpointAttributes',
-          'sns:DeleteEndpoint',
-          'sns:Publish',
-        ],
-        resources: [endpointsArn],
+        actions: ['sns:DeleteEndpoint', 'sns:Publish'],
+        resources: pushAddresses(applicationArn),
       }),
     );
   }
@@ -516,6 +567,7 @@ export class ApiStack extends AlrStack {
   private excuseSmallPlaces(
     serverTask: FargateTaskDefinition,
     migrateTask: FargateTaskDefinition,
+    cleanUpTask: FargateTaskDefinition,
     pushApplicationArn: string | undefined,
   ) {
     suppress(serverTask, {
@@ -528,7 +580,7 @@ export class ApiStack extends AlrStack {
       reason:
         'The listed settings are public names and switches, never secrets: the database address holds no password, and the three passwords come from Secrets Manager.',
     });
-    for (const task of [serverTask, migrateTask])
+    for (const task of [serverTask, migrateTask, cleanUpTask])
       suppress(task.executionRole!.node.findChild('DefaultPolicy'), {
         id: 'AwsSolutions-IAM5[Resource::*]',
         reason:

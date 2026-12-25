@@ -18,7 +18,7 @@
           {
             "patterns": [
               {
-                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
+                "regex": "^(\\.\\./)+(cleanup|content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
                 "message": "No other folder may use this one. Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
               }
             ]
@@ -34,7 +34,7 @@
           {
             "patterns": [
               {
-                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
+                "regex": "^(\\.\\./)+(cleanup|content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
                 "message": "No other folder may use this one. Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
               },
               {
@@ -61,7 +61,7 @@
           {
             "patterns": [
               {
-                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
+                "regex": "^(\\.\\./)+(cleanup|content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
                 "message": "No other folder may use this one. Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
               },
               {
@@ -88,7 +88,7 @@
           {
             "patterns": [
               {
-                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
+                "regex": "^(\\.\\./)+(cleanup|content|devices|health|horse-wins|push|race-days|race-entries|reports|seed|updates)/",
                 "message": "No other folder may use this one. Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
               },
               {
@@ -108,7 +108,7 @@
           {
             "patterns": [
               {
-                "regex": "^(\\.\\./)+(content|devices|health|horse-wins|push|race-days|race-entries|reports|seed)/",
+                "regex": "^(\\.\\./)+(cleanup|content|devices|health|horse-wins|push|race-days|race-entries|reports|seed)/",
                 "message": "No other folder may use this one (reports and the sample data may use updates). Move what both need to the folder below them (docs/architecture.md, \"What may use what\")."
               },
               {
@@ -128,7 +128,7 @@
           {
             "patterns": [
               {
-                "regex": "^(\\.\\./)+(audit|content|devices|health|horse-wins|horses|notifications|profiles|push|race-days|race-entries|reports|seed|updates)/",
+                "regex": "^(\\.\\./)+(audit|cleanup|content|devices|health|horse-wins|horses|notifications|profiles|push|race-days|race-entries|reports|seed|updates)/",
                 "message": "Every feature uses this folder, so it may not use a feature (docs/architecture.md, \"What may use what\")."
               }
             ]
@@ -146,7 +146,7 @@
           {
             "patterns": [
               {
-                "regex": "^(\\.\\./)+(auth|common|photos|audit|content|devices|health|horse-wins|horses|notifications|profiles|push|race-days|race-entries|reports|seed|updates)/",
+                "regex": "^(\\.\\./)+(auth|common|photos|audit|cleanup|content|devices|health|horse-wins|horses|notifications|profiles|push|race-days|race-entries|reports|seed|updates)/",
                 "message": "This folder is at the bottom, so it uses only the settings and the other bottom folders (docs/architecture.md, \"What may use what\")."
               }
             ]

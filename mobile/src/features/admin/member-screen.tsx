@@ -9,6 +9,7 @@ import type { Account } from '@/lib/api/members';
 import { useSession } from '@/lib/session';
 
 import { DeleteGroup } from './delete-group';
+import { InviteAgainGroup } from './invite-again-group';
 import { MemberHead } from './member-head';
 import { isSelf, mayChange } from './member-list';
 import { MemberBackRow, MemberPage, MemberWaiting } from './member-page';
@@ -16,8 +17,8 @@ import { RemoveGroup } from './remove-group';
 import { useMemberView } from './use-member-view';
 
 /**
- * One account from our server (system admin only): name, email, role, Remove access after asking
- * first, and Delete account. The id comes from a link, so a made-up or unknown one shows "not found".
+ * One account from our server (system admin only): name, email, role, Send invite again, Remove
+ * access and Delete account. The id comes from a link, so a made-up or unknown one shows "not found".
  */
 export function MemberScreen({ accountId }: { accountId: unknown }) {
   const { t } = useTranslation();
@@ -39,6 +40,7 @@ export function MemberScreen({ accountId }: { accountId: unknown }) {
       </View>
       <PullDownNote pull={pull} />
       <AccountGroup member={view.member} />
+      <InviteAgainGroup member={view.member} />
       <RemoveGroup member={view.member} />
       <DeleteGroup member={view.member} />
     </MemberPage>

@@ -3,8 +3,8 @@ import { Observe, ObserveInteractiveMarker, ObserveRoot } from 'expo-observe';
 // This must run before any screen opens: the screen timings cannot be switched on later.
 Observe.configure({
   integrations: {
-    // A route key can name a member, so only the route's pattern (such as /member/[key]) is sent.
-    'expo-router': { filteredParams: ['key'] },
+    // What a page is opened with can point at a person, so only the page's pattern (such as /member/[key]) is sent.
+    'expo-router': { filteredParams: ['key', 'id', 'kind', 'name'] },
     'react-native-reanimated': true,
   },
 });

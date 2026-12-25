@@ -26,13 +26,17 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [glossary.md](./glossary.md) | Any word you don't know |
 | [conventions.md](./conventions.md) | Before writing code: comments, functions, names, styling |
 | [security.md](./security.md) | Before touching sign-in, data, keys or packages |
+| [how-we-protect.md](./how-we-protect.md) | To see, in plain words, what someone could try against the app and what stops it. No technical background needed |
 | [testing.md](./testing.md) | Before calling anything done |
+| [test-status.md](./test-status.md) | What was tested, on which phone and when (made by `node scripts/what-to-test.mjs`) |
 | [environments.md](./environments.md) | Before using a database or keys (development vs live) |
 | [aws-setup.md](./aws-setup.md) | Before changing or checking anything in AWS: every setting made by hand, and why |
 | [../../backend/docs/](../../backend/docs/architecture.md) | Before working on our API: how it is built, its security list and its tests |
 | [deploy-flow.md](./deploy-flow.md) | To see who presses what from this computer to the stores, and how testers and reviewers are kept on the right data |
+| [go-live.md](./go-live.md) | The one ordered list from "production does not exist" to both stores: every step with what to click or type, what you should see, the price, and done or not |
 | [releasing.md](./releasing.md) | Before building for the stores |
 | [store-review-access.md](./store-review-access.md) | Which system testers and store reviewers use, the sign-in texts to paste in both stores, and how the systems are kept apart |
+| [store-listing.md](./store-listing.md) | The texts, form answers and screenshot list to paste in the App Store and Google Play, in English and Arabic, and what still waits for the owner |
 | [privacy-facts.md](./privacy-facts.md) | What the app collects, why, where and for how long: the facts behind the Privacy page and the store privacy forms |
 | [decisions/](./decisions/README.md) | Before proposing a different tool or structure |
 
@@ -52,13 +56,14 @@ Two kinds of diagrams, both kept current by rule:
 | I'm looking for... | Short answer | Read more |
 |---|---|---|
 | What opens first, and how screens are found | The outer frame plus one file per screen | [entry-point-and-routing.md](./entry-point-and-routing.md) |
-| What visitors see on Home: latest result, latest wins, numbers, team, our story | `src/features/home/` | [home-screen.md](./home-screen.md) |
+| What visitors see on Home: latest result, latest wins, numbers, team, our story, the policy links | `src/features/home/` | [home-screen.md](./home-screen.md) |
 | The page for one win: photo, facts, a short note | `src/features/wins/` | [race-report.md](./race-report.md) |
 | The trainers by country, and a trainer's sheet with a short bio and horses | `src/features/team/` | [team-screen.md](./team-screen.md) |
 | Wins: results at a glance, filters, every win by season | `src/features/wins/` | [wins-screen.md](./wins-screen.md) |
 | The public wins, Team trainers, horses and stable numbers as one answer from our server (reader, loader, bundled snapshot) | `src/lib/content/`, `src/lib/api/client.ts` (`createPublicClient`), `scripts/content-snapshot.mjs` | [data-flow.md](./data-flow.md#9-reading-the-public-wins-team-and-horses-reading-and-the-public-screens-built-2026-12-20), [decision 0092](./decisions/0092-cms-for-public-content.md) |
 | The first screen with the photos and the slide to start | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
-| The public bottom menu (Home, Team, Wins, Sign in) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
+| The public bottom menu (Home, Team, Game, Wins, Sign in) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
+| The horse game: the Game tab, and the race itself (made in the top folder `game/`) | `src/features/game/`, `src/app/(tabs)/game-tab.tsx`, `src/app/game.tsx` | [decision 0118](./decisions/0118-horse-game-in-the-app.md), `game/README.md` |
 | Search: quick picks (horses, trainers, places) before typing; wins and trainers as photo cards, with All / Wins / Team chips | `src/app/search.tsx`, `src/features/search/` | [search-screen.md](./search-screen.md) |
 | The sign-in screen, and real sign-in (role from the pass, pass kept in secure storage) | `/sign-in`, `src/features/sign-in/`, `src/lib/auth/`, `src/lib/config.ts` | [sign-in.md](./sign-in.md), [decision 0028](./decisions/0028-real-sign-in.md) |
 | The Community rules screen before the members' area, and the rules' version | `src/features/community-rules/`, `src/app/members/_layout.tsx`, `src/messages/*.json` (`communityRules.*`) | [sign-in.md](./sign-in.md#community-rules-before-the-members-area), [decision 0076](./decisions/0076-community-rules.md) |
@@ -73,6 +78,7 @@ Two kinds of diagrams, both kept current by rule:
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |
 | The public bottom menu and the members' Android menu, their shrink and hold-and-slide | `src/components/navigation/` | [navigation.md](./navigation.md) |
 | Apple's own tab bar for both bottom menus on newer iPhones (our Swift code; a change needs a new build) | `modules/glass-tab-bar/` | [navigation.md](./navigation.md), [decision 0062](./decisions/0062-apple-tab-bar-on-its-own.md) |
+| What Android's recent-apps screen shows of a member (our Kotlin code; a change needs a new build) | `modules/recents-cover/`, `src/features/launch/recents-cover.ts` | [security.md](./security.md), [decision 0126](./decisions/0126-android-recent-apps-hide-members-pages.md) |
 | The words in English and Arabic | `src/messages/` | [translations.md](./translations.md), review tool: [words-review.md](./words-review.md) |
 | Settings files (not features) | Config files | [config-files.md](./config-files.md) |
 
@@ -86,7 +92,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | `src/features/<name>/` | Everything for one feature | Yes, one folder per feature |
 | `src/components/ui/` | Small blocks used by several features | Yes: button, text field |
 | `src/components/navigation/` | The bottom menu (`FloatingTabBar`), its shrink while scrolling, the sliding highlight and hold-and-slide, with their tested rules | Yes ([decisions 0053](./decisions/0053-android-floating-capsule.md), [0061](./decisions/0061-public-menu-shrinks-on-scroll.md), [0062](./decisions/0062-apple-tab-bar-on-its-own.md) and [0069](./decisions/0069-members-menu-floats.md)) |
-| `modules/` | Our own small native modules, in Swift. Only `glass-tab-bar/`: Apple's tab bar for both bottom menus. A change here needs a new build (`npx expo run:ios`) | Yes ([decision 0062](./decisions/0062-apple-tab-bar-on-its-own.md)) |
+| `modules/` | Our own small native modules. `glass-tab-bar/` (Swift): Apple's tab bar for both bottom menus. `recents-cover/` (Kotlin): Android's recent-apps screen. A change here needs a new build (`npx expo run:ios` or `run:android`) | Yes (decisions [0062](./decisions/0062-apple-tab-bar-on-its-own.md) and [0126](./decisions/0126-android-recent-apps-hide-members-pages.md)) |
 | `src/components/shared/` | Larger shared pieces | Not yet |
 | `src/hooks/` | Shared helpers that read the phone's settings | Yes |
 | `src/lib/` | Facts and types, sign-in, storage, data access, config. The only place that knows the cloud provider. | Yes |
@@ -117,6 +123,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | `npm run check` | Types, lint rules, formatting, comment length (`npm run comments:check`), short words said once (`npm run words:check`), the automatic tests and "is the generated map current". Run before saying "done". |
 | `npm run words:review` | Manual only, needs the OpenAI key: asks an AI whether the Arabic words match the English and writes a report to `.words-review/` ([words-review.md](./words-review.md)). Never part of `npm run check` |
 | `npm test` | Only the automatic logic tests |
+| `node scripts/what-to-test.mjs` | What to test again on a phone, and what is still good ([testing.md](./testing.md#before-you-test)) |
 | `npm run deps:check` | Are the packages the right versions, and any serious security findings? |
 | `npm run docs` | Open the documentation website with diagrams |
 | `npm run docs:generate` | Rebuild the generated screen and layer maps from the code |

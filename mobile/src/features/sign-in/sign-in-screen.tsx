@@ -16,8 +16,10 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import type { PublicWin } from '@/features/public-content/public-views';
+import { latestPhotoWin } from '@/features/public-content/select-public';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
+import { backOnce } from '@/hooks/use-back';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 
@@ -31,13 +33,12 @@ type Props = {
 };
 
 /**
- * Sign in and its next steps, full screen: the photo of the latest win, with the form in a solid
+ * Sign in and its next steps, full screen: the photo of the latest win that has one, with the form in a solid
  * card.
  */
 export function SignInScreen(props: Props) {
-  const win = usePublicContent().wins[0];
+  const win = latestPhotoWin(usePublicContent().wins);
 
-  if (!win) return null;
   return (
     <>
       {/* White clock and battery over the dark photo. It goes away with Sign in, so the next page sets its own. */}
@@ -83,7 +84,7 @@ function PhotoHeading({
   title,
   subtitle,
 }: {
-  caption: string;
+  caption?: string;
   title: string;
   subtitle: string;
 }) {
@@ -93,17 +94,17 @@ function PhotoHeading({
       exiting={FadeOut.duration(KEYBOARD_FADE_MS).reduceMotion(ReduceMotion.System)}
       className="gap-sm px-xs"
     >
-      <Eyebrow className="opacity-90 text-eyebrow text-hero-text">{caption}</Eyebrow>
+      {caption ? <Eyebrow className="text-eyebrow text-hero-text">{caption}</Eyebrow> : null}
       <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
         {title}
       </Text>
-      <Text className="opacity-90 text-body text-hero-text">{subtitle}</Text>
+      <Text className="text-body text-hero-text">{subtitle}</Text>
     </Animated.View>
   );
 }
 
-/** The form sits low over a photo that fills the screen. */
-function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: PublicWin }) {
+/** The form sits low over a photo that fills the screen; with no win it is the dark page, never a blank one. */
+function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win?: PublicWin }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
   const { scrollRef, keyboardOpen } = useKeepFormAboveKeyboard();
@@ -114,7 +115,7 @@ function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: P
 
   return (
     <View className="flex-1 bg-hero-scrim">
-      <SignInPhoto win={win} />
+      {win ? <SignInPhoto win={win} /> : null}
       {/* iPhone makes room under the form by itself; Android draws under the keyboard, so the
           page shrinks above it there. */}
       <KeyboardAvoidingView
@@ -151,7 +152,7 @@ function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: P
           label={t('signIn.close')}
           title={t('signIn.close')}
           icon="close"
-          onPress={onClose}
+          onPress={backOnce(onClose)}
         />
       </View>
     </View>

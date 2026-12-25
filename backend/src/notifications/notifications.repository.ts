@@ -5,16 +5,17 @@ import {
   desc,
   eq,
   inArray,
-  isNotNull,
   isNull,
   lt,
   ne,
   notExists,
   or,
   sql,
+  type SQL,
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { MEMBER_ROLES, type MemberRole } from '../auth/member.js';
+import { inGroupOfAccount, madeInGroupOf } from '../auth/member-visibility.js';
+import { MEMBER_ROLES, type Member, type MemberRole } from '../auth/member.js';
 import type { PageAfterId } from '../common/paging.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
@@ -30,157 +31,113 @@ import {
   wins,
 } from '../database/schema/index.js';
 
-type NewNotification = Omit<typeof notifications.$inferInsert, 'profileId'>;
+type NewNotification = Omit<
+  typeof notifications.$inferInsert,
+  'profileId' | 'actorId'
+> & { actorId: string };
 
-// Members are a few dozen people, so the list of who gets it is read first, then written in one step.
+// News about the public content reaches everyone, the stores' reviewers too: it holds nothing a member made (R38).
+const PUBLIC_NEWS = ['newWin', 'raceDay'];
+
+// The one place that writes notifications, so no kind can forget who never gets one: a removed account, the person who
+// acted (R10) and the other group (R38). Members are a few dozen people, so they are read first, then written in one step.
 async function notify(
   tx: Transaction,
-  recipientIds: string[],
   row: NewNotification,
-) {
-  if (recipientIds.length === 0) return;
+  recipients: SQL | undefined,
+): Promise<void> {
+  const people = await tx
+    .select({ id: profiles.id })
+    .from(profiles)
+    .where(
+      and(
+        ne(profiles.status, 'removed'),
+        ne(profiles.id, row.actorId),
+        PUBLIC_NEWS.includes(row.kind)
+          ? undefined
+          : inGroupOfAccount(row.actorId),
+        recipients,
+      ),
+    );
+  if (people.length === 0) return;
   await tx
     .insert(notifications)
-    .values(recipientIds.map((profileId) => ({ ...row, profileId })));
+    .values(people.map(({ id }) => ({ ...row, profileId: id })));
 }
-
-const notRemoved = ne(profiles.status, 'removed');
 
 // A like or comment tells the trainer who posted, never the person who did it (R10). A person who likes, unlikes and
 // likes again tells the trainer once, so a toggling loop cannot fill their list.
-export async function notifyUpdateTrainer(
+export function notifyUpdateTrainer(
   tx: Transaction,
   kind: 'postLiked' | 'newComment',
   updateId: string,
   actorId: string,
 ): Promise<void> {
-  const recipients = await tx
-    .select({ id: profiles.id })
-    .from(profiles)
-    .innerJoin(updates, eq(updates.trainerId, profiles.id))
+  const trainer = tx
+    .select({ id: updates.trainerId })
+    .from(updates)
+    .where(eq(updates.id, updateId));
+  const toldBefore = tx
+    .select({ one: sql`1` })
+    .from(notifications)
     .where(
       and(
-        eq(updates.id, updateId),
-        notRemoved,
-        ne(profiles.id, actorId),
-        kind === 'postLiked'
-          ? notExists(
-              tx
-                .select({ one: sql`1` })
-                .from(notifications)
-                .where(
-                  and(
-                    eq(notifications.profileId, profiles.id),
-                    eq(notifications.kind, 'postLiked'),
-                    eq(notifications.updateId, updateId),
-                    eq(notifications.actorId, actorId),
-                  ),
-                ),
-            )
-          : undefined,
+        eq(notifications.profileId, profiles.id),
+        eq(notifications.kind, 'postLiked'),
+        eq(notifications.updateId, updateId),
+        eq(notifications.actorId, actorId),
       ),
     );
-  await notify(
+  return notify(
     tx,
-    recipients.map((r) => r.id),
     { kind, updateId, actorId },
+    and(
+      inArray(profiles.id, trainer),
+      kind === 'postLiked' ? notExists(toldBefore) : undefined,
+    ),
   );
 }
 
 // A reply tells the writer of the comment it answers and the trainer who posted, once each (one notice if they are the same person), never the person replying (R10, decision 0086).
-export async function notifyReplyRecipients(
+export function notifyReplyRecipients(
   tx: Transaction,
   updateId: string,
   parentId: string,
   actorId: string,
 ): Promise<void> {
-  const recipients = await tx
-    .selectDistinct({ id: profiles.id })
-    .from(profiles)
+  // The writer counts only while the comment they wrote is not removed.
+  const writer = tx
+    .select({ id: updateComments.profileId })
+    .from(updateComments)
     .where(
-      and(
-        notRemoved,
-        ne(profiles.id, actorId),
-        or(
-          // The writer counts only while the comment they wrote is not removed.
-          inArray(
-            profiles.id,
-            tx
-              .select({ id: updateComments.profileId })
-              .from(updateComments)
-              .where(
-                and(
-                  eq(updateComments.id, parentId),
-                  isNull(updateComments.deletedAt),
-                ),
-              ),
-          ),
-          inArray(
-            profiles.id,
-            tx
-              .select({ id: updates.trainerId })
-              .from(updates)
-              .innerJoin(
-                updateComments,
-                and(
-                  eq(updateComments.updateId, updates.id),
-                  eq(updateComments.id, parentId),
-                  isNull(updateComments.deletedAt),
-                ),
-              )
-              .where(eq(updates.id, updateId)),
-          ),
-        ),
-      ),
+      and(eq(updateComments.id, parentId), isNull(updateComments.deletedAt)),
     );
-  await notify(
-    tx,
-    recipients.map((r) => r.id),
-    { kind: 'newReply', updateId, actorId },
-  );
-}
-
-// Read lines older than this are deleted by the clean-up command, so the table cannot grow without a bound (T-06).
-export const READ_NOTIFICATION_DAYS = 90;
-
-// Unread lines stay, so nobody loses news they have not seen.
-export async function pruneReadNotifications(db: Database): Promise<number> {
-  const rows = await db
-    .delete(notifications)
-    .where(
+  const trainer = tx
+    .select({ id: updates.trainerId })
+    .from(updates)
+    .innerJoin(
+      updateComments,
       and(
-        isNotNull(notifications.readAt),
-        lt(
-          notifications.createdAt,
-          sql`now() - make_interval(days => ${READ_NOTIFICATION_DAYS})`,
-        ),
+        eq(updateComments.updateId, updates.id),
+        eq(updateComments.id, parentId),
+        isNull(updateComments.deletedAt),
       ),
     )
-    .returning({ id: notifications.id });
-  return rows.length;
+    .where(eq(updates.id, updateId));
+  return notify(
+    tx,
+    { kind: 'newReply', updateId, actorId },
+    or(inArray(profiles.id, writer), inArray(profiles.id, trainer)),
+  );
 }
 
-// Everyone in these roles who has not been removed, except the person who acted (R10).
-async function notifyRoles(
+// Everyone in these roles, less those `notify` never tells.
+function notifyRoles(
   tx: Transaction,
   roles: readonly MemberRole[],
-  row: NewNotification & { actorId: string },
+  row: NewNotification,
 ): Promise<void> {
-  const recipients = await tx
-    .select({ id: profiles.id })
-    .from(profiles)
-    .where(
-      and(
-        notRemoved,
-        inArray(profiles.role, [...roles]),
-        ne(profiles.id, row.actorId),
-      ),
-    );
-  await notify(
-    tx,
-    recipients.map((r) => r.id),
-    row,
-  );
+  return notify(tx, row, inArray(profiles.role, [...roles]));
 }
 
 // News from the club (a new win, a new race day) goes to every member except the admin who added it.
@@ -193,10 +150,11 @@ export function notifyMembers(
   return notifyRoles(tx, MEMBER_ROLES, row);
 }
 
-// A trainer's new horse or race goes to the owners and the system admin, who see every trainer's (R3).
+// A trainer's new update, horse or race goes to the owners and the system admin, who see every trainer's (R3).
 export function notifyOwnersAndAdmin(
   tx: Transaction,
   row:
+    | { kind: 'newPost'; updateId: string; actorId: string }
     | { kind: 'horseAdded'; horseId: string; actorId: string }
     | { kind: 'raceAdded'; raceEntryId: string; actorId: string },
 ): Promise<void> {
@@ -235,8 +193,8 @@ export class NotificationsRepository {
     );
   }
 
-  // Everything a line in Notifications needs, in one query.
-  list(profileId: string, page: PageAfterId) {
+  // Everything a line in Notifications needs, in one query. Public news names nobody of the other group (R38).
+  list(member: Member, page: PageAfterId) {
     return this.db
       .select({
         id: notifications.id,
@@ -269,7 +227,13 @@ export class NotificationsRepository {
         reportKind: reports.kind,
       })
       .from(notifications)
-      .leftJoin(actor, eq(actor.id, notifications.actorId))
+      .leftJoin(
+        actor,
+        and(
+          eq(actor.id, notifications.actorId),
+          madeInGroupOf(member, actor.id),
+        ),
+      )
       .leftJoin(updates, eq(updates.id, notifications.updateId))
       .leftJoin(
         updateHorse,
@@ -284,7 +248,7 @@ export class NotificationsRepository {
       .leftJoin(reports, eq(reports.id, notifications.reportId))
       .where(
         and(
-          this.ownAndShown(profileId),
+          this.ownAndShown(member.id),
           page.after ? lt(notifications.id, page.after) : undefined,
         ),
       )

@@ -19,9 +19,12 @@ export function pullDownControl(pull: PullDown | undefined) {
   );
 }
 
-/** The short note under the header when asking our server again failed and the page kept its data. */
+/**
+ * The short note under the header when asking our server again failed and the page kept its data.
+ * It starts at the page's own edge, in line with the title above it.
+ */
 export function PullDownNote({ pull }: { pull: PullDown | undefined }) {
   const { t } = useTranslation();
   if (!pull?.failed) return null;
-  return <Text className="px-xs pt-sm text-caption text-muted">{t('loadProblem.savedNote')}</Text>;
+  return <Text className="pt-sm text-caption text-muted">{t('loadProblem.savedNote')}</Text>;
 }

@@ -1,6 +1,6 @@
-import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -9,8 +9,8 @@ import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
 import { requireAllowedWords } from '../common/words-allowed.js';
 import { PhotoFiles } from '../photos/photo-files.js';
-import { MediaStorage, UPLOAD_LINK_SECONDS } from '../storage/media-storage.js';
-import { MEDIA_TYPES } from '../storage/media-types.js';
+import { UploadLinks } from '../photos/upload-links.js';
+import { MediaStorage } from '../storage/media-storage.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
 import { VideoLinks } from './video-links.js';
@@ -35,6 +35,7 @@ export class UpdatesService {
     private readonly links: VideoLinks,
     private readonly storage: MediaStorage,
     private readonly photos: PhotoFiles,
+    private readonly uploads: UploadLinks,
   ) {}
 
   async feed(member: Member, query: Feed) {
@@ -70,8 +71,13 @@ export class UpdatesService {
       throw new NotFoundException('Update not found');
   }
   async restore(member: Member, id: string) {
-    if (!(await this.updates.restore(member, id)))
+    const result = await this.updates.restore(member, id);
+    if (result === 'not-found')
       throw new NotFoundException('Hidden update not found');
+    if (result === 'files-gone')
+      throw new ConflictException(
+        'The photos and videos of this update were deleted, so it cannot be brought back',
+      );
   }
 
   async like(member: Member, id: string) {
@@ -87,7 +93,7 @@ export class UpdatesService {
   // Everyone who may see the update may see who liked it (R6); only the name, role and photo link go out, never the email.
   async likers(member: Member, id: string, page: LikersPage) {
     await this.findVisible(member, id);
-    const rows = await this.updates.likers(id, page);
+    const rows = await this.updates.likers(member, id, page);
     const { items, next } = toPage(rows, page.limit, (last) =>
       writeLikesCursor(last.likedAt, last.id),
     );
@@ -111,7 +117,7 @@ export class UpdatesService {
       member,
       update,
     );
-    const rows = await this.updates.viewers(id, page);
+    const rows = await this.updates.viewers(member, id, page);
     const { items, next } = toPage(rows, page.limit, (last) =>
       writeLikesCursor(last.lastSeenAt, last.id),
     );
@@ -187,14 +193,8 @@ export class UpdatesService {
   }
 
   // A trainer asks for a link to upload one file; its name is made here, under their own folder.
-  async requestUpload(member: Member, { contentType, bytes }: UploadRequest) {
-    const key = `${mediaKeyPrefix(member.id)}${randomUUID()}.${MEDIA_TYPES[contentType].ext}`;
-    return {
-      key,
-      uploadUrl: await this.storage.uploadLink(key, contentType, bytes),
-      headers: { 'Content-Type': contentType },
-      expiresInSeconds: UPLOAD_LINK_SECONDS,
-    };
+  requestUpload(member: Member, input: UploadRequest) {
+    return this.uploads.make(member, mediaKeyPrefix(member.id), input);
   }
 
   // The update is made only when every file really is in storage, is the trainer's own and fits its limit (R4).

@@ -4,16 +4,18 @@ import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
 import { oneOf, record, text, uuid, wholeNumber } from '@/lib/api/read';
+import { findInFeed, type SavedFeed } from '@/lib/api/saved-updates';
 import { photoLink } from '@/lib/photo-url';
 import { FEELINGS, type Feeling } from '@/lib/data/update-feelings';
 import { type Session, useSession } from '@/lib/session';
 
-/** One photo or video of an update that can be shown: its link, and a video's still, come from our server. */
+/** One photo or video of an update: its link, and a video's still, come from our server. */
 type ServerMedia = {
   /** Our server's name for this file; an edit sends it to keep the file. */
   id: string;
   kind: 'photo' | 'video';
-  url: string;
+  /** Nothing when our server could not give a link: the file cannot be shown, but an edit still keeps it. */
+  url?: string;
   posterUrl?: string;
   seconds?: number;
 };
@@ -41,13 +43,13 @@ export type ServerUpdate = {
   likedByMe: boolean;
   /** True once this person's Play is kept on our server; drives the owners' Unseen filter. */
   seenByMe: boolean;
-  /** Only the photos and videos that can be shown, in their order. */
+  /** Every photo and video the update holds, in their order, also one that cannot be shown now. */
   media: ServerMedia[];
 };
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
-/** One page is enough for now: our server's largest page, newest first. */
+/** Our server's largest page. The feed asks for the next one as the reader scrolls; a profile shows only the newest. */
 export const UPDATES_PAGE_SIZE = 50;
 
 /** An update id from a link, or nothing when it cannot be one, so an id our server would refuse is "not found" without asking. */
@@ -69,17 +71,16 @@ const date = (value: unknown) => {
   return written && !Number.isNaN(Date.parse(written)) ? written : undefined;
 };
 
-/** A photo or video that can be shown, or nothing: a file without a link yet is left out. */
+/** One photo or video, also without a link: leaving it out here would make the next edit take it away. */
 function readOneMedia(value: unknown): (ServerMedia & { position: number }) | undefined {
   const row = record(value) ?? {};
-  const url = secureLink(row.url);
   const kind = oneOf(['photo', 'video'] as const, row.kind);
   const id = text(row.id);
-  if (!url || !kind || !id) return undefined;
+  if (!kind || !id) return undefined;
   return {
     id,
     kind,
-    url,
+    url: secureLink(row.url),
     posterUrl: secureLink(row.posterUrl),
     seconds: wholeNumber(row.seconds),
     position: wholeNumber(row.position) ?? 0,
@@ -135,18 +136,17 @@ export function readUpdatePage(data: unknown): ServerUpdate[] | undefined {
   return items.map(readUpdate).filter((update) => update !== undefined);
 }
 
-async function loadPage(path: string, call: Call): Promise<ServerUpdate[]> {
+/** A page of updates and where the next one starts, or null when there is none (or our server's mark is not one). */
+export async function loadUpdatePage(
+  path: string,
+  call: Call,
+): Promise<{ updates: ServerUpdate[]; next: string | null }> {
   const answer = await call(path);
   if (!answer.ok) throw new ApiFailure(answer.problem);
   const updates = readUpdatePage(answer.data);
   // An answer of the wrong shape is our server misbehaving, which may pass like a busy server.
   if (!updates) throw new ApiFailure('unavailable');
-  return updates;
-}
-
-/** The newest updates the person may see. Our server shows a trainer only their own (R3). */
-export function loadFeed(call: Call = callApi): Promise<ServerUpdate[]> {
-  return loadPage(`/updates?limit=${UPDATES_PAGE_SIZE}`, call);
+  return { updates, next: updateIdOf(record(answer.data)?.next) ?? null };
 }
 
 /**
@@ -158,7 +158,8 @@ export async function loadTrainerUpdates(
   call: Call = callApi,
 ): Promise<ServerUpdate[]> {
   if (!accountIdOf(trainerId)) return [];
-  return loadPage(`/updates?trainerId=${trainerId}&limit=${UPDATES_PAGE_SIZE}`, call);
+  const path = `/updates?trainerId=${trainerId}&limit=${UPDATES_PAGE_SIZE}`;
+  return (await loadUpdatePage(path, call)).updates;
 }
 
 /**
@@ -191,19 +192,6 @@ function loadable(query: { data: unknown; fetchStatus: string; isError: boolean 
   };
 }
 
-/** The Updates feed from our server, newest first. */
-export function useFeed() {
-  const { key, on } = feedQuery(useSession());
-  const query = useQuery({ queryKey: key, queryFn: () => loadFeed(), enabled: on });
-  return {
-    updates: query.data,
-    ...loadable(query),
-    reload: async () => {
-      if (on) await query.refetch();
-    },
-  };
-}
-
 /**
  * One update by the id in a link. Opened from the feed, it starts from the feed's saved copy, so
  * the page shows at once; a made-up id is never sent.
@@ -212,12 +200,13 @@ export function useUpdate(link: unknown) {
   const client = useQueryClient();
   const { key, on } = feedQuery(useSession());
   const id = updateIdOf(link);
+  const inFeed = () => findInFeed(client.getQueryData<SavedFeed>(key), id);
   const query = useQuery({
     queryKey: [...key, 'one', id],
     queryFn: () => loadUpdate(id ?? ''),
     enabled: on && id !== undefined,
-    initialData: () => client.getQueryData<ServerUpdate[]>(key)?.find((update) => update.id === id),
-    initialDataUpdatedAt: () => client.getQueryState(key)?.dataUpdatedAt,
+    initialData: () => inFeed()?.update,
+    initialDataUpdatedAt: () => inFeed()?.at,
   });
   return {
     /** The update, null when our server has none this person may see, or nothing while it loads. */

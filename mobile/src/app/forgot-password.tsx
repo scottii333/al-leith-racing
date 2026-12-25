@@ -8,6 +8,7 @@ import { takeHandedOverEmail } from '@/features/sign-in/forgot-email';
 import { ForgotCodeForm, ForgotEmailForm } from '@/features/sign-in/forgot-password-form';
 import { SignInScreen } from '@/features/sign-in/sign-in-screen';
 import { useForgotPassword } from '@/features/sign-in/use-forgot-password';
+import { claimAppOpen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
 
 /**
@@ -18,10 +19,16 @@ export default function ForgotPasswordRoute() {
   const router = useRouter();
   const { t } = useTranslation();
   const flow = useForgotPassword({
-    onSignedIn: () => {
-      // The session was just rebuilt from this person's own pass, so Face ID is not asked for.
-      setAppLocked(false);
-      router.replace('/members/home');
+    onSignedIn: (othersStay) => {
+      const open = () => {
+        // The session was just rebuilt from this person's own pass, so Face ID is not asked for.
+        setAppLocked(false);
+        router.replace('/members/home');
+      };
+      if (!othersStay) return open();
+      // Shown before this page leaves, because an iPhone closes an alert together with its page.
+      const ok = { text: t('forgotPassword.ok'), onPress: open };
+      Alert.alert(t('password.changed'), t('password.othersStay'), [ok]);
     },
     onChanged: () =>
       Alert.alert(t('forgotPassword.changed'), undefined, [
@@ -54,7 +61,7 @@ export default function ForgotPasswordRoute() {
       ) : (
         <ForgotEmailForm
           onSubmit={(email) => void flow.sendCode(email)}
-          onBack={() => router.replace('/sign-in')}
+          onBack={() => claimAppOpen() && router.replace('/sign-in')}
           busy={flow.working === 'send'}
           error={error}
           initialEmail={typedBefore}

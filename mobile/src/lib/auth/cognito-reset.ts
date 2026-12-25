@@ -1,4 +1,5 @@
 import { cognitoErrorName, getAuth, isOffline, signInWithCognito } from '@/lib/auth/cognito';
+import { signInOnlyHere } from '@/lib/auth/only-this-phone';
 
 /**
  * "Forgot password" with Cognito (decision 0057): a code goes to the person's email, then the code
@@ -8,9 +9,13 @@ import { cognitoErrorName, getAuth, isOffline, signInWithCognito } from '@/lib/a
 /** What happened after asking for a code. */
 export type ResetCodeAnswer = 'sent' | 'too-many' | 'network' | 'unavailable';
 
-/** What happened after sending the code and the new password. */
+/**
+ * What happened after sending the code and the new password. `others-stay`: signed in here, but
+ * other phones may still be signed in too; `changed`: the person must still sign in.
+ */
 export type ResetAnswer =
   | 'signed-in'
+  | 'others-stay'
   | 'changed'
   | 'wrong-code'
   | 'expired-code'
@@ -69,7 +74,7 @@ export async function sendResetCode(email: string): Promise<ResetCodeAnswer> {
   }
 }
 
-/** Sets the new password with the emailed code, then signs in with it. */
+/** Sets the new password with the emailed code, then signs in with it on this phone only. */
 export async function resetPasswordAndSignIn(
   email: string,
   code: string,
@@ -83,5 +88,7 @@ export async function resetPasswordAndSignIn(
     return resetRefusal(error);
   }
   // The password is already changed here, so a failed sign-in only sends the person to Sign in.
-  return (await signInWithCognito(email, newPassword)) === 'signed-in' ? 'signed-in' : 'changed';
+  if ((await signInWithCognito(email, newPassword)) !== 'signed-in') return 'changed';
+  const here = await signInOnlyHere(email, newPassword);
+  return here === 'signed-out' ? 'changed' : here;
 }

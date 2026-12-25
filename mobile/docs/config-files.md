@@ -5,7 +5,7 @@
 | File | What it controls |
 |---|---|
 | **app.json** | The app's identity as the phone sees it: name, version, icon, launch picture and colour, screen rotation (always upright, see [decision 0082](./decisions/0082-phones-only.md)), automatic light/dark, the store answers (see [releasing.md](./releasing.md)), the router, language support (English and Arabic, right-to-left allowed), and two switches (below). |
-| **app.config.ts** | Reads `app.json` and adds what differs per build type (name, ID, link start, Android permissions removed from store builds), and stops a build that points at the wrong server or sign-in pool. Expo loads only this file, so its rules live in it. Its test is `config/app-config.test.ts`. See [environments.md](./environments.md). |
+| **app.config.ts** | Reads `app.json` and adds what differs per build type (name, ID, link start, Android permissions and the developer link start removed from store builds), and stops a build that points at the wrong server or sign-in pool. Expo loads only this file, so its rules live in it. Its test is `config/app-config.test.ts`. See [environments.md](./environments.md). |
 | **eas.json** | The three build types for Expo's cloud builds (development, preview, production): their update channel, environment and `APP_VARIANT`. No secrets. See [releasing.md](./releasing.md). |
 | **package.json** | The tools the app is built with, their versions, and the commands (`start`, `check`, `format`, `typecheck`, `lint`, `comments:check`, `words:check`). |
 | **package-lock.json** | The exact version of every tool. Never edit by hand. |
@@ -26,7 +26,8 @@
 | **docs/package.json**, **docs/.vitepress/** | The documentation website (VitePress with diagrams). Its own small package, never part of the app. It opens only at `http://localhost:5173`. The sidebar builds itself from the files. |
 | **jest settings (in package.json)**, `*.test.ts` files (and `scripts/*.test.js`) | The automatic logic tests. See [testing.md](./testing.md). |
 | **../.github/dependabot.yml** | The weekly robot that proposes tool updates. See [maintenance.md](./maintenance.md). |
-| **.maestro/** | The automatic end-to-end checks (see [testing.md](./testing.md)). |
+| **.maestro/** | The automatic end-to-end checks (see [testing.md](./testing.md)), and `test-log.json`: what was tested on which phone, and when. |
+| **scripts/what-to-test.mjs**, **scripts/what-to-test-rules.js** | Reads that log and says what to test again, writes new results and `docs/test-status.md` ([decision 0124](./decisions/0124-a-log-of-what-was-tested.md)). Run by hand; not a command in `package.json`, because a change there counts as a new build. |
 | **LICENSE**, **README.md** | Starter license; the short project intro. |
 
 ## Two switches in app.json worth knowing

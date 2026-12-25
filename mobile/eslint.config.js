@@ -7,6 +7,8 @@ const RTL_CLASSES = '(^|\\s)-?(ml|mr|pl|pr|left|right)-|(^|\\s)text-(left|right)
 const ARBITRARY_CLASS = '(^|\\s)[a-z-]+-\\[';
 const LETTER_SPACING = '(^|\\s)tracking-';
 const HEX_COLOUR = '^#[0-9a-fA-F]{3,8}$';
+const OPENS = '/^(push|navigate)$/';
+const NAVIGATION_HOOK = '/^(useRouter|useNavigation)$/';
 
 const message = {
   rtl: 'Use start/end classes (ms-, me-, ps-, pe-, start-, end-, text-start) so Arabic mirrors.',
@@ -15,6 +17,7 @@ const message = {
     'Use <Eyebrow> (src/components/ui/eyebrow.tsx) for spaced capitals: letter spacing breaks joined Arabic letters.',
   hex: 'No hex colours in code. Colours live in src/constants/tokens.json.',
   open: 'Open a page with useOpenScreen() (add { navigate: true } for a page already in the app) so a quick double tap opens it once (decision 0078).',
+  back: 'Give a Back, Close or Cancel button onPress={backOnce(...)} so a quick double tap goes back once (decision 0078).',
   link: 'Give every <Link> onPress={guardLinkPress} so a quick double tap opens the page once (decision 0078).',
 };
 
@@ -26,10 +29,23 @@ const forbiddenSyntax = [
   { selector: `Literal[value=/${LETTER_SPACING}/]`, message: message.spacing },
   { selector: `TemplateElement[value.raw=/${LETTER_SPACING}/]`, message: message.spacing },
   { selector: `Literal[value=/${HEX_COLOUR}/]`, message: message.hex },
+  // Not `replace`: most of them follow a save or a sign-out, and the tap lock must never drop those.
+  {
+    selector: `:not(CallExpression:matches([callee.name='expect'], [callee.property.name='mocked'])) > MemberExpression[object.name=/^(router|navigation)$/][property.name=${OPENS}]`,
+    message: message.open,
+  },
+  {
+    selector: `MemberExpression[object.callee.name=${NAVIGATION_HOOK}][property.name=${OPENS}]`,
+    message: message.open,
+  },
+  {
+    selector: `VariableDeclarator[init.callee.name=${NAVIGATION_HOOK}] > ObjectPattern > Property[key.name=${OPENS}]`,
+    message: message.open,
+  },
   {
     selector:
-      "CallExpression[callee.object.name='router'][callee.property.name=/^(push|navigate)$/]",
-    message: message.open,
+      "JSXAttribute[name.name='onPress'] > JSXExpressionContainer > ArrowFunctionExpression MemberExpression[object.name='router'][property.name='back']",
+    message: message.back,
   },
   {
     selector:

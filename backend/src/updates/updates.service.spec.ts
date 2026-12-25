@@ -1,12 +1,18 @@
 import type { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import type { PhotoFiles } from '../photos/photo-files.js';
+import type { UploadLinks } from '../photos/upload-links.js';
 import type { MediaStorage } from '../storage/media-storage.js';
 import type { UpdatesRepository } from './updates.repository.js';
 import { UpdatesService } from './updates.service.js';
 import type { VideoLinks } from './video-links.js';
 
-const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const trainer: Member = {
+  id: 'p1',
+  fullName: 'Trainer',
+  role: 'trainer',
+  isReview: false,
+};
 const input = {
   description: 'What a shitty morning',
   media: [{ key: 'updates/p1/a.jpg' }],
@@ -26,6 +32,7 @@ function setUp(first?: { id: string }) {
     {} as VideoLinks,
     {} as MediaStorage,
     { url: vi.fn().mockResolvedValue(null) } as unknown as PhotoFiles,
+    {} as UploadLinks,
   );
   return { service, updates };
 }

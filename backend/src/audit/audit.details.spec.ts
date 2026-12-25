@@ -11,6 +11,10 @@ describe('shownDetails', () => {
       raceDate: '2026-12-20',
       venue: 'Meydan',
     });
+    expect(shownDetails({ role: 'owner', account: 'review' })).toEqual({
+      role: 'owner',
+      account: 'review',
+    });
   });
 
   it('drops the names and emails that older entries still hold', () => {

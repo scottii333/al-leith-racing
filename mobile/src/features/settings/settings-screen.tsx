@@ -1,4 +1,3 @@
-import * as WebBrowser from 'expo-web-browser';
 import { Linking, Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,12 +8,13 @@ import { Icon } from '@/components/ui/icon';
 import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { AdminGroup } from '@/features/admin/admin-group';
+import { usePushRow } from '@/features/notifications/use-push-row';
 import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
+import { useWebsitePage } from '@/hooks/use-website-page';
 import { useTranslation } from '@/i18n';
-import { websitePage } from '@/lib/data/contact';
 import { type Session, useSession } from '@/lib/session';
 
 import { SettingsTitle, Version } from './settings-header-footer';
@@ -72,13 +72,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
           />
         </SettingsGroup>
         <SettingsGroup title={t('settings.app')}>
-          <SettingsRow
-            label={t('settings.notifications')}
-            sub={t('settings.notificationsSub')}
-            icon="bell"
-            kind="external"
-            onPress={() => void Linking.openSettings()}
-          />
+          <NotificationsRow />
           <SettingsRow
             label={t('settings.language')}
             value={t(`language.${language}`)}
@@ -95,12 +89,27 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
   );
 }
 
+/** Until iOS was asked once, its Settings lists no Notifications to switch on, so the row asks instead. */
+function NotificationsRow() {
+  const { t } = useTranslation();
+  const { row, press } = usePushRow();
+  const asks = row === 'ask';
+  return (
+    <SettingsRow
+      label={t('settings.notifications')}
+      sub={asks ? undefined : t('settings.notificationsSub')}
+      icon="bell"
+      kind={asks ? 'action' : 'external'}
+      onPress={() => void (asks ? press() : Linking.openSettings())}
+    />
+  );
+}
+
 /** Contact, and the privacy policy and terms, which open on our website inside the app. */
 function HelpGroup() {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const openScreen = useOpenScreen();
-  const openPage = (page: 'privacy' | 'terms') =>
-    void WebBrowser.openBrowserAsync(websitePage(language, page));
+  const openPage = useWebsitePage();
   return (
     <SettingsGroup title={t('settings.help')}>
       <SettingsRow

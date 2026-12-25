@@ -20,6 +20,7 @@
 | Name "User pool - yegdk3" | `alr-<place>-members` | The wizard's name cannot be changed; ours says what it is. |
 | Login-page callback `alleithracing://sign-in`, code grant, scope openid | Not set | The console would not save the section empty. Without a domain the page cannot open, so leaving it out is stricter. |
 | Recovery by email, then phone | Email only | No account has a phone number and we send no texts. |
+| The app client may read and write every field (Cognito's default) | Reads only the email, writes only the language field `locale` | The app never needs more. The development client keeps the default until it is changed in the console. |
 | Deletion protection on in development | On in production only | A preview or practice pool must be removable; the code decides by place. |
 | Emails pasted by hand in the console | Read from `mobile/docs/emails/` | One source. The development console copy is a little older than the files (the logo tile is a single picture in the files, and the line spacing is relative); the next paste from the files makes them equal. |
 

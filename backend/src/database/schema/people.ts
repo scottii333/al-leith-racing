@@ -1,5 +1,16 @@
 import { sql } from 'drizzle-orm';
-import { check, smallint, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  check,
+  date,
+  integer,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { app } from './app-schema.js';
 import { createdAt, deletedAt, id } from './columns.js';
 
@@ -24,6 +35,8 @@ export const profiles = app.table(
     fullName: text('full_name').notNull(),
     role: role('role').notNull().default('user'),
     status: accountStatus('status').notNull().default('invited'),
+    // One of the accounts made for the stores' reviewers, a closed group (decision 0125). Set when the account is made; a trigger in drizzle/*_review_mark_is_fixed refuses any change.
+    isReview: boolean('is_review').notNull().default(false),
     photoKey: text('photo_key'),
     createdAt: createdAt(),
     // When an owner or the admin last opened Updates; newer updates are "not seen" (issue #296).
@@ -35,6 +48,13 @@ export const profiles = app.table(
     deletedAt: deletedAt(),
   },
   (t) => [
+    // What a horse points at, so its own mark always agrees with the person who added it.
+    unique('profiles_id_is_review_key').on(t.id, t.isReview),
+    // The system admin sees everything, so a reviewer's account is never one.
+    check(
+      'profiles_review_role',
+      sql`not ${t.isReview} or ${t.role} in ('trainer', 'owner')`,
+    ),
     // Stored in small letters, so one person cannot get two accounts by changing capitals.
     check(
       'profiles_email_format',
@@ -59,6 +79,33 @@ export const profiles = app.table(
     check(
       'profiles_photo_key',
       sql`starts_with(${t.photoKey}, 'profiles/' || ${t.id}::text || '/') and ${t.photoKey} ~ '\\.(jpg|png|heic)$' and char_length(${t.photoKey}) <= 200`,
+    ),
+  ],
+);
+
+// How many files, and how much, one member may ask to send in one day (issue #557): far above real use, low enough to keep the storage bill small.
+export const DAILY_UPLOAD_FILES = 200;
+export const DAILY_UPLOAD_BYTES = 5 * 1024 ** 3;
+
+// One row for each member, started again each day, so the table never grows and needs no clean-up.
+export const dailyUploads = app.table(
+  'daily_uploads',
+  {
+    profileId: uuid('profile_id')
+      .primaryKey()
+      .references(() => profiles.id),
+    day: date('day').notNull(),
+    files: integer('files').notNull(),
+    bytes: bigint('bytes', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    check(
+      'daily_uploads_files',
+      sql`${t.files} between 1 and ${sql.raw(String(DAILY_UPLOAD_FILES))}`,
+    ),
+    check(
+      'daily_uploads_bytes',
+      sql`${t.bytes} between 1 and ${sql.raw(String(DAILY_UPLOAD_BYTES))}`,
     ),
   ],
 );

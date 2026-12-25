@@ -1,4 +1,5 @@
 import { deleteMember } from '@/lib/api/delete-member';
+import { inviteAgain } from '@/lib/api/invite-again';
 import { inviteMember } from '@/lib/api/invite-member';
 import { loadMember, loadMembers } from '@/lib/api/members';
 import { removeMember } from '@/lib/api/remove-member';
@@ -98,9 +99,27 @@ describe('members, as our server takes them', () => {
     await expect(ask('invite a member', ({ call }) => inviteMember(details, call))).resolves.toBe(
       'sent',
     );
+    const reviewer = {
+      role: 'owner',
+      fullName: 'Rita Reviewer',
+      email: 'rita@example.test',
+      isReview: true,
+    } as const;
+    await expect(
+      ask('invite a review account', ({ call }) => inviteMember(reviewer, call)),
+    ).resolves.toBe('sent');
     await expect(
       ask('invite the same member again', ({ call }) => inviteMember(details, call)),
     ).resolves.toBe('taken');
+  });
+
+  it('sends an invite again, but not to a member who signed in', async () => {
+    await expect(
+      ask('send the invite again', ({ call }) => inviteAgain(sampleId(5), call)),
+    ).resolves.toBe('sent');
+    await expect(
+      ask('send it to a member who signed in', ({ call }) => inviteAgain(owner.id, call)),
+    ).resolves.toBe('signed-in');
   });
 
   it('corrects a name and removes access', async () => {

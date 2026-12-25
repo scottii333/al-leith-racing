@@ -10,8 +10,8 @@ import type { AdminWin } from '@/lib/api/admin-content-wins';
 import { photoDone } from '@/lib/change-photo';
 import type { PickedPhoto } from '@/lib/pick-photo';
 
-/** Where a photo send stands: nothing going on, on its way, did not arrive, or its description is missing. */
-export type PhotoState = 'idle' | 'sending' | 'failed' | 'alt';
+/** Where a photo send stands: nothing going on, on its way, did not arrive, today's limit is reached, or its description is missing. */
+export type PhotoState = 'idle' | 'sending' | 'failed' | 'daily-files' | 'alt';
 
 type UseWinPhoto = {
   win: AdminWin;
@@ -39,6 +39,7 @@ export function useWinPhoto({ win, slot, onSaved }: UseWinPhoto) {
     setLast(photo);
     setState('sending');
     const result = await change(win.id, slot, { kind: 'set', photo });
+    if (result === 'daily-files') return setState(result);
     if (!photoDone(result)) return setState('failed');
     setState('idle');
     const saved = winAfterPhoto(result);
