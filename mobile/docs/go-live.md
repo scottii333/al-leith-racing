@@ -436,11 +436,16 @@ REPO=$(alr-out api RepositoryUri)
 aws ecr get-login-password | docker login --username AWS --password-stdin "${REPO%%/*}"
 docker build --platform linux/amd64 --provenance=false --sbom=false -t "${REPO}:bootstrap" ../backend
 docker image inspect "${REPO}:bootstrap" --format '{{.Architecture}} {{.Os}}'
+```
+
+**You see:** `Login Succeeded`, and `amd64 linux` as the last line. If one of them is missing, stop here and paste the lines. Only when both are there, send it:
+
+```sh
 docker push "${REPO}:bootstrap"
 ```
 
-**You see:** `Login Succeeded`, then `amd64 linux`, then the parts being sent. If it does not say `amd64 linux`, do not push.
-**Can go wrong:** the name `bootstrap` can be used once only. After a wrong push, tell Claude.
+**You see:** the parts being sent.
+**Can go wrong:** "Cannot connect to the Docker daemon": open Docker Desktop and start this step again. The name `bootstrap` can be used once only. After a wrong push, tell Claude.
 **Check:** `aws ecr describe-images --repository-name alr-production-api --query 'imageDetails[].imageTags'` shows `bootstrap`.
 
 ### 24. Build the tables
@@ -566,7 +571,7 @@ It replaces the hand-made image by one that GitHub built and tested, and proves 
 2. The Backend check runs first. Then GitHub waits: **Review deployments**, tick the place, **Approve and deploy**.
 
 **You see:** a green run. Its summary names a copy of the database, `alr-production-predeploy-...`.
-**Can go wrong:** Preview needed three tries, and both mistakes are repaired in the code. The step that copies the database has never run anywhere, because Preview skips it. If it is red, the live server was not touched: paste the red lines in the chat.
+**Can go wrong:** green, but nobody asked you to approve: the switch of step 29, number 3, is not on, and nothing was deployed. Preview needed three tries, and both mistakes are repaired in the code. The step that copies the database has never run anywhere, because Preview skips it. If it is red, the live server was not touched: paste the red lines in the chat.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].deployments[].[rolloutState,taskDefinition]'` shows one line with `COMPLETED`.
 
 **Every later `cdk deploy` of `api`** is told which image runs now, so the server stays on it ([the values](#the-values-and-what-happens-when-one-is-forgotten)). Do it in a quiet hour, because the server restarts once.
