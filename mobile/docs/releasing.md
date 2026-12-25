@@ -2,7 +2,7 @@
 
 **In plain words:** a "release" is a new version that people can download. We build it in the cloud, check it, and send it to the App Store and Google Play. Small fixes (words, images, screen code) can reach phones faster without a new download. The short list of every step to the stores, in order: [go-live.md](./go-live.md).
 
-**State (2026-12-24):** the preview app is being tested. The app is linked to its Expo project (2026-12-11), and the build types (`eas.json`, `app.config.ts`) and the store answers in `app.json` exist. The preview server is on AWS, and iPhone preview builds are on TestFlight: build 5 crashed on a push address loop and was fixed with an over-the-air update ([#615](https://github.com/scottii333/al-leith-racing/pull/615)), confirmed on 2026-12-22. An Android test build exists since 2026-12-24 and is tried on the emulator only. Push is not yet proven on a real phone, and nothing has been sent to the public stores. Production is not set up.
+**State (2026-12-24, push as of 2026-12-25):** the preview app is being tested. The app is linked to its Expo project (2026-12-11), and the build types (`eas.json`, `app.config.ts`) and the store answers in `app.json` exist. The preview server is on AWS, and iPhone preview builds are on TestFlight: build 5 crashed on a push address loop and was fixed with an over-the-air update ([#615](https://github.com/scottii333/al-leith-racing/pull/615)), confirmed on 2026-12-22. An Android test build exists since 2026-12-24 and is tried on the emulator only. New-win and new-horse pushes reached a real iPhone in Preview on 2026-12-25 (a tap opening its page is not tried yet), and nothing has been sent to the public stores. Production is not set up.
 
 ## Accounts
 

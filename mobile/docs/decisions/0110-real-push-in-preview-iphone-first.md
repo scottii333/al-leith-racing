@@ -2,7 +2,7 @@
 
 **State:** Accepted (the owner said yes on 2026-12-21 to building it in Preview). Steps 1 to 4 built 2026-12-22; step 5, the check on the owner's iPhone, is still open   **Date:** 2026-12-21   **Updates:** [0102](./0102-real-push-notifications-iphone-first.md) (the first try moves from development to Preview)   **Related:** [0008](./0008-realtime.md), [0035](./0035-aws-only.md), [0104](./0104-preview-in-stockholm-on-the-credits.md), [0108](./0108-preview-has-no-sample-data.md)
 
-**Update 2026-12-23:** The sections "What already exists" and "What is missing" describe 2026-12-21, before the steps were built. Real push is not proven until step 5 passes.
+**Update 2026-12-23:** The sections "What already exists" and "What is missing" describe 2026-12-21, before the steps were built. Real push is not proven until step 5 passes. On 2026-12-25 new-win and new-horse pushes arrived; the tap that opens a page is not tried yet.
 
 **In plain words:** when someone comments, replies, or a win is added, the person's phone should light up on the lock screen, even with the app closed. The Preview app is a copy of the live one, so we build and try it there, on the owner's own iPhone, with the two test accounts (a trainer posts, the owner's phone buzzes). Android comes after the iPhone works.
 
@@ -41,7 +41,7 @@
 
 ## Not yet checked (to do from the maker's own pages before the step that needs it)
 
-- Which side of Apple's push service a TestFlight build uses with SNS (production or test), and that SNS takes the `.p8` key for it.
+- Which side of Apple's push service a TestFlight build uses with SNS (production or test), and that SNS takes the `.p8` key for it. Answered 2026-12-25: the production side, with the `.p8` key (a push arrived on the owner's iPhone).
 - The price of mobile push on AWS.
 - For the later Android step: that SNS accepts Google's current FCM key type.
 
@@ -51,7 +51,7 @@ On the first real iPhone, build 5 crashed about 30 seconds after opening, once p
 
 ## Update 2026-12-25: AWS refused the narrow addresses, and the permission was widened
 
-In Preview no push arrived. The server's log said SNS refused `sns:Publish` on the **application's** address, although the server was publishing to one phone. The server's role (and the nightly clean-up's, for deleting) now names the application's address beside the phones' addresses, with the owner's yes, as step 2 says. It is still this one application and nothing else. The log showed this for publishing; that deleting is checked the same way is our reading of one failed deletion, not yet proven. The two "endpoint attributes" actions from step 2 are gone, because the code never calls them.
+In Preview no push arrived. The server's log said SNS refused `sns:Publish` on the **application's** address, although the server was publishing to one phone. The server's role (and the nightly clean-up's, for deleting) now names the application's address beside the phones' addresses, with the owner's yes, as step 2 says. It is still this one application and nothing else. The log showed this for publishing; that deleting is checked the same way is our reading of one failed deletion, not yet proven. The two "endpoint attributes" actions from step 2 are gone, because the code never calls them. The same day, after the owner deployed this, new-win and new-horse pushes reached the owner's iPhone, and the sign-outs that followed logged no failed deletion.
 
 ## Questions for the owner
 
