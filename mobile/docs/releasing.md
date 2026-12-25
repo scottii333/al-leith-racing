@@ -1,6 +1,6 @@
 # Releasing (getting the app to phones)
 
-**In plain words:** a "release" is a new version that people can download. We build it in the cloud, check it, and send it to the App Store and Google Play. Small fixes (words, images, screen code) can reach phones faster without a new download. The short list of every step to the stores, in order: [go-live.md](./go-live.md).
+**In plain words:** a "release" is a new version that people can download. We build it in the cloud, check it, and send it to the App Store and Google Play. Fixes, words and pictures can reach phones faster, without a new download. The short list of every step to the stores, in order: [go-live.md](./go-live.md).
 
 **State (2026-12-24, push as of 2026-12-25):** the preview app is being tested. The app is linked to its Expo project (2026-12-11), and the build types (`eas.json`, `app.config.ts`) and the store answers in `app.json` exist. The preview server is on AWS, and iPhone preview builds are on TestFlight: build 5 crashed on a push address loop and was fixed with an over-the-air update ([#615](https://github.com/scottii333/al-leith-racing/pull/615)), confirmed on 2026-12-22. An Android test build exists since 2026-12-24 and is tried on the emulator only. New-win and new-horse pushes reached a real iPhone in Preview on 2026-12-25 (a tap opening its page is not tried yet), and nothing has been sent to the public stores. Production is not set up.
 
@@ -31,7 +31,7 @@ Decided 2026-12-11: a **public listing** on both stores. Anyone can download the
 |---|---|---|
 | Build and sign the app | EAS Build (`eas build`) | Every store release, and when phone features change |
 | Send to the stores | EAS Submit (`eas submit`) | After a production build passes the checklist |
-| Quick fixes | EAS Update (over the air), `expo-updates` in the app ([decision 0052](./decisions/0052-over-the-air-updates.md)) | Words, images and screen code only. Never for new phone features. |
+| Quick fixes | EAS Update (over the air), `expo-updates` in the app ([decision 0052](./decisions/0052-over-the-air-updates.md)) | Only fixes, words and pictures. New features and games ship in a store build (rule 7). |
 | Developer version of the app | `expo-dev-client`, `npx expo run:ios` (on this Mac) or `eas build --profile development` | Daily work: the app runs as our own development build, not Expo Go ([decision 0011](./decisions/0011-expo-go-until-needed.md)) |
 
 **No automatic app builds.** GitHub Actions deploys the server ([deploy-flow.md](./deploy-flow.md)) but never runs `eas build`, `eas submit` or `eas update`: each of those still waits for the owner's yes.
@@ -46,6 +46,7 @@ Agreed with the owner on 2026-12-12. Midline Hub follows the same rules. They ap
 4. **Before the first release, make the `production` channel a protected channel in Expo.** Then only the owner (Owner role) can publish to it, not a Developer-role login.
 5. **Never go back to a version from before 24 December 2026 without telling people.** The sign-in is kept in a new way since then (issue #555), which the older app cannot read, so everyone would have to sign in again. Going forward keeps everybody signed in.
 6. **Tell Midline Hub before a cloud build.** Both apps share the Expo organization's free monthly builds.
+7. **The store app gets only fixes, words and pictures over the air.** A new feature or a new game ships in a new store build, even when it is only screen code (the horse game is one file). Apple forbids downloading code that "introduces or changes features or functionality of the app" ([guideline 2.5.2](https://developer.apple.com/app-store/review/guidelines/)). While a build is in review, no update may add or change a feature.
 
 Not used: Xcode Cloud. EAS builds both phones, and GitHub Actions runs the checks (owner, 2026-12-11).
 
@@ -57,7 +58,7 @@ Not used: Xcode Cloud. EAS builds both phones, and GitHub Actions runs the check
 - **No extra charge on the Free plan.** When the quota is used up, new builds wait for the next month. Choices then: the Starter plan ($19 a month, with $45 of build credit) or a build on this Mac.
 - A build waits in a low-priority queue (90 minutes or more at busy times) and stops after 45 minutes.
 - **Not counted:** `eas submit` to TestFlight or Google Play, quick fixes (`eas update`, 1,000 active users a month on Free), and development builds made on this Mac.
-- **So a new build only when it is needed:** a library with native code is added, or a native setting in `app.json` or `app.config.ts` changes. Changes to screens, words and images go as a quick fix to the matching channel (decision [0052](./decisions/0052-over-the-air-updates.md)).
+- **So a new build only when it is needed:** a library with native code is added, a native setting in `app.json` or `app.config.ts` changes, or the store app gets a new feature (rule 7). Fixes, words and pictures go as a quick fix to the matching channel (decision [0052](./decisions/0052-over-the-air-updates.md)).
 - Preview app builds so far: iPhone build 4 (2026-12-21) and build 5 (2026-12-22), one `preview-simulator` build, and Android build 2 (2026-12-24, an APK file, profile `preview-apk`). The Android build is tested on the emulator only, not yet on a real phone.
 
 ## Try it on your own iPhone
@@ -160,11 +161,11 @@ For the store app these steps have their place in the whole order: [go-live.md](
 ### 1. Reviewers can get in ([#207](https://github.com/scottii333/al-leith-racing/issues/207))
 
 - **The rules.** Apple: "include demo account info (and turn on your back-end service!) if your app includes a login", and "Credentials that expire or change before your review starts may result in the submission being rejected" ([guidelines 2.1](https://developer.apple.com/app-store/review/guidelines/), [complete review](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review)). Google: "Your sign-in details must be accessible at all times, reusable, and valid regardless of user location", in English, with no one-time codes and no password that expires ([sign-in details](https://support.google.com/googleplay/android-developer/answer/15748846)).
-- **Two review accounts in the live sign-in (Cognito):** one owner and one trainer, because each role sees different screens. **Never the system admin**: reviewers must not be able to change live data.
+- **Three review accounts in the live sign-in (Cognito):** an owner and a trainer, because each role sees different screens, and a second owner used only to try Delete account. **Never the system admin**: reviewers must not be able to change live data.
 - **We set their passwords first,** so Cognito shows them as "Confirmed". The invitation password expires after 7 days and would get the app rejected.
 - **No one-time codes:** multi-factor sign-in is off, and Face ID is optional after signing in.
 - **Which system:** the store's reviewers test the production app, so these accounts are in production; testers use the preview app and its own accounts ([store-review-access.md](./store-review-access.md), which also has the texts to paste and how to change a password after a review).
-- **Where they go:** Apple, App Store Connect, App Review Information (owner), with the trainer account in Notes. Google, Play Console, App content, Sign-in details (up to five sets), plus a separate account for the pre-launch report.
+- **Where they go:** Apple, App Store Connect, App Review Information (owner), with the other two accounts in Notes. Google, Play Console, App content, Sign-in details (up to five sets), one for each account, plus a separate account for the pre-launch report.
 - **Kept safe:** the passwords live in the company's password manager, never in the repository. When one changes, update it in both stores before the next submission.
 
 ### 2. The live server is on ([#209](https://github.com/scottii333/al-leith-racing/issues/209), [#134](https://github.com/scottii333/al-leith-racing/issues/134))

@@ -65,7 +65,7 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 | Our website's hosting company (Vercel) | The Privacy Policy and Terms pages, which the app opens from our website. Its log keeps the internet address, the kind of browser, the page and the time |
 | Apple and Google | Apple delivers notifications to iPhones (Android push is not built); store accounts |
 
-**Still to confirm before the policy is final:** that the policy says members' data is kept in Sweden ([decision 0115](./decisions/0115-production-in-stockholm.md)); whether real push is in the first release (owner item 1 in [store-listing.md](./store-listing.md#what-still-waits-for-the-owner); if it is not, the policy's "only if you say yes" line is removed); the places where the policy and the code differ ([list](./store-listing.md#what-does-not-match-yet)); a lawyer's reading of the Privacy Policy and the Terms, and a native Arabic speaker's reading of the Arabic.
+**Still to confirm before the policy is final:** that the policy says members' data is kept in Sweden ([decision 0115](./decisions/0115-production-in-stockholm.md)); whether real push is in the first release (owner item 1 in [store-listing.md](./store-listing.md#what-still-waits-for-the-owner); if it is not, the policy's "only if you say yes" line is removed); the places where the policy and the code differ ([list](./store-listing.md#what-does-not-match-yet)); Claude's check of the Privacy Policy, the Terms and the Arabic (the owner decided on 2026-12-26 that no lawyer and no hired reader is needed, [go-live.md](./go-live.md), step 2).
 
 ## How to change it
 
