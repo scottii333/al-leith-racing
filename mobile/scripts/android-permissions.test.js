@@ -3,7 +3,8 @@ const path = require('node:path');
 
 const { buildAppConfig } = require('../app.config');
 
-const MODULES = path.join(__dirname, '../node_modules');
+const PACKAGES = path.join(__dirname, '../node_modules');
+const OUR_MODULES = path.join(__dirname, '../modules');
 
 /** What a store build keeps, and what stops working without it. */
 const KEPT = {
@@ -20,20 +21,24 @@ const OFF_IN_APP_JSON = ['android.permission.CAMERA'];
 
 const blocked = buildAppConfig({ name: 'x', slug: 'x' }, 'production').android.blockedPermissions;
 
-function packageNames() {
-  return fs
-    .readdirSync(MODULES)
+/** The folders with Android settings of their own: the packages we use and our own modules. */
+function folders() {
+  const packages = fs
+    .readdirSync(PACKAGES)
     .flatMap((name) =>
       name.startsWith('@')
-        ? fs.readdirSync(path.join(MODULES, name)).map((inside) => `${name}/${inside}`)
+        ? fs.readdirSync(path.join(PACKAGES, name)).map((inside) => `${name}/${inside}`)
         : name,
-    );
+    )
+    .map((name) => path.join(PACKAGES, name));
+  return [...packages, ...fs.readdirSync(OUR_MODULES).map((name) => path.join(OUR_MODULES, name))];
 }
 
-/** Every permission a package here asks for in its own release settings, with the package's name. */
+/** Every permission one of them asks for in its own release settings, with its folder's name. */
 function askedPermissions() {
-  return packageNames().flatMap((name) => {
-    const file = path.join(MODULES, name, 'android/src/main/AndroidManifest.xml');
+  return folders().flatMap((folder) => {
+    const name = path.basename(folder);
+    const file = path.join(folder, 'android/src/main/AndroidManifest.xml');
     if (!fs.existsSync(file)) return [];
     const xml = fs.readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
     const found = xml.matchAll(/<uses-permission[^>]*?android:name="([^"]+)"/g);
@@ -43,7 +48,7 @@ function askedPermissions() {
 
 // Libraries downloaded during a build, such as Google's and the icon-number one, are not in
 // node_modules, so the full list is read with the command in docs/releasing.md.
-it('knows every Android permission a package asks for: a new one is kept or blocked on purpose', () => {
+it('knows every Android permission a package or our own module asks for: a new one is kept or blocked on purpose', () => {
   const asked = askedPermissions();
   const known = [...Object.keys(KEPT), ...OFF_IN_APP_JSON, ...blocked];
   expect(asked.length).toBeGreaterThan(0);
