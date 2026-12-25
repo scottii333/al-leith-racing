@@ -137,6 +137,14 @@ export class PipelineStack extends AlrStack {
             `arn:aws:rds:${region}:${account}:snapshot:${names.snapshotPrefix}*`,
           ],
         }),
+        // The database copies its tags to each copy, and AWS asks for this permission too when it does; it holds for our own copies only.
+        new PolicyStatement({
+          sid: 'TagSnapshotBeforeMigration',
+          actions: ['rds:AddTagsToResource'],
+          resources: [
+            `arn:aws:rds:${region}:${account}:snapshot:${names.snapshotPrefix}*`,
+          ],
+        }),
         new PolicyStatement({
           sid: 'WatchSnapshots',
           actions: ['rds:DescribeDBSnapshots'],

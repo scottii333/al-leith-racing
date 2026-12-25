@@ -50,6 +50,10 @@ docker run --rm -p 127.0.0.1:3000:3000 \
 curl localhost:3000/ready
 ```
 
+## When the AWS setup around the server changes
+
+A new version of the server goes out through GitHub. A new setting, size or permission goes out through the owner's `cdk deploy` of the `api` stack, and that one is told which image runs now: `-c serverImage=<address>`. It then starts the server, the migration and the nightly clean-up from that same image, and it stops with a message when that value, or one of the certificate, the alarm mailbox and the push application, is missing. The read-only command that prints the address, and what to do when such a deploy fails: [infra/README.md](../../infra/README.md#the-values-of-the-api-stack). The full lines for each place: [aws-setup.md](../../mobile/docs/aws-setup.md) (Preview, "Turning the nightly clean-up on") and [go-live.md](../../mobile/docs/go-live.md#the-values-and-what-happens-when-one-is-forgotten) (production).
+
 ## The database link: TLS
 
 The link between the server and RDS is encrypted and checked (OWASP ASVS 12.3, AWS RDS guide "Using SSL with a PostgreSQL DB instance"). Two settings do it, both read by the same code for the server and for every one-off task (`src/database/connection.ts`):
