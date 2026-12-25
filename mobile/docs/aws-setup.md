@@ -433,7 +433,7 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 
 **What the owner will do later (each one small step, Claude guides and checks read-only):**
 
-1. In the new account, run `npx cdk bootstrap` once (it creates the tool's own helper bucket and roles), then `npx cdk diff` and `npx cdk deploy alr-<place>-auth` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
+1. In the new account, run `npx cdk bootstrap` once (it creates the tool's own helper bucket and roles), then `npx cdk diff alr-<place>-auth` and `npx cdk deploy alr-<place>-auth` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
 2. Read the stack outputs (`UserPoolId`, `UserPoolClientId`). They are public values, not secrets: they go into the EAS settings of that place (`EXPO_PUBLIC_COGNITO_USER_POOL_ID`, `EXPO_PUBLIC_COGNITO_CLIENT_ID`) and the server's settings (`COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`).
 3. Invite the first system admin in the console (Cognito, Users, Create user, email invitation, mark the email verified), as on 2026-12-14. Every later member is invited from the app.
 4. Production email sender: Cognito's own sender allows about 50 emails a day. Production is in Stockholm ([decision 0115](./decisions/0115-production-in-stockholm.md)), and AWS lets a Stockholm pool send through SES in Stockholm. So in the production project the owner verifies `al-leithracing.com` (DKIM) and asks for production access in SES **Stockholm** (`eu-north-1`). Then a small setting that points the pool at that address is added in its own pull request.
@@ -452,7 +452,7 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 
 **What the owner will do later** (after the account exists and `cdk bootstrap` was run, each step small; Claude guides and checks read-only):
 
-1. `npx cdk diff` then `npx cdk deploy alr-<place>-media` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
+1. `npx cdk diff alr-<place>-media` then `npx cdk deploy alr-<place>-media` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
 2. Read the output `MediaBucketName`: it goes into the server's `MEDIA_BUCKET` setting for that place (a public value, not a secret).
 3. The server's permission for the bucket (the same two statements as the hand-made policy `alr-dev-api-media`: `updates/*`, `horses/*`, `profiles/*`, and since 2026-12-20 three `content/` folders without delete) is given by the `api` stack.
 4. Emptying a preview bucket before deleting its stack is the owner's step too: a bucket with files is never deleted by accident.
@@ -478,7 +478,7 @@ Cost per month in Stockholm: about 14 in preview and in production, which starts
 
 **What the owner will do later** (each step small; Claude guides and checks read-only):
 
-1. After the `network`, `data`, `auth`, `media` and `api` stacks of a place are deployed, run `npx cdk diff` and `npx cdk deploy alr-<place>-pipeline` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
+1. After the `network`, `data`, `auth`, `media` and `api` stacks of a place are deployed, run `npx cdk diff alr-<place>-pipeline` and `npx cdk deploy alr-<place>-pipeline` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
 2. Copy the output `DeployRoleArn` (a public address, not a secret).
 3. In GitHub, repository Settings, Environments: create `preview` (and later `production`). In each: deployment branches = `main` only; variables `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN` and optionally `API_HEALTH_URL`. For `production` also "Required reviewers" = the owner.
 4. In Settings, Secrets and variables, Actions, Variables: `PREVIEW_DEPLOY_ENABLED` = `true` to switch preview deploys on, and later `PRODUCTION_DEPLOY_ENABLED` = `true`.
@@ -551,7 +551,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
      -c pushApnsApplicationArn=${PUSH:?}
    ```
 
-   Expected: new things named `cleanup`, one new alarm, the media bucket's old copies going from 30 to 14 days with one more rule (`expire-empty-names`), and at the gateway one new route, `POST /devices/unregister`, with its own cap. The definitions of the server and the migration change in one thing, the image, from `bootstrap` to the commit that runs. The database and the deploy role do not change. A line that starts with `[-]` removes something: stop and ask.
+   Expected: new things named `cleanup`, one new alarm, the media bucket's old copies going from 30 to 14 days with one more rule (`expire-empty-names`), and at the gateway one new route, `POST /devices/unregister`, with its own cap. The definitions of the server and the migration (`ServerTask` and `MigrateTask`, both with the word `replace`) change in one thing, the image: under each you see `[-] ":bootstrap"` and `[+]` with the commit that runs. The database and the deploy role do not change. A `[-]` at the very left of a line removes a whole part: stop and ask. A `[-]` further to the right is the old value of a change, and there are three: the two images and the 30 days.
 4. Build it, with the same lines:
 
    ```sh
@@ -562,7 +562,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
      -c pushApnsApplicationArn=${PUSH:?}
    ```
 
-   The server restarts once on the same image; the new copy starts before the old one stops. Then type the `IMAGE=` line and `echo "$IMAGE"` again: the address must be the same as before. If the deploy fails, AWS goes back to the image of its own last deploy (`bootstrap` this first time): run **Deploy backend** once for preview, by hand. Before the first night one mail `alr-preview-CleanUpMissed` arrives; that is expected.
+   The server restarts once on the same image; the new copy starts before the old one stops. Then type the `IMAGE=` line and `echo "$IMAGE"` again: the address must be the same as before. If the deploy fails, AWS goes back to the image of its own last deploy (`bootstrap` this first time): run **Deploy backend** once for preview, by hand. If it says `UPDATE_ROLLBACK_FAILED`, it could not go back either, for example because that old image is no longer kept: stop and ask, and deploy nothing more until it is solved. Before the first night one mail `alr-preview-CleanUpMissed` arrives; that is expected.
 5. The next morning: CloudWatch, Log groups, `/alr/preview/cleanup`. There must be one new line that starts with "Clean-up finished (report only, nothing was deleted)".
 6. Read it for a few nights: "Would be deleted" must be small and make sense next to "Files of members", "unknown name" and "over the limit" must be 0. Remove a test update and see that its files are counted only after 14 days.
 7. Before deleting is switched on in Preview, versioning is turned on for its photo bucket, in its own pull request (`infra/lib/stacks/media-stack.ts`; today only production has it) and with steps 1 to 4 again. Without it storage keeps no hidden copy, so a file deleted by mistake there is gone for good.

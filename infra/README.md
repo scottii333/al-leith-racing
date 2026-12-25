@@ -100,7 +100,7 @@ With the database, alarms, photos and logs: preview about 34, production about 3
 
 ## The values of the api stack
 
-`cdk diff`, `cdk deploy` and `cdk synth` of the `api` stack stop with a message when one of these is missing or empty. The other stacks need none of them.
+`cdk diff`, `cdk deploy` and `cdk synth` of the `api` stack stop with a message when one of these is missing or empty. The other stacks need none of them, so always name the stack: a command without a name builds all of them, and asks for these values too.
 
 | Value | What to give |
 |---|---|
@@ -111,7 +111,7 @@ With the database, alarms, photos and logs: preview about 34, production about 3
 
 **The word `none`** leaves one of the last three out on purpose: `-c alarmEmail=none`. In a place that has the part, it takes the part away. A forgotten value used to do that without a word, so now only `none` does.
 
-**Read the image that runs now** (it changes nothing; do it right before the deploy, while no **Deploy backend** run is busy on GitHub):
+**Read the image that runs now** (it changes nothing; do it right before the deploy, while no **Deploy backend** run is busy on GitHub, and start none until the deploy is done):
 
 ```sh
 IMAGE=$(aws ecs describe-task-definition --query 'taskDefinition.containerDefinitions[0].image' --output text \
@@ -125,7 +125,7 @@ It ends with `alr-<place>-api:` and the commit that runs. Then give `-c serverIm
 
 **What you see:** when the image differs from the one in the last `cdk deploy`, the diff shows it in the task definitions, and the server restarts once on the same image, the new copy before the old one stops.
 
-**If such a deploy fails,** CloudFormation goes back to its own last files, and so to the image named there, not to the one that ran. Run **Deploy backend** once for the commit that ran before, and check that it is green.
+**If such a deploy fails,** CloudFormation goes back to its own last files, and so to the image named there, not to the one that ran. Run **Deploy backend** once for the commit that ran before, and check that it is green. When that old image is no longer kept, going back fails too and the stack says `UPDATE_ROLLBACK_FAILED`: [AWS's guide](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-continueupdaterollback.html) says how to finish it, before any next deploy.
 
 ## Not built yet: CloudFront and the web firewall
 

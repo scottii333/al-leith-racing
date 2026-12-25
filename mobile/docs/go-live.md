@@ -703,14 +703,14 @@ This way is in [AWS's own guide](https://docs.aws.amazon.com/AWSCloudFormation/l
 | Value | Where it comes from | When it is forgotten |
 |---|---|---|
 | `ALR_ENV`, `ALR_ACCOUNT_ID` | Step 7 | The tool stops with a plain message. Nothing happens |
-| `withServer=false` | Only in step 21 | Forgotten in step 21: the server cannot start, and the deploy fails. **Given again later: the server is removed and the app goes off.** Stop and ask: a log that stays behind blocks a simple second try |
+| `withServer=false` | Only in step 21 | Forgotten in step 21: the tool stops, because it then asks for `serverImage`. **Given again later: the server is removed and the app goes off.** Stop and ask: a log that stays behind blocks a simple second try |
 | `serverImage` | `bootstrap` in step 25 only. Later: the image that runs now, see below | The tool stops with a plain message. Nothing happens. **With `bootstrap` given again later, the first, old server comes back, or none can start** |
 | `apiCertificateArn` | Step 8 | The tool stops. With `none`, our address is removed and the app cannot reach the server. When it is back, `ApiDomainTarget` is new, so step 26 is done again |
 | `alarmEmail` | Your mailbox | The tool stops. With `none`, no alarm mails. When it is back, the mail must be confirmed again |
 | `pushApnsApplicationArn` | Step 16 | The tool stops. With `none`, the server can no longer send push |
 | `originSecretRound` | Only when changing the origin secret ([infra/README.md](../../infra/README.md#the-origin-secret-who-can-read-it-and-how-to-change-it)) | Nothing |
 
-**A later deploy of `api`,** while no **Deploy backend** run is busy on GitHub:
+**A later deploy of `api`,** while no **Deploy backend** run is busy on GitHub, and start none until it is done:
 
 ```sh
 IMAGE=$(alr-image)
@@ -727,6 +727,6 @@ npx cdk diff alr-production-api \
   -c serverImage=${IMAGE:?}
 ```
 
-If such a deploy fails, AWS goes back to the image of its own last `cdk deploy`, which can be an older server. Then run step 30 again with the commit that ran before.
+If such a deploy fails, AWS goes back to the image of its own last `cdk deploy`, which can be an older server. Then run step 30 again with the commit that ran before. If it says `UPDATE_ROLLBACK_FAILED`, stop and ask.
 
-So always read the `diff` first. A line that starts with `[-]` removes something: stop and ask.
+So always read the `diff` first. A `[-]` at the very left of a line removes a whole part: stop and ask. A `[-]` further to the right is the old value of a change, for example the old image.
