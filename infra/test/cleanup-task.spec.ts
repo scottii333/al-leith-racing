@@ -202,7 +202,7 @@ describe('nightly clean-up when deleting is switched on', () => {
   });
 
   it('may forget phones of our own push application only', () => {
-    expect(resourcesFor('sns:DeleteEndpoint').sort()).toEqual([
+    expect(resourcesFor('sns:DeleteEndpoint')).toEqual([
       PUSH,
       'arn:aws:sns:eu-north-1:123456789012:endpoint/APNS/alr-preview-ios/*',
     ]);

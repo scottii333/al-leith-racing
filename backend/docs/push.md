@@ -2,7 +2,7 @@
 
 **In plain words:** when something happens that makes a notification (a comment, a like, a win...), the server can also nudge the person's iPhone, so they see it on the lock screen. The notification saved in the database is always the true record; the push is only a courtesy and can fail without hurting anything. Why and the five steps: [decision 0110](../../mobile/docs/decisions/0110-real-push-in-preview-iphone-first.md).
 
-**State (2026-12-23):** the sender and the part that sends each saved notification once are built ([decision 0112](../../mobile/docs/decisions/0112-push-sent-mark-and-visitors-new-wins.md)), and the app now registers phones (`mobile/src/lib/notifications/push-registration.ts`; what went wrong in the first try is in [decision 0110](../../mobile/docs/decisions/0110-real-push-in-preview-iphone-first.md)). On 2026-12-25 a test sent by hand from the SNS console reached the owner's iPhone, but the server's own push failed; the cause is not confirmed yet (see [When a push fails](#when-a-push-fails)).
+**State (2026-12-23):** the sender and the part that sends each saved notification once are built ([decision 0112](../../mobile/docs/decisions/0112-push-sent-mark-and-visitors-new-wins.md)), and the app now registers phones (`mobile/src/lib/notifications/push-registration.ts`; what went wrong in the first try is in [decision 0110](../../mobile/docs/decisions/0110-real-push-in-preview-iphone-first.md)). On 2026-12-25 a test sent by hand from the SNS console reached the owner's iPhone, but the server's own push failed: SNS refused the server's permission (see [When a push fails](#when-a-push-fails)). The code is fixed; it is not yet deployed or proven.
 
 ## The sender (`src/push-sender/` and `src/push/`)
 
