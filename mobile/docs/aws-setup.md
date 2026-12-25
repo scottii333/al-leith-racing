@@ -462,7 +462,7 @@ On the owner's computer, in the repository's `infra` folder. Start only while no
 
    If it fails, AWS goes back to the image of the last `cdk deploy`, which is older than the server that ran: run **Deploy backend** once for preview by hand. If it says `UPDATE_ROLLBACK_FAILED`, stop and ask.
 
-6. See that it works. Make one new notification for the phone (a signed-out phone gets new wins; an owner or the system admin also gets a trainer's new update), because news older than 10 minutes is never pushed. It shows on the lock screen, and the `Push round:` line in the log says `1 sent` or more. Then, as a member, sign out on the phone: no `SNS did not delete the endpoint` line may appear.
+6. See that it works. Make one new notification for the phone (a signed-out phone gets a new win whose race was run in the last 14 days; an owner or the system admin also gets a trainer's new update), because news older than 10 minutes is never pushed. It shows on the lock screen, and the `Push round:` line in the log says `1 sent` or more. Then, as a member, sign out on the phone: no `SNS did not delete the endpoint` line may appear.
 
 **Done 2026-12-25:** all four `Push round:` lines said `1 sent` and `0 failed`, and no `SNS did not delete the endpoint` line appeared after the sign-outs.
 
