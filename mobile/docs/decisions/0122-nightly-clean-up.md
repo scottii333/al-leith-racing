@@ -1,8 +1,8 @@
 # 0122 — A nightly clean-up deletes the photos and videos nobody needs any more
 
-**State:** Accepted for production (owner, 2026-12-26): it really deletes there. Preview and development only report   **Date:** 2026-12-24   **Builds on:** [0096](./0096-media-bucket-as-code.md) (the photo and video bucket)
+**State:** Accepted for production (owner, 2026-12-26): it will delete there once production is deployed. Preview and development only report   **Date:** 2026-12-24   **Builds on:** [0096](./0096-media-bucket-as-code.md) (the photo and video bucket)
 
-**In plain words:** when a photo or video is removed or replaced, its file stays in storage. Our privacy policy says it goes after 30 days. A small task runs every night, looks for files nobody needs, and deletes them. A place only counts until deleting is switched on for it: it is on for production, and off for Preview and development.
+**In plain words:** when a photo or video is removed or replaced, its file stays in storage. Our privacy policy says it goes after 30 days. A small task runs every night, looks for files nobody needs, and deletes them. A place only counts until deleting is switched on for it: it is switched on for production, which will delete once deployed, and off for Preview and development.
 
 ## What we propose
 
@@ -27,7 +27,7 @@ About 12 US cents a month for each place: 2 for the task, 10 for the alarm.
 ## Cons and risks (what it costs)
 
 - A mistake in the rules would delete a real photo. That is why Preview only reports, a night is limited to 100 files and production keeps the hidden copy.
-- Production deletes from its first night, with no nights of only counting there, so its first lines are read ([go-live.md](../go-live.md), step 41).
+- Once deployed, production will delete from its first night, with no nights of only counting there, so its first lines are read ([go-live.md](../go-live.md), step 25).
 - A report that is never closed keeps its files for as long, so reports must be handled.
 - More than 100 files on one day take more than one night. The log line says how many wait.
 - A `cdk deploy` must be told which image runs, so this task gets the same one as the server ([0098](./0098-server-as-code.md)).
@@ -41,7 +41,7 @@ About 12 US cents a month for each place: 2 for the task, 10 for the alarm.
 
 ## For the owner
 
-**Decided (owner, 2026-12-26):** production really deletes. The code follows the advice in the first two rows. The third matters only before Preview deletes too.
+**Decided (owner, 2026-12-26):** production really deletes, once it is deployed. The code follows the advice in the first two rows. The third matters only before Preview deletes too.
 
 | Question | Our advice |
 |---|---|

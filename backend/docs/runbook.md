@@ -69,6 +69,12 @@ You see `available` and `true`. Only then make the change.
 
 **Going back.** A copy is never put over the running database: AWS makes a **new** database from it, with a new address, and everything written after the copy is missing there. So stop and decide together first, and never delete the old database. Often a new change file that repairs the mistake is the better way. The first practice is step 41 of [go-live.md](../../mobile/docs/go-live.md).
 
+**Before the server uses a restored or rebuilt database, switch off the nightly clean-up.** The clean-up deletes the files that no row names ([decision 0122](../../mobile/docs/decisions/0122-nightly-clean-up.md)), so photos and videos that the new database does not know, like those posted after the copy, look unused to it.
+
+1. AWS console, **Amazon EventBridge**, **Scheduler**, **Schedules**: disable `alr-<place>-cleanup`. Then `aws scheduler get-schedule --name alr-<place>-cleanup --query State` says `DISABLED`.
+2. While it is off, look after every deploy that it still is. Its alarm `alr-<place>-CleanUpMissed` mails after two days, which is expected.
+3. Enable it again only after checking that nothing still needed would go. A run of the task `alr-<place>-cleanup` started by hand only reports what it would delete.
+
 **Tidy up.** Hand-made and pre-deploy copies are never deleted by themselves. About 0.09 US dollars a month for each GB above what AWS includes. Once a month, delete the ones older than the last three good releases: RDS, Snapshots, Manual.
 
 ## 3. When to change each secret
