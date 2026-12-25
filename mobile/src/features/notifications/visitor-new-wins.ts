@@ -1,11 +1,13 @@
+import { isNewsRace } from '@/lib/data/race-days';
+
 /** How many of the newest wins the visitors' bell page shows. */
 export const VISITOR_WINS = 5;
 // On a fresh install nothing is saved, so the newest few wins start as new.
 const NEW_AT_START = 3;
 
 /** The wins a visitor sees on the bell page, newest first (the content already sends them so). */
-export function shownWinSlugs(wins: readonly { slug: string }[]): string[] {
-  return wins.slice(0, VISITOR_WINS).map((win) => win.slug);
+export function shownWins<Win>(wins: readonly Win[]): Win[] {
+  return wins.slice(0, VISITOR_WINS);
 }
 
 /**
@@ -13,12 +15,16 @@ export function shownWinSlugs(wins: readonly { slug: string }[]): string[] {
  * so the number always equals the rows under New.
  */
 export function newWinSlugs(
-  shown: readonly string[],
+  shown: readonly { slug: string; raceDate: string }[],
   seen: readonly string[] | undefined,
+  now: Date = new Date(),
 ): string[] {
-  if (seen === undefined) return shown.slice(0, NEW_AT_START);
+  if (seen === undefined) return shown.slice(0, NEW_AT_START).map((win) => win.slug);
   const known = new Set(seen);
-  return shown.filter((slug) => !known.has(slug));
+  // A past win typed in later is not news here either, as on our server (spec R40).
+  return shown
+    .filter((win) => !known.has(win.slug) && isNewsRace(win.raceDate, now))
+    .map((win) => win.slug);
 }
 
 // Everything ever seen is kept, so the app's older built-in copy or a removed win cannot make an old one new again.

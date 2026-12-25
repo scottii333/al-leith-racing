@@ -15,7 +15,7 @@ export type WinBody = Record<string, unknown>;
 /** The sends of the Wins screens, each saying how it ended. Our server checks every box and the version again. */
 export function winWrites(write: Write) {
   return {
-    /** A new win; our server tells every member about it. */
+    /** A new win; when its race is recent, our server tells every member about it (spec R40). */
     create: (body: WinBody) => write(WINS_PATH, { post: body }),
     /** The whole win again with the version the admin saw. */
     update: (id: string, body: WinBody, expectedVersion: number) =>
