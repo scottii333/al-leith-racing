@@ -1,6 +1,6 @@
 # Runbook: what to do when it matters
 
-**In plain words:** three jobs that must be done calmly and in the right order: cutting off an account at once, copying the database before a risky change, and changing a secret ([issue #558](https://github.com/scottii333/al-leith-racing/issues/558)). The owner does every AWS step; Claude explains and checks.
+**In plain words:** four jobs that must be done calmly and in the right order: cutting off an account at once, copying the database before a risky change, changing a secret ([issue #558](https://github.com/scottii333/al-leith-racing/issues/558)), and bringing the database back. The owner does every AWS step; Claude explains and checks.
 
 `<place>` is `preview` or `production`. The commands expect that place's own sign-in on the Mac (`AWS_PROFILE` and `AWS_REGION` set, as in step 7 of [go-live.md](../../mobile/docs/go-live.md)). Check the account number first with `aws sts get-caller-identity`.
 
@@ -67,7 +67,13 @@ aws rds describe-db-snapshots --db-snapshot-identifier $NAME --query 'DBSnapshot
 
 You see `available` and `true`. Only then make the change.
 
-**Going back.** A copy is never put over the running database: AWS makes a **new** database from it, with a new address, and everything written after the copy is missing there. So stop and decide together first, and never delete the old database. Often a new change file that repairs the mistake is the better way. The first practice is step 41 of [go-live.md](../../mobile/docs/go-live.md).
+**Going back** is [section 4](#4-bring-the-database-back). Stop and decide together first: often a new change file that repairs the mistake is the better way.
+
+**Before the server uses a restored or rebuilt database, switch off the nightly clean-up.** The clean-up deletes the files that no row names ([decision 0122](../../mobile/docs/decisions/0122-nightly-clean-up.md)), so photos and videos that the new database does not know, like those posted after the copy, look unused to it.
+
+1. AWS console, **Amazon EventBridge**, **Scheduler**, **Schedules**: disable `alr-<place>-cleanup`. Then `aws scheduler get-schedule --name alr-<place>-cleanup --query State` says `DISABLED`.
+2. While it is off, look after every deploy that it still is. Its alarm `alr-<place>-CleanUpMissed` mails after two days, which is expected.
+3. Enable it again only after checking that nothing still needed would go. A file is counted only once it is 2 days old, so wait at least 2 days after the switch. Then start the task by hand, which only reports: `aws ecs run-task --cluster alr-<place>-api --launch-type FARGATE --task-definition alr-<place>-cleanup --network-configuration "awsvpcConfiguration={subnets=[<PublicSubnetIds>],securityGroups=[<ServerSecurityGroupId>],assignPublicIp=ENABLED}"` (both values are outputs of the `api` stack), and read `aws logs tail /alr/<place>/cleanup --since 1h`. The count is right only if the task reads the same database as the server.
 
 **Tidy up.** Hand-made and pre-deploy copies are never deleted by themselves. About 0.09 US dollars a month for each GB above what AWS includes. Once a month, delete the ones older than the last three good releases: RDS, Snapshots, Manual.
 
@@ -103,3 +109,76 @@ aws ecs wait services-stable --cluster alr-<place>-api --services alr-<place>-ap
 ```
 
 **Check after every change:** `https://<the server's address>/ready` answers 200, and one sign-in in the app works. Never open a secret to look at it, and never paste one in the chat.
+
+## 4. Bring the database back
+
+Use this when data was lost or damaged and a new change file cannot repair it. AWS never puts a copy over the running database: it makes a **new** one, and everything written after the chosen moment is missing in it. So decide together first. The new database gets the old one's name, so the server finds it at the same address ([AWS's way](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RenameInstance.html#USER_RenameInstance.RR)). The app shows errors from step 4 until the new database runs. These steps were checked against `infra/lib/stacks/data-stack.ts` and AWS's pages, but **not tried in an account yet**: practise them once on Preview ([go-live.md](../../mobile/docs/go-live.md), step 41).
+
+1. **Keep things still.** No **Deploy backend** run is busy, and you start none. In Preview, merge no server change. Disable the schedule `alr-<place>-cleanup` (EventBridge Scheduler), so the nightly clean-up deletes nothing meanwhile: `aws scheduler get-schedule --name alr-<place>-cleanup --query State` then says `DISABLED`.
+2. **Choose the copy, or the moment.** After a bad change file, take the copy made just before it: the `predeploy` one in production; in Preview, the one made by hand ([section 2](#2-copy-the-database-before-a-risky-change)), because its deploys make none. With no such copy, or for other damage, choose a moment just before the damage. A moment can be up to 14 days back (1 day in Preview) and is written in UTC, which is UAE time minus 4 hours: `2027-01-31T08:15:00Z`.
+
+   ```sh
+   aws rds describe-db-snapshots --db-instance-identifier alr-<place>-database --query 'DBSnapshots[].[DBSnapshotIdentifier,SnapshotCreateTime,SnapshotType]' --output table
+   ```
+
+3. **Note three settings** that the new database must get. Stay in this terminal window: step 5 uses them. You see three names.
+
+   ```sh
+   read -r SUBNETS DOOR SETTINGS <<< "$(aws rds describe-db-instances --db-instance-identifier alr-<place>-database --query 'DBInstances[0].[DBSubnetGroup.DBSubnetGroupName,VpcSecurityGroups[0].VpcSecurityGroupId,DBParameterGroups[0].DBParameterGroupName]' --output text)"
+   echo "$SUBNETS / $DOOR / $SETTINGS"
+   ```
+
+4. **Rename the old database.** The app stops working now. Wait about 10 minutes, then run the second line until it says `available` ("DBInstanceNotFound" means wait).
+
+   ```sh
+   aws rds modify-db-instance --db-instance-identifier alr-<place>-database --new-db-instance-identifier alr-<place>-database-old --apply-immediately --query DBInstance.DBInstanceStatus
+   aws rds describe-db-instances --db-instance-identifier alr-<place>-database-old --query 'DBInstances[0].DBInstanceStatus'
+   ```
+
+5. **Make the new one.** From a copy:
+
+   ```sh
+   aws rds restore-db-instance-from-db-snapshot \
+     --db-instance-identifier alr-<place>-database \
+     --db-snapshot-identifier <the copy> \
+     --db-subnet-group-name "$SUBNETS" --vpc-security-group-ids "$DOOR" \
+     --db-parameter-group-name "$SETTINGS" --no-publicly-accessible \
+     --copy-tags-to-snapshot --enable-cloudwatch-logs-exports postgresql upgrade \
+     --deletion-protection --query DBInstance.DBInstanceStatus
+   ```
+
+   Or from a moment:
+
+   ```sh
+   aws rds restore-db-instance-to-point-in-time \
+     --source-db-instance-identifier alr-<place>-database-old \
+     --target-db-instance-identifier alr-<place>-database --restore-time <the moment> \
+     --db-subnet-group-name "$SUBNETS" --vpc-security-group-ids "$DOOR" \
+     --db-parameter-group-name "$SETTINGS" --no-publicly-accessible \
+     --copy-tags-to-snapshot --enable-cloudwatch-logs-exports postgresql upgrade \
+     --deletion-protection --query DBInstance.DBInstanceStatus
+   ```
+
+   In Preview, leave out `--deletion-protection`. If AWS refuses, correct the line and type it again, or give the old database its name back (step 4 with the two names swapped). Then wait, and run the line again if it gives up:
+
+   ```sh
+   aws rds wait db-instance-available --db-instance-identifier alr-<place>-database
+   ```
+
+6. **Give it the other settings.** In Preview the number of backup days is `1`. Add `--multi-az` if `databaseMultiZone` is on in `infra/lib/config/environments.ts`.
+
+   ```sh
+   aws rds modify-db-instance --db-instance-identifier alr-<place>-database --max-allocated-storage 100 --backup-retention-period 14 --preferred-backup-window 22:00-22:30 --preferred-maintenance-window sun:23:00-sun:23:30 --apply-immediately --query DBInstance.DBInstanceStatus
+   ```
+
+7. **Run Deploy backend** (GitHub, Actions, Run workflow, branch `main`) for the place, with a full commit ID, and approve it in production. If a change file or new server code caused the damage, take the commit that ran before that change came in. If not, take the one that runs now, so no later fix is lost. The green runs show both. It gives the two database users today's passwords, runs the change files up to that commit and restarts the server. If it says the password of `alr_admin` is wrong, that password was changed after the copy: stop and ask. A change file or server code that caused the damage must leave `main` before the next deploy, or it runs again.
+8. **Check.** You see `available`, `false`, `true`, `true` (Preview `false`), `14` (Preview `1`), `100`, and the second and third name of step 3. Then do the check at the end of section 3.
+
+   ```sh
+   aws rds describe-db-instances --db-instance-identifier alr-<place>-database --query 'DBInstances[0].[DBInstanceStatus,PubliclyAccessible,StorageEncrypted,DeletionProtection,BackupRetentionPeriod,MaxAllocatedStorage,VpcSecurityGroups[0].VpcSecurityGroupId,DBParameterGroups[0].DBParameterGroupName]'
+   ```
+
+9. **Redo what the copy does not know.** Compare Cognito (User pools, `alr-<place>-members`, Users) with Account, Admin, Members. A member with no Cognito user deleted their account after the moment: delete it again. A switched-off user shown as active was removed after it: remove access again. A Cognito user who is not a member was invited after it: delete that user in Cognito, then invite again. Updates and comments removed after the moment are back too.
+10. **Turn the clean-up on again**, after deciding about photos and videos posted after the moment. The database no longer knows them, so where deleting is on, the clean-up removes them once they are 2 days old (a hidden copy stays 14 more days in production).
+
+**The old database** stays until you agree that nothing in it is needed. It holds members' data and costs about 14 US dollars a month in production, so decide within 14 days, the time the privacy policy gives backups. Deleting it is its own step, never part of these. After the practice on Preview: `aws rds delete-db-instance --db-instance-identifier alr-preview-database-old --skip-final-snapshot`.
