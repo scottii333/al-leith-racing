@@ -15,6 +15,8 @@
 - Existing notifications and wins are marked as sent by the migration, and seeded wins are inserted already marked, so switching push on never sends old news.
 - Marking a win as pushed does not move its `version` (the database trigger skips that one change), so an admin who is editing never gets a false conflict.
 
+**Update 2026-12-25:** at most one copy of a push matters more than a sure delivery. A push is put back only when SNS certainly did not take it (no connection, throttled, an error answer), and at most three tries are made; the SDK does not repeat a publish, and one that may have arrived (no answer in time, a dropped connection) is not sent again. A put-back push is tried at the next save or a minute later, and the same one-minute timer follows a database error. The good: nobody's phone buzzes again and again, no save is needed, and nothing polls while all is well. The bad: a push whose answer is lost may never arrive (the bell has it); a duplicate is still possible if SNS takes a push and answers with an error; the timer and the count are forgotten on a restart, and each server counts its own.
+
 ## Pros
 
 - Nothing is sent twice, and a restart cannot lose a push inside the 10 minutes.
