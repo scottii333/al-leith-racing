@@ -12,8 +12,8 @@ jest.mock('expo-file-system', () => ({
 const link = { key: 'k', uploadUrl: 'https://storage.example.com/k', headers: { a: 'b' } };
 const PLACE = '+25.1562+055.3012';
 
-/** A file on the phone, holding these bytes; `sent` is what storage would receive. */
-function onPhone(letters: string, status = 200) {
+/** A file on the phone, holding these bytes; `sent` is what storage would receive, `answers` what it says to each send. */
+function onPhone(letters: string, ...answers: number[]) {
   const bytes = Uint8Array.from(letters, (letter) => letter.charCodeAt(0));
   const sent: string[] = [];
   const open = {
@@ -25,7 +25,7 @@ function onPhone(letters: string, status = 200) {
   };
   const upload = jest.fn(async () => {
     sent.push(String.fromCharCode(...bytes));
-    return { status };
+    return { status: answers[sent.length - 1] ?? 200 };
   });
   jest.mocked(File).mockImplementation(() => ({ open: () => open, upload }) as never);
   return { sent, upload, open };
@@ -58,8 +58,39 @@ describe('uploadFile', () => {
     expect(await uploadFile('file:///gone.mov', link)).toBe(false);
   });
 
-  it('says when storage refused the file', async () => {
-    onPhone(video, 403);
+  it('sends every header our server signed, or storage refuses the file', async () => {
+    const { upload } = onPhone(video);
+    const headers = { 'Content-Type': 'video/quicktime', 'If-None-Match': '*' };
+    await uploadFile('file:///clip.mov', { ...link, headers });
+    expect(upload).toHaveBeenCalledWith(link.uploadUrl, expect.objectContaining({ headers }));
+  });
+
+  it('counts a file as sent when storage already has it, because the phone sent it twice', async () => {
+    const { sent } = onPhone(video, 412);
+    expect(await uploadFile('file:///clip.mov', link)).toBe(true);
+    expect(sent).toHaveLength(1);
+  });
+
+  it.each([200, 412])(
+    'sends the same file to the same link once more when storage asks, and %i then means it arrived',
+    async (status) => {
+      const { sent, upload } = onPhone(video, 409, status);
+      expect(await uploadFile('file:///clip.mov', link)).toBe(true);
+      expect(sent).toHaveLength(2);
+      expect(sent[1]).toBe(sent[0]);
+      expect(upload.mock.calls[1]).toEqual(upload.mock.calls[0]);
+    },
+  );
+
+  it('stops after the second send when storage still does not take the file', async () => {
+    const { sent } = onPhone(video, 409, 409);
     expect(await uploadFile('file:///clip.mov', link)).toBe(false);
+    expect(sent).toHaveLength(2);
+  });
+
+  it.each([403, 500])('says when storage refused the file with %i', async (status) => {
+    const { sent } = onPhone(video, status);
+    expect(await uploadFile('file:///clip.mov', link)).toBe(false);
+    expect(sent).toHaveLength(1);
   });
 });
