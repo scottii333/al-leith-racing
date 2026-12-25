@@ -103,7 +103,8 @@ export const ENVIRONMENT_SETTINGS: Record<
       publicPerSecond: 20,
       publicBurst: 40,
     },
-    cleanUpDeletes: false,
+    // On, because the privacy policy promises that a removed file is gone within 30 days (owner, 2026-12-26).
+    cleanUpDeletes: true,
     logRetentionDays: 90,
     apiDomain: 'api.al-leithracing.com',
   },

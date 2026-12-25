@@ -1,8 +1,8 @@
 # 0122 — A nightly clean-up deletes the photos and videos nobody needs any more
 
-**State:** Proposed (the owner decides the points under "For the owner")   **Date:** 2026-12-24   **Builds on:** [0096](./0096-media-bucket-as-code.md) (the photo and video bucket)
+**State:** Accepted for production (owner, 2026-12-26): it will delete there once production is deployed. Preview and development only report   **Date:** 2026-12-24   **Builds on:** [0096](./0096-media-bucket-as-code.md) (the photo and video bucket)
 
-**In plain words:** when a photo or video is removed or replaced, its file stays in storage. Our privacy policy says it goes after 30 days. A small task runs every night, looks for files nobody needs, and deletes them. At first it only counts and deletes nothing, until the owner switches deleting on.
+**In plain words:** when a photo or video is removed or replaced, its file stays in storage. Our privacy policy says it goes after 30 days. A small task runs every night, looks for files nobody needs, and deletes them. A place only counts until deleting is switched on for it: it is switched on for production, which will delete once deployed, and off for Preview and development.
 
 ## What we propose
 
@@ -12,7 +12,7 @@
 - **After its files are gone,** an update cannot be brought back: the server says so. A horse can, without its photo.
 - **An open report keeps the files:** while a member's report about an update is open, the photos and videos of that update stay, also when the trainer took one out or removed the update, so the system admin still sees what was reported. A photo taken out has no link to its update any more, so every file of that trainer that nothing uses waits too. When the report is closed, the normal days apply again, counted from the removal.
 - **What can never go:** a file something still uses, a file younger than 2 days, a file with a name we did not make, and the public team and win photos (only counted). At most 100 files a night; the rest wait for the next.
-- **Two locks on deleting:** the setting `cleanUpDeletes` in `infra/lib/config/environments.ts` is off, and while it is off the task has no permission to delete a file or to forget a phone at SNS either. For rows in the database (read notifications, phones) only the setting counts.
+- **Two locks on deleting:** the setting `cleanUpDeletes` in `infra/lib/config/environments.ts` is on for production only. Where it is off, the task has no permission to delete a file or to forget a phone at SNS either. For rows in the database (read notifications, phones) only the setting counts.
 - **One line in the log** for each run, with numbers and never a name. An alarm mails when no run finished for two days.
 
 ## Cost
@@ -26,7 +26,8 @@ About 12 US cents a month for each place: 2 for the task, 10 for the alarm.
 
 ## Cons and risks (what it costs)
 
-- A mistake in the rules would delete a real photo. That is why it starts with counting, has a nightly limit and, in production, the hidden copy.
+- A mistake in the rules would delete a real photo. That is why Preview only reports, a night is limited to 100 files and production keeps the hidden copy.
+- Once deployed, production will delete from its first night, with no nights of only counting there, so its first lines are read ([go-live.md](../go-live.md), step 25).
 - A report that is never closed keeps its files for as long, so reports must be handled.
 - More than 100 files on one day take more than one night. The log line says how many wait.
 - A `cdk deploy` must be told which image runs, so this task gets the same one as the server ([0098](./0098-server-as-code.md)).
@@ -39,6 +40,8 @@ About 12 US cents a month for each place: 2 for the task, 10 for the alarm.
 - **Delete at the moment of removing:** then a mistake can never be undone.
 
 ## For the owner
+
+**Decided (owner, 2026-12-26):** production really deletes, once it is deployed. The code follows the advice in the first two rows. The third matters only before Preview deletes too.
 
 | Question | Our advice |
 |---|---|
