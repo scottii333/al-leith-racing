@@ -41,8 +41,10 @@ internal object RecentsCover : Application.ActivityLifecycleCallbacks {
   @RequiresApi(Build.VERSION_CODES.TIRAMISU)
   private fun colourEmptyPage(activity: Activity) {
     val colour = activity.getColor(R.color.recents_cover_background)
+    // Without the bar colours the card keeps a pale strip on top, which shows in dark mode.
+    val page = TaskDescription.Builder().setPrimaryColor(colour).setBackgroundColor(colour)
     activity.setTaskDescription(
-      TaskDescription.Builder().setPrimaryColor(colour).setBackgroundColor(colour).build(),
+      page.setStatusBarColor(colour).setNavigationBarColor(colour).build(),
     )
   }
 

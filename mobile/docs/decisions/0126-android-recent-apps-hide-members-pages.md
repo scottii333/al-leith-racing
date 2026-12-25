@@ -1,6 +1,6 @@
 # 0126 — Android's recent-apps screen hides a member's pages, and screenshots keep working
 
-**State:** Accepted, built; not tried on a phone yet   **Date:** 2026-12-24   **Builds on:** [0013](./0013-sign-in-and-biometrics.md) (the lock, and the iPhone's cover)
+**State:** Accepted, built; tried on an Android 15 emulator (2026-12-25), not on a real phone yet   **Date:** 2026-12-24   **Builds on:** [0013](./0013-sign-in-and-biometrics.md) (the lock, and the iPhone's cover)
 
 **In plain words:** Android keeps a picture of the last page of every app, and shows it on the screen where you switch between apps. While someone is signed in, Android now shows an empty page there instead. Members can still take their own screenshots. Visitors see no change: their pages are public.
 
@@ -17,6 +17,7 @@
 
 - The empty page is plain, without the crest: Android draws it, not the app. On Android 13 and newer our module tells Android to use the app's own background, light or dark like the phone, for the full-screen video too; a test keeps the two colours the same as the app's. Android 12 and older has no public setting for that colour, so the page there is almost white, or grey in dark mode.
 - The card can still show the live app while a finger holds the swipe, and on some phones for as long as the recent-apps screen is open straight after our app. That is the open app itself, not a kept picture.
+- **Seen on the Android 15 emulator (2026-12-25).** Signed in, the card is empty after Home, after a swipe up and after switching to another app, also in dark mode, after changing to Arabic and after the full-screen video. Opening recent apps straight from a page showed that live page. After signing out the page shows again, and screenshots inside the app work. The empty card also needs the colour of its top and bottom bars set, or a pale strip stays on top in dark mode.
 
 ## Pros (what we gain)
 
