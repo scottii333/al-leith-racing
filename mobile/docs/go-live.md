@@ -200,7 +200,7 @@ The app may only talk to an address that proves it is ours, `https://api.al-leit
 4. In cPanel (Namecheap hosting) open **Zone Editor**, `al-leithracing.com`, **Manage**, add a **CNAME** record. In the name field put only the part before `.al-leithracing.com`; in the record field the whole CNAME value.
 5. Copy the certificate's ARN into the settings file, after `CERT=`. Save, and type `source ~/.alr-production`.
 
-**You see:** "Pending validation", then **Issued**. For Preview this took about 20 minutes. You can go on with the next steps while you wait; only step 21 needs it.
+**You see:** "Pending validation", then **Issued**. For Preview this took about 20 minutes. You can go on with the next steps while you wait: it must be **Issued** before step 25.
 **Can go wrong:** a certificate made in another Region or project cannot be used, and the tool refuses it in step 21: its ARN must hold `eu-north-1`. AWS stops trying after 72 hours; then ask again. Never delete the CNAME, AWS renews the certificate with it.
 **Check:** `aws acm describe-certificate --certificate-arn $CERT --query Certificate.Status` says `ISSUED`.
 
@@ -239,7 +239,7 @@ First the plan. It changes nothing. Paste what it prints in the chat and wait fo
 npx cdk diff alr-production-network
 ```
 
-In a plan of something new every line starts with `[+]`, and the last line says `Number of stacks with differences: 1`. A line about "feature flags" is harmless.
+In a plan of something new every change starts with `[+]` (a plain `+` in the tables), and the last line says `Number of stacks with differences: 1`. A line about "feature flags" is harmless.
 
 Then build it. It lists the new permissions and asks `Do you wish to deploy these changes? (y/n)`: type `y` and press Enter.
 
@@ -698,7 +698,7 @@ These are done before real members join:
 | Send Preview many calls at once, to see what one small server can take (decision 0121) | Claude | 0 |
 | Choose the web firewall ([#559](https://github.com/scottii333/al-leith-racing/issues/559)), see below | Owner | 7 or 32 |
 | Our own email sender, and a second step at sign-in for admins ([#560](https://github.com/scottii333/al-leith-racing/issues/560)). Needs step 9 | Claude | Cents |
-| Read the nightly clean-up's report for a few nights, then switch its deleting on in production too ([decision 0122](./decisions/0122-nightly-clean-up.md)). Until then a removed photo stays longer than the 30 days the privacy policy promises | Both | 0 |
+| Read the nightly clean-up's report for a few nights, then switch its deleting on in production too ([decision 0122](./decisions/0122-nightly-clean-up.md)). The privacy policy promises that a removed photo is gone within 30 days | Both | 0 |
 | Empty the development data ([#377](https://github.com/scottii333/al-leith-racing/issues/377)) | Owner | 0 |
 
 **The web firewall.** Its answer comes before real traffic. The gateway's limits and the server's own limit for each person work from step 25 on.
