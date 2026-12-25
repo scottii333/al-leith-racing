@@ -66,6 +66,6 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | `compose.yaml` | The practice database in Docker. |
 | `Dockerfile`, `.dockerignore` | The container image for AWS (ECS Fargate). |
 
-How it is built: [docs/architecture.md](./docs/architecture.md). Security: [docs/security.md](./docs/security.md). Deploying: [docs/deploy.md](./docs/deploy.md). Testing: [docs/testing.md](./docs/testing.md).
+How it is built: [docs/architecture.md](./docs/architecture.md). Security: [docs/security.md](./docs/security.md). Deploying: [docs/deploy.md](./docs/deploy.md). Testing: [docs/testing.md](./docs/testing.md). Cutting off an account, copying the database, changing a secret: [docs/runbook.md](./docs/runbook.md).
 
 Rules for working here: [CLAUDE.md](./CLAUDE.md). NestJS notes: [AGENTS.md](./AGENTS.md). Why these tools: [decision 0049](../mobile/docs/decisions/0049-nestjs-api-setup.md).

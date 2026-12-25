@@ -27,7 +27,7 @@ Each place has its own AWS account, so its own keys, database, sign-in pool, pho
 
 ## The order, from nothing to live
 
-Each step is small, and the owner says "done" before the next one. What is done and what is not, with the store steps next to it: [go-live.md](./go-live.md).
+Each step is small, and the owner says "done" before the next one. **Steps 0 and 3 to 8 are the record of Preview. Production (steps 1, 2 and 9 to 13) is done from [go-live.md](./go-live.md)**, which has every command, the price and what is done. The order there is a little different: the free stacks (`network`, `auth`, `media`) come before the Paid plan, and the public content before the first admin.
 
 0. **Make the preview project first, on the credits (decision 0104).** In AWS Settings: Project, Create project, "Al Leith Racing Preview" (it lands in Stockholm), then a monthly cost budget with several alarms. Done 2026-12-20. Steps 3 to 8 below then run for preview.
 1. **Make the production project** the same way ([decision 0115](./decisions/0115-production-in-stockholm.md)): "Al Leith Racing Production", check that its Region is Stockholm, then a monthly cost budget with email alerts. Do **not** press "Activate advanced features": it cannot be undone and removes every spend limit.
@@ -42,7 +42,7 @@ Each step is small, and the owner says "done" before the next one. What is done 
 7. **Run the first preview deploy by hand** (Actions, Deploy backend, Run workflow, preview) and watch it. From then on, every change to `backend/` that reaches `main` deploys to preview by itself.
 8. **Build the preview app** (`eas build --profile preview`, after the owner's yes) and send it to TestFlight and the Google Play internal testing track for testers.
 9. **Repeat steps 3 to 5 for production** once preview has passed the full phone check. Production starts small, with one server and one small database ([decision 0121](./decisions/0121-production-starts-small.md)); practise bringing the database back from a backup once before real members join.
-10. **Protect production in GitHub.** Create the Environment for production (its name is still to be chosen, see the checklist below): "Required reviewers" = the owner, deployment branches = `main` only, same three variables (production values). Add the repository variable `PRODUCTION_DEPLOY_ENABLED` = `true` only when ready to go live.
+10. **Protect production in GitHub.** Set the rules on the Environment for production (today's code uses the name `production`; another name needs a code change first, see the checklist below): "Required reviewers" = the owner, deployment branches = `main` only, same three variables (production values). Add the repository variable `PRODUCTION_DEPLOY_ENABLED` = `true` only when ready to go live.
 11. **Deploy production by hand** (Run workflow, production, and, to ship exactly what was tested in preview, that commit's full id). The run waits for the owner's approval in GitHub, copies the live database first (a snapshot named `alr-production-predeploy-...`), runs the migration, then moves the server. If the migration fails, the server is not touched.
 12. **Reset the development data** ([issue #377](https://github.com/scottii333/al-leith-racing/issues/377)) and confirm no development address is in the preview or production Expo settings.
 13. **Build and submit the store app** (`eas build --profile production`, `eas submit`), each after the owner's yes.
@@ -58,7 +58,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 **State checked read-only on 2026-12-24:** the rules for `main` are on (ruleset `Protect main`), and GitHub now refuses a change put straight on `main` or a merge whose checks are not green. Workflow permissions, secret scanning and push protection are still right. Still open: the reviewer of `production`, actions pinned to a commit, and approval for strangers' pull requests.
 
 **1. The Environment `production` (Settings, Environments)**
-- [ ] A name Vercel does not use, for example `production-server`: Vercel's `Production` already exists with no rules, and GitHub ignores letter case in Environment names. The AWS trust rule compares the name letter for letter, so the workflow, the trust and GitHub must all use the same one.
+- [ ] A name Vercel does not use, for example `production-server`: Vercel's `Production` already exists with no rules, and GitHub ignores letter case in Environment names. Until the owner chooses it, the code uses `production`, and the rules below go on Vercel's `Production`. The AWS trust rule compares the name letter for letter, so the workflow, the trust and GitHub must all use the same one.
 - [ ] "Required reviewers": the owner. While the owner is the only developer, leave "Prevent self-review" off (otherwise nobody could approve); turn it on and add the second person when one joins.
 - [ ] "Deployment branches and tags": "Selected branches", only `main`.
 - [ ] "Allow administrators to bypass" off.

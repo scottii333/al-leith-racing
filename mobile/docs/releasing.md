@@ -101,7 +101,9 @@ The owner clicks each of these, Claude guides and waits for "done" (nothing is c
 
 1. **Apple:** register the App ID `com.alleithracing.app.preview` (Push Notifications was turned on for it on 2026-12-21 for the push test, decision [0110](./decisions/0110-real-push-in-preview-iphone-first.md); if push is part of version 1, which the owner still has to say ([store-listing.md](./store-listing.md#what-still-waits-for-the-owner), item 1), the production App ID needs it too before the first production build, with its own SNS platform application and its address passed to the deploy), and create a second App Store Connect app, "Al Leith Preview", for TestFlight only. Never revoke the shared distribution certificate or push key. Done 2026-12-21 for preview ([aws-setup.md](./aws-setup.md), steps 21 and 22).
 2. **Google Play Console:** create a second app with the package `com.alleithracing.app.preview`, and check under "Android developer verification" that both package names are registered. Upload the first build of each app by hand (Google's API cannot create the first release).
-3. **Expo:** the environments and their four public variables ([environments.md](./environments.md)).
+3. **Expo:** the environments and their three public variables ([environments.md](./environments.md)).
+
+For the store app these steps have their place in the whole order: [go-live.md](./go-live.md).
 
 ## Store answers already in `app.json`
 
