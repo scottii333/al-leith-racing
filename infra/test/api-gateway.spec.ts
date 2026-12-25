@@ -174,6 +174,16 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
     });
   });
 
+  it('keeps a used access log in production, but not the empty one of a failed first try', () => {
+    const production = place === 'production';
+
+    template.hasResource('AWS::Logs::LogGroup', {
+      Properties: { LogGroupName: `/alr/${place}/api-gateway` },
+      DeletionPolicy: production ? 'RetainExceptOnCreate' : 'Delete',
+      UpdateReplacePolicy: production ? 'Retain' : 'Delete',
+    });
+  });
+
   it('has no own address until the owner gives a certificate', () => {
     template.resourceCountIs('AWS::ApiGatewayV2::DomainName', 0);
     template.hasResourceProperties('AWS::ApiGatewayV2::Api', {

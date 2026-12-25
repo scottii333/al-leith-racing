@@ -441,7 +441,7 @@ npx cdk deploy alr-production-api \
 
 **You see:** `ApiDomainTarget`, needed in step 26 (about 3 minutes in Preview).
 **Price:** server 9.90, its internet address 3.65, its private name 0.50, six alarms 0.60.
-**Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. When AWS has gone back, one empty log stays behind and would block the next try ("already exists"). Remove it, then type the `deploy` lines again: `aws logs delete-log-group --log-group-name /alr/production/api-gateway`. Do this only while the server has never run. One mail `alr-production-CleanUpMissed` before the first night is normal.
+**Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. AWS goes back by itself and removes what this deploy made, the gateway's empty log too, so repair the cause and type the `deploy` lines again. If it still says that `/alr/production/api-gateway` "already exists", stop and ask. One mail `alr-production-CleanUpMissed` before the first night is normal.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].[runningCount,desiredCount]'` says `1` and `1`.
 
 **From now on, every deploy of this stack uses exactly these three values** ([what happens without them](#the-values-and-what-happens-when-one-is-forgotten)).
