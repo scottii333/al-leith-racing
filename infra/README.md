@@ -2,7 +2,7 @@
 
 **In plain words:** this folder is the AWS setup written as code, so the network, database, sign-in, file storage and server can be rebuilt the same way every time instead of being clicked together by hand. It uses the AWS Cloud Development Kit (CDK). The owner presses every deploy button; nothing here runs on its own.
 
-**State (2026-12-23):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; the api stack (the server) has its container, secrets and permissions and API Gateway in front (parts 1 to 3); CloudFront with the production firewall comes later. Preview has all six stacks deployed (since 2026-12-21, record in `mobile/docs/aws-setup.md`); production has nothing and no project yet.
+**State (2026-12-23):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; the api stack (the server) has its container, secrets and permissions and API Gateway in front (parts 1 to 3); CloudFront with the production firewall comes later. Preview has all six stacks deployed (since 2026-12-21, record in `mobile/docs/aws-setup.md`); production has a project since 2026-12-25 with nothing in it yet (steps: `mobile/docs/go-live.md`).
 
 ## The three places
 
