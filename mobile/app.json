@@ -82,7 +82,12 @@
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
-      "expo-observe"
+      [
+        "expo-observe",
+        {
+          "consent": "not-granted"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

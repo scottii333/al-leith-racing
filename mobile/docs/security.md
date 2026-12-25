@@ -92,7 +92,7 @@ We follow the public standard **OWASP MASVS 2.1** (see [standards.md](./standard
 
 ### Privacy
 - Collect only what a feature truly needs, and say plainly what and why before collecting it.
-- No personal data in logs, analytics or error reports. The speed numbers (EAS Observe) never carry a route's `key`, which can name a member, and record no network addresses ([decision 0055](./decisions/0055-eas-observe.md)).
+- No personal data in logs, analytics or error reports. The speed and crash numbers (EAS Observe) are switched off until a person says yes, and are set up never to carry a route's `key`, which can name a member, and to record no network addresses ([decision 0055](./decisions/0055-eas-observe.md)).
 - Before launch, a lawyer must confirm what the laws where our users live require.
 
 ## Where we stand against OWASP MASVS 2.1

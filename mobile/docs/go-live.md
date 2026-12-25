@@ -716,7 +716,7 @@ Press release in both on the same day. Apple needs [up to 24 hours](https://deve
 
 ### 43. After the release
 
-1. Claude marks the release in git and watches crashes and alarms.
+1. Claude marks the release in git and watches the alarms. Crashes show in Apple's and Google's developer pages, not in Expo Observe ([decision 0055](./decisions/0055-eas-observe.md)).
 2. You invite the real members in the app: Account, Admin, Members, Invite.
 3. Keep the review accounts working: the stores sign in again at every update.
 4. Meet the [store dates of 2027](./releasing.md#dates-to-watch). The first is 12 January.
