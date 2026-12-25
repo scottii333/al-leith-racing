@@ -69,6 +69,10 @@ const whoNow = () => getSession()?.userId ?? 'visitor';
 export const registerPhoneForPush = (signedIn: boolean, mayAsk: boolean): Promise<RegisterResult> =>
   registrar.register(signedIn, whoNow(), mayAsk);
 
+/** For the rows a person taps: someone browsing the public pages may still be signed in, and the phone stays theirs. */
+export const registerThisPhone = (mayAsk: boolean): Promise<RegisterResult> =>
+  registerPhoneForPush(getSession() !== undefined, mayAsk);
+
 /** Asks our server to forget this iPhone; call it while the person is still signed in. */
 export const forgetPhoneForPush = (signedIn: boolean): Promise<boolean> =>
   registrar.forget(signedIn);

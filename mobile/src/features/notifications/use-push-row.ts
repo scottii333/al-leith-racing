@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking } from 'react-native';
 
-import { currentPushPermission, registerPhoneForPush } from '@/lib/notifications/push';
+import { currentPushPermission, registerThisPhone } from '@/lib/notifications/push';
 import { pressPushRow, type PushRow, pushRowFor } from '@/lib/notifications/push-row';
 
 /**
- * The row for people with no account: what it offers now, and what a tap does. It looks again when
- * the app comes back, because the person may have changed the answer in the phone's Settings.
+ * A row that offers push messages (the visitors' bell page, a member's Settings): what it offers now,
+ * and what a tap does. It looks again when the app comes back, since Settings may have changed it.
  */
 export function usePushRow(): { row: PushRow; press: () => Promise<void> } {
   const [row, setRow] = useState<PushRow>('none');
@@ -18,7 +18,7 @@ export function usePushRow(): { row: PushRow; press: () => Promise<void> } {
     const look = async () => {
       const next = pushRowFor(await currentPushPermission());
       // A yes given in Settings reaches our server here, since nothing else would send it.
-      if (next === 'none' && shown.current !== 'none') await registerPhoneForPush(false, false);
+      if (next === 'none' && shown.current !== 'none') await registerThisPhone(false);
       if (stopped) return;
       shown.current = next;
       setRow(next);
@@ -36,7 +36,7 @@ export function usePushRow(): { row: PushRow; press: () => Promise<void> } {
 
   const press = useCallback(async () => {
     await pressPushRow(row, {
-      ask: () => registerPhoneForPush(false, true),
+      ask: () => registerThisPhone(true),
       openSettings: () => Linking.openSettings(),
     });
     await lookAgain.current();
