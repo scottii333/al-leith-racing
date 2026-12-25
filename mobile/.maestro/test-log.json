@@ -1318,7 +1318,14 @@
       ],
       "results": {
         "ios26": {},
-        "android": {}
+        "android": {
+          "pass": {
+            "date": "2026-12-25",
+            "commit": "d9b04b27",
+            "content": "280ee219d0d0",
+            "note": "Android 15 emulator, signed in: empty after Home, swipe and another app, dark, Arabic, full-screen video; shows again after sign-out. Straight to recent apps shows the live page (0126). Android 12 and older, split screen and real phones not tried."
+          }
+        }
       }
     },
     "photo-place": {
@@ -1510,7 +1517,10 @@
         "mobile/src/lib/api/members.ts",
         "backend/src/auth/member-visibility.ts"
       ],
-      "results": { "ios26": {}, "android": {} }
+      "results": {
+        "ios26": {},
+        "android": {}
+      }
     },
     "own-account-deletion": {
       "name": "A member really deletes their own made-up account",
