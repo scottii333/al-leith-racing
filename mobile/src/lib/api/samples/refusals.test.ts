@@ -62,6 +62,11 @@ describe('the refusals the app looks for by code', () => {
   it('hears that the files of today are used up', async () => {
     expect(saveProblemFor((await refusalOf('daily_upload_limit')).answer)).toBe('daily-files');
   });
+
+  it('gets the code when a trainer added the most horses or races of a day', async () => {
+    const { answer } = await refusalOf('daily_add_limit');
+    expect(answer).toMatchObject({ problem: 'unavailable', code: 'daily_add_limit' });
+  });
 });
 
 it('reads every sample', () => expect(unread()).toEqual([]));
