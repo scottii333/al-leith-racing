@@ -698,6 +698,7 @@ These are done before real members join:
 | Send Preview many calls at once, to see what one small server can take (decision 0121) | Claude | 0 |
 | Choose the web firewall ([#559](https://github.com/scottii333/al-leith-racing/issues/559)), see below | Owner | 7 or 32 |
 | Our own email sender, and a second step at sign-in for admins ([#560](https://github.com/scottii333/al-leith-racing/issues/560)). Needs step 9 | Claude | Cents |
+| Read the nightly clean-up's report for a few nights, then switch its deleting on in production too ([decision 0122](./decisions/0122-nightly-clean-up.md)). Until then a removed photo stays longer than the 30 days the privacy policy promises | Both | 0 |
 | Empty the development data ([#377](https://github.com/scottii333/al-leith-racing/issues/377)) | Owner | 0 |
 
 **The web firewall.** Its answer comes before real traffic. The gateway's limits and the server's own limit for each person work from step 25 on.
