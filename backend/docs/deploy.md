@@ -2,7 +2,7 @@
 
 **In plain words:** this page says how our server is packed up and started on AWS, and what it needs from the AWS setup around it. The AWS setup itself (`infra/`) is built separately and the owner presses every button in AWS ([decision 0035](../../mobile/docs/decisions/0035-aws-only.md)). Nothing here talks to AWS.
 
-**State (2026-12-23):** Preview's server has run on AWS since 2026-12-21 and is deployed by `.github/workflows/deploy-backend.yml`; production is not created. What is deployed is listed in [environments.md](../../mobile/docs/environments.md).
+**State (2026-12-26):** Preview's server has run on AWS since 2026-12-21 and is deployed by `.github/workflows/deploy-backend.yml`; production has no server yet. What is deployed is listed in [environments.md](../../mobile/docs/environments.md).
 
 ## Settings in each environment
 

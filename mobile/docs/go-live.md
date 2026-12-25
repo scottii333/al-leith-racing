@@ -2,7 +2,7 @@
 
 **In plain words:** one list, in order, from an empty production project to "both stores can review the app", and then to the release. Each step says why, what to click or type, what you should see, what it costs, what can go wrong and how we check it. The reasons and the long explanations stay in the linked pages.
 
-**State (2026-12-25):** Preview runs on AWS and its app is on the owner's iPhone. The production project was checked empty on 2026-12-26 (only its budget), and the Apple app record exists. Nothing has been sent to a store. The commands were checked against the code in `infra/` with a made-up account number; nobody has run them in a production account yet.
+**State (2026-12-26):** Preview runs on AWS and its app is on the owner's iPhone. In production the owner has done steps 5 to 7 and 10 to 12: the budget, the AWS tool's helper, the private network and the sign-in pool exist. There is no database, file store or server there yet. The app knows production's sign-in (step 14), and the Apple app record exists. Nothing has been sent to a store. The commands of the steps not yet run were checked against the code in `infra/` with a made-up account number only.
 
 ## How to use it
 
@@ -24,14 +24,14 @@
 | 4 | Finish the code the release needs | Claude | Today | 0 | 0 | No |
 | 5 | Check the production project | Owner | Today | 0 | 0 | 2026-12-26 |
 | 6 | The monthly budget | Owner | After 5 | 0 | 0 | 2026-12-26 |
-| 7 | Sign in on the Mac, and the settings file | Owner | After 5 | 0 | 0 | No |
+| 7 | Sign in on the Mac, and the settings file | Owner | After 5 | 0 | 0 | 2026-12-26 |
 | 8 | The certificate of our address | Owner | After 7 | 0 | 0 | No |
 | 9 | Prove our domain to the email service | Owner | After 5 | 0 | 0 | No |
-| 10 | The helper of the AWS tool | Owner | After 7 | Cents | Cents | No |
-| 11 | `network`: the private network | Owner | After 10 | Under 1 | Under 1 | No |
-| 12 | `auth`: sign-in | Owner | After 10 | 0 | Under 1 | No |
+| 10 | The helper of the AWS tool | Owner | After 7 | Cents | Cents | 2026-12-26 |
+| 11 | `network`: the private network | Owner | After 10 | Under 1 | Under 1 | 2026-12-26 |
+| 12 | `auth`: sign-in | Owner | After 10 | 0 | Under 1 | 2026-12-26 |
 | 13 | `media`: photos and videos | Owner | After 10 | Cents | Under 1 | No |
-| 14 | Tell the app about the live sign-in | Claude | After 12 | 0 | Under 1 | No |
+| 14 | Tell the app about the live sign-in | Claude | After 12 | 0 | Under 1 | 2026-12-26 |
 | 15 | Apple: agreement, app ID, app record | Owner | Today | 0 | Under 1 | 2026-12-26 |
 | 16 | Apple push, connected to AWS | Owner | After 1, 7, 15 | 0 | Under 1 | No |
 | 17 | Google: the app and its package name | Owner | Today | 0 | Under 1 | No |
