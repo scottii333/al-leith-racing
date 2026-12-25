@@ -51,6 +51,7 @@
     "production": {
       "android": { "track": "internal" },
       "ios": {
+        "ascAppId": "6852245686",
         "ascApiKeyPath": "$ASC_API_KEY_PATH",
         "ascApiKeyId": "$ASC_API_KEY_ID",
         "ascApiKeyIssuerId": "$ASC_API_KEY_ISSUER_ID"
