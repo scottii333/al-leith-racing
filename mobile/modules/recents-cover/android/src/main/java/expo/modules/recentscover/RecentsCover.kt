@@ -1,10 +1,12 @@
 package expo.modules.recentscover
 
 import android.app.Activity
+import android.app.ActivityManager.TaskDescription
 import android.app.Application
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
+import androidx.annotation.RequiresApi
 
 /**
  * Keeps the app's pages out of Android's recent-apps screen while `hidden` is true.
@@ -31,7 +33,17 @@ internal object RecentsCover : Application.ActivityLifecycleCallbacks {
   private fun turnPictureOnOrOff(activity: Activity) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       activity.setRecentsScreenshotEnabled(!hidden)
+      colourEmptyPage(activity)
     }
+  }
+
+  /** Android paints the empty page in this colour, and shows it for a moment when a member comes back. */
+  @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+  private fun colourEmptyPage(activity: Activity) {
+    val colour = activity.getColor(R.color.recents_cover_background)
+    activity.setTaskDescription(
+      TaskDescription.Builder().setPrimaryColor(colour).setBackgroundColor(colour).build(),
+    )
   }
 
   override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) =
@@ -39,6 +51,8 @@ internal object RecentsCover : Application.ActivityLifecycleCallbacks {
 
   /** Older Android blocks every screenshot or none, so it is blocked only while the app is left. */
   override fun onActivityPaused(activity: Activity) {
+    // Dark mode can change while the app is open, so the colour is set again before the picture.
+    turnPictureOnOrOff(activity)
     if (isOlderThan13() && hidden) activity.window.addFlags(FLAG_SECURE)
   }
 
