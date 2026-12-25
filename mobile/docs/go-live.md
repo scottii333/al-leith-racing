@@ -1,8 +1,8 @@
 # Go live: the road to the App Store and Google Play
 
-**In plain words:** one list, in order, from "production does not exist" to "both stores can review the app", and then to the release. Each step says why, what to click or type, what you should see, what it costs, what can go wrong and how we check it. The reasons and the long explanations stay in the linked pages.
+**In plain words:** one list, in order, from an empty production project to "both stores can review the app", and then to the release. Each step says why, what to click or type, what you should see, what it costs, what can go wrong and how we check it. The reasons and the long explanations stay in the linked pages.
 
-**State (2026-12-24):** Preview runs on AWS and its app is on the owner's iPhone. Production does not exist, and nothing has been sent to a store. The commands were checked against the code in `infra/` with a made-up account number; nobody has run them in a production account yet.
+**State (2026-12-25):** Preview runs on AWS and its app is on the owner's iPhone. The production project is made and, as far as we know, empty. Nothing has been sent to a store. The commands were checked against the code in `infra/` with a made-up account number; nobody has run them in a production account yet.
 
 ## How to use it
 
@@ -22,7 +22,7 @@
 | 2 | Lawyer and Arabic reader | Owner | Today | Their fee | 0 | No |
 | 3 | Try everything in the Preview app | Owner | Today | 0 | 0 | No |
 | 4 | Finish the code the release needs | Claude | Today | 0 | 0 | No |
-| 5 | Make the production project | Owner | Today | 0 | 0 | No |
+| 5 | Check the production project | Owner | Today | 0 | 0 | Made, check open |
 | 6 | The monthly budget | Owner | After 5 | 0 | 0 | No |
 | 7 | Sign in on the Mac, and the settings file | Owner | After 5 | 0 | 0 | No |
 | 8 | The certificate of our address | Owner | After 7 | 0 | 0 | No |
@@ -64,7 +64,7 @@
 
 "About 35" is the estimate with logs, photos and calls of a small group ([decision 0121](./decisions/0121-production-starts-small.md)). It does not hold the web firewall (step 41).
 
-**What can be done today, in this order:** 1, 2, 3, 5 to 13, 15 and 17. Together they cost less than 1 dollar a month. The first step that costs real money is 20.
+**What can be done today, in this order:** 1, 2, 3, 5 to 13, 15 and 17 (step 5 is only a look). Together they cost less than 1 dollar a month. The first step that costs real money is 20.
 
 ## Part 1. Answers, and people who need time
 
@@ -106,13 +106,12 @@ Production runs the same code as Preview. A mistake found here costs nothing.
 
 The same steps were done for Preview in December 2026; what happened there is in [aws-setup.md](./aws-setup.md#the-preview-account-made-2026-12-20-decision-0104).
 
-### 5. Make the production project
+### 5. Check the production project
 
-A project is a separate AWS account. Live data then never shares a place with test data ([decision 0115](./decisions/0115-production-in-stockholm.md)).
+A project is a separate AWS account. Live data then never shares a place with test data ([decision 0115](./decisions/0115-production-in-stockholm.md)). You already made it, so do not make a second one.
 
-1. Open [settings.aws.com](https://settings.aws.com/), then **Project**, **Create project**.
-2. Name: `Al Leith Racing Production`. Press **Create**.
-3. Open the project, **Overview**, **Additional Info**. Read the Region and the account number (12 digits).
+1. Open [settings.aws.com](https://settings.aws.com/), then **Project**, **Al Leith Racing Production**.
+2. **Overview**, **Additional Info**. Read the Region and the account number (12 digits), and send both in the chat.
 
 **You see:** the Region is Europe (Stockholm), `eu-north-1`.
 **Can go wrong:** another Region: stop, make nothing in it, and say so. A button **Explore advanced features** or **Activate advanced features**: never press it. Activating [cannot be undone and removes every spend limit](https://docs.aws.amazon.com/accounts/latest/reference/activate-advanced-features.html).
