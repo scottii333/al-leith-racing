@@ -90,12 +90,12 @@ export function stableHorsesOf(trainer: string, horses: readonly StableHorse[]):
 }
 
 /**
- * The photo to show: the one the horse's trainer set, else the newest win's photo, else nothing and
- * the screen shows the logo. The set photo is saved under its picture's name, not its signed link.
+ * The photo to show: the one the horse's trainer set, else that of the newest win that has one, else
+ * nothing and the screen shows the logo. The set photo is saved under its name, not its signed link.
  */
 export function horsePhoto(horse: StableHorse): ImageSource | undefined {
   if (horse.photoUrl) return { uri: horse.photoUrl, cacheKey: photoCacheKey(horse.photoUrl) };
-  return horse.wins[0]?.photo;
+  return horse.wins.find((win) => win.photo)?.photo;
 }
 
 export type HorseRecord = { wins: number; groupWins: number; best?: HorseWin };

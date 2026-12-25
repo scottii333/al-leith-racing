@@ -5,7 +5,7 @@
 ## What the person sees
 
 1. **Title** "Team", "14 trainers in three countries". (Sign in is in the bottom menu since 2026-12-15.)
-2. **Feature card:** Karl Burke, "Trainer of our Group 1 winner", with "Miss Yechance · Prix de l'Abbaye de Longchamp". This is a fact, not a ranking.
+2. **Feature card:** Karl Burke, "Trainer of our Group 1 winner", with "Miss Yechance · Prix de l'Abbaye de Longchamp". This is a fact, not a ranking. With no portrait yet, the card shows the Al Leith swirl behind the name.
 3. **United Arab Emirates (7), France (6), United Kingdom (1):** each a rounded list. A row shows the portrait (or initials when there is none yet), the name, and one horse named in the trainer's bio on the website ("Trains Vercors").
 4. **A tapped trainer** opens a sheet (swipe down or Close to put it away; opened from a link, Close goes to Team): big portrait, name, role, a short bio, and **the horses with this trainer** from the owner's lists. A Group 1 winner carries a gold **G1** mark.
 

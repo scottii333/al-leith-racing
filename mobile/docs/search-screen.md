@@ -5,7 +5,7 @@
 ## What the person sees and can do
 
 1. **Before typing:** "Search" is said once, as the hint inside the search bar (the header shows only the Back button). Below it, three sections of chips, each at most 6:
-   - **Horses:** the horses with the most wins first; the same number of wins puts the newest win first. Each chip has a small round photo of that newest win.
+   - **Horses:** the horses with the most wins first; the same number of wins puts the newest win first. Each chip has a small round photo of the horse's newest win that has one, or the logo when none has.
    - **Trainers:** in the Team page's order (the UAE trainers, then France, then the UK), each with a portrait. A trainer with no portrait yet is left out.
    - **Places:** the racecourses where the horses won, each once, the most wins first, with a pin. A UAE racecourse (Meydan, Abu Dhabi, Jebel Ali, Al Ain, Sharjah) gets a solid pin in its own colour from the Races tab (`venue-*` in [design-system.md](./design-system.md)); other places keep a plain grey pin (owner's choice, 2026-12-16).
 

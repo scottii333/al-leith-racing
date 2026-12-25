@@ -251,6 +251,10 @@ The Report sheet's lock note (`LockNote`, `src/features/admin/sheet-frame.tsx`) 
 
 Sets the colour of the clock and battery while its screen is showing, and gives it back when the screen is left or closed. Use it on screens with a photo or navy top (Sign in, a profile, a horse's page). The members' area sets the dark clock for every other page (`src/app/members/_layout.tsx`). See the Android rules in [responsive.md](./responsive.md).
 
+## Swirl cover — `src/components/ui/swirl-cover.tsx`
+
+The Al Leith swirl filling its box, on navy. It is what a card shows when it has no picture, and the background of every horse card. Give it a `circle` (size and logo size) for the cream circle with the logo, or leave it out when words are written over the box. See [design-system.md](./design-system.md#a-card-with-no-picture).
+
 ## Logo avatar — `src/components/ui/logo-avatar.tsx`
 
 A person's photo, or, when they have none or it fails to load, the Al Leith crest on a cream circle with a hairline edge, about 60% of the circle (19 in 32, 34 in 56). It is the only way the app draws a person (owner's rule, 2026-12-19): comments, likes, notifications, Seen by, the post header, filter rows, Trainers cards and rows, profiles, Account, Settings, Edit profile and the admin's member rows. Give it the size and the person's `photoUrl`; a card shape also takes a height and a corner. The sizes come from `src/lib/avatar-box.ts` (tested).

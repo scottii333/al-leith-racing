@@ -25,6 +25,16 @@ describe('getQuickPicks: horses', () => {
     expect(picks.horses[0]?.photo).toBe(shadow?.thumb);
   });
 
+  it('takes an older win’s photo while a horse’s newest win has none yet', () => {
+    const newest = viewsEn.wins[0]!;
+    const bare = { ...newest, key: 'bare', thumb: undefined };
+    const older = { ...newest, key: 'older' };
+    expect(getQuickPicks([bare, older], [], englishVenue).horses[0]?.photo).toBe(older.thumb);
+    const none = getQuickPicks([bare], [], englishVenue).horses[0];
+    expect(none?.photo).toBeUndefined();
+    expect(none?.place).toBeUndefined();
+  });
+
   it('keeps horse names as written in Arabic too', () => {
     expect(names(arabic.horses)).toEqual(names(english.horses));
   });
@@ -61,12 +71,17 @@ describe('getQuickPicks: places', () => {
     expect(new Set(names(english.places)).size).toBe(english.places.length);
   });
 
+  it('marks every place, so only a place is drawn with a pin', () => {
+    expect(english.places.every((pick) => pick.place)).toBe(true);
+    expect([...english.horses, ...english.trainers].some((pick) => pick.place)).toBe(false);
+  });
+
   it('gives a UAE racecourse its colour, in Arabic too, and leaves other places plain', () => {
     const courses = (picks: typeof english.places) => picks.map((pick) => pick.course);
     expect(courses(english.places).slice(0, 3)).toEqual(['meydan', 'abudhabi', 'jebelali']);
     expect(courses(arabic.places)).toEqual(courses(english.places));
     const southwell = english.places.find((pick) => pick.words === 'Southwell');
-    expect(southwell).toEqual({ words: 'Southwell' });
+    expect(southwell).toEqual({ words: 'Southwell', place: true });
   });
 
   it('uses the Arabic place names from the words file', () => {

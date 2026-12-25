@@ -2,8 +2,10 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GlassChip } from '@/components/ui/glass-chip';
+import { SwirlCover } from '@/components/ui/swirl-cover';
 import { radius, size } from '@/constants/theme';
 import { useOpenWin } from '@/components/wins/open-win';
+import { tileCircle } from '@/features/horses/horse-circles';
 import { useTranslation } from '@/i18n';
 import type { PublicWin } from '@/features/public-content/public-views';
 import { formatDate } from '@/lib/format-date';
@@ -33,14 +35,18 @@ export function WinCard({ win, width }: WinCardProps) {
         className="bg-tint"
         style={{ height: size.winPhoto, borderRadius: radius.card, overflow: 'hidden' }}
       >
-        <Image
-          source={win.photo}
-          alt={win.alt}
-          contentFit="cover"
-          contentPosition={win.focus ?? 'center'}
-          transition={200}
-          style={StyleSheet.absoluteFill}
-        />
+        {win.photo ? (
+          <Image
+            source={win.photo}
+            alt={win.alt}
+            contentFit="cover"
+            contentPosition={win.focus ?? 'center'}
+            transition={200}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : (
+          <SwirlCover circle={tileCircle(width)} />
+        )}
         {win.grade ? (
           <View className="p-compact">
             <GlassChip

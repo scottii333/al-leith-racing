@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GlassChip } from '@/components/ui/glass-chip';
+import { SwirlCover } from '@/components/ui/swirl-cover';
 import { DISPLAY_MAX_SCALE, palette, radius, size, withAlpha } from '@/constants/theme';
 import type { PublicTrainer } from '@/features/public-content/public-views';
 import { useTranslation } from '@/i18n';
@@ -31,7 +32,9 @@ export function TeamFeature({ member, onPress }: TeamFeatureProps) {
           contentPosition={{ top: '25%' }}
           style={StyleSheet.absoluteFill}
         />
-      ) : null}
+      ) : (
+        <SwirlCover />
+      )}
       <View
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE }]}
