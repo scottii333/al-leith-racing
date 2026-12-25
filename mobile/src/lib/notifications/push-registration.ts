@@ -18,6 +18,8 @@ export type PushParts = {
     signedIn: boolean,
   ) => Promise<boolean>;
   unregister: (pushToken: string, signedIn: boolean) => Promise<boolean>;
+  /** Whether our server may still hold this phone for a member; kept on the phone, so a closed app remembers. */
+  memberHeld: { get: () => boolean; set: (held: boolean) => void };
 };
 
 export type RegisterResult = 'registered' | 'no-permission' | 'unsupported' | 'failed';
@@ -46,9 +48,29 @@ async function sendOnce(
   const language = parts.language();
   const key = `${pushToken}|${who.id}|${language}`;
   if (key === memory.lastSent) return 'registered';
+  // Noted before sending: a member's message whose answer got lost may still have been saved.
+  if (who.signedIn) parts.memberHeld.set(true);
   const saved = await parts.register({ pushToken, language }, who.signedIn);
-  if (saved) memory.lastSent = key;
-  return saved ? 'registered' : 'failed';
+  if (!saved) return 'failed';
+  if (!who.signedIn) parts.memberHeld.set(false);
+  memory.lastSent = key;
+  return 'registered';
+}
+
+/** Asks our server to forget this phone. Apple gives the address even when notifications are off. */
+async function unregisterThisPhone({ parts, memory }: Ctx, signedIn: boolean): Promise<boolean> {
+  // Kept, so the event Apple sends with the address never makes the app ask for it again.
+  memory.address ??= await parts.address();
+  if (!memory.address) return false;
+  const gone = await parts.unregister(memory.address, signedIn);
+  if (gone) parts.memberHeld.set(false);
+  return gone;
+}
+
+// A sign-out our server never heard: there is no visitor to register, so the phone is forgotten.
+async function withoutPermission(ctx: Ctx, who: Who): Promise<RegisterResult> {
+  if (!who.signedIn && ctx.parts.memberHeld.get()) await unregisterThisPhone(ctx, false);
+  return 'no-permission';
 }
 
 async function send(ctx: Ctx, who: Who, mayAsk: boolean, known?: string): Promise<RegisterResult> {
@@ -57,7 +79,7 @@ async function send(ctx: Ctx, who: Who, mayAsk: boolean, known?: string): Promis
   try {
     // Our server would take a visitor message with this phone's key as a sign-out.
     if (!who.signedIn && !(await parts.nobodySignedIn())) return 'failed';
-    if (!(await permitted(parts, mayAsk))) return 'no-permission';
+    if (!(await permitted(parts, mayAsk))) return await withoutPermission(ctx, who);
     memory.address = known ?? memory.address ?? (await parts.address());
     if (!memory.address) return 'failed';
     return await sendOnce(ctx, memory.address, who);
@@ -66,14 +88,13 @@ async function send(ctx: Ctx, who: Who, mayAsk: boolean, known?: string): Promis
   }
 }
 
-async function forgetNow({ parts, memory }: Ctx, signedIn: boolean): Promise<boolean> {
-  memory.quiet = true;
-  memory.lastSent = undefined;
-  if (!parts.isIphone) return false;
+// Not held back by the permission: it can be turned on in Settings without the app being opened.
+async function forgetNow(ctx: Ctx, signedIn: boolean): Promise<boolean> {
+  ctx.memory.quiet = true;
+  ctx.memory.lastSent = undefined;
+  if (!ctx.parts.isIphone) return false;
   try {
-    if ((await parts.permission()) !== 'granted') return false;
-    const pushToken = memory.address ?? (await parts.address());
-    return pushToken ? await parts.unregister(pushToken, signedIn) : false;
+    return await unregisterThisPhone(ctx, signedIn);
   } catch {
     return false;
   }

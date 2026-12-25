@@ -1,37 +1,5 @@
-import { createPhoneRegistrar, type PermissionState, type PushParts } from './push-registration';
-
-const TOKEN = 'cd'.repeat(32);
-
-function phone(state: PermissionState, over: Partial<PushParts> = {}) {
-  const log = {
-    asked: 0,
-    registered: [] as { pushToken: string; language: string; signedIn: boolean }[],
-    forgotten: [] as { pushToken: string; signedIn: boolean }[],
-  };
-  let current = state;
-  const parts: PushParts = {
-    isIphone: true,
-    nobodySignedIn: async () => true,
-    permission: async () => current,
-    ask: async () => {
-      log.asked += 1;
-      current = 'granted';
-      return current;
-    },
-    address: async () => TOKEN,
-    language: () => 'ar',
-    register: async (p, signedIn) => {
-      log.registered.push({ ...p, signedIn });
-      return true;
-    },
-    unregister: async (pushToken, signedIn) => {
-      log.forgotten.push({ pushToken, signedIn });
-      return true;
-    },
-    ...over,
-  };
-  return { parts, log };
-}
+import { fakePhone as phone, TOKEN } from './fake-phone';
+import { createPhoneRegistrar } from './push-registration';
 
 describe('register', () => {
   it('says nothing as a visitor while a member may still be signed in', async () => {
@@ -94,28 +62,6 @@ describe('register', () => {
     expect(await createPhoneRegistrar(none.parts).register(true, 'me', true)).toBe('failed');
     expect(await createPhoneRegistrar(broken.parts).register(true, 'me', true)).toBe('failed');
     expect(await createPhoneRegistrar(refused.parts).register(true, 'me', true)).toBe('failed');
-  });
-});
-
-describe('forget', () => {
-  it('asks our server to forget a phone that said yes', async () => {
-    const { parts, log } = phone('granted');
-
-    expect(await createPhoneRegistrar(parts).forget(true)).toBe(true);
-    expect(log.forgotten).toEqual([{ pushToken: TOKEN, signedIn: true }]);
-  });
-
-  it('does nothing for a phone that never said yes, and never throws', async () => {
-    const denied = phone('denied');
-    const broken = phone('granted', {
-      address: async () => {
-        throw new Error('x');
-      },
-    });
-
-    expect(await createPhoneRegistrar(denied.parts).forget(true)).toBe(false);
-    expect(denied.log.forgotten).toHaveLength(0);
-    expect(await createPhoneRegistrar(broken.parts).forget(true)).toBe(false);
   });
 });
 
