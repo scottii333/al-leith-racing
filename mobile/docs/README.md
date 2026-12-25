@@ -78,6 +78,7 @@ Two kinds of diagrams, both kept current by rule:
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |
 | The public bottom menu and the members' Android menu, their shrink and hold-and-slide | `src/components/navigation/` | [navigation.md](./navigation.md) |
 | Apple's own tab bar for both bottom menus on newer iPhones (our Swift code; a change needs a new build) | `modules/glass-tab-bar/` | [navigation.md](./navigation.md), [decision 0062](./decisions/0062-apple-tab-bar-on-its-own.md) |
+| What Android's recent-apps screen shows of a member (our Kotlin code; a change needs a new build) | `modules/recents-cover/`, `src/features/launch/recents-cover.ts` | [security.md](./security.md), [decision 0126](./decisions/0126-android-recent-apps-hide-members-pages.md) |
 | The words in English and Arabic | `src/messages/` | [translations.md](./translations.md), review tool: [words-review.md](./words-review.md) |
 | Settings files (not features) | Config files | [config-files.md](./config-files.md) |
 
@@ -91,7 +92,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | `src/features/<name>/` | Everything for one feature | Yes, one folder per feature |
 | `src/components/ui/` | Small blocks used by several features | Yes: button, text field |
 | `src/components/navigation/` | The bottom menu (`FloatingTabBar`), its shrink while scrolling, the sliding highlight and hold-and-slide, with their tested rules | Yes ([decisions 0053](./decisions/0053-android-floating-capsule.md), [0061](./decisions/0061-public-menu-shrinks-on-scroll.md), [0062](./decisions/0062-apple-tab-bar-on-its-own.md) and [0069](./decisions/0069-members-menu-floats.md)) |
-| `modules/` | Our own small native modules, in Swift. Only `glass-tab-bar/`: Apple's tab bar for both bottom menus. A change here needs a new build (`npx expo run:ios`) | Yes ([decision 0062](./decisions/0062-apple-tab-bar-on-its-own.md)) |
+| `modules/` | Our own small native modules. `glass-tab-bar/` (Swift): Apple's tab bar for both bottom menus. `recents-cover/` (Kotlin): Android's recent-apps screen. A change here needs a new build (`npx expo run:ios` or `run:android`) | Yes (decisions [0062](./decisions/0062-apple-tab-bar-on-its-own.md) and [0126](./decisions/0126-android-recent-apps-hide-members-pages.md)) |
 | `src/components/shared/` | Larger shared pieces | Not yet |
 | `src/hooks/` | Shared helpers that read the phone's settings | Yes |
 | `src/lib/` | Facts and types, sign-in, storage, data access, config. The only place that knows the cloud provider. | Yes |

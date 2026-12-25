@@ -60,7 +60,7 @@ What is set up in the development account, setting by setting: [aws-setup.md](./
 | Link start (Maestro, sign-in links) | `alleithracing://` | `alleithracing-preview://` | `alleithracing://` |
 | EAS profile, environment, update channel | `development` | `preview` | `production` |
 | Server and sign-in pool | Computer's API and the development pool | Preview AWS project (Stockholm for now, [0104](./decisions/0104-preview-in-stockholm-on-the-credits.md)) | Production AWS project (Stockholm, [0115](./decisions/0115-production-in-stockholm.md)) |
-| Android permissions removed | none (the developer menu needs the overlay one) | overlay and storage ones | overlay and storage ones |
+| Android permissions removed | none (the developer menu needs the overlay one) | overlay, storage, icon number and install referrer ones | the same as preview |
 
 - **Preview sits beside the store app on one phone** because its ID is different. It also gives Apple and Google a separate app record for testers, so a preview build can never be released as the store app.
 - **Development keeps today's ID** (decision 0093): it is never sent to a store, and a new ID would change all 19 Maestro flows and the folder names Expo generates. The cost: the development build and the store app cannot be installed on the same phone.
