@@ -1,12 +1,18 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { Logger } from '@nestjs/common';
 import {
   CreatePlatformEndpointCommand,
   DeleteEndpointCommand,
   PublishCommand,
-  type SNSClient,
+  SNSClient,
 } from '@aws-sdk/client-sns';
 import { PushError } from './push-sender.js';
-import { MAX_PAYLOAD_BYTES, SnsPushSender } from './sns-push-sender.js';
+import {
+  MAX_PAYLOAD_BYTES,
+  SnsPushSender,
+  snsSettings,
+} from './sns-push-sender.js';
 
 const APPLICATION =
   'arn:aws:sns:eu-north-1:123456789012:app/APNS/alr-preview-ios';
@@ -112,10 +118,13 @@ describe('SnsPushSender', () => {
       .mockImplementation(() => undefined);
     const refused = Object.assign(
       new Error(
-        `not allowed on ${ENDPOINT} for ${TOKEN} by policy\nx-amz-security-token:FAKE`,
+        `arn:aws:sts::123456789012:assumed-role/task/abc may not use ${ENDPOINT} or ${APPLICATION} for ${TOKEN}\nx-amz-security-token:FAKE`,
       ),
       { name: 'AuthorizationErrorException' },
     );
+    // Whether it was the application or a phone's address stays, for a permission fix; the account and ids do not.
+    const why =
+      'AuthorizationErrorException: … may not use …endpoint/… or …app/… for …';
 
     expect(await make(refused).sender.send(ENDPOINT, MESSAGE)).toBe('failed');
     await make(refused)
@@ -123,14 +132,39 @@ describe('SnsPushSender', () => {
       .catch(() => undefined);
 
     expect(logged.mock.calls).toEqual([
-      [
-        'SNS did not send a push. AuthorizationErrorException: not allowed on … for … by policy',
-      ],
-      [
-        'SNS made no phone address. AuthorizationErrorException: not allowed on … for … by policy',
-      ],
+      [`SNS did not send a push. ${why}`],
+      [`SNS made no phone address. ${why}`],
     ]);
     logged.mockRestore();
+  });
+
+  it('gives up a call SNS never answers, so later pushes do not wait behind it', async () => {
+    const silent = createServer(() => undefined);
+    await new Promise<void>((done) => silent.listen(0, '127.0.0.1', done));
+    const settings = snsSettings(APPLICATION);
+    // The real settings with a shorter wait, pointed at a server on this computer that never answers.
+    const client = new SNSClient({
+      ...settings,
+      maxAttempts: 1,
+      requestHandler: { ...settings.requestHandler, requestTimeout: 100 },
+      endpoint: `http://127.0.0.1:${(silent.address() as AddressInfo).port}`,
+      credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
+    });
+    const logged = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    try {
+      const sender = new SnsPushSender(APPLICATION, client);
+
+      expect(await sender.send(ENDPOINT, MESSAGE)).toBe('failed');
+      expect(logged).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('TimeoutError'),
+      );
+    } finally {
+      logged.mockRestore();
+      silent.closeAllConnections();
+      silent.close();
+    }
   });
 
   it('refuses a push bigger than Apple takes, and sends nothing', async () => {
@@ -156,8 +190,9 @@ describe('SnsPushSender', () => {
     const down = make(failing('InternalErrorException'));
     await expect(down.sender.forget(ENDPOINT)).resolves.toBeUndefined();
     expect(logged).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining(ENDPOINT),
+      `SNS did not delete the endpoint ${ENDPOINT}: delete it by hand. InternalErrorException: boom`,
     );
+    logged.mockRestore();
   });
 
   it('forgets every phone that has an address, and no other', async () => {

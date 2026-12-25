@@ -23,12 +23,30 @@ const DEAD_ENDPOINT = new Set([
 
 const nameOf = (error: unknown) => (error as { name?: string }).name;
 
+// A permission fix needs to know whether SNS checked the application or a phone's address, so only that word stays of an address.
+const kindOnly = (found: string) => {
+  const kind = /^arn:[^:]*:sns:[^:]*:[^:]*:(app|endpoint)\//.exec(found)?.[1];
+  return kind ? `…${kind}/…` : '…';
+};
+
 // Why SNS refused, for our log. Later lines can quote the whole signed request, and the first can name an address or token, so those never get in.
 const reasonOf = (error: unknown) => {
   const { name = 'Error', message = '' } = error as Partial<Error>;
   const [firstLine = ''] = message.split('\n');
-  return `${name}: ${firstLine.replace(/arn:\S+|[0-9a-f]{32,}/gi, '…')}`;
+  return `${name}: ${firstLine.replace(/arn:\S+|[0-9a-f]{32,}/gi, kindOnly)}`;
 };
+
+export const snsSettings = (applicationArn: string) => ({
+  // The region is part of the application's address, so no second setting can disagree with it.
+  region: applicationArn.split(':')[3]!,
+  maxAttempts: 2,
+  // Without the last switch the SDK only warns and goes on waiting, and every later push waits behind that one call.
+  requestHandler: {
+    connectionTimeout: 3000,
+    requestTimeout: 5000,
+    throwOnRequestTimeout: true,
+  },
+});
 
 // The application (made by hand in SNS) holds Apple's key, so this code never sees it. AWS access comes from the task role.
 export class SnsPushSender extends PushSender {
@@ -37,12 +55,7 @@ export class SnsPushSender extends PushSender {
 
   constructor(
     private readonly applicationArn: string,
-    private readonly client = new SNSClient({
-      // The region is part of the application's address, so no second setting can disagree with it.
-      region: applicationArn.split(':')[3]!,
-      maxAttempts: 2,
-      requestHandler: { connectionTimeout: 3000, requestTimeout: 5000 },
-    }),
+    private readonly client = new SNSClient(snsSettings(applicationArn)),
   ) {
     super();
   }
@@ -94,10 +107,10 @@ export class SnsPushSender extends PushSender {
       await this.client.send(
         new DeleteEndpointCommand({ EndpointArn: endpoint }),
       );
-    } catch {
+    } catch (error) {
       // SNS keeps the phone's push address in it, and we promise that it goes with the account.
       this.logger.error(
-        `SNS did not delete the endpoint ${endpoint}: delete it by hand`,
+        `SNS did not delete the endpoint ${endpoint}: delete it by hand. ${reasonOf(error)}`,
       );
     }
   }
