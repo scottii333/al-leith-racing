@@ -24,14 +24,14 @@
 | 4 | Finish the code the release needs | Claude | Today | 0 | 0 | No |
 | 5 | Check the production project | Owner | Today | 0 | 0 | 2026-12-26 |
 | 6 | The monthly budget | Owner | After 5 | 0 | 0 | 2026-12-26 |
-| 7 | Sign in on the Mac, and the settings file | Owner | After 5 | 0 | 0 | No |
+| 7 | Sign in on the Mac, and the settings file | Owner | After 5 | 0 | 0 | 2026-12-26 |
 | 8 | The certificate of our address | Owner | After 7 | 0 | 0 | No |
 | 9 | Prove our domain to the email service | Owner | After 5 | 0 | 0 | No |
-| 10 | The helper of the AWS tool | Owner | After 7 | Cents | Cents | No |
-| 11 | `network`: the private network | Owner | After 10 | Under 1 | Under 1 | No |
-| 12 | `auth`: sign-in | Owner | After 10 | 0 | Under 1 | No |
+| 10 | The helper of the AWS tool | Owner | After 7 | Cents | Cents | 2026-12-26 |
+| 11 | `network`: the private network | Owner | After 10 | Under 1 | Under 1 | 2026-12-26 |
+| 12 | `auth`: sign-in | Owner | After 10 | 0 | Under 1 | 2026-12-26 |
 | 13 | `media`: photos and videos | Owner | After 10 | Cents | Under 1 | No |
-| 14 | Tell the app about the live sign-in | Claude | After 12 | 0 | Under 1 | No |
+| 14 | Tell the app about the live sign-in | Claude | After 12 | 0 | Under 1 | 2026-12-26 |
 | 15 | Apple: agreement, app ID, app record | Owner | Today | 0 | Under 1 | 2026-12-26 |
 | 16 | Apple push, connected to AWS | Owner | After 1, 7, 15 | 0 | Under 1 | No |
 | 17 | Google: the app and its package name | Owner | Today | 0 | Under 1 | No |
