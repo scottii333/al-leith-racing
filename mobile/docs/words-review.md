@@ -1,6 +1,6 @@
 # Words review (Arabic against English)
 
-> **In plain words:** a helper that reads every fixed word of the app in English and in Arabic, asks an AI model whether the Arabic says the same thing in natural Modern Standard Arabic, and writes a list of the doubtful ones. It only gives advice: **a native Arabic speaker still has the last word**, and the tool never changes `en.json` or `ar.json`.
+> **In plain words:** a helper that reads every fixed word of the app in English and in Arabic, asks an AI model whether the Arabic says the same thing in natural Modern Standard Arabic, and writes a list of the doubtful ones. It only gives advice: **Claude checks each suggestion before a word changes** (no hired Arabic reader, owner 2026-12-26), and the tool never changes `en.json` or `ar.json`.
 
 ## What it checks
 
@@ -24,6 +24,6 @@ The report is `mobile/.words-review/report.md` (ignored by git): a table with ke
 - **Manual only.** It is not in `npm run check`, not in CI and not in the app.
 - **Cost.** About 1,175 short pairs in about 20 requests with low reasoning effort: a small amount, in the order of cents. The exact use shows on the OpenAI usage page. Nothing is stored on OpenAI's side (`store: false`).
 - **Errors.** A "slow down" answer (429) is retried with waiting. A billing or sign-in error stops at once and is never retried.
-- **Not a truth machine.** The AI can be wrong or too picky. Take the report to a native Arabic speaker; only then change `ar.json`.
+- **Not a truth machine.** The AI can be wrong or too picky. Claude checks each line of the report; only then does `ar.json` change.
 
 The code is in `scripts/review-words.mjs` (the command) and `scripts/words-review-rules.js` (the checks, batches and report, with tests that never call the real service).
