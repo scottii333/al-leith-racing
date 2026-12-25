@@ -9,7 +9,7 @@
 | [`mobile/`](./mobile/) | The phone and tablet app (iPhone, iPad, Android) | Expo, React Native | Being built (current focus) |
 | [`client/`](./client/) | The website | Next.js | Reference for brand and facts |
 | [`backend/`](./backend/) | Our server (API) between the apps and the database, with its database migrations | NestJS on AWS ECS Fargate, RDS PostgreSQL | Members' tables and addresses built, with Cognito sign-in checks; runs on this computer and on AWS Preview |
-| [`infra/`](./infra/) | The AWS setup written as code | AWS CDK (TypeScript) | Stacks built, with tags, security checks and tests; Preview deployed, production not yet |
+| [`infra/`](./infra/) | The AWS setup written as code | AWS CDK (TypeScript) | Stacks built, with tags, security checks and tests; Preview deployed, production being set up (network and sign-in) |
 | [`.github/`](./.github/) | Automatic checks on changes, the Preview server deploy, weekly update proposals | GitHub Actions, Dependabot | Mobile, backend and infra checks and the Preview deploy built |
 
 **Related private repositories** (kept outside this one because of their size): [`scottii333/alr-game`](https://github.com/scottii333/alr-game), the 3D work for the members' racing game (Blender scenes and scripts), and [`scottii333/alr-video`](https://github.com/scottii333/alr-video), the app's promo video (recording, voice-over and mix scripts). On this Mac they sit next to this folder, in `../alr-game` and `../alr-video`.
@@ -20,7 +20,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph aws["AWS (Preview runs; live updates planned, production not created)"]
+  subgraph aws["AWS (Preview runs; production being set up; live updates planned)"]
     auth[Cognito sign-in]
     api[Our NestJS API - ECS Fargate]
     db[(RDS PostgreSQL)]

@@ -2,7 +2,7 @@
 
 **In plain words:** this is the written record of every setting the owner made by hand in the AWS console for the development account. With it, the next person can check the setup or repeat it, and the preview and production setup (written as code with the AWS CDK later) copies these settings instead of guessing.
 
-**State (2026-12-23):** preview's server side is deployed (all six stacks, since 2026-12-21), with its push application for iPhone and one for Android (2026-12-22); production has nothing. The development account holds three hand-made parts: sign-in (Cognito, set up and checked 2026-12-14, with the system admin invited), our server's permission to manage member accounts (a policy and a role in IAM, 2026-12-15), and the private photo and video bucket (S3, 2026-12-19) with its policy, last changed 2026-12-20. Live updates (AppSync Events) and email through SES are not set up anywhere. The sections "as code" below describe the code; for production it is not deployed yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
+**State (2026-12-26):** preview's server side is deployed (all six stacks, since 2026-12-21), with its push application for iPhone and one for Android (2026-12-22); production has its private network and its sign-in pool (2026-12-26), and nothing else. The development account holds three hand-made parts: sign-in (Cognito, set up and checked 2026-12-14, with the system admin invited), our server's permission to manage member accounts (a policy and a role in IAM, 2026-12-15), and the private photo and video bucket (S3, 2026-12-19) with its policy, last changed 2026-12-20. Live updates (AppSync Events) and email through SES are not set up anywhere. The sections "as code" below describe the code; in production only the network and the sign-in pool are deployed so far. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
 
 ## The development account
 
@@ -466,16 +466,16 @@ On the owner's computer, in the repository's `infra` folder. Start only while no
 
 **Done 2026-12-25:** all four `Push round:` lines said `1 sent` and `0 failed`, and no `SNS did not delete the endpoint` line appeared after the sign-outs.
 
-## The network as code (written 2026-12-20, decision 0094; preview deployed 2026-12-21, production not yet)
+## The network as code (written 2026-12-20, decision 0094; preview deployed 2026-12-21, production 2026-12-26)
 
-Preview was deployed in step 6; the production account does not exist yet. The code in `infra/lib/stacks/network-stack.ts` describes the network the database and the server will use: two zones, an isolated room for the database, no NAT Gateway, a free S3 shortcut, and two doors (server and database).
+Preview was deployed in step 6. Production's was deployed by the owner on 2026-12-26 ([go-live.md](./go-live.md), step 11): no NAT Gateway, termination protection on. The code in `infra/lib/stacks/network-stack.ts` describes the network the database and the server will use: two zones, an isolated room for the database, no NAT Gateway, a free S3 shortcut, and two doors (server and database).
 
 **For production, follow [go-live.md](./go-live.md), Parts 2 and 4:** one ordered list with every command, price and check. The lists "What the owner will do later" from here to the end of this page were written for Preview. They stay as the record of what each part is.
 
 Cost: about 0 (the refused-traffic log is under 1 US dollar a month).
-## Preview and production: the sign-in pool as code (written 2026-12-20, decision 0095; preview deployed 2026-12-21, production not yet)
+## Preview and production: the sign-in pool as code (written 2026-12-20, decision 0095; preview deployed 2026-12-21, production 2026-12-26)
 
-**In plain words:** the Cognito pool the owner made by hand is now also written in `infra/` (the `auth` stack), with the same settings. The private S3 bucket follows in its own pull request. It is checked by tests and by AWS's security rules on every build. Preview has it (step 8); production waits for its own project ([decision 0115](./decisions/0115-production-in-stockholm.md)).
+**In plain words:** the Cognito pool the owner made by hand is now also written in `infra/` (the `auth` stack), with the same settings. The private S3 bucket follows in its own pull request. It is checked by tests and by AWS's security rules on every build. Preview has it (step 8). Production has it in its own project since 2026-12-26 ([go-live.md](./go-live.md), step 12, [decision 0115](./decisions/0115-production-in-stockholm.md)): pool `eu-north-1_WKUsrXtmj`, app client `2k1li5lsmvffd4ot5jti6tvggh` (public values, they ship in the app), deletion protection on, no accounts yet.
 
 What it will make, per place (`preview`, `production`; `development` stays hand-made):
 

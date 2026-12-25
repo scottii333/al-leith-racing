@@ -15,8 +15,8 @@ import {
 
 const live: BuildSettings = {
   apiUrl: 'https://api.al-leithracing.com',
-  userPoolId: 'eu-north-1_AbC123xyz',
-  clientId: 'abc123def456',
+  userPoolId: 'eu-north-1_WKUsrXtmj',
+  clientId: '2k1li5lsmvffd4ot5jti6tvggh',
 };
 const preview: BuildSettings = {
   apiUrl: 'https://api-preview.al-leithracing.com',
@@ -30,27 +30,39 @@ const development: BuildSettings = {
 };
 const nothing: BuildSettings = { apiUrl: undefined, userPoolId: undefined, clientId: undefined };
 
-/** The list as it will be once production exists, with made-up values. */
-const withProduction: Known = {
+/** A list without production's sign-in values, to keep the "not set up yet" stop tested. */
+const withoutProduction: Known = {
   ...KNOWN,
-  production: {
-    ...KNOWN.production,
-    userPoolIds: ['eu-north-1_AbC123xyz'],
-    clientIds: ['abc123def456'],
-  },
+  production: { ...KNOWN.production, userPoolIds: [], clientIds: [] },
 };
-const productionProblems = (settings: BuildSettings) =>
-  buildProblems('production', settings, withProduction);
+const productionProblems = (settings: BuildSettings) => buildProblems('production', settings);
 
 describe('buildProblems', () => {
   it('accepts a production build with the live address, pool and app client', () => {
     expect(productionProblems(live)).toEqual([]);
   });
 
-  it('stops every production build while production has no pool and app client yet', () => {
-    expect(buildProblems('production', live)).toEqual([
+  it('stops every build of a kind that has no pool and app client written down', () => {
+    expect(buildProblems('production', live, withoutProduction)).toEqual([
       'production is not set up yet: add its sign-in pool and app client to KNOWN in app.config.ts.',
     ]);
+  });
+
+  it('stops a production build whose pool or app client is not ours', () => {
+    const pool = productionProblems({ ...live, userPoolId: 'eu-north-1_AbC123xyz' });
+    const client = productionProblems({ ...live, clientId: 'abc123def456' });
+
+    expect(pool).toEqual([
+      'eu-north-1_AbC123xyz is not a known production pool (KNOWN in app.config.ts).',
+    ]);
+    expect(client).toEqual([
+      'abc123def456 is not a known production app client (KNOWN in app.config.ts).',
+    ]);
+  });
+
+  it('stops a preview build that points at the production pool', () => {
+    const problems = buildProblems('preview', { ...preview, userPoolId: live.userPoolId });
+    expect(problems.join(' ')).toContain('belongs to production');
   });
 
   it('accepts a preview build with the real preview address and pool', () => {
@@ -170,9 +182,12 @@ describe('buildProblems', () => {
     ]);
   });
 
-  it('stops a development build that uses the live server', () => {
-    const problems = buildProblems('development', { ...live, userPoolId: undefined });
-    expect(problems).toEqual(['A development build must not use the production server.']);
+  it('stops a development build that uses the live server, pool or app client', () => {
+    expect(buildProblems('development', live)).toEqual([
+      'A development build must not use the production server.',
+      'A development build must not use the production sign-in pool.',
+      'A development build must not use the production app client.',
+    ]);
   });
 });
 
@@ -187,7 +202,7 @@ describe('an update whose kind does not match its environment', () => {
   it.each(pairs)('$kind with the values of $name', ({ kind, name, settings }) => {
     // With no values at all only development passes, as every command on this computer needs.
     const fits = kind === name || (kind === 'development' && name === 'none');
-    expect(buildProblems(kind, settings, withProduction).length === 0).toBe(fits);
+    expect(buildProblems(kind, settings).length === 0).toBe(fits);
   });
 });
 
@@ -203,9 +218,7 @@ describe('assertBuildSettings', () => {
         userPoolId: undefined,
         clientId: undefined,
       }),
-    ).toThrow(
-      /production build is stopped[\s\S]*not set up yet[\s\S]*https[\s\S]*USER_POOL_ID is missing/,
-    );
+    ).toThrow(/production build is stopped[\s\S]*https[\s\S]*USER_POOL_ID is missing/);
   });
 });
 
