@@ -221,8 +221,15 @@ describe('api gateway: origin secret rotation round', () => {
 
 describe('api gateway: our own address', () => {
   const arn =
-    'arn:aws:acm:me-central-1:123456789012:certificate/11111111-2222-3333-4444-555555555555';
+    'arn:aws:acm:eu-north-1:123456789012:certificate/11111111-2222-3333-4444-555555555555';
   const template = apiTemplate({ apiCertificateArn: arn });
+
+  it('has no address of our own when it is left out on purpose', () => {
+    apiTemplate({ apiCertificateArn: 'none' }).resourceCountIs(
+      'AWS::ApiGatewayV2::DomainName',
+      0,
+    );
+  });
 
   it('serves our own domain with TLS 1.2 and switches the AWS-made address off', () => {
     template.hasResourceProperties('AWS::ApiGatewayV2::DomainName', {

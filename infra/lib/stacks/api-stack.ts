@@ -36,7 +36,7 @@ import {
 import type { Construct } from 'constructs';
 import type { EnvironmentConfig } from '../config/load-config.js';
 import { deployNames } from '../config/deploy-names.js';
-import { serverImageTag } from '../config/deploy-values.js';
+import { optionalParts, serverImageTag } from '../config/deploy-values.js';
 import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
 import { ApiAlarms } from './api-alarms.js';
@@ -165,7 +165,12 @@ export class ApiStack extends AlrStack {
       ),
     });
     this.grantServerAccess(serverTask, props);
-    const pushApplicationArn = this.pushApplicationArn();
+    // Addresses that hold the account number, or a mailbox, so they come with each command and are never written in the repository (decisions 0098 and 0110).
+    const { certificateArn, alarmEmail, pushApplicationArn } = optionalParts(
+      this,
+      config,
+      withServer,
+    );
     if (pushApplicationArn !== undefined)
       this.grantPushAccess(serverTask, pushApplicationArn);
     this.allowDatabaseKey(serverTask, props, [serverPassword.secretArn]);
@@ -238,8 +243,7 @@ export class ApiStack extends AlrStack {
         serverPort: SERVER_PORT,
         service: this.service,
         originSecret: this.originSecret,
-        certificateArn: this.node.tryGetContext('apiCertificateArn') as
-          string | undefined,
+        certificateArn,
       });
       new CfnOutput(this, 'ApiUrl', { value: gateway.stage.url });
       if (gateway.domainTarget !== undefined)
@@ -255,7 +259,7 @@ export class ApiStack extends AlrStack {
       cleanUpLogs: withServer ? cleanUp.logGroup : undefined,
       service: this.service,
       gateway,
-      email: this.node.tryGetContext('alarmEmail') as string | undefined,
+      email: alarmEmail,
     });
     new CfnOutput(this, 'AlarmTopicArn', { value: alarms.topic.topicArn });
 
@@ -489,22 +493,6 @@ export class ApiStack extends AlrStack {
     });
     this.allowDatabaseKey(cleanUp.definition, props, [from.password.secretArn]);
     return cleanUp;
-  }
-
-  // The owner makes the platform application by hand and passes its address with -c pushApnsApplicationArn=...; it holds the account number, so it is never written in the repository (decision 0110).
-  private pushApplicationArn(): string | undefined {
-    const value = this.node.tryGetContext('pushApnsApplicationArn') as
-      string | undefined;
-    if (value === undefined || value === '') return undefined;
-    const { account, region } = this.config;
-    const pattern = new RegExp(
-      `^arn:aws:sns:${region}:${account}:app/APNS(_SANDBOX)?/[A-Za-z0-9_.-]{1,256}$`,
-    );
-    if (!pattern.test(value))
-      throw new Error(
-        `pushApnsApplicationArn must be an SNS Apple platform application in ${region} of this account, like arn:aws:sns:${region}:<account>:app/APNS/<name>.`,
-      );
-    return value;
   }
 
   // Only the steps the server takes for a phone, and only on this one application and its own endpoints (decision 0110).

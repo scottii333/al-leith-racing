@@ -194,7 +194,7 @@ The app may only talk to an address that proves it is ours, `https://api.al-leit
 5. Copy the certificate's ARN into the settings file, after `CERT=`.
 
 **You see:** "Pending validation", then **Issued**. For Preview this took about 20 minutes.
-**Can go wrong:** a certificate made in another Region cannot be used and our code does not notice: its ARN must hold `eu-north-1`. AWS stops trying after 72 hours; then ask again. Never delete the CNAME, AWS renews the certificate with it.
+**Can go wrong:** a certificate made in another Region or project cannot be used, and the tool refuses it in step 21: its ARN must hold `eu-north-1`. AWS stops trying after 72 hours; then ask again. Never delete the CNAME, AWS renews the certificate with it.
 **Check:** `aws acm describe-certificate --certificate-arn $CERT --query Certificate.Status` says `ISSUED`.
 
 ### 9. Prove our domain to the email service
@@ -365,7 +365,7 @@ npx cdk deploy alr-production-api \
   -c withServer=false --no-rollback
 ```
 
-Without push in the first release, leave out the `pushApnsApplicationArn` line, here and in step 25.
+Without push in the first release, write `-c pushApnsApplicationArn=none`, here and in step 25. Leaving the line out stops the tool.
 
 Then the alarm mail:
 
@@ -705,9 +705,9 @@ This way is in [AWS's own guide](https://docs.aws.amazon.com/AWSCloudFormation/l
 | `ALR_ENV`, `ALR_ACCOUNT_ID` | Step 7 | The tool stops with a plain message. Nothing happens |
 | `withServer=false` | Only in step 21 | Forgotten in step 21: the server cannot start, and the deploy fails. **Given again later: the server is removed and the app goes off.** Stop and ask: a log that stays behind blocks a simple second try |
 | `serverImage` | `bootstrap` in step 25 only. Later: the image that runs now, see below | The tool stops with a plain message. Nothing happens. **With `bootstrap` given again later, the first, old server comes back, or none can start** |
-| `apiCertificateArn` | Step 8 | Our address is removed and the app cannot reach the server. When it is back, `ApiDomainTarget` is new, so step 26 is done again |
-| `alarmEmail` | Your mailbox | No alarm mails. When it is back, the mail must be confirmed again |
-| `pushApnsApplicationArn` | Step 16 | The server can no longer send push, and nothing says so |
+| `apiCertificateArn` | Step 8 | The tool stops. With `none`, our address is removed and the app cannot reach the server. When it is back, `ApiDomainTarget` is new, so step 26 is done again |
+| `alarmEmail` | Your mailbox | The tool stops. With `none`, no alarm mails. When it is back, the mail must be confirmed again |
+| `pushApnsApplicationArn` | Step 16 | The tool stops. With `none`, the server can no longer send push |
 | `originSecretRound` | Only when changing the origin secret ([infra/README.md](../../infra/README.md#the-origin-secret-who-can-read-it-and-how-to-change-it)) | Nothing |
 
 **A later deploy of `api`,** while no **Deploy backend** run is busy on GitHub:

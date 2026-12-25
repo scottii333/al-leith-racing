@@ -10,6 +10,8 @@
 
 **Updated 2026-12-25, the image:** a `cdk deploy` of this stack is now told which image runs (`-c serverImage=...`) and stops without it. Before, it named the first image (`bootstrap`) every time, so a deploy that changed the server's definition put that old image back, and the store keeps only the last 30. The rows "Image in the stack" and "The image lives outside CloudFormation" below say what holds now.
 
+**Updated 2026-12-25, nothing is left out by accident:** the certificate, the alarm mailbox and the push application are values of each `cdk deploy` too. One that is missing or empty now stops the build; the word `none` leaves the part out on purpose. Before, a forgotten value took the part away without a word. The list: [infra/README.md](../../../infra/README.md#the-values-of-the-api-stack).
+
 **In plain words:** the server (our NestJS API) now has its place in `infra/` (the `api` stack): an image store, a small always-on container on AWS Fargate, its logs, the two secrets it needs, and the exact permissions it may use. The owner deploys it with `cdk deploy`; GitHub only puts new versions of the server image on it ([0099](./0099-deploy-pipeline.md)). The server runs in the network's public rooms with a public address so it can reach AWS without a NAT Gateway; its door lets in nobody but API Gateway's connection , and the server also checks a secret header.
 
 ## What we decided
@@ -120,7 +122,7 @@ One SNS topic per place, `alr-<place>-alarms`, with ten alarms (CloudWatch charg
 
 **Fix 2026-12-22:** `NoServerRunning` first used the default "at or above 0" test, which is always true when a number arrives, so it stayed in alarm in Preview with a running server and a real outage would have changed nothing (no mail). It now uses "below 0" with missing numbers counted as breaching, so only five silent minutes raise it.
 
-- **Mail:** the address is given at deploy time (`-c alarmEmail=<address>`), never written in the code. Without it the topic exists and the owner subscribes in the console. Either way the owner must confirm the subscription from the mail AWS sends.
+- **Mail:** the address is given at deploy time (`-c alarmEmail=<address>`), never written in the code. With `alarmEmail=none` the topic exists and the owner subscribes in the console. Either way the owner must confirm the subscription from the mail AWS sends.
 - **The topic** only accepts calls over TLS, and only CloudWatch alarms of this place and account may publish to it. It is not encrypted with our own key: it carries alarm names and numbers, and CloudWatch cannot use the AWS-made SNS key (one cdk-nag exception, `AwsSolutions-SNS2`, with this reason).
 - **No budget in code.** A budget alarm per account is the owner's first step before anything is created (deploy plan A4); the budget service's support in the UAE region as code is unverified, and the first two budgets are free by hand.
 

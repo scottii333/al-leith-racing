@@ -4,6 +4,8 @@ import { deployNames } from './deploy-names.js';
 import type { EnvironmentConfig } from './load-config.js';
 
 export const FIRST_IMAGE_TAG = 'bootstrap';
+/** The word that says: this part is left out on purpose. */
+export const LEFT_OUT = 'none';
 
 // An error on the api stack stops only a command that builds that stack, so the other stacks need none of these values.
 function stop(stack: Construct, id: string, message: string) {
@@ -44,4 +46,71 @@ export function serverImageTag(
       `serverImage must be the full address of an image of this place, like <account>.dkr.ecr.${config.region}.amazonaws.com/${deployNames(config).repository}:<tag>, or the word ${FIRST_IMAGE_TAG}.`,
     );
   return tag;
+}
+
+export interface OptionalParts {
+  /** The certificate of our own address. */
+  certificateArn?: string;
+  /** Where the alarm mails go. */
+  alarmEmail?: string;
+  /** Apple's push service, as the owner made it in SNS (decision 0110). */
+  pushApplicationArn?: string;
+}
+
+/** The parts a deploy adds or takes away by its values. A forgotten value would take a working part away without a word, so leaving one out must be said with "none". */
+export function optionalParts(
+  stack: Construct,
+  config: EnvironmentConfig,
+  withServer: boolean,
+): OptionalParts {
+  const { account, region } = config;
+  const part = (
+    id: string,
+    what: string,
+    shape: RegExp,
+    example: string,
+    asked = true,
+  ) => {
+    const value = given(stack, id);
+    if (value === undefined) {
+      if (asked)
+        stop(
+          stack,
+          id,
+          `is missing, so this deploy would take away ${what}. Give the same value as in the last deploy, or -c ${id}=${LEFT_OUT} to leave this part out on purpose.`,
+        );
+      return undefined;
+    }
+    if (value === LEFT_OUT) return undefined;
+    if (!shape.test(value))
+      throw new Error(
+        `${id} must be ${example}, or the word ${LEFT_OUT} to leave this part out on purpose.`,
+      );
+    return value;
+  };
+
+  return {
+    certificateArn: part(
+      'apiCertificateArn',
+      'our own address, and the app could not reach the server',
+      new RegExp(`^arn:aws:acm:${region}:${account}:certificate/[\\w-]+$`),
+      `a certificate in ${region} of this account, like arn:aws:acm:${region}:<account>:certificate/<id>`,
+      // Without a server there is no gateway to put our address on.
+      withServer,
+    ),
+    alarmEmail: part(
+      'alarmEmail',
+      'the alarm mails',
+      /^[^\s@]+@[^\s@]+$/,
+      'one mail address',
+    ),
+    pushApplicationArn: part(
+      'pushApnsApplicationArn',
+      "the server's permission to send push",
+      new RegExp(
+        `^arn:aws:sns:${region}:${account}:app/APNS(_SANDBOX)?/[A-Za-z0-9_.-]{1,256}$`,
+      ),
+      `an SNS Apple platform application in ${region} of this account, like arn:aws:sns:${region}:<account>:app/APNS/<name>`,
+    ),
+  };
 }

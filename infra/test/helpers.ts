@@ -13,6 +13,9 @@ const { context } = JSON.parse(
 // What a person must say on every build of the api stack; the tests build a new place that has none of the parts.
 export const API_VALUES = {
   serverImage: 'bootstrap',
+  apiCertificateArn: 'none',
+  alarmEmail: 'none',
+  pushApnsApplicationArn: 'none',
 };
 
 export function buildPlace(
