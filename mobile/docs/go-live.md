@@ -378,7 +378,7 @@ npx cdk deploy alr-production-data --exclusively --no-rollback
 
 ### 21. `api` without a server, and the alarm mail
 
-The server starts from an image, and the image needs a place first. So this deploy makes everything around the server: the image store, passwords, permissions and the first five alarms. `withServer=false` belongs to this one deploy only.
+The server starts from an image, and the image needs a place first. So this deploy makes everything around the server: the image store, passwords, permissions and the first five alarms. The permissions you are asked to approve include the nightly clean-up's: deleting members' files and, with push, forgetting unused phones ([decision 0122](./decisions/0122-nightly-clean-up.md)). It first runs in the night after step 25. `withServer=false` belongs to this one deploy only.
 
 ```sh
 npx cdk diff alr-production-api --exclusively \
@@ -462,7 +462,7 @@ alr-once dist/database/migrate.command.js
 
 ### 25. Start the server
 
-The same command as in step 21, with `serverImage=bootstrap` in place of `withServer=false`: start from the image of step 23. It adds the server, the gateway in front of it, our address, the nightly clean-up and six more alarms.
+The same command as in step 21, with `serverImage=bootstrap` in place of `withServer=false`: start from the image of step 23. It adds the server, the gateway in front of it, our address, the nightly clean-up and six more alarms. Here the clean-up really deletes from its first night ([decision 0122](./decisions/0122-nightly-clean-up.md)).
 
 ```sh
 npx cdk diff alr-production-api --exclusively \
@@ -486,6 +486,8 @@ npx cdk deploy alr-production-api --exclusively \
 **Price:** server 9.90, its internet address 3.65, its private name 0.50, six alarms 0.60.
 **Can go wrong:** the deploy waits long and then fails: the server does not start. Read `aws logs tail /alr/production/api --since 30m`; most often step 24 was not done. AWS goes back by itself and removes what this deploy made, the gateway's empty log too, so repair the cause and type the `deploy` lines again. "No export named `alr-production-network:...`": `--exclusively` was left out in step 21; stop and paste the line. If it still says that `/alr/production/api-gateway` "already exists", stop and ask. One mail `alr-production-CleanUpMissed` before the first night is normal.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].[runningCount,desiredCount]'` says `1` and `1`.
+
+**Check on the first mornings after:** `aws logs tail /alr/production/cleanup --since 24h`. The line starts with "Clean-up finished.", its "Deleted" number is 0 or small next to "Files of members", and the files "over the limit" and "with an unknown name" are 0. After step 33, also check that the photos in the app still show. If one of these is not so, disable the schedule `alr-production-cleanup` (EventBridge Scheduler) and ask.
 
 **From now on, every deploy of this stack uses exactly these three values, and the image that runs then** ([how](#the-values-and-what-happens-when-one-is-forgotten)). Never `bootstrap` again.
 
@@ -698,7 +700,6 @@ These are done before real members join:
 | Send Preview many calls at once, to see what one small server can take (decision 0121) | Claude | 0 |
 | Choose the web firewall ([#559](https://github.com/scottii333/al-leith-racing/issues/559)), see below | Owner | 7 or 32 |
 | Our own email sender, and a second step at sign-in for admins ([#560](https://github.com/scottii333/al-leith-racing/issues/560)). Needs step 9 | Claude | Cents |
-| Read the nightly clean-up's report for a few nights, then switch its deleting on in production too ([decision 0122](./decisions/0122-nightly-clean-up.md)). The privacy policy promises that a removed photo is gone within 30 days | Both | 0 |
 | Empty the development data ([#377](https://github.com/scottii333/al-leith-racing/issues/377)) | Owner | 0 |
 
 **The web firewall.** Its answer comes before real traffic. The gateway's limits and the server's own limit for each person work from step 25 on.
