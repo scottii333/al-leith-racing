@@ -171,10 +171,12 @@ describe('serverNoticeWords', () => {
     const notice: ServerNotice = { ...base, kind: 'newWin', win };
     expect(serverNoticeWords(notice, 'en', holdsWin)).toEqual({
       who: 'Al Leith Racing',
-      text: 'won the The Cup at Meydan with Miss Yechance.',
+      text: 'won the Cup at Meydan with Miss Yechance.',
       href: `/win/${known.slug}`,
     });
     expect(serverNoticeWords(notice, 'ar', holdsWin).text).toContain('الكأس');
+    const ghaf = { ...notice, win: { ...win, raceAr: 'The Ghaf Tree Stakes' } };
+    expect(serverNoticeWords(ghaf, 'ar', holdsWin).text).toContain('The Ghaf Tree Stakes');
   });
 
   it('opens Updates for a win the app does not hold yet', () => {
