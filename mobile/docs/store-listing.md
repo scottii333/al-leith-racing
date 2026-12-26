@@ -252,7 +252,7 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 
 ### Review notes
 
-3728 of 4000 bytes. English only. Fill in the four places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md). Apple refuses notes that miss what the app is for, the tested phones, the services it uses or a working account ([Apple's list](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)). If push is left out (owner item 1), take out "Apple notifications" and "or notifications".
+3911 of 4000 bytes. English only. Fill in the four places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md). Apple refuses notes that miss what the app is for, the tested phones, the services it uses or a working account ([Apple's list](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)). If push is left out (owner item 1), take out "Apple notifications" and "or notifications".
 
 - **Sign-in required:** on.
 - **User name:** `[REVIEW OWNER EMAIL - OWNER TO FILL IN]`
@@ -291,7 +291,8 @@ THE THIRD ROLE
 The system administrator invites and removes members, edits the public pages and acts on reports. We do not give this account because it changes live data. We can send a video of its screens.
 
 CONTENT MADE BY MEMBERS
-- Each member agrees to the community rules before entering the members' area.
+- Each member agrees to the community rules before entering the members' area. We have no tolerance for objectionable content or abusive users.
+- Only trainers that we invite post updates with photos and videos. Members add comments and their own profile photo.
 - Our server refuses comments, replies, updates, horses, races and wins that hold a word from its list of rude words.
 - An owner reports an update with the "..." on it, and a trainer's account from its profile. Owners and trainers report another member's comment with the "..." on it.
 - The system administrator reads each report and can remove the content or the member's access.
