@@ -1,8 +1,8 @@
 "use client";
 
-import { openCookieSettings } from "@/lib/cookie-consent";
+import { openCookieNotice } from "@/lib/cookie-consent";
 
-/** The footer's "Cookie settings": reopens the cookie banner. */
+/** The footer's "Cookie notice": shows the cookie notice again. */
 export function CookieSettingsButton({
   label,
   className,
@@ -11,7 +11,7 @@ export function CookieSettingsButton({
   className?: string;
 }) {
   return (
-    <button type="button" onClick={openCookieSettings} className={className}>
+    <button type="button" onClick={openCookieNotice} className={className}>
       {label}
     </button>
   );

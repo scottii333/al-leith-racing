@@ -1,46 +1,26 @@
 /**
- * What the visitor chose in the cookie banner, kept in this browser only
- * (`localStorage`). "Essential" storage — what the site needs to work, like
- * remembering light or dark — is always allowed; everything else is off until
- * the visitor allows it. Anything optional added later (analytics, say) must
- * check `hasConsent()` before it starts.
+ * Whether the visitor has closed the cookie notice, kept in this browser only (`localStorage`).
+ * An answer saved by the old banner counts as closed and never as a yes, so anything optional added later has to ask.
  */
 const KEY = "alr-cookie-consent";
-const VERSION = 1;
 
-export type CookieConsent = { analytics: boolean };
+/** Fired to show the notice again, for the footer's "Cookie notice". */
+export const OPEN_COOKIE_NOTICE = "alr:open-cookie-notice";
 
-/** Fired to reopen the banner, for the footer's "Cookie settings". */
-export const OPEN_COOKIE_SETTINGS = "alr:open-cookie-settings";
-/** Fired after a choice is saved. */
-export const COOKIE_CONSENT_CHANGED = "alr:cookie-consent-changed";
-
-export function readConsent(): CookieConsent | null {
+export function noticeWasClosed(): boolean {
   try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (stored?.version !== VERSION || typeof stored.analytics !== "boolean") {
-      return null;
-    }
-    return { analytics: stored.analytics };
+    return localStorage.getItem(KEY) !== null;
   } catch {
-    return null;
+    return false;
   }
 }
 
-export function saveConsent(consent: CookieConsent) {
+export function saveNoticeClosed() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...consent, version: VERSION }));
+    localStorage.setItem(KEY, "closed");
   } catch {}
-  window.dispatchEvent(
-    new CustomEvent(COOKIE_CONSENT_CHANGED, { detail: consent }),
-  );
 }
 
-/** True only if the visitor has said yes to this kind of optional cookie. */
-export function hasConsent(kind: keyof CookieConsent): boolean {
-  return readConsent()?.[kind] === true;
-}
-
-export function openCookieSettings() {
-  window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS));
+export function openCookieNotice() {
+  window.dispatchEvent(new Event(OPEN_COOKIE_NOTICE));
 }

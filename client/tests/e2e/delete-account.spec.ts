@@ -52,12 +52,17 @@ test.describe("what the page says", () => {
       "The horses on the public pages, wins, results, race days and the Team page.",
       "They hold no name or email address.",
       "14 days",
-      "30 days",
+      "They are deleted automatically within 30 days.",
       "90 days",
+      "Update check information",
       "A deleted account cannot be brought back.",
     ]) {
       await expect(stays).toContainText(fact);
     }
+    // Nothing is deleted by hand any more, and the app sends no crash or speed numbers.
+    await expect(page.getByRole("main")).not.toContainText(
+      /not yet deleted automatically|crash and speed/i,
+    );
     // The form is in view beside the text, so the jump link is for small screens only.
     await expect(send(page)).toBeVisible();
     await expect(

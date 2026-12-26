@@ -103,7 +103,7 @@ export async function Footer() {
               ))}
               <li>
                 <CookieSettingsButton
-                  label={t("cookieBanner.settings")}
+                  label={t("cookieBanner.reopen")}
                   className="cursor-pointer text-sm text-navy-200 outline-offset-4 transition-colors hover:text-beige-50"
                 />
               </li>
