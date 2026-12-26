@@ -1,5 +1,9 @@
 import { Observe, ObserveInteractiveMarker, ObserveRoot } from 'expo-observe';
 
+// Apple wants a yes before usage or crash data is collected (guideline 5.1.1(ii)), and the app does
+// not ask yet. So app.json starts Observe as "not-granted" and nothing here grants it, which means
+// it collects and sends nothing (decision 0055).
+
 // This must run before any screen opens: the screen timings cannot be switched on later.
 Observe.configure({
   integrations: {

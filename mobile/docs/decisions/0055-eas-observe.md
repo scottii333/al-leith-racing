@@ -1,8 +1,23 @@
 # 0055 — Speed numbers from real phones: EAS Observe
 
-**State:** Accepted (approved by the owner 2026-11-06, confirmed and added 2026-12-13)   **Date:** 2026-12-13
+**State:** Accepted (approved by the owner 2026-11-06, confirmed and added 2026-12-13). Switched off since 2026-12-26 until a person can say yes (next section).   **Date:** 2026-12-13
 
 **In plain words:** EAS Observe is Expo's service that measures how fast the app really is on people's phones. It times how long the app takes to open, when each screen first shows, and when it can be tapped. So "the app is smooth" becomes a number we can compare from one release to the next. It plays the role Lighthouse plays for the website.
+
+## Off until a yes (update of 2026-12-26)
+
+Apple's guideline [5.1.1(ii)](https://developer.apple.com/app-store/review/guidelines/) wants a yes before an app collects usage or crash data, "even if such data is considered to be anonymous", and our app never asked. So for the first release EAS Observe stays in the app, switched off:
+
+- **The switch:** `app.json` gives the plugin `"consent": "not-granted"` ([Expo: ask for user consent](https://docs.expo.dev/eas/observe/configuration/#ask-for-user-consent)). A build writes it into the iPhone and Android settings, and the library then collects and sends nothing: no speed numbers, screen names, errors or crashes. At its first start it also deletes what an earlier build had kept on the phone; what had already reached Expo stays there for about 90 days.
+- **Nothing switches it on:** no code calls `Observe.setConsent`, and `scripts/observe-consent.test.js` fails if the code or the setting changes that.
+- **It needs a new build.** It cannot travel as a quick fix: builds made before it go on sending, and quick fixes made after it do not reach them ([decision 0052](./0052-over-the-air-updates.md), the fingerprint rule).
+- **Expo still hears from the app** through the update checks of `expo-updates` ([what they carry](../releasing.md#privacy-answers)).
+
+**Pros:** nothing to ask on the first opening, a shorter list in both stores' privacy forms, and no new screen to build and test before the release.
+**Cons:** the first release gives us no speed numbers or error reports. Apple and Google still show crashes in their own developer pages, from people whose phone shares them.
+**Not chosen:** a question or a switch in Settings now (a new screen in two languages; it can come later and only has to call `Observe.setConsent`), or removing the package (a later switch would need it added and set up again).
+
+The rest of this page is how Observe is set up, and what it measures once a person can say yes.
 
 ## What we decided
 - **Add `expo-observe`** (Expo's own package). All of its set-up lives in one file, `src/lib/observe.ts`, and ESLint stops any other file from importing it (the provider rule in [architecture.md](../architecture.md)).

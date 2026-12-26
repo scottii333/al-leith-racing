@@ -129,7 +129,7 @@ For the store app these steps have their place in the whole order: [go-live.md](
   | `USE_BIOMETRIC`, `USE_FINGERPRINT` | Unlock with a fingerprint or face; the second is for Android 8.1 and older |
   | `VIBRATE` | The horse game |
   | `POST_NOTIFICATIONS`, Google's message permission (`c2dm.permission.RECEIVE`) | Notifications, for when Android push is built |
-  | `WAKE_LOCK`, `FOREGROUND_SERVICE` | Playing a video, and the library that sends Expo's measurements in the background |
+  | `WAKE_LOCK`, `FOREGROUND_SERVICE` | Playing a video, and the library for Expo's measurements, which can send them in the background (switched off, [decision 0055](./decisions/0055-eas-observe.md)) |
   | `RECEIVE_BOOT_COMPLETED` | The same library, to go on after the phone restarts; also notifications, for when Android push is built |
   | One permission named after the app itself | Android's own code adds it, so other apps cannot send this app internal messages |
 
@@ -225,7 +225,7 @@ All in English and Arabic, facts only (see "Store listing" below).
 - **Google:** a first release goes to everyone at once ("Rollout percentage options are unavailable for a first release"). Later updates can go out to a share of people first ([tracks](https://support.google.com/googleplay/android-developer/answer/9859348)).
 - **Apple:** later updates can be released in phases to people with automatic updates.
 - **If a store says no:** read the guideline it names, fix it on a branch, and answer in the review messages in plain words.
-- After release: watch crashes and start-up speed ([decision 0055](./decisions/0055-eas-observe.md)), and keep the review accounts working for the next update.
+- After release: watch crashes in Apple's and Google's developer pages, which show those of people whose phone shares them (Expo's speed and crash numbers are switched off, [decision 0055](./decisions/0055-eas-observe.md)), and keep the review accounts working for the next update.
 
 ### Dates to watch
 
@@ -243,7 +243,9 @@ Read on 2026-12-24 at the source. After each date, a store can refuse an update 
 
 The store privacy forms cover every library in the app, not only our own code. The answers for both stores, line by line, with the source of each and what is still unsure, are in [store-listing.md](./store-listing.md): [Apple](./store-listing.md#app-privacy) and [Google](./store-listing.md#data-safety).
 
-Two libraries send data to Expo. Quick fixes (`expo-updates`) send a random install ID, the IDs of the updates and the error that stopped a launch ([Expo's guide](https://docs.expo.dev/eas-update/store-privacy-declarations/)). Speed numbers (`expo-observe`, [decision 0055](./decisions/0055-eas-observe.md)) send the same random install ID with start-up and screen times, the names of the screens opened, errors and crashes, and Expo works out the country from the internet address ([Expo's guide](https://docs.expo.dev/eas/observe/reference/store-privacy-declarations/)). None of it is linked to the person or used for tracking.
+Only quick fixes (`expo-updates`) send data to Expo. When the app opens it sends a random install ID, iPhone or Android, the versions of the app and its quick fixes, which quick fixes failed to start and, after a failed start, that error's text (up to 1,024 letters); Expo also sees the internet address ([Expo's guide](https://docs.expo.dev/eas-update/store-privacy-declarations/)). None of it is linked to the person or used for tracking.
+
+The speed and crash numbers (`expo-observe`) are in the app but switched off until a person says yes, so they collect and send nothing ([decision 0055](./decisions/0055-eas-observe.md)). Test builds made before the switch-off still send them.
 
 ## Store listing (App Store Optimization)
 
