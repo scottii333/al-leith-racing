@@ -11,7 +11,8 @@ import { duringSystemPrompt } from '@/lib/system-prompt';
 export function shareText(win: PublicWin, language: Language): string {
   return translate(language, 'report.shareText', {
     horse: win.horse,
-    race: nameAfterThe(win.race),
+    // The Arabic sentence says no "the", so it keeps the race's whole name.
+    race: language === 'ar' ? win.race : nameAfterThe(win.race),
     venue: win.venue,
     date: formatDate(win.isoDate, language),
   });

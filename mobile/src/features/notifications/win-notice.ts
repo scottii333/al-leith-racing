@@ -34,7 +34,8 @@ export function newWinWords(
   return {
     who: translate(language, 'notifications.club'),
     text: translate(language, 'notifications.newWin', {
-      race: nameAfterThe(arabic ? win.raceAr : win.raceEn),
+      // The Arabic sentence says no "the", so it keeps the race's whole name.
+      race: arabic ? win.raceAr : nameAfterThe(win.raceEn),
       venue: arabic ? win.venueAr : win.venueEn,
       horse: win.horse,
     }),

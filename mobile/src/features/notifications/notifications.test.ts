@@ -81,7 +81,7 @@ describe('buildVisitorNotices', () => {
         expect(noticeWords(notice, language)).toEqual({
           who: translate(language, 'notifications.club'),
           text: translate(language, 'notifications.newWin', {
-            race: nameAfterThe(arabic ? win.raceNameAr : win.raceNameEn),
+            race: arabic ? win.raceNameAr : nameAfterThe(win.raceNameEn),
             venue: arabic ? win.racecourseAr : win.racecourseEn,
             horse: SNAPSHOT.horses.find((horse) => horse.id === win.horseId)?.name ?? '',
           }),

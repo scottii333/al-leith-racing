@@ -175,6 +175,8 @@ describe('serverNoticeWords', () => {
       href: `/win/${known.slug}`,
     });
     expect(serverNoticeWords(notice, 'ar', holdsWin).text).toContain('الكأس');
+    const ghaf = { ...notice, win: { ...win, raceAr: 'The Ghaf Tree Stakes' } };
+    expect(serverNoticeWords(ghaf, 'ar', holdsWin).text).toContain('The Ghaf Tree Stakes');
   });
 
   it('opens Updates for a win the app does not hold yet', () => {

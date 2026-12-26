@@ -19,6 +19,11 @@ describe('shareText', () => {
     expect(ghaf && shareText(ghaf, 'en')).toContain('wins the Ghaf Tree Stakes at ');
   });
 
+  it('keeps the whole race name in Arabic, which says no "the"', () => {
+    const ghaf = arabic && { ...arabic, race: 'The Ghaf Tree Stakes' };
+    expect(ghaf && shareText(ghaf, 'ar')).toContain('The Ghaf Tree Stakes');
+  });
+
   it('keeps the brand name untranslated in Arabic', () => {
     expect(arabic && shareText(arabic, 'ar')).toMatch(/Al Leith Racing$/);
   });
