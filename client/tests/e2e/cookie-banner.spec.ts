@@ -1,30 +1,31 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// Unlike every other spec, these start as a brand-new visitor who has not answered yet.
+// Unlike every other spec, these start as a brand-new visitor who has not closed the notice.
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const banner = (page: Page) =>
   page.getByRole("dialog", { name: "Cookies and your privacy" });
+const ok = (page: Page) => banner(page).getByRole("button", { name: "OK" });
 const saved = (page: Page) =>
   page.evaluate(() => localStorage.getItem("alr-cookie-consent"));
+const reopen = (page: Page) =>
+  page
+    .getByRole("contentinfo")
+    .getByRole("button", { name: "Cookie notice" })
+    .click();
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
-test("asks a first-time visitor once the starting gate has finished", async ({
+test("tells a first-time visitor once the starting gate has finished", async ({
   page,
 }) => {
   await page.goto("/en");
   await expect(banner(page)).toBeHidden();
   await expect(banner(page)).toBeVisible({ timeout: 6_000 });
-  await expect(banner(page).getByRole("button")).toHaveText([
-    "Accept all",
-    "Essential only",
-    "Customize",
-  ]);
   await expect(banner(page)).toContainText(
-    "Optional cookies, such as analytics, stay off unless you allow them.",
+    "We use no analytics, advertising or tracking cookies.",
   );
   await expect(
     banner(page).getByRole("link", { name: "Cookie policy" }),
@@ -33,72 +34,63 @@ test("asks a first-time visitor once the starting gate has finished", async ({
   await expect(banner(page)).toHaveAttribute("aria-modal", "false");
 });
 
-test("Accept all is remembered, and the banner doesn't return", async ({
-  page,
-}) => {
+test("offers nothing to accept or refuse, only OK", async ({ page }) => {
   await page.goto("/en");
-  await banner(page).getByRole("button", { name: "Accept all" }).click();
+  await expect(banner(page)).toBeVisible({ timeout: 6_000 });
+  await expect(banner(page).getByRole("button")).toHaveText(["OK"]);
+  await expect(banner(page).getByRole("switch")).toHaveCount(0);
+  await expect(banner(page)).not.toContainText(/accept|allow/i);
+});
+
+test("OK is remembered, and the notice doesn't return", async ({ page }) => {
+  await page.goto("/en");
+  await ok(page).click();
   await expect(banner(page)).toBeHidden();
-  expect(JSON.parse((await saved(page))!)).toEqual({
-    analytics: true,
-    version: 1,
-  });
+  expect(await saved(page)).toBe("closed");
   await page.reload();
   await page.waitForTimeout(3_000);
   await expect(banner(page)).toHaveCount(0);
 });
 
-test("Essential only keeps optional cookies off", async ({ page }) => {
+test("a visitor who answered the old banner doesn't see it again", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "alr-cookie-consent",
+      JSON.stringify({ analytics: true, version: 1 }),
+    ),
+  );
   await page.goto("/en");
-  await banner(page).getByRole("button", { name: "Essential only" }).click();
-  await expect(banner(page)).toBeHidden();
-  expect(JSON.parse((await saved(page))!).analytics).toBe(false);
+  await page.waitForTimeout(3_000);
+  await expect(banner(page)).toHaveCount(0);
 });
 
-test("Customize shows the choices, and Save keeps the switch as set", async ({
+test("the footer's Cookie notice shows it again, and Escape closes it", async ({
   page,
 }) => {
   await page.goto("/en");
-  await banner(page).getByRole("button", { name: "Customize" }).click();
-  await expect(banner(page).getByText("Always on")).toBeVisible();
-  const analytics = banner(page).getByRole("switch", { name: "Analytics" });
-  await expect(analytics).toHaveAttribute("aria-checked", "false");
-  await analytics.click();
-  await expect(analytics).toHaveAttribute("aria-checked", "true");
-  await banner(page).getByRole("button", { name: "Save my choices" }).click();
-  await expect(banner(page)).toBeHidden();
-  expect(JSON.parse((await saved(page))!).analytics).toBe(true);
-});
-
-test("the footer's Cookie settings reopens it to change the choice, and Escape closes it", async ({
-  page,
-}) => {
-  await page.goto("/en");
-  await banner(page).getByRole("button", { name: "Accept all" }).click();
+  await ok(page).click();
   await expect(banner(page)).toBeHidden();
 
-  await page
-    .getByRole("contentinfo")
-    .getByRole("button", { name: "Cookie settings" })
-    .click();
-  await expect(banner(page)).toBeVisible();
-  const analytics = banner(page).getByRole("switch", { name: "Analytics" });
-  await expect(analytics).toHaveAttribute("aria-checked", "true");
-  await analytics.click();
-  await banner(page).getByRole("button", { name: "Save my choices" }).click();
-  expect(JSON.parse((await saved(page))!).analytics).toBe(false);
-
-  await page
-    .getByRole("contentinfo")
-    .getByRole("button", { name: "Cookie settings" })
-    .click();
-  await expect(banner(page)).toBeVisible();
+  await reopen(page);
+  await expect(banner(page)).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(banner(page)).toBeHidden();
-  expect(JSON.parse((await saved(page))!).analytics).toBe(false);
 });
 
-test("the first question can't be skipped with Escape", async ({ page }) => {
+test("works with the keyboard alone", async ({ page }) => {
+  await page.goto("/en");
+  await expect(banner(page)).toBeVisible({ timeout: 6_000 });
+  await ok(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(banner(page)).toBeHidden();
+  expect(await saved(page)).toBe("closed");
+});
+
+test("Escape used elsewhere on the page doesn't dismiss it unread", async ({
+  page,
+}) => {
   await page.goto("/en");
   await expect(banner(page)).toBeVisible({ timeout: 6_000 });
   await page.keyboard.press("Escape");
@@ -106,7 +98,7 @@ test("the first question can't be skipped with Escape", async ({ page }) => {
   expect(await saved(page)).toBeNull();
 });
 
-test("page links still work while the banner is showing", async ({ page }) => {
+test("page links still work while the notice is showing", async ({ page }) => {
   await page.goto("/en");
   await expect(banner(page)).toBeVisible({ timeout: 6_000 });
   await page
@@ -123,7 +115,7 @@ test("works in Arabic, right to left", async ({ page }) => {
     name: "ملفات تعريف الارتباط وخصوصيتك",
   });
   await expect(arabic).toBeVisible({ timeout: 6_000 });
-  await expect(arabic.getByRole("button", { name: "قبول الكل" })).toBeVisible();
+  await expect(arabic.getByRole("button")).toHaveText(["حسنًا"]);
   const box = (await arabic.boundingBox())!;
   // Mirrored: it sits on the right in Arabic.
   expect(box.x + box.width).toBeGreaterThan(page.viewportSize()!.width / 2);

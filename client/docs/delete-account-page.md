@@ -26,7 +26,7 @@ The form **only sends an email** to the stable (`info@al-leithracing.com`). The 
 
 When the code comes back, the system admin opens that member's page in the app, taps "Delete account" and types their own password ([decision 0117](../../mobile/docs/decisions/0117-the-admin-deletes-an-account.md)). "Remove access" is not enough: it only blocks the person and keeps their data. The steps in the email are `DELETION_STEPS` in `src/lib/contact-email.ts`: change them when the app changes.
 
-**Not decided yet:** how many days a request may take. The page gives no number until the owner chooses one.
+The page promises that the account is deleted within 30 days after the person confirms, and that we write when it is done: do both.
 
 ## Protection
 
@@ -34,7 +34,7 @@ The same as the Contact form, because both go through `src/app/api/contact/route
 
 ## If the facts change
 
-The page says what the app and our server really do. If account deletion changes in the app (`mobile/docs/decisions/0066-account-deletion.md` and `0097-how-an-account-is-deleted.md`) or a period changes (`mobile/docs/privacy-facts.md`), change three places together: this page's words, the "Deleting your account" section of the Privacy Policy, and that facts page.
+The page says what the app and our server really do. If account deletion changes in the app (`mobile/docs/decisions/0066-account-deletion.md` and `0097-how-an-account-is-deleted.md`) or a period changes (`mobile/docs/privacy-facts.md`, or `cleanUpDeletes` in `infra/lib/config/environments.ts`), change three places together: this page's words, the "Deleting your account" section of the Privacy Policy, and that facts page.
 
 ## Tests
 

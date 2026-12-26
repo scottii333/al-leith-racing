@@ -12,19 +12,14 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
-    // Every test starts as a returning visitor who has already answered the
-    // cookie banner, so it never covers anything; cookie-banner.spec.ts starts fresh.
+    // Every test starts as a returning visitor who has already closed the
+    // cookie notice, so it never covers anything; cookie-banner.spec.ts starts fresh.
     storageState: {
       cookies: [],
       origins: [
         {
           origin: `http://localhost:${PORT}`,
-          localStorage: [
-            {
-              name: "alr-cookie-consent",
-              value: JSON.stringify({ analytics: false, version: 1 }),
-            },
-          ],
+          localStorage: [{ name: "alr-cookie-consent", value: "closed" }],
         },
       ],
     },

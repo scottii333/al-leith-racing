@@ -1,26 +1,28 @@
 import { expect, type Page, test } from "@playwright/test";
 
+const APP = `http://app.localhost:${process.env.PLAYWRIGHT_PORT ?? 3100}`;
+
 const PAGES = [
   {
     path: "terms",
     title: "Terms & Conditions",
-    sections: 14,
-    updated: "20 December 2026",
-    modified: "2026-12-20",
+    sections: 15,
+    updated: "26 December 2026",
+    modified: "2026-12-26",
   },
   {
     path: "privacy",
     title: "Privacy Policy",
-    sections: 17,
-    updated: "24 December 2026",
-    modified: "2026-12-24",
+    sections: 20,
+    updated: "26 December 2026",
+    modified: "2026-12-26",
   },
   {
     path: "cookies",
     title: "Cookies Policy",
     sections: 7,
-    updated: "24 December 2026",
-    modified: "2026-12-24",
+    updated: "26 December 2026",
+    modified: "2026-12-26",
   },
 ] as const;
 
@@ -140,6 +142,86 @@ test("the Privacy Policy says what this site really does", async ({ page }) => {
   }
 });
 
+test("the Privacy Policy names who receives what from the app, in both languages", async ({
+  page,
+}) => {
+  await page.goto("/en/privacy");
+  await expect(page.locator("#who")).toContainText("MIDLINE INVESTMENT L.L.C");
+  await expect(page.locator("#sharing")).toContainText(
+    "our server sends it the new or changed English words",
+  );
+  await expect(page.locator("#app-keeping")).toContainText("Stockholm, Sweden");
+  // Apple asks the policy to confirm this about every company that receives app data (guideline 5.1.1(i)).
+  await expect(page.locator("#sharing")).toContainText(
+    "We use only companies that give it the same or equal protection",
+  );
+  await page.goto("/ar/privacy");
+  await expect(page.locator("#who")).toContainText("MIDLINE INVESTMENT L.L.C");
+  await expect(page.locator("#sharing")).toContainText("OpenAI");
+  await expect(page.locator("#sharing")).toContainText("أو حماية مساوية لها");
+  await expect(page.locator("#app-keeping")).toContainText("ستوكهولم");
+});
+
+test("the Privacy Policy promises the deletion the nightly clean-up does", async ({
+  page,
+}) => {
+  await page.goto("/en/privacy");
+  const keeping = page.locator("#app-keeping");
+  await expect(keeping).toContainText(
+    "gone from our storage within 30 days after they are removed or replaced",
+  );
+  await expect(keeping).toContainText("deleted 90 days after it was made");
+  await expect(keeping).toContainText(
+    "when the phone has not sent it to us for 90 days",
+  );
+  await expect(page.locator("#app-visitors")).toContainText(
+    "when the phone has not sent it to us for 90 days",
+  );
+  await expect(page.locator("#app-delete")).toContainText(
+    "are deleted automatically, within 30 days",
+  );
+  await expect(keeping).toContainText(
+    "we keep every photo and video its trainer sent for updates",
+  );
+  await expect(keeping).toContainText(
+    "Database backups: no longer than 14 days",
+  );
+  expect(await body(page)).not.toContain("not yet deleted automatically");
+});
+
+test("the Privacy Policy says Expo gets no speed figures or other crash reports", async ({
+  page,
+}) => {
+  await page.goto("/en/privacy");
+  const phone = page.locator("#app-phone");
+  await expect(phone).toContainText(
+    "When the app opens, it asks Expo, the service that delivers our app updates",
+  );
+  await expect(phone).toContainText(
+    "Expo gets no speed figures, screen names or other crash reports from the app",
+  );
+  expect(await body(page)).not.toMatch(/crash and speed/i);
+  await page.goto("/ar/privacy");
+  await expect(page.locator("#app-phone")).toContainText(
+    "ولا تتلقى Expo من التطبيق أرقام سرعة",
+  );
+});
+
+test("the Cookies Policy offers nothing to accept, in both languages", async ({
+  page,
+}) => {
+  await page.goto("/en/cookies");
+  await expect(page.locator("#choices")).toContainText(
+    "there is nothing to accept or refuse",
+  );
+  expect(await body(page)).not.toMatch(/accept all|essential only|customise/i);
+  await page.goto("/ar/cookies");
+  await expect(page.locator("#choices")).toContainText(
+    "فلا يوجد ما تقبله أو ترفضه",
+  );
+  expect(await body(page)).not.toContain("قبول الكل");
+});
+
 test("the Privacy Policy covers the account deletion form and links to it", async ({
   page,
 }) => {
@@ -164,8 +246,8 @@ test("the Cookies Policy table matches what the site really stores", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en/cookies");
   const rows = page.getByRole("table").getByRole("row");
-  // Header row plus four items.
-  await expect(rows).toHaveCount(5);
+  // Header row plus five items.
+  await expect(rows).toHaveCount(6);
   const listed = await page
     .getByRole("table")
     .getByRole("rowheader")
@@ -173,6 +255,7 @@ test("the Cookies Policy table matches what the site really stores", async ({
   expect(listed).toEqual([
     "NEXT_LOCALE",
     "theme",
+    "alr-app-theme",
     "alr-cookie-consent",
     "alr-gate-shown",
   ]);
@@ -199,29 +282,62 @@ test("the Cookies Policy table matches what the site really stores", async ({
   expect(stored.session).toEqual(["alr-gate-shown"]);
 });
 
-test("the Cookies Policy points to Cookie settings, which reopens the banner", async ({
+// The Cookies Policy must not promise that the whole site opens in a saved language.
+test("a saved language moves short addresses but not the home address", async ({
+  request,
+}) => {
+  const headers = { Cookie: "NEXT_LOCALE=ar" };
+  const home = await request.get("/", { headers, maxRedirects: 0 });
+  expect(await home.text()).toContain('lang="en"');
+  const short = await request.get("/contact", { headers, maxRedirects: 0 });
+  expect(
+    new URL(short.headers()["location"], "http://localhost").pathname,
+  ).toBe("/ar/contact");
+});
+
+test("the app's introduction page saves only what the Cookies Policy says", async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${APP}/`);
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByRole("link", { name: "العربية" }).click();
+  await expect(page).toHaveURL(`${APP}/ar`);
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  expect(await context.cookies()).toEqual([]);
+  expect(
+    await page.evaluate(() => ({
+      local: Object.keys(localStorage),
+      session: Object.keys(sessionStorage),
+    })),
+  ).toEqual({ local: ["alr-app-theme"], session: ["alr-gate-shown"] });
+});
+
+test("the Cookies Policy points to Cookie notice, which shows the notice again", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en/cookies");
-  await expect(page.getByText(/Cookie settings/).first()).toBeVisible();
+  await expect(page.getByText(/Cookie notice/).first()).toBeVisible();
   await page
     .getByRole("contentinfo")
-    .getByRole("button", { name: "Cookie settings" })
+    .getByRole("button", { name: "Cookie notice" })
     .click();
   await expect(
     page.getByRole("dialog", { name: "Cookies and your privacy" }),
   ).toBeVisible();
 });
 
-test("the cookie banner's Cookie policy link opens the policy", async ({
+test("the cookie notice's Cookie policy link opens the policy", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   await page
     .getByRole("contentinfo")
-    .getByRole("button", { name: "Cookie settings" })
+    .getByRole("button", { name: "Cookie notice" })
     .click();
   await page
     .getByRole("dialog", { name: "Cookies and your privacy" })
@@ -235,19 +351,19 @@ for (const { path, heading, table, updated } of [
     path: "terms",
     heading: "الشروط والأحكام",
     table: false,
-    updated: "20 ديسمبر 2026",
+    updated: "26 ديسمبر 2026",
   },
   {
     path: "privacy",
     heading: "سياسة الخصوصية",
     table: false,
-    updated: "24 ديسمبر 2026",
+    updated: "26 ديسمبر 2026",
   },
   {
     path: "cookies",
     heading: "سياسة ملفات تعريف الارتباط",
     table: true,
-    updated: "24 ديسمبر 2026",
+    updated: "26 ديسمبر 2026",
   },
 ]) {
   test(`/ar/${path} works in Arabic, right to left`, async ({ page }) => {
@@ -259,7 +375,7 @@ for (const { path, heading, table, updated } of [
     await expect(page.getByText(`آخر تحديث: ${updated}`)).toBeVisible();
     expect(await body(page)).toContain("info@al-leithracing.com");
     if (table) {
-      await expect(page.getByRole("table").getByRole("row")).toHaveCount(5);
+      await expect(page.getByRole("table").getByRole("row")).toHaveCount(6);
     }
   });
 }
@@ -375,7 +491,15 @@ test.describe("/en/privacy covers the app", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/en/privacy");
     const main = page.locator("main");
-    for (const id of ["app", "app-phone", "app-keeping", "app-delete"]) {
+    for (const id of [
+      "app-visitors",
+      "app",
+      "app-who-sees",
+      "people",
+      "app-phone",
+      "app-keeping",
+      "app-delete",
+    ]) {
       await expect(main.locator(`section#${id}`)).toHaveCount(1);
     }
     const text = await body(page);
@@ -388,26 +512,34 @@ test.describe("/en/privacy covers the app", () => {
   test("the Arabic page has the same sections", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/ar/privacy");
-    await expect(page.locator("main section[id]")).toHaveCount(17);
+    await expect(page.locator("main section[id]")).toHaveCount(20);
   });
 });
 
 test.describe("/en/terms covers the app", () => {
-  test("has the members' area, the community rules, removal and notifications", async ({
+  test("has the members' area, the community rules, what you post, removal and notifications", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/en/terms");
-    for (const id of ["app", "app-rules", "app-removal", "app-notices"]) {
+    for (const id of [
+      "app",
+      "app-rules",
+      "app-content",
+      "app-removal",
+      "app-notices",
+    ]) {
       await expect(page.locator(`main section#${id}`)).toHaveCount(1);
     }
     const text = await body(page);
     expect(text).toContain("there is no sign-up");
     expect(text).toContain("Report anything that breaks the rules");
+    // In the app the admin removes someone else's update only from a report.
+    expect(text).toContain("remove a reported update, or a comment");
   });
 
   test("the Arabic page has the same sections", async ({ page }) => {
     await page.goto("/ar/terms");
-    await expect(page.locator("main section[id]")).toHaveCount(14);
+    await expect(page.locator("main section[id]")).toHaveCount(15);
   });
 });

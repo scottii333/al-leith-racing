@@ -49,7 +49,7 @@ flowchart LR
 | Part | File |
 |---|---|
 | The address rules | `src/proxy.ts` (the `appSite` part) and `src/lib/app-site.ts` (the address itself) |
-| The page's own frame (no website header, footer, WhatsApp button or cookie banner; opens light, dark by the button) | `src/app/members-app/[locale]/layout.tsx` |
+| The page's own frame (no website header, footer, WhatsApp button or cookie notice; opens light, dark by the button) | `src/app/members-app/[locale]/layout.tsx` |
 | The page: its title, description, search engine links and structured data | `src/app/members-app/[locale]/page.tsx` |
 | The words, links and store badges | `src/components/members-app/AppHero.tsx` |
 | The phones and the Updates / Races / Wins buttons | `src/components/members-app/PhoneStage.tsx` |

@@ -783,7 +783,7 @@
     "metaTitle": "Delete your Al Leith Racing account",
     "metaDescription": "Delete your Al Leith Racing account in the app, or ask us with a form if you cannot open it. What is deleted, what stays, and how long backups are kept.",
     "heading": "Delete your Al Leith Racing account",
-    "intro": "You can delete your account yourself in the Al Leith Racing app. If you cannot open the app, ask us with the form on this page.",
+    "intro": "You can delete your account yourself in the Al Leith Racing app, published by MIDLINE INVESTMENT L.L.C. If you cannot open the app, ask us with the form on this page.",
     "app": {
       "title": "In the app: the quickest way",
       "steps": [
@@ -798,10 +798,10 @@
       "title": "What is deleted",
       "items": [
         "Your sign-in, your name, your email address and your profile photo.",
-        "The updates you posted, with their photos and videos, and everyone's comments and likes on them.",
+        "The updates you posted, and everyone's comments and likes on them. The photos and videos still in them are deleted too.",
         "Your comments, replies, likes and views on other people's updates, and the replies to your comments.",
-        "Your notifications, and the notification address of your phone.",
-        "For a trainer: your horses, your race entries and the wins you added to your horses."
+        "Your notifications, and the notification address of your phone. If notifications are still on in your phone's settings, the app then registers the phone again as a visitor's phone, for news of new wins only. To prevent this, switch them off before you delete your account.",
+        "For a trainer: your horses and the updates about them, your race entries and the wins you added to your horses."
       ]
     },
     "stays": {
@@ -809,26 +809,34 @@
       "items": [
         {
           "name": "The stable's public records",
-          "text": "The horses on the public pages, wins, results, race days and the Team page. They never belonged to your account."
+          "text": "The horses on the public pages, wins, results, race days and the Team page. Deleting your account does not change them. If your name or photo is shown there and you want it removed, write to info@al-leithracing.com."
         },
         {
-          "name": "Short notes in our admin record",
-          "text": "For example, that an account was deleted, and when. They hold no name or email address. We keep them for security."
+          "name": "Our admin record and an empty account entry",
+          "text": "For example, that an account was deleted, and when. They hold no name or email address. We keep them for security, with no end date."
         },
         {
           "name": "Reports you sent, or about your account",
-          "text": "They point to a deleted account, not to your name. We keep them so that a report is not lost."
+          "text": "They point to a deleted account, not to your name, but the words written in them stay as they were. We keep them with no end date, so that a report is not lost."
         },
         {
-          "name": "Copies that expire by themselves",
-          "text": "Database backups are kept for 14 days, removed photos and videos for 30 days, and server logs for 90 days. Backups are never used to bring back one person's data."
+          "name": "Some older photos and videos",
+          "text": "A photo or video you took out of a post, a profile or horse photo you removed or replaced, and a file sent without posting are not deleted at once. They are deleted automatically within 30 days."
+        },
+        {
+          "name": "Copies that are deleted later",
+          "text": "Our storage keeps a hidden copy of a deleted file for 14 days. Database backups, including the copy we make before a new release of our server, are kept no longer than 14 days, and server logs for 90 days. Backups are never used to bring back one person's data. If we ever have to restore the database from a backup, information deleted after that backup was made could come back with it."
+        },
+        {
+          "name": "Update check information",
+          "text": "Expo, the service that delivers our app updates, holds it. It is not linked to your account. Expo says it deletes the text of an error after three days and gives no number of days for the rest."
         }
       ],
       "after": "A deleted account cannot be brought back. The stable can invite you again as a new account."
     },
     "form": {
       "title": "Ask us to delete it",
-      "text": "For people who cannot open the app. We first check that it is really you: we write to the account's email address, and delete nothing until you answer.",
+      "text": "For people who cannot open the app. We first check that it is really you: we write to the account's email address, and delete nothing until you answer. After you answer, we delete the account within 30 days and write to you when it is done.",
       "email": "Email address of the account",
       "note": "Note (optional)",
       "notePlaceholder": "Anything that helps us find the account",
@@ -1051,25 +1059,10 @@
   },
   "cookieBanner": {
     "title": "Cookies and your privacy",
-    "text": "We only use the storage this site needs to work, like remembering your light or dark choice. Optional cookies, such as analytics, stay off unless you allow them.",
+    "text": "This site saves only what it needs to work and to remember your choices, such as your language. We use no analytics, advertising or tracking cookies.",
     "policy": "Cookie policy",
-    "accept": "Accept all",
-    "essentialOnly": "Essential only",
-    "customize": "Customize",
-    "save": "Save my choices",
-    "close": "Close",
-    "essential": {
-      "title": "Essential",
-      "text": "Needed for the site to work, such as your light or dark choice.",
-      "always": "Always on"
-    },
-    "analytics": {
-      "title": "Analytics",
-      "text": "Optional. Helps us understand how the site is used. Off unless you allow it."
-    },
-    "on": "On",
-    "off": "Off",
-    "settings": "Cookie settings"
+    "ok": "OK",
+    "reopen": "Cookie notice"
   },
   "legalDocs": {
     "updated": "Last updated 7 October 2026",
@@ -1078,44 +1071,46 @@
     "questionsText": "Write to us and we will answer.",
     "terms": {
       "metaTitle": "Terms & Conditions",
-      "metaDescription": "Terms of use for the Al Leith Racing website and app: what they show, how their content may be used, the community rules of the members' area, how enquiries work, and where our responsibility ends.",
+      "metaDescription": "Terms of use for the Al Leith Racing website and app: who runs them, what you may do, the rules for the members' area, and where our responsibility ends.",
       "heading": "Terms & Conditions",
-      "intro": "These terms explain how you may use the Al Leith Racing website and the Al Leith Racing app. By using them you agree to these terms. If you do not agree, please do not use them.",
+      "intro": "These terms are the rules for using the Al Leith Racing website and the Al Leith Racing app. By using them you agree to these terms. If you do not agree, please do not use them. Our Privacy Policy explains how we handle personal information.",
       "sections": [
         {
           "id": "who",
           "title": "Who we are",
           "paragraphs": [
-            "This website and the Al Leith Racing app are run by Al Leith Racing, a Libyan-owned racing stable. Its horses race as Al Leith Racing in the United Arab Emirates and as Al Leith Racing Club in Europe.",
+            "The website and the app are for Al Leith Racing, a Libyan-owned racing stable. Its horses race as Al Leith Racing in the United Arab Emirates and as Al Leith Racing Club in Europe.",
+            "MIDLINE INVESTMENT L.L.C, Business Bay, Dubai, United Arab Emirates, publishes the app and the website for the stable. In these terms, “we” means that company.",
             "You can reach us at info@al-leithracing.com."
           ]
         },
         {
           "id": "using",
-          "title": "Using the website",
+          "title": "Using the website and the app",
           "paragraphs": [
-            "You may use the site for your own information and to contact us. You agree not to:"
+            "You may use them for your own information and to contact us. You agree not to:"
           ],
           "items": [
-            "copy, scrape or republish the site's content at scale without our permission;",
-            "interfere with how the site works or try to break its security;",
+            "copy, collect or publish their content elsewhere without our permission (sharing a link is fine);",
+            "interfere with how they work, try to break their security, or get into a part you were not given access to;",
             "send us unlawful, abusive or misleading messages;",
-            "use the site to harass anyone or to pretend to be someone else."
+            "use them to harass anyone or to pretend to be someone else."
           ]
         },
         {
           "id": "content",
-          "title": "What the site shows",
+          "title": "What the site and the app show",
           "paragraphs": [
-            "The site and the app present the stable's horses, trainers, wins, race days, race reports and photographs. Race results are taken from official public race results and we check them with care. Racing authorities can correct results after publication, and they may contain mistakes or be out of date.",
-            "Nothing on the site or in the app is betting advice, financial advice, or an offer to sell, or an invitation to invest in, any horse or business. Starting prices are shown only as race facts. If you are interested in buying or investing in a horse, contact us; any arrangement would be agreed separately and in writing."
+            "The website shows the stable's horses, trainers, wins, race days, race reports and photographs. The app shows them too, apart from race days. The results on the public pages are taken from official public race results and we check them with care. Racing authorities can correct results after publication, and they may contain mistakes or be out of date. Race entries and wins that trainers add in the members' area are their own records, which we do not check against official results.",
+            "Nothing on the site or in the app is betting advice, financial advice, an offer to sell, or an invitation to invest in any horse or business. Starting prices are shown only as race facts. If you are interested in buying or investing in a horse, contact us; any arrangement would be agreed separately and in writing.",
+            "The app also has a horse game. It is only for fun: it has no money, prizes or betting."
           ]
         },
         {
           "id": "ip",
           "title": "Our content and your use of it",
           "paragraphs": [
-            "The text, photographs, logos, design and other material on this site and in the app belong to Al Leith Racing or are used with the permission of their owners. The Al Leith Racing name and crest are ours.",
+            "MIDLINE INVESTMENT L.L.C publishes the app and the website with the stable's permission. The text, photographs, logos, design and other material on this site and in the app belong to Al Leith Racing or are used with the permission of their owners. The Al Leith Racing name and crest belong to the stable.",
             "You may view the site and share its pages by link. For any other use, including republishing photographs or text, please ask us first at info@al-leithracing.com."
           ]
         },
@@ -1123,42 +1118,62 @@
           "id": "enquiries",
           "title": "Enquiries",
           "paragraphs": [
-            "When you send a message through the contact form, we use it to reply to you, as explained in our Privacy Policy. Sending a message does not create an agreement between you and us. We usually reply within a day but cannot promise a response time."
+            "When you send a message through the contact form, we use it to reply to you, as our Privacy Policy explains. Sending a message does not create an agreement between you and us. We cannot promise how fast we will reply."
           ]
         },
         {
           "id": "app",
           "title": "The members' area of the app",
           "paragraphs": [
-            "The public pages of the app (the team, horses, wins and race days) are open to everyone. The members' area is only for people the stable invites: there is no sign-up, and the system admin gives each account its role (owner, trainer or system admin).",
-            "Keep your password private and do not let anyone else use your account. Keep what you see in the members' area private."
+            "The public pages of the app (the team, horses and wins) are open to everyone. The members' area is only for people the stable invites: there is no sign-up. The system admin invites each owner and trainer; the system admin's own account is set up by us.",
+            "Keep your password private and do not let anyone else use your account. Keep what you see in the members' area private. If you think someone else is using your account, tell us.",
+            "If you got the app from Apple's App Store, Apple's standard licence for apps also applies to your use of it. These terms add the rules for our service."
           ]
         },
         {
           "id": "app-rules",
-          "title": "Community rules and what you post",
+          "title": "Community rules",
           "paragraphs": [
-            "Every member agrees to the community rules before entering the members' area, and again when they change. In short:"
+            "Every member must agree to the community rules before entering the members' area, and again when they change. We have no tolerance for objectionable content or abusive users.",
+            "The app shows a short form of these rules before you agree. The full list below is part of these Terms.",
+            "Report anything that breaks the rules with “Report”. Owners and trainers can report a comment. Owners can also report an update, or a trainer from the trainer's profile. Only the system admin sees reports. To report anything else, write to info@al-leithracing.com.",
+            "You must not post, comment or add anything that:"
           ],
           "items": [
-            "Post and comment only about the stable, its horses and racing.",
-            "No rude, abusive, hateful, sexual or violent content, and no bullying.",
-            "Nothing false or misleading, and nothing you do not have the right to share.",
-            "Report anything that breaks the rules with “Report”. Only the system admin sees reports."
+            "is rude, abusive, hateful, sexual or violent;",
+            "bullies, harasses or threatens anyone;",
+            "harms children or shows them in a sexual way;",
+            "is against the law, or asks others to break it;",
+            "is false or misleading, or is spam or advertising;",
+            "shares someone's private information without their permission;",
+            "you do not have the right to share;",
+            "is not about the stable, its horses and racing."
+          ]
+        },
+        {
+          "id": "app-content",
+          "title": "What you post",
+          "paragraphs": [
+            "What you post stays yours. You allow us to store it, copy it as far as running the app needs, and show it in the members' area to the people the app lets see it. This lasts until it is deleted, as the Privacy Policy explains.",
+            "The app does not show what members post to the public.",
+            "You are responsible for what you post. Before you post a photo or video of a person, make sure you have the right to."
           ]
         },
         {
           "id": "app-removal",
           "title": "Removing content and access",
           "paragraphs": [
-            "The system admin may remove anything that breaks the community rules, and may remove a member's access. What you post is shown to the members the app lets see it. You can delete your own account in the app, as explained in our Privacy Policy."
+            "A word filter refuses some written words in updates, comments, horses, race entries and wins before they are saved. It does not check photos or videos, and it cannot catch everything.",
+            "Each new report appears in the system admin's Reports list, and the system admin decides what to do: remove the update or comment, remove the member's access, or take no action.",
+            "The system admin can remove a reported update, or a comment, in the app, and can remove a member's access, without warning, when something breaks these rules. Removing access does not by itself remove what the member posted. For anything else, such as a photo or a horse's details, write to us: we can ask the member who added it to change or remove it, or delete that member's account with what it holds. If you think something of yours was removed by mistake, write to us.",
+            "You can delete your own comments, and you can delete your account in the app, as our Privacy Policy explains."
           ]
         },
         {
           "id": "app-notices",
           "title": "Notifications",
           "paragraphs": [
-            "Notifications are optional and the app works without them. They tell you about news from the stable, such as a new win or a new update, and about activity on your posts."
+            "Notifications are optional and the app works without them. With an account, they tell you about news from the stable, such as a new win or a new update, and about activity on your posts. Without an account, they tell you about new wins. Notifications to your phone are sent to iPhones only."
           ]
         },
         {
@@ -1179,60 +1194,68 @@
           "id": "liability",
           "title": "Our responsibility",
           "paragraphs": [
-            "Nothing in these terms limits any responsibility that the law does not allow us to limit. Otherwise the site is provided as it is, and as far as the law allows, Al Leith Racing is not responsible for any loss that comes from relying on the information on the site or from being unable to use it."
+            "Nothing in these terms limits any responsibility that the law does not allow us to limit. Otherwise the website and the app are provided as they are. As far as the law allows, neither we nor the stable is responsible for any loss that comes from relying on the information in them, from being unable to use them, or from what members post."
           ]
         },
         {
           "id": "changes",
           "title": "Changes to these terms",
           "paragraphs": [
-            "We may update these terms. The date at the top of this page shows when they were last changed. If you keep using the site or the app after a change, you accept the new version."
+            "We may update these terms. The date at the top of this page shows when they were last changed. If you keep using the site or the app after a change, you accept the new version. If the community rules change, members are asked to agree again."
           ]
         },
         {
           "id": "law",
           "title": "Law and complaints",
           "paragraphs": [
-            "These terms are governed by the law that applies to the Al Leith Racing business in the place where it operates, and any dispute will be handled by the courts with authority under that law.",
+            "These terms are governed by the laws of the United Arab Emirates as they apply in the Emirate of Dubai, and the courts of Dubai decide any dispute. This does not take away any right or protection that the law of the place where you live gives you and that cannot be given up.",
             "If you have a complaint, please write to us first at info@al-leithracing.com so that we can try to put it right."
           ]
         }
       ],
-      "updated": "Last updated 20 December 2026",
-      "modified": "2026-12-20"
+      "updated": "Last updated 26 December 2026",
+      "modified": "2026-12-26"
     },
     "privacy": {
       "metaTitle": "Privacy Policy",
-      "metaDescription": "How Al Leith Racing handles personal information from this website and the Al Leith Racing app: what we collect, why, who handles it, how long we keep it, and your rights.",
+      "metaDescription": "How the Al Leith Racing website and app handle personal information: what we collect, why, who handles it, how long we keep it, and your rights.",
       "heading": "Privacy Policy",
-      "intro": "This policy explains what personal information Al Leith Racing collects through this website and the Al Leith Racing app, why we collect it, who handles it, and the choices you have.",
+      "intro": "This policy explains what personal information we collect through the Al Leith Racing website and the Al Leith Racing app, why we collect it, who handles it, how long we keep it, and your choices.",
       "sections": [
         {
           "id": "who",
           "title": "Who is responsible",
           "paragraphs": [
-            "Al Leith Racing is responsible for the personal information described in this policy. You can contact us at info@al-leithracing.com."
+            "MIDLINE INVESTMENT L.L.C, Business Bay, Dubai, United Arab Emirates, publishes the Al Leith Racing app and website for the Al Leith Racing stable. It is responsible for the personal information described in this policy. “We” means that company.",
+            "For anything about your information, write to info@al-leithracing.com."
           ]
         },
         {
           "id": "collect",
           "title": "What we collect",
           "paragraphs": [
+            "This section is about the website. The app is covered further down.",
             "Information you give us. If you use the contact form, we receive your full name, email address, mobile number (with its country), whether the number is on WhatsApp, the concern you choose and your message. If you use the account deletion form, we receive your full name, the email address of the account and your note, if you write one. If you write to us by email, WhatsApp or social media, we receive what you send and the account details that service shows us.",
-            "Information collected automatically. Like most websites, our hosting provider records technical details of each visit, such as the IP address, browser type, pages requested and the time, in server logs used to keep the site working and secure.",
-            "Information stored on your device. We remember your light or dark theme, your language and your answer to the cookie banner (see our Cookies Policy).",
+            "Information collected automatically. Our hosting company records technical details of each visit to the website, such as your internet address, the country and city it points to, your browser, the pages you ask for and the time.",
+            "To stop floods of messages, our forms count how many are sent from one internet address within ten minutes. The count is held in the server's memory and is not saved.",
+            "Information stored on your device. We remember your light or dark theme, your language and that you closed the cookie notice (see our Cookies Policy).",
             "We do not use analytics or advertising trackers on this site at present, and we never ask for payment details."
           ]
         },
         {
           "id": "use",
           "title": "How we use it",
-          "paragraphs": ["We use personal information to:"],
+          "paragraphs": [
+            "We use personal information from the website and the app to:"
+          ],
           "items": [
             "read and reply to your enquiry, or act on your request to delete an account;",
             "arrange a visit or a call, or discuss buying, training, a partnership or media requests with you;",
-            "keep the site secure and prevent abuse, for example by limiting how many messages one visitor can send;",
-            "remember your settings on the site;",
+            "give invited members their account, and show what they post to the people allowed to see it;",
+            "send notifications to people who said yes;",
+            "tell the public about the stable, its team and its wins;",
+            "keep the website and the app safe and working, find faults and stop abuse;",
+            "remember your settings;",
             "meet our legal obligations."
           ]
         },
@@ -1240,84 +1263,165 @@
           "id": "grounds",
           "title": "Why we may use it",
           "paragraphs": [
-            "Where privacy law requires a legal reason, we rely on: taking steps you ask for before any agreement is made; our legitimate interest in running the site and answering enquiries securely and sensibly; your consent, for any optional cookies; and our legal obligations."
+            "Privacy laws ask us to have a reason for each use. Our reasons are listed below. Some laws allow “legitimate interest” as a reason: a fair need of ours that does not override your rights. Where they do, we rely on it for safety, for the check for app updates and for the public pages, and you may object.",
+            "We make no decisions about you by computer alone that have a legal or similarly serious effect. The word filter only refuses a message, and limits only slow down too many requests.",
+            "Our reasons are:"
+          ],
+          "items": [
+            "for the members' area (your account and what you post and watch): it is needed to provide the service you use under our Terms;",
+            "for enquiries and deletion requests: to take the steps you ask for;",
+            "for notifications and any optional cookies: your consent, which you can take back at any time;",
+            "for server logs, limits, reports and the admin record: to keep the service and its members safe;",
+            "for the check for app updates: to keep the app up to date and working;",
+            "for the public pages about the team and wins: to tell the story of the stable, using public race results;",
+            "where the law requires us to keep or give information: our legal obligations."
           ]
         },
         {
           "id": "sharing",
           "title": "Who we share it with",
           "paragraphs": [
-            "We do not sell your personal information.",
-            "Your message or deletion request reaches us by email through Resend, an email delivery service, and is read by our team. Our hosting provider processes the technical data of visits. Both act on our behalf for those purposes only.",
-            "To protect the contact form and the account deletion form from automated messages, they use Google reCAPTCHA (the \"I'm not a robot\" box). When you use it, Google receives technical information from your browser, such as your IP address and how you interact with the box, and may set cookies. Google handles this under its own Privacy Policy and Terms.",
-            "We may disclose information if the law requires it, or to protect people, our rights or the security of the site."
+            "We do not sell your personal information, and we do not share it for advertising.",
+            "The companies below deliver parts of the service. Each of them commits, in its own published terms or privacy notice, to protecting personal information. We use only companies that give it the same or equal protection as this policy describes and as Apple's App Store rules require.",
+            "Apple and Google also run the app stores. They handle your download and your store account under their own privacy policies.",
+            "We may also give information to the authorities or others if the law requires it, or to protect people, our rights or the security of the service."
+          ],
+          "items": [
+            "Amazon Web Services runs our database, file storage, sign-in, server and logs. It sends the sign-in emails and passes our notifications to Apple.",
+            "Apple delivers notifications to iPhones. It receives the phone's notification address, a short general sentence such as “New comment on your update.”, and codes for the page to open (for a win, also its short public name). No member's name and nothing a member wrote is sent.",
+            "Expo delivers our app updates (see “What the app uses on your phone”).",
+            "OpenAI, an artificial intelligence service, writes the Arabic of the public pages about trainers and wins. When the system admin adds or changes a trainer or a win, our server sends it the new or changed English words: a trainer's name, biography and photo description, or a win's race details and report, the jockey's name, for some wins the trainer's name, and the photo descriptions. We send it nothing from a member's account and nothing a member posts. OpenAI says it keeps such words for up to 30 days, to check for misuse, or longer if the law requires it or to prevent harm.",
+            "Resend delivers the messages from our website's forms to us by email. It keeps its own record of those emails.",
+            "Namecheap hosts our email. Messages from our website's forms, and whatever you email to us, are kept in our mailbox there.",
+            "Vercel hosts our website, including this page, which the app opens.",
+            "Google runs the “I'm not a robot” box (reCAPTCHA) on the contact and account deletion forms. It receives technical information from your browser, such as your internet address and how you use the box, and may set a cookie. When you send a form, our server also passes Google your internet address to check the box. Google says it processes this for us under its Google Cloud data protection terms."
           ]
         },
         {
           "id": "transfers",
           "title": "Where it is processed",
           "paragraphs": [
-            "Our service providers may process information in countries other than yours, including countries with different data protection rules. Where the law requires, we make sure suitable safeguards are in place."
+            "Amazon Web Services keeps the app's database, files, sign-in and server logs in Stockholm, Sweden, in the European Union.",
+            "Expo, OpenAI, Resend, Vercel, Google and Namecheap are based in the United States and may process information there and in other countries. Apple may also process information in other countries. We are in the United Arab Emirates, so we also see information from there. Members see what is shared in the app wherever they are.",
+            "Some of these countries have data protection rules different from yours. Our service companies say in their published terms or privacy notices that they use recognised safeguards for such transfers, such as standard contractual clauses or the Data Privacy Framework. You can ask us for details."
           ]
         },
         {
           "id": "keeping",
-          "title": "How long we keep it",
+          "title": "How long we keep website information",
           "paragraphs": [
-            "We keep an enquiry or a deletion request for as long as we need it to deal with it, and for a reasonable time afterwards in case you follow up. Then we delete it. Server logs are kept by the hosting provider for a short period under its own routines. Settings stored in your browser stay there until you clear them."
+            "We keep an enquiry or a deletion request for as long as we need it to deal with it, and for a reasonable time afterwards in case you follow up. Then we delete it.",
+            "The website's logs are kept by the hosting company under its own rules. Settings stored in your browser stay there until you clear them or, for some, until you close the tab or the browser (see our Cookies Policy)."
           ]
         },
         {
           "id": "security",
           "title": "Keeping it safe",
           "paragraphs": [
-            "We use reasonable measures to protect personal information: an encrypted connection to the site and to the app, checking and limiting what the site's forms and the app send us, and keeping our email service key on the server, never in your browser or on your phone. No method of sending or storing information is completely secure."
+            "We use reasonable measures to protect personal information. The website and the app talk to us over encrypted connections. The app's database and file storage are encrypted and are not open to the public. Files are opened through links that stop working after a short time. Our server checks who a member is and what they may see. Passwords are held by Amazon Cognito, not by our server. Our service keys stay on our servers, never in your browser or on your phone.",
+            "No method of sending or storing information is completely secure. If a breach of security puts your information at risk, we will tell the authority and you, where the law requires it."
+          ]
+        },
+        {
+          "id": "app-visitors",
+          "title": "The app without an account",
+          "paragraphs": [
+            "Anyone can read the app's public pages (the team, horses and wins) and play the horse game without an account. We do not ask who you are.",
+            "For each request the app makes to our server, from a visitor or a member, our logs keep the internet address, the time, the kind of request, the result, its size and how long it took, with no name or email address. We keep a similar record for each photo or video that is sent or opened, with the file name and the app or browser used. We use these records to keep the service working and secure.",
+            "If you turn on notifications on an iPhone, we keep the phone's notification address, that it is an iPhone, your language, a scrambled copy of a random code the app made, and the first and last time the app sent us the address. We use them only to send news of new wins. You can turn notifications off in your phone's settings. That stops them showing, but does not by itself delete the address we hold. We delete it when the phone has not sent it to us for 90 days (see “How long we keep app information”)."
           ]
         },
         {
           "id": "app",
-          "title": "The Al Leith Racing app",
+          "title": "What we keep about members",
           "paragraphs": [
-            "Anyone can read the app's public pages (the team, horses, wins and race days) without an account, and we keep nothing about them on our server. The members' area is only for people the stable invites: there is no sign-up. Passwords and sign-in codes are held by Amazon Cognito, our sign-in service, not by our server. For a member we keep:"
+            "The members' area is only for people the stable invites: there is no sign-up. The stable gives us your name and email address when it invites you, and an account cannot be made without them. A profile photo, notifications and Face ID or fingerprint are your choice.",
+            "Passwords and sign-in codes are held by Amazon Cognito, our sign-in service, not by our server.",
+            "For a member we keep:"
           ],
           "items": [
-            "their full name and email address, the role we gave them (owner, trainer or system admin) and an optional profile photo;",
-            "the time they agreed to the community rules, and the last time they looked at updates;",
-            "what they post: videos or photos with a description, comments, replies and likes;",
-            "when an owner or a system admin plays a video in an update: who played it and when. Only the trainer who posted the update sees that name and time;",
-            "for a trainer, their horses and race entries;",
-            "the reports they send about content or people, and the notifications we send them;",
-            "if they turn on notifications, the notification address of their phone, with its type and language."
+            "full name, email address, role (owner, trainer or system admin) and an optional profile photo;",
+            "whether the account is invited, active or removed, when it was made, and whether it is an account made for the app stores' reviewers;",
+            "when the member agreed to the community rules and which version, and when they last looked at updates;",
+            "what they post: videos or photos with a description and a feeling, the horse, who posted it and when, comments, replies and likes;",
+            "when an owner or the system admin plays a video in an update, or has a photo of it on screen for one second: who and the last time;",
+            "for a trainer: their horses (with a photo, if they add one), race entries, and the wins they add, with the jockey's name and a written report;",
+            "the reports they send: the reason, their own words and what was done;",
+            "reports that other members send about you or about what you posted: the reason, their own words and what was done;",
+            "their list of notifications, and whether each was read;",
+            "how many photos and videos they sent on the last day they sent any, and how large they were, so that we can limit it;",
+            "if they turn on notifications on an iPhone, the same phone details as for a visitor (above). If notifications are still on after they sign out, the phone is kept as a visitor's phone;",
+            "in our admin record, which account did what, such as inviting, removing or deleting. The record holds no names or email addresses."
+          ]
+        },
+        {
+          "id": "app-who-sees",
+          "title": "Who sees what in the members' area",
+          "paragraphs": [
+            "What you do in the members' area is not public. These people can see it:"
+          ],
+          "items": [
+            "The system admin sees members' names, email addresses, roles and access, their updates, horses, race entries and wins, the admin record, and reports, with the name of the person who sent each one.",
+            "Owners see every trainer's updates, horses, race entries and wins, with the trainers' names and photos.",
+            "A trainer sees their own updates, horses, race entries and wins.",
+            "Every member who can see an update also sees its comments and likes, with each person's name, photo and role.",
+            "Only the trainer who posted an update sees which owners or system admin watched it, with name, photo and time. The app also uses this to show each viewer which updates they have not seen yet.",
+            "The few people who look after our systems can reach the database and the logs to run them and fix faults."
+          ]
+        },
+        {
+          "id": "people",
+          "title": "People shown on our public pages",
+          "paragraphs": [
+            "The website and the app show people of the stable and of its races: trainers and other team members, with names, photos, roles, countries and short biographies, and the jockeys and trainers named in race reports. This comes from the stable and from official public race results.",
+            "The app reads this from our server; a copy built into the app is shown until the newest one arrives, or when there is no connection. The website has its own copy, which changes only when we edit and publish it.",
+            "If this is about you and you want it corrected or removed, write to info@al-leithracing.com. Removing something in the app only hides it, and a photo that is replaced is no longer shown but stays in our storage. If you ask us to delete it, we delete it, photos included, unless the law lets us keep it. App versions already installed may show their built-in copy until they are updated."
           ]
         },
         {
           "id": "app-phone",
           "title": "What the app uses on your phone",
           "paragraphs": [
-            "The app has no advertising and no tracking across other apps or sites. It asks for only what it needs:"
+            "The app has no advertising and no tracking across other companies' apps or websites. It uses:"
           ],
           "items": [
             "Face ID or fingerprint, only if you turn it on, to open the app without typing your password. It stays on your phone and we never receive it.",
-            "Your photos, only when you pick a profile photo or a video to post. The app does not use your camera, location, microphone or contacts.",
+            "Your photos and videos, only the ones you pick: for your profile, a horse or an update (and, for the system admin, a trainer or a win on the public pages). Before the app sends a photo or video, it removes the location your camera saved in the file. The original on your phone stays as it is.",
             "Notifications, only if you say yes. You can turn them off in your phone's settings.",
-            "A random install code, with crash and speed figures, sent to Expo, the service that delivers our app updates. They are not linked to your name and are not used for tracking."
+            "Storage on your phone for your language, settings, game scores and the news you have seen. Copies of members' photos that the app kept are cleared when you sign out.",
+            "A random code for notifications, and your sign-in if you did not sign out, are kept in the phone's secure storage. They can stay there after you delete the app; a new install does not use the old sign-in.",
+            "When the app opens, it asks Expo, the service that delivers our app updates, whether there is a newer version, sending a random code for this install, whether your phone is an iPhone or Android, which versions of the app and its updates it has or could not open and, after a failed opening, the text of that error; like any connection, this shows Expo your internet address. Expo gets no speed figures, screen names or other crash reports from the app, and what it gets is not linked to your name or used for tracking.",
+            "Expo says it deletes the text of an error after three days. It gives no number of days for the rest; its privacy notice says it keeps information only as long as reasonably necessary.",
+            "The app does not read your phone's location (GPS), and does not use your camera, microphone or contacts."
           ]
         },
         {
           "id": "app-keeping",
-          "title": "Where the app's information is kept",
+          "title": "How long we keep app information",
           "paragraphs": [
-            "It is kept on servers of Amazon Web Services: the database, the file storage, sign-in, logs and email. Apple and Google deliver notifications to their phones.",
-            "We keep an account's information until the account is deleted. A photo or video that is removed or replaced is dropped from storage after 30 days. Database backups are kept for 14 days and are never used to bring back one person's data. Server logs are kept for 90 days."
+            "Amazon Web Services keeps this information for us in Stockholm, Sweden. We keep it like this:"
+          ],
+          "items": [
+            "Your account and what you post: until the account is deleted, also when the stable has ended your access. You can ask us to delete it at any time. Ending access does delete your phone's notification address; if notifications stay on, the app then registers the phone again as a visitor's phone, for news of new wins only.",
+            "Removed words: an update, comment, horse, race or win removed in the app is no longer shown to members (the system admin can still see a removed comment in a report about it). Its words stay in our database until the account it belongs to is deleted, so that we can deal with a report or undo a mistake.",
+            "Members' photos and videos: gone from our storage within 30 days after they are removed or replaced, or after the account is deleted. Those 30 days include the hidden copy our storage keeps for 14 days and, for a removed update or horse, the 14 days in which it can be brought back. This also covers a photo or video taken out of a post and a file sent but never posted. While a report about an update is open, we keep every photo and video its trainer sent for updates, including removed and never-posted ones, until the report is closed. If very many files are removed at once, the last ones can take a few days longer.",
+            "Photos of the public pages (the team and the wins) that we replace or hide: they stay in our storage, with no end date, unless you ask us to delete one that shows you.",
+            "Reports: a report about an update or comment is deleted when that update or comment is deleted together with an account. Other reports, with the words written in them, have no end date: we keep them to see what was reported and what was done, if it happens again or someone complains.",
+            "The admin record: no end date, so that we can see who did what if something goes wrong.",
+            "Notifications in the app: a read one is deleted 90 days after it was made. An unread one is kept until what it is about is deleted for good, or your account is deleted.",
+            "A phone's notification address: a member's is deleted when you sign out, when the stable ends your access or when you delete your account. If notifications are still on, the phone is then saved again as a visitor's phone. Any address is also deleted when Apple tells us it no longer works, for example some time after the app is deleted. A visitor's is also deleted when the phone has not sent it to us for 90 days. Turning notifications off in your phone's settings does not by itself delete an address.",
+            "Logs: 90 days. A record of a fault can hold your account's ID code, a file name or something that was being saved. Our network also logs the internet addresses of connections it refuses.",
+            "Database backups: no longer than 14 days, including the copy we make before each new release of our server. Backups are never used to bring back one person's data. If we ever have to restore the database from a backup, information deleted after that backup was made could come back with it."
           ]
         },
         {
           "id": "app-delete",
           "title": "Deleting your account",
           "paragraphs": [
-            "A member can delete their own account in the app: Settings, then “Delete account”. It takes effect at once. Someone who cannot open the app can ask on this site's account deletion page, or by writing to info@al-leithracing.com; we check that it is really them first.",
-            "We delete the sign-in; the name, email and photo; the updates, comments, replies and likes the member made, with their files and the replies to their comments; their views; for a trainer, their horses, race entries and the wins they added to their horses; and their notifications and notification address.",
-            "What stays: the stable's public records (the horses on the public pages, wins, results, race days and the Team page), which never belonged to an account; short notes in our admin record, such as that an account was deleted and when, with no name or email; the reports the member sent, or about their account, which then point to a deleted account and not to their name; and backups, until they expire. A deleted account cannot be brought back. The stable can invite the person again as a new account."
+            "A member can delete their own account in the app: Settings, then “Delete account”. It takes effect at once. The app will not delete the only system admin's account: write to info@al-leithracing.com and we will arrange it.",
+            "Someone who cannot open the app can ask on this site's account deletion page, or by writing to info@al-leithracing.com. We check that it is really them, delete the account within 30 days after they confirm, and write to them when it is done.",
+            "We delete the sign-in; the name, email and photo; the member's updates, with everyone's comments and likes on them; the member's own comments, likes and views, and the replies to their comments; for a trainer, their horses (with the updates about those horses), race entries and the wins they added; and their notifications and notification address. The photos and videos still in those updates, the current profile photo and the horses' photos are deleted at once; our storage keeps a hidden copy for 14 more days. A photo or video taken out of a post, an earlier profile or horse photo, and a file sent without posting are deleted automatically, within 30 days. If notifications stay on, the app then registers the phone again as a visitor's phone, for news of new wins only.",
+            "What stays: the stable's public records (the horses on the public pages, wins, results, race days and the Team page), which are not part of an account (to have your name or photo removed from them, write to us); an empty account entry with no name or email; our admin record; reports the member sent, with the words they wrote, and reports about their account; and logs and backup copies until they are deleted. A deleted account cannot be brought back. The stable can invite the person again as a new account."
           ],
           "link": {
             "href": "/delete-account",
@@ -1328,28 +1432,30 @@
           "id": "rights",
           "title": "Your rights",
           "paragraphs": [
-            "Depending on where you live, you may have the right to:"
+            "Depending on where you live, including under the data protection law of the United Arab Emirates, you may have the right to:"
           ],
           "items": [
-            "ask for a copy of the personal information we hold about you;",
+            "ask what we hold about you and get a copy of it, also in a form you can take elsewhere;",
             "ask us to correct it, or to delete it;",
-            "object to, or ask us to restrict, how we use it;",
-            "withdraw a consent you gave (for cookies, use Cookie settings in the footer);",
-            "complain to your local data protection authority."
+            "object to how we use it, or ask us to stop or to restrict that use;",
+            "withdraw a consent you gave (for notifications, use your phone's settings, and see “How long we keep app information” for the phone's address);",
+            "complain to a data protection authority."
           ]
         },
         {
           "id": "rights-how",
           "title": "Using your rights",
           "paragraphs": [
-            "To use any of these rights, write to us at info@al-leithracing.com. We may ask you to confirm who you are before we act on a request."
+            "To use any of these rights, write to us at info@al-leithracing.com. We may ask you to confirm who you are before we act on a request. We answer within one month.",
+            "We can correct your name. We cannot yet change the email address of an account. If you want a new one, and only if you ask, we delete the account with everything it posted and invite your new address.",
+            "If you are not happy with our answer, you may complain to the data protection authority where you live or work. In the United Arab Emirates, that is the federal data protection authority."
           ]
         },
         {
           "id": "children",
           "title": "Children",
           "paragraphs": [
-            "The site and the app are not aimed at children and we do not knowingly collect their personal information. If you think a child has sent us information, contact us and we will delete it."
+            "The website and the app are not aimed at children, and members are invited by the stable. The app does not ask anyone's age. We do not knowingly collect children's personal information. If you are a parent or guardian and think a child has given us information, write to us and we will delete it."
           ]
         },
         {
@@ -1367,16 +1473,16 @@
           ]
         }
       ],
-      "updated": "Last updated 24 December 2026",
-      "modified": "2026-12-24"
+      "updated": "Last updated 26 December 2026",
+      "modified": "2026-12-26"
     },
     "cookies": {
       "metaTitle": "Cookies Policy",
-      "metaDescription": "Which cookies and browser storage the Al Leith Racing website uses, what each one is for, how long it lasts, and how to change your choice at any time.",
+      "metaDescription": "Which cookies and browser storage the Al Leith Racing website uses, what each one is for, how long it lasts, and how to clear or block it.",
       "heading": "Cookies Policy",
-      "intro": "This policy explains which cookies and similar browser storage the Al Leith Racing website uses, what each is for, and how you can change your choice.",
-      "updated": "Last updated 24 December 2026",
-      "modified": "2026-12-24",
+      "intro": "This policy explains which cookies and similar browser storage the Al Leith Racing website uses, what each is for, and how you can clear or block them.",
+      "updated": "Last updated 26 December 2026",
+      "modified": "2026-12-26",
       "sections": [
         {
           "id": "what",
@@ -1396,14 +1502,14 @@
           "id": "optional",
           "title": "Optional cookies",
           "paragraphs": [
-            "We do not currently use analytics, advertising or tracking cookies. If we add any in future, they will stay switched off until you allow them in the cookie banner."
+            "We do not currently use analytics, advertising or tracking cookies. If we add any in future, we will ask you first, and they will stay off unless you say yes."
           ]
         },
         {
           "id": "choices",
           "title": "Your choices",
           "paragraphs": [
-            "When you first visit, the cookie banner asks you to accept all cookies, keep essential only, or customise. You can change your answer at any time with \"Cookie settings\" in the footer of every page.",
+            "There are no optional cookies, so there is nothing to accept or refuse. On your first visit a short notice says what this site saves; once you press OK it stays closed in this browser. You can open it again with \"Cookie notice\" in the footer of the website's pages. The app's introduction page, app.al-leithracing.com, has no footer and shows no notice: it saves only your light or dark choice (alr-app-theme) and that the opening animation has played (alr-gate-shown).",
             "You can also delete or block cookies in your browser settings. If you block the essential ones, the site still works, but it may forget your language or theme."
           ]
         },
@@ -1412,7 +1518,7 @@
           "title": "Third parties",
           "paragraphs": [
             "This site does not load advertising or social media scripts, and its fonts are served from the site itself. The links to WhatsApp, Instagram, TikTok and Facebook simply open those services, which may set their own cookies under their own policies.",
-            "The contact form and the account deletion form use Google reCAPTCHA (the \"I'm not a robot\" box) to stop automated messages. It loads only on those two pages. There, Google may set cookies and read information from your browser, under Google's own policies. We do not control those cookies."
+            "The contact form and the account deletion form use Google reCAPTCHA (the \"I'm not a robot\" box) to stop automated messages. It loads only on those two pages. There, Google may set cookies, such as _GRECAPTCHA, and read information from your browser. Google says it processes this information for us under its Google Cloud data protection terms."
           ]
         },
         {
@@ -1440,7 +1546,7 @@
           {
             "name": "NEXT_LOCALE",
             "type": "Cookie",
-            "purpose": "When the page's language is not your browser's language (for example after you switch to Arabic), remembers your choice so the site opens in it next time.",
+            "purpose": "Remembers your language when it is not your browser's (for example after you switch to Arabic), so an address without a language, such as al-leithracing.com/contact, opens in it. The home address, al-leithracing.com, always opens in English.",
             "duration": "Until you close the browser"
           },
           {
@@ -1450,10 +1556,16 @@
             "duration": "Until you clear it"
           },
           {
+            "name": "alr-app-theme",
+            "type": "Local storage",
+            "purpose": "Remembers your light or dark choice on the app's introduction page, app.al-leithracing.com.",
+            "duration": "Until you clear it"
+          },
+          {
             "name": "alr-cookie-consent",
             "type": "Local storage",
-            "purpose": "Remembers your answer to the cookie banner, so we do not ask again.",
-            "duration": "Until you clear it or change it"
+            "purpose": "Remembers that you closed the cookie notice, so it is not shown again.",
+            "duration": "Until you clear it"
           },
           {
             "name": "alr-gate-shown",
@@ -1468,12 +1580,12 @@
   "membersApp": {
     "metadata": {
       "title": "The Al Leith Racing app",
-      "description": "The private app for Al Leith Racing's trainers and owners: video updates from the stables, upcoming races and every horse. Coming soon to the App Store and Google Play."
+      "description": "The Al Leith Racing app: the team, horses, wins and a horse game for everyone, and a members' area for the stable's trainers and owners. Coming soon to the App Store and Google Play."
     },
     "navLabel": "Al Leith Racing links",
     "otherLanguage": "العربية",
     "heading": "Fourteen trainers. <em>One</em> app for the stable.",
-    "lede": "The private app for Al Leith Racing's trainers and owners.",
+    "lede": "Public pages for everyone, and a members' area for Al Leith Racing's trainers and owners.",
     "stores": {
       "appStoreLine": "Download on the",
       "playLine": "Get it on",

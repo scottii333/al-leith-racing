@@ -23,7 +23,7 @@ The footer background is dark navy, but the logo itself is the same full-color c
 
 ## The legal links
 
-"Terms & Conditions", "Privacy Policy" and "Cookies Policy" open the real pages described in [legal-pages.md](./legal-pages.md); "Delete your account" opens the page described in [delete-account-page.md](./delete-account-page.md); "Cookie settings" reopens the cookie banner.
+"Terms & Conditions", "Privacy Policy" and "Cookies Policy" open the real pages described in [legal-pages.md](./legal-pages.md); "Delete your account" opens the page described in [delete-account-page.md](./delete-account-page.md); "Cookie notice" shows the cookie notice again.
 
 ## The social links (Instagram, TikTok, Facebook)
 
