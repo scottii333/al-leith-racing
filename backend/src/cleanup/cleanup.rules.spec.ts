@@ -69,7 +69,7 @@ describe('planFiles', () => {
     expect(result).toMatchObject({ removed: [old], unused: [] });
   });
 
-  it('keeps every file no row names in the folder of a trainer with an open report, and only there', () => {
+  it('lets nothing go from the folder of a trainer with an open report, and only from theirs', () => {
     const trainer = randomUUID();
     const editedOut = `updates/${trainer}/${randomUUID()}.jpg`;
     const ofRemoved = `updates/${trainer}/${randomUUID()}.jpg`;
@@ -78,8 +78,10 @@ describe('planFiles', () => {
     const pointers = [other, pointer(ofRemoved, ago(BRING_BACK_DAYS))];
     expect(
       planFiles(files, pointers, NOW, [mediaKeyPrefix(trainer)]),
-    ).toMatchObject({ removed: [ofRemoved], unused: [elsewhere] });
-    expect(planFiles(files, pointers, NOW).unused).toContain(editedOut);
+    ).toMatchObject({ removed: [], unused: [elsewhere] });
+    expect(names(planFiles(files, pointers, NOW))).toEqual(
+      expect.arrayContaining([editedOut, ofRemoved]),
+    );
   });
 
   it('keeps a file two rows name while one of them still needs it', () => {
