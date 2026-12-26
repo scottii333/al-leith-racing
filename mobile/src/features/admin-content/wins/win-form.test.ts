@@ -6,7 +6,6 @@ import {
   checkWin,
   dateOfDay,
   dayOfDate,
-  digitsOf,
   emptyWinForm,
   formOfWin,
   hasErrors,
@@ -74,7 +73,12 @@ describe('formOfWin and winBody', () => {
       fieldSize: 8,
       prizeAed: 99000,
     });
-    expect(digitsOf('9a9,0')).toBe('990');
+  });
+
+  it('sends a time and odds typed with Arabic digits as 0-9, and the words as typed', () => {
+    const form = { ...filled(), winningTime: '١:٤٣.٢٧', odds: '۹/۱', goingEn: 'Good ٢' };
+    expect(checkWin(form, NEW)).toEqual({});
+    expect(winBody(form)).toMatchObject({ winningTime: '1:43.27', odds: '9/1', goingEn: 'Good ٢' });
   });
 
   it('never sends a key our server does not take, and never an Arabic one', () => {

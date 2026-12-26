@@ -12,7 +12,7 @@ In this order. "Time" is written only where the store or the service states it. 
 |---|---|---|---|
 | 1 | The live server exists and holds the public content: reviewers use the real app on it (go-live.md, [Part 2](./go-live.md#part-2-the-free-part-of-production-on-aws) and [Part 4](./go-live.md#part-4-the-paid-part-of-production-on-aws)) | Owner clicks, lead prepares and checks | Email service (SES): first answer [within 96 hours](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) |
 | 2 | The privacy policy says what the app does ([list](#what-does-not-match-yet)) and a lawyer has read it with the Terms | Lead writes, lawyer reads, owner approves | Not known |
-| 3 | The nightly clean-up really deletes on the live server, because the policy promises 30 days ([decision 0122](./decisions/0122-nightly-clean-up.md)) | Owner says yes, lead switches it on | |
+| 3 | The nightly clean-up really deletes on the live server, because the policy promises 30 days ([decision 0122](./decisions/0122-nightly-clean-up.md)). Switched on in the code with the owner's yes (2026-12-26); it starts when the live server is deployed ([go-live.md](./go-live.md), step 25) | Owner deploys, lead checks its first line | |
 | 4 | Written permission for every photo and video (owner item 3) | Owner | |
 | 5 | Push on a real iPhone proven, or left out of the first release (owner item 1) | Owner | Arrived 2026-12-25; tap not tried |
 | 6 | All Arabic read: this page, the two iPhone questions, the community rules, the policy and the Terms (owner item 8) | Native Arabic reader | Not known |
@@ -205,7 +205,7 @@ Apple works out the rating from the answers. With these answers it is **13+**, b
 | Question | Answer | Why |
 |---|---|---|
 | Parental controls · Age assurance | No · No | The app has neither |
-| Unrestricted web access | No | Inside the app only our own Privacy and Terms pages open, and there is no place to type a web address (`mobile/src/hooks/use-website-page.ts`). Contact us opens WhatsApp, the email app or Instagram, outside the app (`contact-screen.tsx`) |
+| Unrestricted web access | No | Inside the app only our own Privacy, Terms and Contact pages open, and there is no place to type a web address (`mobile/src/hooks/use-website-page.ts`). The members' Contact us screen opens WhatsApp, the email app or Instagram, outside the app (`contact-screen.tsx`) |
 | User-generated content | Yes | Members post photos, videos, comments and replies ([spec.md](./spec.md), R4, R6, R27) |
 | Social media | Yes | Members like and comment on updates in a feed. This gives 13+ |
 | Social media turned off for people under 13 | No | The app does not ask for an age |
@@ -230,17 +230,21 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 
 | Apple's name | What it is here | Used for | Linked | Sure? | Where it comes from |
 |---|---|---|---|---|---|
-| Name | A member's full name | App functionality | Yes | Yes | `backend/src/database/schema/people.ts` |
-| Email address | A member's email | App functionality | Yes | Yes | Same file |
-| User ID | The account's number | App functionality | Yes | Yes | Same file |
+| Name | A member's full name; and the name a visitor types on the website's Contact page | App functionality | Yes | Yes | `backend/src/database/schema/people.ts`, `client/src/lib/contact-schema.ts` |
+| Email address | A member's email; and the one a visitor types on the Contact page | App functionality | Yes | Yes | Same files |
+| Phone number | The mobile number a visitor types on the Contact page, and whether it is on WhatsApp | App functionality | Yes | Yes, declared to be safe (below) | `client/src/lib/contact-schema.ts` |
+| Customer support | The subject and message a visitor sends from the Contact page | App functionality | Yes | Yes, declared to be safe (below) | Same file |
+| User ID | The account's number | App functionality | Yes | Yes | `backend/src/database/schema/people.ts` |
 | Photos or videos | Profile photo, horse photos, the photos and videos of an update, the system administrator's pictures of wins and trainers | App functionality | Yes | Yes | `people.ts`, `stable.ts`, `updates.ts` and `content.ts` in `backend/src/database/schema/` |
 | Other user content | Descriptions, feelings, comments, replies, reports, and a trainer's horses, races and wins | App functionality | Yes | Yes | `updates.ts`, `messages.ts`, `stable.ts` |
-| Product interaction | Likes, who has watched an update, when a member last opened Updates, how many files a member sent that day | App functionality | Yes | Yes | `updates.ts`, `people.ts` |
+| Product interaction | Likes, who has watched an update, when a member last opened Updates, how many files a member sent that day; and how a visitor uses Google's robot check on the Contact page | App functionality | Yes | Yes | `updates.ts`, `people.ts`; `client/src/components/shared/RecaptchaCheckbox.tsx` |
 | Device ID | The iPhone's notification address, kept with a member's account or alone for a visitor; and Expo's random install number | App functionality, analytics | Yes | **Waits for owner item 1.** Without push the answer to "linked" is No | `messages.ts` (`devices`), `mobile/src/lib/notifications/push.ts`, [Expo's page for quick fixes](https://docs.expo.dev/eas-update/store-privacy-declarations/) |
 | Crash data | The text of an error that stopped the app opening, and which quick fixes failed to start, sent to Expo | App functionality | No | Yes | [Expo's page for quick fixes](https://docs.expo.dev/eas-update/store-privacy-declarations/) |
-| Other diagnostic data | The internet address in our own logs (the server's and the file storage's), kept 90 days in production, and in the log of our website's host when the Privacy or Terms page is opened | App functionality | **Yes** | Yes. Apple says to declare an internet address by its use and names diagnostics as one choice. Our logs are linked: Apple counts personal data under privacy laws as linked, and the storage log also holds the file's name, which can hold an account's number | `api-gateway.ts` and `media-stack.ts` in `infra/lib/stacks/`, `infra/lib/config/environments.ts` |
+| Other diagnostic data | The internet address in our own logs (the server's and the file storage's), kept 90 days in production, and in the log of our website's host when the Privacy, Terms or Contact page is opened; and the internet address and browser details that Google's robot check reads on the Contact page, with any cookie it sets | App functionality | **Yes** | Yes. Apple says to declare an internet address by its use and names diagnostics as one choice. Our logs are linked: Apple counts personal data under privacy laws as linked, and the storage log also holds the file's name, which can hold an account's number | `api-gateway.ts` and `media-stack.ts` in `infra/lib/stacks/`, `infra/lib/config/environments.ts` |
 
-**Not collected:** performance data, screen names and approximate location (Expo's speed and crash numbers are switched off, [decision 0055](./decisions/0055-eas-observe.md), and Expo works no location out of a check for a quick fix), exact location, contacts, phone number, payment details, purchases, health, web history. What people type in Search stays on the phone (`mobile/src/features/search/search-results.ts`), and so do the horse game's best time, number of races and sound settings, so Apple's "Gameplay content" is not collected ([decision 0118](./decisions/0118-horse-game-in-the-app.md)). Check this line again on the code of the release build. Face ID stays on the phone. Passwords go only to Amazon Cognito, our sign-in service ([sign-in.md](./sign-in.md)).
+**Not collected:** performance data, screen names and approximate location (Expo's speed and crash numbers are switched off, [decision 0055](./decisions/0055-eas-observe.md), and Expo works no location out of a check for a quick fix), exact location, contacts, payment details, purchases, health, web history. The app never reads the phone's own number or address book: a number arrives only when a visitor types it on the Contact page. What people type in Search stays on the phone (`mobile/src/features/search/search-results.ts`), and so do the horse game's best time, number of races and sound settings, so Apple's "Gameplay content" is not collected ([decision 0118](./decisions/0118-horse-game-in-the-app.md)). Check this line again on the code of the release build. Face ID stays on the phone. Passwords go only to Amazon Cognito, our sign-in service ([sign-in.md](./sign-in.md)).
+
+**Why the Contact page is in this table:** since 2026-12-26 the end of Home opens our website's Contact page inside the app ([privacy-facts.md](./privacy-facts.md#the-contact-page)). Apple says data collected through web pages must be declared, unless people are browsing the open web. Apple lets an app leave out a rare, optional form only when it meets all of Apple's conditions, one being that the person gives the data "in your app's interface". Ours is a web page, so we declare it ([Apple's page](https://developer.apple.com/app-store/app-privacy-details/), read 2026-12-26).
 
 **The public list of trainers and jockeys is separate from the accounts**, so their names are not in this table. A trainer on it can also be a member, and nothing links the two ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md)). For the Arabic, the server sends OpenAI the English words of that public list: a trainer's name, biography and photo description, and a win's race words, names, report and photo descriptions (`trainer-translation.ts` and `win-translation.ts` in `backend/src/content/`). It never sends anything read from an account, an update or a comment. The privacy policy must say so, and Apple also asks for the person's "explicit permission" before personal data goes to another company's AI (5.1.2(i)). The lawyer in owner item 2 says if that covers names already published in race results, and the names and biographies of the public trainers, who can also be members.
 
@@ -248,7 +252,7 @@ Apple added the two new questions on 16 November 2026 and wants them answered fo
 
 ### Review notes
 
-3623 of 4000 bytes. English only. Fill in the four places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md). Apple refuses notes that miss what the app is for, the tested phones, the services it uses or a working account ([Apple's list](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)). If push is left out (owner item 1), take out "Apple notifications" and "or notifications".
+3728 of 4000 bytes. English only. Fill in the four places in square brackets **in App Store Connect, never in this file**. How to make the two accounts: [store-review-access.md](./store-review-access.md). Apple refuses notes that miss what the app is for, the tested phones, the services it uses or a working account ([Apple's list](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)). If push is left out (owner item 1), take out "Apple notifications" and "or notifications".
 
 - **Sign-in required:** on.
 - **User name:** `[REVIEW OWNER EMAIL - OWNER TO FILL IN]`
@@ -261,7 +265,7 @@ WHAT IT IS FOR
 The public part shows the stable's wins, race reports and trainers to anyone who follows horse racing, and has a short horse game. In the members' area the stable's trainers post updates about the horses for the horses' owners. The app is free, sells nothing and has no advertising.
 
 PUBLIC PART, NO ACCOUNT
-On the first screen, slide the button to enter. The bottom menu has five icons: Home, Team, Game, Wins and Sign in. Search and the notifications list are at the top of Home. The Privacy Policy and the Terms are at the end of Home, and in Settings for members.
+On the first screen, slide the button to enter. The bottom menu has five icons: Home, Team, Game, Wins and Sign in. Search and the notifications list are at the top of Home. The Privacy Policy, the Terms and Contact us are at the end of Home; members have them in Settings.
 
 HORSE GAME, NO ACCOUNT
 Tap the middle icon of the bottom menu (Game), then Play. It is a short 3D horse race against four rivals controlled by the phone, and it turns the picture sideways. It is inside the app and works without internet. It has no betting, no coins and nothing to buy. The best time stays on the phone.
@@ -299,7 +303,7 @@ Owner: Account, Delete account. Trainer: Account, Settings, Delete account. It a
 GOOD TO KNOW
 - Some race reports show the starting price under "Odds". It is a fact from the race record. Nothing can be bet on.
 - The app works the same in every country, in English and Arabic.
-- Services we use: Amazon Web Services (sign-in, server, files), Expo (app updates), Apple notifications, and OpenAI (our server uses it to write the Arabic of the public pages).
+- Services we use: Amazon Web Services (sign-in, server, files), Expo (app updates), Apple notifications, and OpenAI (our server uses it to write the Arabic of the public pages). The Contact us page of our website uses Resend (email) and Google reCAPTCHA (robot check).
 - Tested on: [IPHONE MODELS AND IOS VERSIONS - TO FILL IN]
 
 Contact for this review: [NAME, PHONE WITH COUNTRY CODE, EMAIL - OWNER TO FILL IN]
@@ -482,29 +486,32 @@ Give `info@al-leithracing.com` or a company email. Google's public pages do not 
 
 Not needed for the internal test, needed for every other track. This form is about the Android app only. The Android app sends no notification address, so none is listed (`mobile/src/lib/notifications/push.ts`). Add it to "Device or other IDs" when Android push is built.
 
+**The website's Contact page** opens inside the app from the end of Home. Google counts what a web view opened from the app collects, when the developer controls its page. Ours opens in the phone's browser over the app, not in a web view; we count it the same, to be safe.
+
 | Question | Answer | Why |
 |---|---|---|
 | Does the app collect or share the listed kinds of data? | Yes | The table below |
-| Is all of it encrypted on the way? | Yes | A store build stops if our server's address is not https (`mobile/app.config.ts`); files, sign-in and Expo use https too |
+| Is all of it encrypted on the way? | Yes | A store build stops if our server's address is not https (`mobile/app.config.ts`); files, sign-in, Expo and our website use https too |
 | Can people create an account in the app? | No. The stable's system administrator invites each person, and the app does not send anyone to a sign-up page | [spec.md](./spec.md), R14. **Not sure** how the form words an account made outside the app: read its choices |
 | Can people ask for their data to be deleted? | Yes | In the app: Delete account ([spec.md](./spec.md), R21). Google asks every app this question. The way to delete in the app and the web link below are a must only where people make an account in the app; ours has both |
 | Link to ask for account deletion | `https://al-leithracing.com/en/delete-account` (Arabic: `/ar/delete-account`) | Both opened on 2026-12-24 |
 | What stays after a deletion (Google wants people told) | A note that an account was deleted, with no name or email; reports the member sent, or about their account; backups, and a hidden copy of the deleted files, for 14 days; logs for 90 days | [decision 0097](./decisions/0097-how-an-account-is-deleted.md), `infra/lib/config/environments.ts`, `infra/lib/stacks/media-stack.ts` |
 
-**Shared with other companies: No for every line.** Amazon Web Services and Expo handle the data for us, which Google counts as collecting, not sharing. OpenAI gets only the words of the public pages.
+**Shared with other companies: No for every line.** Amazon Web Services and Expo handle the data for us, which Google counts as collecting, not sharing. So do Resend, which emails a Contact page message to us, and Google's robot check on that page: Google says [it processes that data for the site owner](https://docs.cloud.google.com/recaptcha/docs/faq) (see [What does not match yet](#what-does-not-match-yet)). OpenAI gets only the words of the public pages.
 
-**Optional or required:** Google calls data optional when a person "can use the app without providing it". The public pages and the game need no account, so what only a member gives is optional. What Expo gets from every phone is required.
+**Optional or required:** Google calls data optional when a person "can use the app without providing it". The public pages and the game need no account, so what only a member gives, and what a visitor types on the Contact page, is optional. What Expo gets from every phone is required.
 
 | Google's name | What it is here | Required or optional | Used for | Sure? |
 |---|---|---|---|---|
-| Name · Email address | A member's details, typed by the system administrator | Optional | App functionality, account management | Yes |
+| Name · Email address | A member's details, typed by the system administrator; a visitor's, typed on the Contact page | Optional | App functionality, account management | Yes |
+| Phone number | The mobile number a visitor types on the Contact page | Optional | App functionality | Yes |
 | User IDs | The account's number | Optional | App functionality, account management | Yes |
 | Photos · Videos | What a member picks: profile photo, horse photo, update; the system administrator's pictures of wins and trainers | Optional | App functionality | Yes |
-| Other user-generated content | Descriptions, comments, replies, reports, horses, races, wins | Optional | App functionality | Yes |
+| Other user-generated content | Descriptions, comments, replies, reports, horses, races, wins; the subject and message sent from the Contact page | Optional | App functionality | Yes |
 | Other actions | Likes | Optional | App functionality | Yes |
-| App interactions | Who has watched an update, when a member last opened Updates, how many files a member sent that day | Optional | App functionality, security | Yes |
+| App interactions | Who has watched an update, when a member last opened Updates, how many files a member sent that day; how a visitor uses Google's robot check on the Contact page | Optional | App functionality, security | Yes |
 | Crash logs | The text of an error that stopped the app opening, and which quick fixes failed to start (Expo) | Required | Analytics | Yes, [Expo's page for quick fixes](https://docs.expo.dev/eas-update/store-privacy-declarations/) says so. Google counts finding and fixing crashes as analytics |
-| Device or other IDs | Expo's random install number; the internet address in our logs | Required | App functionality, analytics, security | **Not sure** for the internet address: Google says to declare it by its use, and names no kind for a security log |
+| Device or other IDs | Expo's random install number; the internet address in our logs; a cookie the robot check may set on the Contact page | Required | App functionality, analytics, security | **Not sure** for the internet address: Google says to declare it by its use, and names no kind for a security log |
 
 None of it is handled only for a moment ("ephemerally"): all of it is stored. The files behind each line are the ones in the Apple table above.
 
@@ -587,7 +594,7 @@ Apple takes JPEG or PNG without transparency. Google takes JPEG or 24-bit PNG wi
 
 ## What does not match yet
 
-Found on 2026-12-24 and 2026-12-25 while writing this page. The answers above follow **the code**. Each line is done in the place named, before the first submission. A sentence in quotes is a proposal for the lawyer (owner item 2); its Arabic follows, and a native reader checks it.
+Found from 2026-12-24 to 2026-12-26 while writing this page. The answers above follow **the code**. Each line is done in the place named, before the first submission. A sentence in quotes is a proposal for the lawyer (owner item 2); its Arabic follows, and a native reader checks it.
 
 | What | Where | To do |
 |---|---|---|
@@ -596,6 +603,7 @@ Found on 2026-12-24 and 2026-12-25 while writing this page. The answers above fo
 | Who has watched: only "plays a video" is named, in the draft too | Privacy policy | "when an owner or a system admin plays a video in an update, or keeps its photo on the screen for a second: who it was and when" |
 | Race days are named as a public page of the app; the draft puts them in the members' area | Privacy policy and Terms | Take them out: no screen of the app shows them today. A member only gets a notification when one is added |
 | "The private app" | The website's app page (`membersApp` in `client/messages/en.json`) | Say it is a public listing with a private members' area |
+| Google's robot check on the website's forms: the policies say Google handles its data under Google's own rules, but [Google says](https://docs.cloud.google.com/recaptcha/docs/faq) (read 2026-12-26) that since 2 April 2026 it processes it for the site owner | Privacy policy and Cookies policy | The lawyer checks that this holds for our reCAPTCHA key, then the words change. "Not shared" in [Data safety](#data-safety) rests on it |
 | Wins since July 2025 | The app's saved copy says 30 (6 in the UK) since 2026-12-24, as the website counts. The numbers our server holds may still say 29 and 5 | The admin sets 30 and 6 (Account, Admin, Content, Stable numbers) ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |
 
 ## Where the facts come from
@@ -615,7 +623,7 @@ Found on 2026-12-24 and 2026-12-25 while writing this page. The answers above fo
 
 ## Sources
 
-All read on 2026-12-24 and again on 2026-12-25; Expo's two privacy pages once more on 2026-12-26.
+All read on 2026-12-24 and again on 2026-12-25; Expo's two privacy pages once more on 2026-12-26. Apple's App Privacy page and Google's Data safety page were read once more on 2026-12-26, and Google's [reCAPTCHA FAQ](https://docs.cloud.google.com/recaptcha/docs/faq) for the first time.
 
 - **Apple:** [app information](https://developer.apple.com/help/app-store-connect/reference/app-information) (name, subtitle) · [version information](https://developer.apple.com/help/app-store-connect/reference/platform-version-information) (promotional text, description, keywords, support address, copyright, review notes) · [search](https://developer.apple.com/app-store/search/) (keywords) · [categories](https://developer.apple.com/app-store/categories/) · [languages](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations) · [screenshots](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications) · [age ratings](https://developer.apple.com/help/app-store-connect/reference/age-ratings-values-and-definitions) · [App Privacy](https://developer.apple.com/app-store/app-privacy-details/) · [encryption papers](https://developer.apple.com/help/app-store-connect/reference/export-compliance-documentation-for-encryption) · [privacy file of libraries](https://developer.apple.com/support/third-party-SDK-requirements/) · [what a complete review needs](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/) · [review times](https://developer.apple.com/distribute/app-review/) · [new age questions](https://developer.apple.com/news/?id=yxkh08us) · [laws on age checks](https://developer.apple.com/support/age-assurance/) (updated by Apple on 2026-12-23) · [account deletion](https://developer.apple.com/support/offering-account-deletion-in-your-app/) · [review guidelines](https://developer.apple.com/app-store/review/guidelines/) (last updated by Apple on 2026-10-16)
 - **Google:** [store texts](https://support.google.com/googleplay/android-developer/answer/9859152) · [pictures](https://support.google.com/googleplay/android-developer/answer/9866151) · [rules for texts](https://support.google.com/googleplay/android-developer/answer/9898842) · [categories and tags](https://support.google.com/googleplay/android-developer/answer/9859673) · [App content](https://support.google.com/googleplay/android-developer/answer/9859455) · [sign-in details](https://support.google.com/googleplay/android-developer/answer/15748846) · [release notes](https://support.google.com/googleplay/android-developer/answer/9859348) · [developer account details](https://support.google.com/googleplay/android-developer/answer/13628312) · [trader status](https://support.google.com/googleplay/android-developer/answer/17594752) · [tests for new personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465) · [photo permissions](https://support.google.com/googleplay/android-developer/answer/16935362) · [user data](https://support.google.com/googleplay/android-developer/answer/10144311) · [content rating](https://support.google.com/googleplay/android-developer/answer/9859655) and its [help topics](https://support.google.com/googleplay/android-developer/topic/6181287) · [target audience](https://support.google.com/googleplay/android-developer/answer/9867159) · [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) · [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) · [content made by users](https://support.google.com/googleplay/android-developer/answer/9876937) · [financial features](https://support.google.com/googleplay/android-developer/answer/13849271) · [health](https://support.google.com/googleplay/android-developer/answer/14738291) · [AI-made pictures](https://support.google.com/googleplay/android-developer/answer/17262077) · [gambling](https://support.google.com/googleplay/android-developer/answer/9877032)

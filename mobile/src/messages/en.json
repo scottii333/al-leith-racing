@@ -572,7 +572,7 @@
   "notifications": {
     "title": "Notifications",
     "pushQuestion": "Get notifications?",
-    "turnOn": "Turn on notifications",
+    "winNews": "Get news of every new win",
     "areOff": "Notifications are off",
     "openSettings": "Open Settings",
     "back": "Back",
@@ -1411,6 +1411,7 @@
       "addAsk": {
         "title": "Add this win?",
         "text": "Everyone will be told about this win.",
+        "textOldRace": "No notification will be sent: the race was more than 14 days ago.",
         "confirm": "Add win"
       },
       "added": "Win added",

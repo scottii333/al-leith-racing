@@ -7,6 +7,7 @@ import { Pair as ShortPair } from '@/components/ui/pair';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
 import { useTranslation } from '@/i18n';
+import { onlyDigits } from '@/lib/ascii-digits';
 import type { AdminChoice } from '@/lib/api/admin-content-wins';
 import { SURFACES, WIN_COUNTRIES, GRADES } from '@/lib/content/types';
 
@@ -15,7 +16,6 @@ import { useProblem } from './use-problem';
 import {
   dateOfDay,
   dayOfDate,
-  digitsOf,
   SINGLE_LIMITS,
   WIN_LIMITS,
   type WinErrors,
@@ -134,7 +134,7 @@ function Single(
     <TextField
       label={label}
       value={form[field]}
-      onChangeText={(text) => set(field, numeric ? digitsOf(text) : text)}
+      onChangeText={(text) => set(field, numeric ? onlyDigits(text) : text)}
       placeholder={props.hint}
       keyboardType={numeric ? 'number-pad' : 'default'}
       direction="ltr"

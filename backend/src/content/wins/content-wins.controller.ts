@@ -43,7 +43,7 @@ export class ContentWinsController {
     return this.wins.list();
   }
 
-  // A new win is told to every member, as the old address did (R10).
+  // A new win of a recent race is told to every member; an older one is only saved (R10, R40).
   @Post()
   @Throttle(POSTING_LIMIT)
   @Can(AdminPolicy, 'manage')

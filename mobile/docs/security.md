@@ -16,7 +16,7 @@ We follow the public standard **OWASP MASVS 2.1** (see [standards.md](./standard
 | Bad input breaks or attacks the system | Check every input in the app and again on the server | Built (app forms and server schemas) |
 | Data is read while travelling over the internet | Secure connections (HTTPS) only | Built in the app: a store build refuses a plain http address (`src/lib/config.ts`). Server reached over HTTPS (API Gateway, Preview); production not set up yet |
 | A library we use has a known flaw | Locked versions, weekly update proposals, audits | Built |
-| Development mistakes touch real data | Separate development and live data, different keys | Partly: development and Preview are separate; production not set up yet |
+| Development mistakes touch real data | Separate development and live data, different keys | Partly: development and Preview are separate; production is being set up (network and sign-in since 2026-12-26) |
 | Personal data is collected carelessly | Collect only what a feature needs, say so first | Personal data is collected: see [privacy-facts.md](./privacy-facts.md). The place where a photo or video was taken is taken out on the phone, before it is sent (`src/lib/place/`, [decision 0123](./decisions/0123-photos-leave-without-their-place.md)) |
 
 ## Rules
@@ -93,7 +93,7 @@ We follow the public standard **OWASP MASVS 2.1** (see [standards.md](./standard
 ### Privacy
 - Collect only what a feature truly needs, and say plainly what and why before collecting it.
 - No personal data in logs, analytics or error reports. The speed and crash numbers (EAS Observe) are switched off until a person says yes, and are set up never to carry a route's `key`, which can name a member, and to record no network addresses ([decision 0055](./decisions/0055-eas-observe.md)).
-- Before launch, a lawyer must confirm what the laws where our users live require.
+- Before launch, Claude checks the Privacy Policy and the Terms ([go-live.md](./go-live.md), step 2). No lawyer is asked (owner, 2026-12-26). This is not legal advice, so a legal mistake is still the company's.
 
 ## Where we stand against OWASP MASVS 2.1
 
@@ -101,12 +101,12 @@ We follow the public standard **OWASP MASVS 2.1** (see [standards.md](./standard
 |---|---|---|
 | STORAGE | Sensitive data kept safely on the phone | Built: the sign-in pass is kept only in this phone's secure storage (Keychain / Keystore), never carried to another phone by a backup, and a damaged pass counts as signed out (rule R12) |
 | CRYPTO | Use proven encryption, never invent our own | Rule: use the phone's and provider's, never write our own |
-| AUTH | Sign-in is done correctly, server decides | Built in development: Amazon Cognito does sign-in, our API checks the pass on every request and takes the role from our database, never from the pass (since 2026-12-15, [0050](./decisions/0050-api-sign-in-and-permissions.md)), and the optional Face ID or fingerprint unlock is built (rule R11). Also set up for Preview; production not set up yet ([0035](./decisions/0035-aws-only.md)) |
+| AUTH | Sign-in is done correctly, server decides | Built in development: Amazon Cognito does sign-in, our API checks the pass on every request and takes the role from our database, never from the pass (since 2026-12-15, [0050](./decisions/0050-api-sign-in-and-permissions.md)), and the optional Face ID or fingerprint unlock is built (rule R11). Also set up for Preview; production has its sign-in pool since 2026-12-26, with no accounts yet ([0035](./decisions/0035-aws-only.md)) |
 | NETWORK | Secure connections only | Built: a store build refuses plain http; the Preview server is reached over HTTPS |
 | PLATFORM | Safe use of phone features, links and inputs | Partly (link rules written; while signed in, the app switcher shows only the brand on iPhone and an empty page on Android 13 and newer) |
 | CODE | Safe, up-to-date code and tools | Built (locked versions, audits, lint) |
 | RESILIENCE | Hard to reverse-engineer or tamper with | Not targeted yet. Needs a decision: usually only for apps that hold money or very sensitive data. |
-| PRIVACY | Respect people's data | Partly: personal data is listed in [privacy-facts.md](./privacy-facts.md) and the website policy is written; a lawyer still has to read it |
+| PRIVACY | Respect people's data | Partly: personal data is listed in [privacy-facts.md](./privacy-facts.md) and the website policy is written; Claude's check of it is still to do ([go-live.md](./go-live.md), step 2) |
 
 ## Before any release
 
