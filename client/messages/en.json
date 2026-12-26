@@ -825,7 +825,7 @@
         },
         {
           "name": "Copies that are deleted later",
-          "text": "Our storage keeps a hidden copy of a deleted file for 14 days. Database backups are kept for 14 days and server logs for 90 days. Copies made before a new release of our server are deleted by hand later. Backups are never used to bring back one person's data. If we ever have to restore the database from a backup, information deleted after that backup was made could come back with it."
+          "text": "Our storage keeps a hidden copy of a deleted file for 14 days. Database backups, including the copy we make before a new release of our server, are kept no longer than 14 days, and server logs for 90 days. Backups are never used to bring back one person's data. If we ever have to restore the database from a backup, information deleted after that backup was made could come back with it."
         },
         {
           "name": "Update check information",
@@ -1165,7 +1165,7 @@
           "paragraphs": [
             "A word filter refuses some written words in updates, comments, horses, race entries and wins before they are saved. It does not check photos or videos, and it cannot catch everything.",
             "Each new report appears in the system admin's Reports list, and the system admin decides what to do: remove the update or comment, remove the member's access, or take no action.",
-            "The system admin can remove an update or a comment in the app, and can remove a member's access, without warning, when something breaks these rules. Removing access does not by itself remove what the member posted. For anything else, such as a photo or a horse's details, write to us: we can ask the member who added it to change or remove it, or delete that member's account with what it holds. If you think something of yours was removed by mistake, write to us.",
+            "The system admin can remove a reported update, or a comment, in the app, and can remove a member's access, without warning, when something breaks these rules. Removing access does not by itself remove what the member posted. For anything else, such as a photo or a horse's details, write to us: we can ask the member who added it to change or remove it, or delete that member's account with what it holds. If you think something of yours was removed by mistake, write to us.",
             "You can delete your own comments, and you can delete your account in the app, as our Privacy Policy explains."
           ]
         },
@@ -1282,7 +1282,7 @@
           "title": "Who we share it with",
           "paragraphs": [
             "We do not sell your personal information, and we do not share it for advertising.",
-            "The companies below deliver parts of the service. Each of them commits, in its own published terms or privacy notice, to protecting personal information.",
+            "The companies below deliver parts of the service. Each of them commits, in its own published terms or privacy notice, to protecting personal information. Each gives what it receives the same or equal protection as this policy describes and as Apple's App Store rules require.",
             "Apple and Google also run the app stores. They handle your download and your store account under their own privacy policies.",
             "We may also give information to the authorities or others if the law requires it, or to protect people, our rights or the security of the service."
           ],
@@ -1404,14 +1404,14 @@
           "items": [
             "Your account and what you post: until the account is deleted, also when the stable has ended your access. You can ask us to delete it at any time. Ending access does delete your phone's notification address; if notifications stay on, the app then registers the phone again as a visitor's phone, for news of new wins only.",
             "Removed words: an update, comment, horse, race or win removed in the app is no longer shown to members (the system admin can still see a removed comment in a report about it). Its words stay in our database until the account it belongs to is deleted, so that we can deal with a report or undo a mistake.",
-            "Members' photos and videos: gone from our storage within 30 days after they are removed or replaced, or after the account is deleted. Those 30 days include the hidden copy our storage keeps for 14 days and, for a removed update or horse, the 14 days in which it can be brought back. This also covers a photo or video taken out of a post and a file sent but never posted. While a report about an update is open, we keep that update's files, and files the same trainer took out of a post or never posted, until the report is closed. If very many files are removed at once, the last ones can take a few days longer.",
+            "Members' photos and videos: gone from our storage within 30 days after they are removed or replaced, or after the account is deleted. Those 30 days include the hidden copy our storage keeps for 14 days and, for a removed update or horse, the 14 days in which it can be brought back. This also covers a photo or video taken out of a post and a file sent but never posted. While a report about an update is open, we keep every photo and video its trainer sent for updates, including removed and never-posted ones, until the report is closed. If very many files are removed at once, the last ones can take a few days longer.",
             "Photos of the public pages (the team and the wins) that we replace or hide: they stay in our storage, with no end date, unless you ask us to delete one that shows you.",
             "Reports: a report about an update or comment is deleted when that update or comment is deleted together with an account. Other reports, with the words written in them, have no end date: we keep them to see what was reported and what was done, if it happens again or someone complains.",
             "The admin record: no end date, so that we can see who did what if something goes wrong.",
             "Notifications in the app: a read one is deleted 90 days after it was made. An unread one is kept until what it is about is deleted for good, or your account is deleted.",
             "A phone's notification address: a member's is deleted when you sign out, when the stable ends your access or when you delete your account. If notifications are still on, the phone is then saved again as a visitor's phone. Any address is also deleted when Apple tells us it no longer works, for example some time after the app is deleted. A visitor's is also deleted when the phone has not sent it to us for 90 days. Turning notifications off in your phone's settings does not by itself delete an address.",
             "Logs: 90 days. A record of a fault can hold your account's ID code, a file name or something that was being saved. Our network also logs the internet addresses of connections it refuses.",
-            "Database backups: 14 days. We also make a copy before each new release of our server. We delete older copies by hand, about once a month, and keep those of our last three releases. Backups are never used to bring back one person's data. If we ever have to restore the database from a backup, information deleted after that backup was made could come back with it."
+            "Database backups: no longer than 14 days, including the copy we make before each new release of our server. Backups are never used to bring back one person's data. If we ever have to restore the database from a backup, information deleted after that backup was made could come back with it."
           ]
         },
         {
@@ -1509,7 +1509,7 @@
           "id": "choices",
           "title": "Your choices",
           "paragraphs": [
-            "There are no optional cookies, so there is nothing to accept or refuse. On your first visit a short notice says what this site saves; once you press OK it stays closed in this browser. You can open it again with \"Cookie notice\" in the footer of every page.",
+            "There are no optional cookies, so there is nothing to accept or refuse. On your first visit a short notice says what this site saves; once you press OK it stays closed in this browser. You can open it again with \"Cookie notice\" in the footer of the website's pages. The app's introduction page, app.al-leithracing.com, has no footer and shows no notice: it saves only your light or dark choice (alr-app-theme) and that the opening animation has played (alr-gate-shown).",
             "You can also delete or block cookies in your browser settings. If you block the essential ones, the site still works, but it may forget your language or theme."
           ]
         },
@@ -1546,7 +1546,7 @@
           {
             "name": "NEXT_LOCALE",
             "type": "Cookie",
-            "purpose": "When the page's language is not your browser's language (for example after you switch to Arabic), remembers your choice so the site opens in it next time.",
+            "purpose": "Remembers your language when it is not your browser's (for example after you switch to Arabic), so an address without a language, such as al-leithracing.com/contact, opens in it. The home address, al-leithracing.com, always opens in English.",
             "duration": "Until you close the browser"
           },
           {

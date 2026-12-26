@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+const APP = `http://app.localhost:${process.env.PLAYWRIGHT_PORT ?? 3100}`;
+
 const PAGES = [
   {
     path: "terms",
@@ -149,9 +151,14 @@ test("the Privacy Policy names who receives what from the app, in both languages
     "our server sends it the new or changed English words",
   );
   await expect(page.locator("#app-keeping")).toContainText("Stockholm, Sweden");
+  // Apple asks the policy to confirm this about every company that receives app data (guideline 5.1.1(i)).
+  await expect(page.locator("#sharing")).toContainText(
+    "Each gives what it receives the same or equal protection",
+  );
   await page.goto("/ar/privacy");
   await expect(page.locator("#who")).toContainText("MIDLINE INVESTMENT L.L.C");
   await expect(page.locator("#sharing")).toContainText("OpenAI");
+  await expect(page.locator("#sharing")).toContainText("أو حماية مساوية لها");
   await expect(page.locator("#app-keeping")).toContainText("ستوكهولم");
 });
 
@@ -172,6 +179,12 @@ test("the Privacy Policy promises the deletion the nightly clean-up does", async
   );
   await expect(page.locator("#app-delete")).toContainText(
     "are deleted automatically, within 30 days",
+  );
+  await expect(keeping).toContainText(
+    "we keep every photo and video its trainer sent for updates",
+  );
+  await expect(keeping).toContainText(
+    "Database backups: no longer than 14 days",
   );
   expect(await body(page)).not.toContain("not yet deleted automatically");
 });
@@ -266,6 +279,39 @@ test("the Cookies Policy table matches what the site really stores", async ({
   }));
   expect(stored.local).toEqual(["alr-cookie-consent", "theme"]);
   expect(stored.session).toEqual(["alr-gate-shown"]);
+});
+
+// The Cookies Policy must not promise that the whole site opens in a saved language.
+test("a saved language moves short addresses but not the home address", async ({
+  request,
+}) => {
+  const headers = { Cookie: "NEXT_LOCALE=ar" };
+  const home = await request.get("/", { headers, maxRedirects: 0 });
+  expect(await home.text()).toContain('lang="en"');
+  const short = await request.get("/contact", { headers, maxRedirects: 0 });
+  expect(
+    new URL(short.headers()["location"], "http://localhost").pathname,
+  ).toBe("/ar/contact");
+});
+
+test("the app's introduction page saves only what the Cookies Policy says", async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${APP}/`);
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByRole("link", { name: "العربية" }).click();
+  await expect(page).toHaveURL(`${APP}/ar`);
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  expect(await context.cookies()).toEqual([]);
+  expect(
+    await page.evaluate(() => ({
+      local: Object.keys(localStorage),
+      session: Object.keys(sessionStorage),
+    })),
+  ).toEqual({ local: ["alr-app-theme"], session: ["alr-gate-shown"] });
 });
 
 test("the Cookies Policy points to Cookie notice, which shows the notice again", async ({
@@ -487,6 +533,8 @@ test.describe("/en/terms covers the app", () => {
     const text = await body(page);
     expect(text).toContain("there is no sign-up");
     expect(text).toContain("Report anything that breaks the rules");
+    // In the app the admin removes someone else's update only from a report.
+    expect(text).toContain("remove a reported update, or a comment");
   });
 
   test("the Arabic page has the same sections", async ({ page }) => {

@@ -52,6 +52,7 @@ test.describe("what the page says", () => {
       "The horses on the public pages, wins, results, race days and the Team page.",
       "They hold no name or email address.",
       "14 days",
+      "are kept no longer than 14 days",
       "They are deleted automatically within 30 days.",
       "90 days",
       "Update check information",
