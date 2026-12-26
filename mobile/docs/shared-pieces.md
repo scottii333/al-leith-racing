@@ -117,7 +117,7 @@ Every tap that opens a page uses it, in the members' area and the public one (do
 
 ## Website pages — `src/hooks/use-website-page.ts`
 
-`const openPage = useWebsitePage();` then `openPage('privacy')` or `openPage('terms')` opens that page of our website inside the app, in the app's language. The end of Home and Settings both use it, so they always open the same pages. It takes the same 0.6-second lock as "Taps that open a page", so a double tap opens the page once. The addresses are in `src/lib/data/contact.ts`. Added 2026-12-24, tested.
+`const openPage = useWebsitePage();` then `openPage('privacy')`, `openPage('terms')` or `openPage('contact')` opens that page of our website inside the app, in the app's language. The end of Home and Settings both use it, so their Privacy policy and Terms are always the same pages. It takes the same 0.6-second lock as "Taps that open a page", so a double tap opens the page once. The addresses are in `src/lib/data/contact.ts`. Added 2026-12-24, tested.
 
 ## Update video — `src/components/ui/update-video.tsx` and `update-video-controls.tsx`
 

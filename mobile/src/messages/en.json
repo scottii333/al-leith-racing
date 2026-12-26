@@ -572,7 +572,7 @@
   "notifications": {
     "title": "Notifications",
     "pushQuestion": "Get notifications?",
-    "turnOn": "Turn on notifications",
+    "winNews": "Get news of every new win",
     "areOff": "Notifications are off",
     "openSettings": "Open Settings",
     "back": "Back",

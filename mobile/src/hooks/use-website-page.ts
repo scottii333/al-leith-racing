@@ -5,7 +5,7 @@ import { type Language, useTranslation } from '@/i18n';
 import { type WebsitePage, websitePage } from '@/lib/data/contact';
 
 /**
- * Opens one of our website's legal pages inside the app. It takes the lock the app's own pages use,
+ * Opens one of our website's pages inside the app. It takes the lock the app's own pages use,
  * so a quick double tap cannot open it twice.
  */
 export function openWebsitePage(language: Language, page: WebsitePage): void {

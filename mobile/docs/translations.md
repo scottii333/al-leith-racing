@@ -26,6 +26,8 @@ The words are grouped by screen: `home.…`, `signIn.…`. A screen asks for a w
 
 Numbers and dates use the digits 0-9 in English and in Arabic, and Arabic dates use the Gregorian calendar ([decision 0106](./decisions/0106-latin-digits-in-both-languages.md)). Every number or date is formatted through `src/lib/format-number.ts`, `src/lib/format-date.ts` or `src/lib/intl-locale.ts`, never with a locale typed in a screen.
 
+Typed numbers work the same way: digits from an Arabic or Persian keyboard (٠-٩ or ۰-۹) are read as 0-9 in number, time and odds boxes. A box that takes digits only uses `onlyDigits` from `src/lib/ascii-digits.ts`, never its own filter, which would drop them (a test checks this).
+
 ## A safety net
 
 The Arabic file is checked against the English one by the code checker. If a word is added to one file and forgotten in the other, the check fails (it prints an error) instead of the app showing a blank. Run `npm run check` after any wording change.
