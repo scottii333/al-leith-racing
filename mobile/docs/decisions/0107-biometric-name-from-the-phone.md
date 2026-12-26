@@ -6,7 +6,7 @@
 
 ## What we decided
 - **One new package: `expo-local-authentication` (58.0.3, the version Expo SDK 58 picks).** The app only reads which kinds the phone has (`supportedAuthenticationTypesAsync`). It does not ask for the face or fingerprint itself: the unlock still goes through `expo-secure-store` as decided in 0013.
-- **The words:** iPhone with a face: "Face ID". iPhone with a fingerprint: "Touch ID". Android: "fingerprint", "face unlock", or "fingerprint or face" when it has both. Anything unknown: "fingerprint or face". "Face ID" and "Touch ID" stay as written in Arabic too; the Android words are "بصمة الإصبع" and "فتح الجهاز بالوجه".
+- **The words:** iPhone with a face: "Face ID". iPhone with a fingerprint: "Touch ID". Android: "fingerprint", "face unlock", or "fingerprint or face" when it has both. Anything unknown: "fingerprint or face". "Face ID" and "Touch ID" stay as written in Arabic too; the Android words are "بصمة الإصبع" and "التعرّف على الوجه".
 - **One place:** `src/lib/auth/biometric-kind.ts` reads and remembers the answer; `src/hooks/use-biometric-name.ts` turns it into the word. The sentences use a `{type}` blank. Until the phone answers, an iPhone shows "Face ID" and an Android phone "fingerprint or face", as before.
 - **No new permission text.** The Face ID permission text is already set through the `expo-secure-store` plugin in `app.json`. The new package's own plugin is not added, since it would only repeat it. Its Android permissions (`USE_BIOMETRIC`, `USE_FINGERPRINT`) come with the package.
 

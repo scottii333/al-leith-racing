@@ -18,6 +18,6 @@ describe('updatesTab', () => {
 
   it('writes the number and the name in Arabic', () => {
     const three = formatNumber(3, 'ar');
-    expect(updatesTab(3, 'ar')).toEqual({ badge: three, label: `التحديثات، ${three} جديدة` });
+    expect(updatesTab(3, 'ar')).toEqual({ badge: three, label: `التحديثات، الجديد: ${three}` });
   });
 });

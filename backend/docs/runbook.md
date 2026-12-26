@@ -51,7 +51,7 @@ AWS already keeps backups by itself (14 days in production, 1 day in Preview). A
 
 | Change | Copy |
 |---|---|
-| A normal production deploy through GitHub | Made by itself, named `alr-production-predeploy-...` |
+| A normal production deploy through GitHub | Made by itself, named `alr-production-predeploy-...`. Removed by the weekly tidy-up below, or by a later deploy once it is older than 14 days |
 | A change that drops a table or column, or gives one another type, in Preview | By hand, before the pull request is merged, because Preview deploys itself after the merge |
 | `cdk deploy` of a `data` stack that changes the database, or a new PostgreSQL version | By hand, before the deploy |
 | Anything typed by hand in a deployed database | Not allowed at all ([CLAUDE.md](../../CLAUDE.md), DevOps) |
@@ -75,7 +75,11 @@ You see `available` and `true`. Only then make the change.
 2. While it is off, look after every deploy that it still is. Its alarm `alr-<place>-CleanUpMissed` mails after two days, which is expected.
 3. Enable it again only after checking that nothing still needed would go. A file is counted only once it is 2 days old, so wait at least 2 days after the switch. Then start the task by hand, which only reports: `aws ecs run-task --cluster alr-<place>-api --launch-type FARGATE --task-definition alr-<place>-cleanup --network-configuration "awsvpcConfiguration={subnets=[<PublicSubnetIds>],securityGroups=[<ServerSecurityGroupId>],assignPublicIp=ENABLED}"` (both values are outputs of the `api` stack), and read `aws logs tail /alr/<place>/cleanup --since 1h`. The count is right only if the task reads the same database as the server.
 
-**Tidy up.** Hand-made and pre-deploy copies are never deleted by themselves. About 0.09 US dollars a month for each GB above what AWS includes. Once a month, delete the ones older than the last three good releases: RDS, Snapshots, Manual.
+**Tidy up, once a week.** The privacy policy says database backups are kept for 14 days. A production deploy deletes its own `alr-production-predeploy-...` copies that are older than that, and no other copy. But a deploy does not run on a timetable and never touches a hand-made copy.
+
+So once a week, in production **and** in Preview, open RDS, Snapshots, Manual, and delete every copy that is 7 days old or more, made by hand or by a deploy. Seven and not 14, because a copy that is 13 days old at one check would be 20 days old at the next. Put a weekly reminder in the company calendar: "Delete old database copies of Al Leith Racing", with a link to this page. A copy costs about 0.09 US dollars a month for each GB above what AWS includes.
+
+A deploy that cannot delete an old copy shows a yellow warning and goes on. Delete the copy by hand, then check that the production `pipeline` stack is deployed from the newest `main` (step 29 of [go-live.md](../../mobile/docs/go-live.md)).
 
 ## 3. When to change each secret
 

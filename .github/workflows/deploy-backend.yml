@@ -150,6 +150,7 @@ jobs:
             echo "MIGRATE_FAMILY=alr-$PLACE-migrate"
             echo "CLEANUP_FAMILY=alr-$PLACE-cleanup"
             echo "DATABASE=alr-$PLACE-database"
+            echo "SNAPSHOT_PREFIX=alr-$PLACE-predeploy-"
           } >> "$GITHUB_ENV"
 
       - id: ecr
@@ -205,10 +206,36 @@ jobs:
       - name: Copy the database before the migration (production only)
         if: env.PLACE == 'production'
         run: |
-          snapshot="alr-production-predeploy-${IMAGE_TAG:0:12}-$(date -u +%Y%m%d%H%M%S)"
+          snapshot="$SNAPSHOT_PREFIX${IMAGE_TAG:0:12}-$(date -u +%Y%m%d%H%M%S)"
           aws rds create-db-snapshot --db-instance-identifier "$DATABASE" --db-snapshot-identifier "$snapshot" > /dev/null
           aws rds wait db-snapshot-available --db-snapshot-identifier "$snapshot"
           echo "Database copy: $snapshot" >> "$GITHUB_STEP_SUMMARY"
+
+      # AWS never deletes these copies by itself, and the privacy policy keeps backups 14 days. A failure only warns, so that tidying never stops a release.
+      - name: Delete old database copies (production only)
+        if: env.PLACE == 'production'
+        env:
+          KEEP_DAYS: 14
+        run: |
+          failed=""
+          copies=$(aws rds describe-db-snapshots --db-instance-identifier "$DATABASE" \
+            --snapshot-type manual --output json) || failed=yes
+          old=$(jq -r --arg prefix "$SNAPSHOT_PREFIX" --argjson days "$KEEP_DAYS" '
+            .DBSnapshots[]
+            | select(.DBSnapshotIdentifier | startswith($prefix))
+            | select(.Status == "available")
+            | select((.SnapshotCreateTime[0:19] + "Z" | fromdate) < now - $days * 86400)
+            | .DBSnapshotIdentifier' <<< "$copies") || failed=yes
+          for copy in $old; do
+            if aws rds delete-db-snapshot --db-snapshot-identifier "$copy" > /dev/null; then
+              echo "Old database copy deleted: $copy" >> "$GITHUB_STEP_SUMMARY"
+            else
+              failed=yes
+            fi
+          done
+          if [ -n "$failed" ]; then
+            echo "::warning::Old database copies may be left. Delete those older than $KEEP_DAYS days by hand (backend/docs/runbook.md)."
+          fi
 
       # The same image as the server, in the migration's own definition: first the two database users are made from the master user, then the change files are applied as the owner. A failure stops the deploy.
       - name: Run the database migration
