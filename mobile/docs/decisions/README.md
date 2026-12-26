@@ -58,7 +58,7 @@
 | [0052](./0052-over-the-air-updates.md) | Quick fixes over the air with `expo-updates`, matched to builds by fingerprint | Accepted; linked to Expo 2026-12-11 |
 | [0053](./0053-android-floating-capsule.md) | Android's bottom menu is a floating capsule drawn by the app; iPhone keeps Liquid Glass | Accepted, built; updated by 0061 (public menu on both phones) and 0069 (members' menu floats on both phones) |
 | [0054](./0054-aws-development-in-stockholm.md) | AWS development in the Stockholm project until advanced features are activated for the live setup in the UAE | Accepted, the live region replaced by 0115 |
-| [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted |
+| [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted; switched off until a yes, 2026-12-26 |
 | [0056](./0056-3d-tab-icons.md) | 3D icons in the bottom menus: grey, glossy navy when chosen (cream in dark mode), made in Blender from Phosphor's shapes | Replaced by 0058 |
 | [0057](./0057-cognito-sign-in-library.md) | The app signs in to Cognito with amazon-cognito-identity-js version 10 (SRP, pinned version), the pass kept in secure storage; Amplify is the fallback | Accepted, built (sign-in switched 2026-12-15) |
 | [0058](./0058-flat-tab-icons-again.md) | Flat Phosphor icons in the bottom menus again (outline, solid when chosen); the 3D pictures are removed | Accepted |
