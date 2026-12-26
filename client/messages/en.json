@@ -1282,7 +1282,7 @@
           "title": "Who we share it with",
           "paragraphs": [
             "We do not sell your personal information, and we do not share it for advertising.",
-            "The companies below deliver parts of the service. Each of them commits, in its own published terms or privacy notice, to protecting personal information. Each gives what it receives the same or equal protection as this policy describes and as Apple's App Store rules require.",
+            "The companies below deliver parts of the service. Each of them commits, in its own published terms or privacy notice, to protecting personal information. We share information only with companies that give it the same or equal protection as this policy describes and as Apple's App Store rules require.",
             "Apple and Google also run the app stores. They handle your download and your store account under their own privacy policies.",
             "We may also give information to the authorities or others if the law requires it, or to protect people, our rights or the security of the service."
           ],
@@ -1574,12 +1574,12 @@
   "membersApp": {
     "metadata": {
       "title": "The Al Leith Racing app",
-      "description": "The private app for Al Leith Racing's trainers and owners: video updates from the stables, upcoming races and every horse. Coming soon to the App Store and Google Play."
+      "description": "The Al Leith Racing app: the team, horses, wins and a horse game for everyone, and a members' area for the stable's trainers and owners. Coming soon to the App Store and Google Play."
     },
     "navLabel": "Al Leith Racing links",
     "otherLanguage": "العربية",
     "heading": "Fourteen trainers. <em>One</em> app for the stable.",
-    "lede": "The private app for Al Leith Racing's trainers and owners.",
+    "lede": "Public pages for everyone, and a members' area for Al Leith Racing's trainers and owners.",
     "stores": {
       "appStoreLine": "Download on the",
       "playLine": "Get it on",

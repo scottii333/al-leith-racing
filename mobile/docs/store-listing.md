@@ -28,7 +28,7 @@ In this order. "Time" is written only where the store or the service states it. 
 | # | To decide or do | Advice, and why it matters |
 |---|---|---|
 | 1 | **Are notifications to a locked phone (push) part of the first release?** | Yes on iPhone, once one has arrived on a real phone in Preview (new-win and new-horse pushes did on 2026-12-25; a tap is not tried yet). Android later: it is not built. It changes one Apple privacy answer (Device ID) and the privacy policy |
-| 2 | **The privacy policy:** name the company MIDLINE INVESTMENT L.L.C in it or not ([#566](https://github.com/scottii333/al-leith-racing/issues/566)), then Claude's check of the words (owner, 2026-12-26: no lawyer) | Yes, name it: Apple shows that company as the seller, and Google wants the company of the store page, or the app, named in the policy. The policy and both stores' answers must say the same |
+| 2 | **The privacy policy:** done on 2026-12-26. It names MIDLINE INVESTMENT L.L.C, and Claude checked the words and the Arabic (owner: no lawyer) | Nothing more, unless the app changes what it collects |
 | 3 | **Rights to every photo and video** in the app and in the pictures. Known open question: Spareo's photo carries the photographer's signature (`client/docs/achievements-data.md`) | Ask in writing, or replace the photo. Apple 2.3.9 and the Content Rights question |
 | 4 | **A name, phone number and email** for the reviewers, and the two review accounts ([store-review-access.md](./store-review-access.md)) | A person who answers the same day. Without a working sign-in the app is refused |
 | 5 | ~~Copyright line~~ **Chosen 2026-12-26:** `2026 MIDLINE INVESTMENT L.L.C` | The company of the store accounts, as on its D-U-N-S record. Shown on the App Store page |
@@ -186,7 +186,7 @@ Apple does not show this field for the first version, and asks for it on every l
 | Price | Free, nothing to buy inside | [releasing.md](./releasing.md), "Accounts" |
 | Copyright | `2026 Al Leith Racing` (Apple adds the © sign) | Owner item 5. The website's Terms say the texts, photos and name belong to Al Leith Racing |
 | Support address | English: `https://al-leithracing.com/en/contact` · Arabic: `https://al-leithracing.com/ar/contact` | Both opened on 2026-12-24. The page shows an email and a WhatsApp number, and no postal address |
-| Marketing address | Leave empty | It is optional. The website's app page calls this "the private app", which does not fit a public listing |
+| Marketing address | Leave empty | It is optional |
 | Privacy policy address | English: `https://al-leithracing.com/en/privacy` · Arabic: `https://al-leithracing.com/ar/privacy` | Both opened on 2026-12-24; the same addresses as in the app (`mobile/src/lib/data/contact.ts`) |
 | Content rights | The app shows photos and race facts. Answer after owner item 3 | `mobile/src/lib/content/seed-photos.ts` lists the photos |
 | Devices | iPhone only | `supportsTablet: false` in `mobile/app.json` |
@@ -594,16 +594,10 @@ Apple takes JPEG or PNG without transparency. Google takes JPEG or 24-bit PNG wi
 
 ## What does not match yet
 
-Found from 2026-12-24 to 2026-12-26 while writing this page. The answers above follow **the code**. Each line is done in the place named, before the first submission. A sentence in quotes is a proposal for the lawyer (owner item 2); its Arabic follows, and a native reader checks it.
+Found from 2026-12-24 to 2026-12-26 while writing this page. The answers above follow **the code**. The website's Privacy Policy, Terms, Cookies and app page of 2026-12-26 settle every line about them; one line is left, done in the place named before the first submission.
 
 | What | Where | To do |
 |---|---|---|
-| Visitors and logs, what goes to Expo and OpenAI, photos and videos, notifications, how long files and removed words are kept, a trainer's wins, the files a member sends in a day, the country, the company | Privacy policy | The wording is in the draft branch `draft/privacy-policy-match` (`client/messages/en.json` and `ar.json`), not merged yet. The lawyer reads that one, so no second version is kept here. Its 30 days for a member's file are true once the clean-up deletes ([decision 0122](./decisions/0122-nightly-clean-up.md)) |
-| What goes to Expo: the policy and the draft still say speed and crash figures are sent. The first store build will not send them ([decision 0055](./decisions/0055-eas-observe.md)) | Privacy policy | "When the app opens, it asks Expo, the service that delivers our app updates, whether there is a newer version, sending a random code for this install, whether your phone is an iPhone or Android, which versions of the app and its updates it has or could not open and, after a failed opening, the text of that error; like any connection, this shows Expo your internet address. Expo gets no speed figures, screen names or other crash reports from the app, and what it gets is not linked to your name or used for tracking." |
-| Who has watched: only "plays a video" is named, in the draft too | Privacy policy | "when an owner or a system admin plays a video in an update, or keeps its photo on the screen for a second: who it was and when" |
-| Race days are named as a public page of the app; the draft puts them in the members' area | Privacy policy and Terms | Take them out: no screen of the app shows them today. A member only gets a notification when one is added |
-| "The private app" | The website's app page (`membersApp` in `client/messages/en.json`) | Say it is a public listing with a private members' area |
-| Google's robot check on the website's forms: the policies say Google handles its data under Google's own rules, but [Google says](https://docs.cloud.google.com/recaptcha/docs/faq) (read 2026-12-26) that since 2 April 2026 it processes it for the site owner | Privacy policy and Cookies policy | The lawyer checks that this holds for our reCAPTCHA key, then the words change. "Not shared" in [Data safety](#data-safety) rests on it |
 | Wins since July 2025 | The app's saved copy says 30 (6 in the UK) since 2026-12-24, as the website counts. The numbers our server holds may still say 29 and 5 | The admin sets 30 and 6 (Account, Admin, Content, Stable numbers) ([#248](https://github.com/scottii333/al-leith-racing/issues/248)); until then no total is written on this page |
 
 ## Where the facts come from

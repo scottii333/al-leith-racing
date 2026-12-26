@@ -153,7 +153,7 @@ test("the Privacy Policy names who receives what from the app, in both languages
   await expect(page.locator("#app-keeping")).toContainText("Stockholm, Sweden");
   // Apple asks the policy to confirm this about every company that receives app data (guideline 5.1.1(i)).
   await expect(page.locator("#sharing")).toContainText(
-    "Each gives what it receives the same or equal protection",
+    "We share information only with companies that give it the same or equal protection",
   );
   await page.goto("/ar/privacy");
   await expect(page.locator("#who")).toContainText("MIDLINE INVESTMENT L.L.C");
