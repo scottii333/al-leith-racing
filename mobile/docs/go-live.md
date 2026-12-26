@@ -535,7 +535,7 @@ These rules hold for our GitHub deploys only. Vercel publishes the website as be
 
 ### 29. `pipeline`: let GitHub deploy
 
-It gives GitHub a pass of at most one hour for each deploy, so no AWS key is stored there. The role can only bring a new server, never change the AWS setup.
+It gives GitHub a pass of at most one hour for each deploy, so no AWS key is stored there. The role can bring a new server and, in production, copy the database first and delete those copies (`alr-production-predeploy-...`). It cannot change the AWS setup, or delete the database, its automatic backups or a copy made by hand. AWS limits that delete by the name only: the 14 days are in the workflow's script, so a changed workflow could delete such a copy of any age.
 
 1. In the terminal:
 
@@ -571,9 +571,10 @@ It replaces the hand-made image by one that GitHub built and tested, and proves 
 
 1. **Actions**, **Deploy backend**, **Run workflow**: branch `main`, where **production**. In the commit field paste the full 40 characters of the commit Preview runs now (its last green run shows it).
 2. The Backend check runs first. Then GitHub waits: **Review deployments**, tick the place, **Approve and deploy**.
+3. Put a weekly reminder in the company calendar: "Delete old database copies of Al Leith Racing", with a link to [the runbook](../../backend/docs/runbook.md#2-copy-the-database-before-a-risky-change). What to delete is under "Tidy up" there.
 
-**You see:** a green run. Its summary names a copy of the database, `alr-production-predeploy-...`.
-**Can go wrong:** green, but nobody asked you to approve: the switch of step 29, number 3, is not on, and nothing was deployed. Preview needed three tries, and both mistakes are repaired in the code. The step that copies the database has never run anywhere, because Preview skips it. If it is red, the live server was not touched: paste the red lines in the chat.
+**You see:** a green run, with no yellow warning "Old database copies may be left" (if it is there, paste it in the chat). Its summary names a copy of the database, `alr-production-predeploy-...`.
+**Can go wrong:** green, but nobody asked you to approve: the switch of step 29, number 3, is not on, and nothing was deployed. Preview needed three tries, and both mistakes are repaired in the code. The steps that copy the database and delete old copies have never run anywhere, because Preview skips them. If it is red, the live server was not touched: paste the red lines in the chat.
 **Check:** `aws ecs describe-services --cluster alr-production-api --services alr-production-api --query 'services[0].deployments[].[rolloutState,taskDefinition]'` shows one line with `COMPLETED`.
 
 **Every later `cdk deploy` of `api`** is told which image runs now, so the server stays on it ([the values](#the-values-and-what-happens-when-one-is-forgotten)). Do it in a quiet hour, because the server restarts once.

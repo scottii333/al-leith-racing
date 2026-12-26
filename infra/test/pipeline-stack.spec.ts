@@ -137,10 +137,48 @@ describe('pipeline stack: how GitHub Actions gets into AWS', () => {
     const sids = (place: string) => statementsOf(place).map((s) => s.Sid);
 
     expect(sids('production')).toEqual(
-      expect.arrayContaining(['SnapshotBeforeMigration', 'WatchSnapshots']),
+      expect.arrayContaining([
+        'SnapshotBeforeMigration',
+        'WatchSnapshots',
+        'DeleteOldSnapshots',
+      ]),
     );
-    expect(sids('preview')).not.toContain('SnapshotBeforeMigration');
-    expect(sids('development')).not.toContain('SnapshotBeforeMigration');
+    for (const place of ['preview', 'development']) {
+      expect(sids(place)).not.toContain('SnapshotBeforeMigration');
+      expect(sids(place)).not.toContain('DeleteOldSnapshots');
+    }
+  });
+
+  it('may delete only the copies it makes, never another copy or the database', () => {
+    const deleting = (place: string) =>
+      statementsOf(place).filter((s) =>
+        asList(s.Action).some((action) => action.startsWith('rds:Delete')),
+      );
+
+    expect(deleting('production')).toEqual([
+      {
+        Sid: 'DeleteOldSnapshots',
+        Effect: 'Allow',
+        Action: 'rds:DeleteDBSnapshot',
+        Resource:
+          'arn:aws:rds:eu-north-1:123456789012:snapshot:alr-production-predeploy-*',
+      },
+    ]);
+    expect(deleting('preview')).toEqual([]);
+    expect(deleting('development')).toEqual([]);
+  });
+
+  it('may list the copies of its own database, and of no other', () => {
+    const listing = statementsOf('production').filter((s) =>
+      asList(s.Action).includes('rds:DescribeDBSnapshots'),
+    );
+
+    expect(listing.map((s) => s.Resource)).toEqual([
+      [
+        'arn:aws:rds:eu-north-1:123456789012:db:alr-production-database',
+        'arn:aws:rds:eu-north-1:123456789012:snapshot:alr-production-predeploy-*',
+      ],
+    ]);
   });
 
   it('may tag only the copies it makes, never the database or another copy', () => {
