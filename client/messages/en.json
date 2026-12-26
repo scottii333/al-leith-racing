@@ -1101,7 +1101,7 @@
           "id": "content",
           "title": "What the site and the app show",
           "paragraphs": [
-            "The website shows the stable's horses, trainers, wins, race days, race reports and photographs. The app shows them too, with race days for members only. The results on the public pages are taken from official public race results and we check them with care. Racing authorities can correct results after publication, and they may contain mistakes or be out of date. Race entries and wins that trainers add in the members' area are their own records, which we do not check against official results.",
+            "The website shows the stable's horses, trainers, wins, race days, race reports and photographs. The app shows them too, apart from race days. The results on the public pages are taken from official public race results and we check them with care. Racing authorities can correct results after publication, and they may contain mistakes or be out of date. Race entries and wins that trainers add in the members' area are their own records, which we do not check against official results.",
             "Nothing on the site or in the app is betting advice, financial advice, an offer to sell, or an invitation to invest in any horse or business. Starting prices are shown only as race facts. If you are interested in buying or investing in a horse, contact us; any arrangement would be agreed separately and in writing.",
             "The app also has a horse game. It is only for fun: it has no money, prizes or betting."
           ]
@@ -1125,7 +1125,7 @@
           "id": "app",
           "title": "The members' area of the app",
           "paragraphs": [
-            "The public pages of the app (the team, horses and wins) are open to everyone. The members' area, which includes the race days, is only for people the stable invites: there is no sign-up. The system admin invites each owner and trainer; the system admin's own account is set up by us.",
+            "The public pages of the app (the team, horses and wins) are open to everyone. The members' area is only for people the stable invites: there is no sign-up. The system admin invites each owner and trainer; the system admin's own account is set up by us.",
             "Keep your password private and do not let anyone else use your account. Keep what you see in the members' area private. If you think someone else is using your account, tell us.",
             "If you got the app from Apple's App Store, Apple's standard licence for apps also applies to your use of it. These terms add the rules for our service."
           ]
@@ -1282,7 +1282,7 @@
           "title": "Who we share it with",
           "paragraphs": [
             "We do not sell your personal information, and we do not share it for advertising.",
-            "The companies below deliver parts of the service. Each of them commits, in its own published terms or privacy notice, to protecting personal information. We share information only with companies that give it the same or equal protection as this policy describes and as Apple's App Store rules require.",
+            "The companies below deliver parts of the service. Each of them commits, in its own published terms or privacy notice, to protecting personal information. We use only companies that give it the same or equal protection as this policy describes and as Apple's App Store rules require.",
             "Apple and Google also run the app stores. They handle your download and your store account under their own privacy policies.",
             "We may also give information to the authorities or others if the law requires it, or to protect people, our rights or the security of the service."
           ],
@@ -1335,7 +1335,7 @@
           "id": "app",
           "title": "What we keep about members",
           "paragraphs": [
-            "The members' area, with the race days, is only for people the stable invites: there is no sign-up. The stable gives us your name and email address when it invites you, and an account cannot be made without them. A profile photo, notifications and Face ID or fingerprint are your choice.",
+            "The members' area is only for people the stable invites: there is no sign-up. The stable gives us your name and email address when it invites you, and an account cannot be made without them. A profile photo, notifications and Face ID or fingerprint are your choice.",
             "Passwords and sign-in codes are held by Amazon Cognito, our sign-in service, not by our server.",
             "For a member we keep:"
           ],
@@ -1553,6 +1553,12 @@
             "name": "theme",
             "type": "Local storage",
             "purpose": "Remembers whether you chose the light or the dark look.",
+            "duration": "Until you clear it"
+          },
+          {
+            "name": "alr-app-theme",
+            "type": "Local storage",
+            "purpose": "Remembers your light or dark choice on the app's introduction page, app.al-leithracing.com.",
             "duration": "Until you clear it"
           },
           {

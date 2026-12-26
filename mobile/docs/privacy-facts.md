@@ -18,7 +18,7 @@
 |---|---|---|
 | Updates (a trainer's video or photo, with a description and a feeling) | The file in our storage, a poster picture, the length, the time, edits | Trainers and owners as the rules say ([spec.md](./spec.md)) |
 | Comments, replies and likes | The words, the time, "edited" | Same |
-| Who has watched an update ("Seen by") | The person (an owner or a system admin who pressed Play, or had the photo on screen for one second) and the last time | Only the trainer who posted the update sees the name and time; the person's own "Unseen" filter uses it too ([decision 0034](./decisions/0034-seen-by.md)). The policy says so since 2026-12-24, but does not name photos yet |
+| Who has watched an update ("Seen by") | The person (an owner or a system admin who pressed Play, or had the photo on screen for one second) and the last time | Only the trainer who posted the update sees the name and time; the person's own "Unseen" filter uses it too ([decision 0034](./decisions/0034-seen-by.md)). The policy says so since 2026-12-24, photos included since 2026-12-26 |
 | Horses, race entries and wins | A trainer's own horses, their races, and the wins the trainer adds to a horse's record | That trainer, the owners and the system admin. The horses and wins on the public pages are a separate list, which the system admin fills ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md)) |
 | Reports | The reason, the explanation the member writes (up to 500 letters), who reported, the state, the action taken | The system admin only |
 | Notifications | A line for each event, and whether it was read | The person it is for |
@@ -58,6 +58,7 @@ Since 2026-12-26 the end of the public Home has **Contact us**, which opens the 
 | Server logs: the internet address, time, kind of page asked for and result of each call, with no name or email. A rare error line can hold an account's number | CloudWatch | **90 days** in production (same file) |
 | Storage logs: who asked for which photo or video, as the internet address, the time and the file's name. The name holds the number of the account, horse, trainer or win it belongs to, never a name or an email | A second private bucket (Amazon S3) | **90 days** (`infra/lib/stacks/media-stack.ts`) |
 | Notifications that were read, and the push address of a phone with no account | Our database, and SNS for the push address | Removed by the nightly clean-up once it deletes: read notifications after 90 days, the push address when that phone did not open the app for 90 days ([decision 0122](./decisions/0122-nightly-clean-up.md)) |
+| Reports | Our database | A report about an update or comment is deleted when that update or comment is deleted together with an account; other reports, with their words, have no end date |
 | Admin record | Our database | Kept. It holds no name or email, only which account ([decision 0066](./decisions/0066-account-deletion.md)) |
 | Messages from the Contact page | The stable's email mailbox, sent through Resend | As long as needed to deal with them and a reasonable time afterwards, then deleted (the website's Privacy Policy) |
 
@@ -77,6 +78,7 @@ Since 2026-12-26 the end of the public Home has **Contact us**, which opens the 
 | Our website's hosting company (Vercel) | The Privacy Policy, Terms and Contact pages, which the app opens from our website. Its log keeps the internet address, the kind of browser, the page and the time |
 | Resend | Emails to the stable what a visitor sends from the website's Contact page, and from its account deletion page |
 | Google (reCAPTCHA) | The robot check on those two website pages |
+| Namecheap | Hosts the stable's email: what the website's forms send, and whatever is emailed to us, stays in the mailbox there |
 | Apple and Google | Apple delivers notifications to iPhones (Android push is not built); store accounts |
 
 **Checked on 2026-12-26:** the policy says members' data is kept in Stockholm, Sweden ([decision 0115](./decisions/0115-production-in-stockholm.md)), and matches the code. Claude checked the Privacy Policy, the Terms and the Arabic; the owner decided that no lawyer and no hired reader is needed ([go-live.md](./go-live.md), step 2). If real push is not in the first release, its "only if you say yes" line is removed.

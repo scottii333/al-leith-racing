@@ -153,7 +153,7 @@ test("the Privacy Policy names who receives what from the app, in both languages
   await expect(page.locator("#app-keeping")).toContainText("Stockholm, Sweden");
   // Apple asks the policy to confirm this about every company that receives app data (guideline 5.1.1(i)).
   await expect(page.locator("#sharing")).toContainText(
-    "We share information only with companies that give it the same or equal protection",
+    "We use only companies that give it the same or equal protection",
   );
   await page.goto("/ar/privacy");
   await expect(page.locator("#who")).toContainText("MIDLINE INVESTMENT L.L.C");
@@ -246,8 +246,8 @@ test("the Cookies Policy table matches what the site really stores", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en/cookies");
   const rows = page.getByRole("table").getByRole("row");
-  // Header row plus four items.
-  await expect(rows).toHaveCount(5);
+  // Header row plus five items.
+  await expect(rows).toHaveCount(6);
   const listed = await page
     .getByRole("table")
     .getByRole("rowheader")
@@ -255,6 +255,7 @@ test("the Cookies Policy table matches what the site really stores", async ({
   expect(listed).toEqual([
     "NEXT_LOCALE",
     "theme",
+    "alr-app-theme",
     "alr-cookie-consent",
     "alr-gate-shown",
   ]);
@@ -374,7 +375,7 @@ for (const { path, heading, table, updated } of [
     await expect(page.getByText(`آخر تحديث: ${updated}`)).toBeVisible();
     expect(await body(page)).toContain("info@al-leithracing.com");
     if (table) {
-      await expect(page.getByRole("table").getByRole("row")).toHaveCount(5);
+      await expect(page.getByRole("table").getByRole("row")).toHaveCount(6);
     }
   });
 }
