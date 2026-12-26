@@ -21,7 +21,7 @@ describe('the community rules (R23, decision 0076)', () => {
     expect(COMMUNITY_RULES.map((key) => words(en, key))).toEqual([
       "The members' area is for invited members only. Keep what you see here private.",
       'Post and comment only about the stable, its horses and racing.',
-      'No tolerance for abusive users, bullying, or rude, hateful, sexual or violent content.',
+      'No tolerance for abusive users, bullying, or abusive, rude, hateful, sexual or violent content.',
       'Nothing false or misleading, and nothing you do not have the right to share.',
       'Report anything that breaks these rules with “Report”. Only the system admin sees reports.',
       "The system admin may remove anything that breaks these rules, and may remove a member's access.",

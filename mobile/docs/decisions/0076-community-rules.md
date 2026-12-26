@@ -4,7 +4,7 @@
 
 **Update 2026-12-23:** The addresses for posting and editing an update now exist and ask for the rules agreement.
 
-**Update 2026-12-26 (2):** Rule 3 now says it as App Review expects: no tolerance for objectionable content or abusive users, as the website's Terms do. It forbids the same things, and no member has agreed in production, so `COMMUNITY_RULES_VERSION` stays 1.
+**Update 2026-12-26 (2):** Rule 3 now says it as App Review expects: no tolerance for objectionable content or abusive users, as the website's new Terms will say. It forbids the same things, and no member has agreed in production, so `COMMUNITY_RULES_VERSION` stays 1.
 
 **Update 2026-12-26:** The Arabic of rules 2, 3 and 4 and of the line above **I agree** was corrected; the meaning is unchanged and no member has agreed in production, so `COMMUNITY_RULES_VERSION` stays 1.
 
@@ -86,7 +86,7 @@ The app already shows the rules first, but the app is never trusted, so our serv
 
 ## Cons and risks
 
-- The words and the number live in two places: whoever changes the rules' words must raise the number on the server in the same release, or members are not asked again.
+- The words and the number live in two places: whoever changes what the rules mean must raise the number on the server in the same release, or members are not asked again.
 - An app that is too old to show the new rules gets 409 and must be updated first.
 - An app that skips the rules screen (a changed or broken app) gets 403 on every comment, race and horse until the member agrees.
 
