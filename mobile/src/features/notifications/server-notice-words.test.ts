@@ -171,7 +171,7 @@ describe('serverNoticeWords', () => {
     const notice: ServerNotice = { ...base, kind: 'newWin', win };
     expect(serverNoticeWords(notice, 'en', holdsWin)).toEqual({
       who: 'Al Leith Racing',
-      text: 'won the The Cup at Meydan with Miss Yechance.',
+      text: 'won the Cup at Meydan with Miss Yechance.',
       href: `/win/${known.slug}`,
     });
     expect(serverNoticeWords(notice, 'ar', holdsWin).text).toContain('الكأس');

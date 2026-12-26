@@ -14,6 +14,11 @@ describe('shareText', () => {
     );
   });
 
+  it('says "the" once for a race whose name starts with it', () => {
+    const ghaf = win && { ...win, race: 'The Ghaf Tree Stakes' };
+    expect(ghaf && shareText(ghaf, 'en')).toContain('wins the Ghaf Tree Stakes at ');
+  });
+
   it('keeps the brand name untranslated in Arabic', () => {
     expect(arabic && shareText(arabic, 'ar')).toMatch(/Al Leith Racing$/);
   });

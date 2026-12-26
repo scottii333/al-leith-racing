@@ -2,6 +2,7 @@ import type { FeedPost } from '@/features/members/feed-post';
 import { translate } from '@/i18n';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { SNAPSHOT } from '@/lib/content/snapshot';
+import { nameAfterThe } from '@/lib/name-after-the';
 
 import {
   buildVisitorNotices,
@@ -80,7 +81,7 @@ describe('buildVisitorNotices', () => {
         expect(noticeWords(notice, language)).toEqual({
           who: translate(language, 'notifications.club'),
           text: translate(language, 'notifications.newWin', {
-            race: arabic ? win.raceNameAr : win.raceNameEn,
+            race: nameAfterThe(arabic ? win.raceNameAr : win.raceNameEn),
             venue: arabic ? win.racecourseAr : win.racecourseEn,
             horse: SNAPSHOT.horses.find((horse) => horse.id === win.horseId)?.name ?? '',
           }),
