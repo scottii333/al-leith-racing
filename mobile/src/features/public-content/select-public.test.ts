@@ -3,6 +3,7 @@ import {
   featuredMember,
   findMember,
   findWin,
+  latestPhotoWin,
   latestUaeWins,
   membersIn,
   stableTiles,
@@ -38,6 +39,14 @@ describe('the wins', () => {
     expect(findWin(wins, 'majd-al-leith-azizi-riviera-2026')?.horse).toBe('Majd Al Leith');
     expect(findWin(wins, '__proto__')).toBeUndefined();
     expect(findWin(wins, 'nothing')).toBeUndefined();
+  });
+
+  it('gives a screen built on a picture the newest win that has one', () => {
+    const [first, second] = wins;
+    const bare = { ...first!, photo: undefined, newsPhoto: undefined };
+    expect(latestPhotoWin([bare, second!])).toBe(second);
+    expect(latestPhotoWin([bare])).toBe(bare);
+    expect(latestPhotoWin([])).toBeUndefined();
   });
 
   it('takes the latest wins in the UAE, skipping the ones already shown', () => {

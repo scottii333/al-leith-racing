@@ -1,6 +1,6 @@
 import { checkFullName, NAME_PROBLEM_WORDS, type NameProblem } from '@/features/admin/member-input';
 import type { MessageKey } from '@/i18n';
-import { toAsciiDigits } from '@/lib/ascii-digits';
+import { onlyDigits, toAsciiDigits } from '@/lib/ascii-digits';
 import type { AdminWin } from '@/lib/api/admin-content-wins';
 import { WIN_COUNTRIES, type WinCountry } from '@/lib/content/types';
 
@@ -101,9 +101,10 @@ export function winBody(form: WinForm): Record<string, unknown> {
     photoFocusX: form.photoFocusX ?? null,
   };
   for (const field of TEXT_FIELDS) {
-    const value = form[field].trim();
+    // The words stay as typed; the other boxes are sent with digits 0-9, whichever keyboard wrote them.
+    const value = field.endsWith('En') ? form[field].trim() : toAsciiDigits(form[field].trim());
     if (field === 'fieldSize' || field === 'prizeAed') {
-      body[field] = value === '' ? null : Number(toAsciiDigits(value));
+      body[field] = value === '' ? null : Number(value);
     } else {
       body[field] = value === '' ? null : value;
     }
@@ -132,13 +133,10 @@ const REQUIRED: readonly WinTextField[] = [
 const TIME = /^([0-9]:)?[0-5]?[0-9]\.[0-9]{1,2}$/;
 const LATIN = /\p{Script=Latin}/u;
 
-/** The digits of a number box, with Arabic digits written as 0-9. */
-export const digitsOf = (value: string) => toAsciiDigits(value).replace(/\D/g, '');
-
 function numberBad(value: string, low: number, high: number): boolean {
   if (value.trim() === '') return false;
-  const number = Number(digitsOf(value));
-  return !/^\d+$/.test(digitsOf(value)) || number < low || number > high;
+  const number = Number(onlyDigits(value));
+  return !/^\d+$/.test(onlyDigits(value)) || number < low || number > high;
 }
 
 /** What a form must hold beyond the always needed boxes. */
@@ -172,7 +170,7 @@ function englishProblems(form: WinForm): WinErrors {
 
 function singleProblems(form: WinForm): WinErrors {
   const errors: WinErrors = {};
-  if (filled(form, 'winningTime') && !TIME.test(form.winningTime.trim()))
+  if (filled(form, 'winningTime') && !TIME.test(toAsciiDigits(form.winningTime.trim())))
     errors.winningTime = 'time';
   if (numberBad(form.fieldSize, 2, 40)) errors.fieldSize = 'number';
   if (numberBad(form.prizeAed, 0, 2_000_000_000)) errors.prizeAed = 'number';

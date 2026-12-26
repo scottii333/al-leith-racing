@@ -24,6 +24,11 @@ export function latestUaeWins(wins: readonly PublicWin[], count: number, skip = 
   return wins.filter((win) => win.country === 'uae').slice(skip, skip + count);
 }
 
+// For a screen that is built on a picture: the admin may add a win before its photo.
+export function latestPhotoWin(wins: readonly PublicWin[]): PublicWin | undefined {
+  return wins.find((win) => win.newsPhoto ?? win.photo) ?? wins[0];
+}
+
 /**
  * One win by the address in a link, or nothing. The address often comes from a link (untrusted),
  * so only one that is really in the list finds a win; an older key is turned into its address.

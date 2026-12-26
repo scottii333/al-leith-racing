@@ -7,7 +7,7 @@
 ## What we decided
 - **Add `expo-updates`** and send fixes with EAS Update (`eas update`), as planned in [releasing.md](../releasing.md).
 - **A fix only reaches phones that can run it.** `runtimeVersion` uses Expo's "fingerprint" rule: Expo reads the phone-side parts of the app and gives them a code. A fix is only sent to builds with the same code. When a phone-side part changes (a new library, a new permission), the code changes too, so old builds never get a fix they cannot run. That change needs a new store build instead.
-- **Only screen code, words and pictures** go over the air, never new phone features (root `CLAUDE.md`, DevOps).
+- **Only screen code, words and pictures** go over the air, never new phone features (root `CLAUDE.md`, DevOps). The store app gets only fixes, words and pictures this way: a new feature or game ships in a store build ([releasing.md](../releasing.md), rule 7, 2026-12-26).
 - **The address of the update server** is added by `npx eas-cli@latest update:configure` after `eas init`, because it contains the project ID.
 
 ## Pros (what we gain)

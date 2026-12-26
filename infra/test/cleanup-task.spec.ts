@@ -2,11 +2,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
-import { ENVIRONMENT_NAMES } from '../lib/config/environments.js';
+import {
+  ENVIRONMENT_NAMES,
+  ENVIRONMENT_SETTINGS,
+} from '../lib/config/environments.js';
 import { ACCOUNT_FOLDERS } from '../lib/stacks/api-stack.js';
-import { buildPlace } from './helpers.js';
+import { buildPlace, templateOf } from './helpers.js';
 
-const PUSH = 'arn:aws:sns:eu-north-1:123456789012:app/APNS/alr-preview-ios';
+const pushOf = (place: string) =>
+  `arn:aws:sns:eu-north-1:123456789012:app/APNS/alr-${place}-ios`;
 
 const templateFor = (
   place: string,
@@ -36,7 +40,10 @@ const backendFile = (path: string) =>
   fileURLToPath(new URL(`../../backend/${path}`, import.meta.url));
 
 describe.each(ENVIRONMENT_NAMES)('nightly clean-up of %s', (place) => {
-  const template = templateFor(place);
+  // Built with push set up, as a real place is, so no permission is missing just because push is.
+  const template = templateFor(place, {
+    context: { pushApnsApplicationArn: pushOf(place) },
+  });
   const schedule = Object.values(
     template.findResources('AWS::Scheduler::Schedule'),
   )[0]!.Properties;
@@ -66,17 +73,22 @@ describe.each(ENVIRONMENT_NAMES)('nightly clean-up of %s', (place) => {
     );
   });
 
-  it('only reports, until the place is switched on in the settings', () => {
+  it('deletes for real in production only; everywhere else it only reports', () => {
+    const deletes = place === 'production';
     expect(JSON.parse(schedule.Target.Input as string)).toEqual({
       containerOverrides: [
         {
           name: 'cleanup',
-          environment: [{ name: 'CLEAN_UP_DELETES', value: 'false' }],
+          environment: [{ name: 'CLEAN_UP_DELETES', value: String(deletes) }],
         },
       ],
     });
-    // The second lock: with the switch off, the role itself cannot delete.
-    expect(actionsOf(allowed(template, 'TaskRole'))).toEqual(['s3:ListBucket']);
+    // The second lock: where the switch is off, the role itself cannot delete.
+    expect(actionsOf(allowed(template, 'TaskRole'))).toEqual(
+      deletes
+        ? ['s3:DeleteObject', 's3:ListBucket', 'sns:DeleteEndpoint']
+        : ['s3:ListBucket'],
+    );
   });
 
   it('is the smallest task, with one container that runs the clean-up command', () => {
@@ -168,10 +180,10 @@ describe.each(ENVIRONMENT_NAMES)('nightly clean-up of %s', (place) => {
   });
 });
 
-describe('nightly clean-up when deleting is switched on', () => {
-  const template = templateFor('preview', {
-    deletes: true,
-    context: { pushApnsApplicationArn: PUSH },
+describe('nightly clean-up of production, which really deletes', () => {
+  // No override here: the real setting of the place is what is tested.
+  const template = templateFor('production', {
+    context: { pushApnsApplicationArn: pushOf('production') },
   });
   const statements = allowed(template, 'TaskRole');
   const resourcesFor = (action: string) =>
@@ -179,36 +191,24 @@ describe('nightly clean-up when deleting is switched on', () => {
       .filter((s) => actionsOf([s]).includes(action))
       .flatMap((s) => s.Resource);
 
-  it('tells the task', () => {
-    const [schedule] = Object.values(
-      template.findResources('AWS::Scheduler::Schedule'),
-    );
-    expect(schedule!.Properties.Target.Input).toContain(
-      '"name":"CLEAN_UP_DELETES","value":"true"',
-    );
-  });
-
   it('may delete the members files and nothing of the public pages', () => {
     expect(resourcesFor('s3:DeleteObject').sort()).toEqual(
       ACCOUNT_FOLDERS.map(
-        (folder) => `arn:aws:s3:::alr-preview-media-123456789012/${folder}/*`,
+        (folder) =>
+          `arn:aws:s3:::alr-production-media-123456789012/${folder}/*`,
       ).sort(),
     );
-    expect(actionsOf(statements)).toEqual([
-      's3:DeleteObject',
-      's3:ListBucket',
-      'sns:DeleteEndpoint',
-    ]);
   });
 
   it('may forget phones of our own push application only', () => {
     expect(resourcesFor('sns:DeleteEndpoint')).toEqual([
-      'arn:aws:sns:eu-north-1:123456789012:endpoint/APNS/alr-preview-ios/*',
+      pushOf('production'),
+      'arn:aws:sns:eu-north-1:123456789012:endpoint/APNS/alr-production-ios/*',
     ]);
   });
 
   it('gets no push permission while push is not set up', () => {
-    const quiet = templateFor('preview', { deletes: true });
+    const quiet = templateFor('production');
     expect(actionsOf(allowed(quiet, 'TaskRole'))).toEqual([
       's3:DeleteObject',
       's3:ListBucket',
@@ -218,12 +218,26 @@ describe('nightly clean-up when deleting is switched on', () => {
   it('starts from the same definition, so switching needs no new deploy of the server', () => {
     const definitionOf = (deletes: boolean) =>
       Object.values(
-        templateFor('preview', { deletes }).findResources(
+        templateFor('production', { deletes }).findResources(
           'AWS::ECS::TaskDefinition',
-          { Properties: { Family: 'alr-preview-cleanup' } },
+          { Properties: { Family: 'alr-production-cleanup' } },
         ),
       )[0]!.Properties;
     expect(definitionOf(true)).toEqual(definitionOf(false));
+  });
+});
+
+// A file deleted by mistake can be taken back only where storage keeps a hidden copy of it.
+describe.each(
+  ENVIRONMENT_NAMES.filter(
+    (place) => ENVIRONMENT_SETTINGS[place].cleanUpDeletes,
+  ),
+)('nightly clean-up of %s, where it may delete', (place) => {
+  it('has storage that keeps a hidden copy of a deleted file', () => {
+    templateOf(place, 'media').hasResourceProperties('AWS::S3::Bucket', {
+      BucketName: `alr-${place}-media-123456789012`,
+      VersioningConfiguration: { Status: 'Enabled' },
+    });
   });
 });
 

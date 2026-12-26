@@ -80,6 +80,14 @@ describe('stable horses', () => {
     });
   });
 
+  it('takes the photo of an older win while the newest one has none yet', () => {
+    const bare: HorseWin = { ...win(undefined, '2026-12-17'), photo: undefined };
+    expect(horsePhoto(horse([bare, win(undefined, '2026-11-27')]))).toEqual({
+      uri: 'photo-2026-11-27',
+    });
+    expect(horsePhoto(horse([bare]))).toBeUndefined();
+  });
+
   it('picks the newest of two equal Group wins as the best', () => {
     const record = horseRecord(horse([win('G3', '2026-05-01'), win('G3', '2026-01-01')]));
     expect(record.best?.isoDate).toBe('2026-05-01');

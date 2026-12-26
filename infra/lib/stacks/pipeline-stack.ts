@@ -145,9 +145,19 @@ export class PipelineStack extends AlrStack {
             `arn:aws:rds:${region}:${account}:snapshot:${names.snapshotPrefix}*`,
           ],
         }),
+        // Waiting for a new copy is checked against the copy, and listing one database's copies against the database.
         new PolicyStatement({
           sid: 'WatchSnapshots',
           actions: ['rds:DescribeDBSnapshots'],
+          resources: [
+            `arn:aws:rds:${region}:${account}:db:${names.database}`,
+            `arn:aws:rds:${region}:${account}:snapshot:${names.snapshotPrefix}*`,
+          ],
+        }),
+        // Backups are kept 14 days, so the deploy removes its own old copies; the name limit keeps it away from every other copy.
+        new PolicyStatement({
+          sid: 'DeleteOldSnapshots',
+          actions: ['rds:DeleteDBSnapshot'],
           resources: [
             `arn:aws:rds:${region}:${account}:snapshot:${names.snapshotPrefix}*`,
           ],

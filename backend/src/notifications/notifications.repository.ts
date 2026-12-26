@@ -150,10 +150,11 @@ export function notifyMembers(
   return notifyRoles(tx, MEMBER_ROLES, row);
 }
 
-// A trainer's new horse or race goes to the owners and the system admin, who see every trainer's (R3).
+// A trainer's new update, horse or race goes to the owners and the system admin, who see every trainer's (R3).
 export function notifyOwnersAndAdmin(
   tx: Transaction,
   row:
+    | { kind: 'newPost'; updateId: string; actorId: string }
     | { kind: 'horseAdded'; horseId: string; actorId: string }
     | { kind: 'raceAdded'; raceEntryId: string; actorId: string },
 ): Promise<void> {

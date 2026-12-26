@@ -1,5 +1,7 @@
 /** Where the open Notifications list stands, for deciding whether to tell our server it was seen. */
 export type VisitMoment = {
+  /** The list is what the person sees: not under another page, another tab or the lock screen. */
+  onScreen: boolean;
   anyUnread: boolean;
   /** The list is being asked for again right now. */
   fetching: boolean;
@@ -17,5 +19,5 @@ export type VisitMoment = {
  */
 export function shouldMarkRead(moment: VisitMoment): boolean {
   const fresh = !moment.fetching && !moment.failed && moment.answeredAt >= moment.openedAt;
-  return moment.anyUnread && fresh;
+  return moment.onScreen && moment.anyUnread && fresh;
 }

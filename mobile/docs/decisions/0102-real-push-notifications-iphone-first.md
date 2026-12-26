@@ -2,7 +2,7 @@
 
 **State:** Accepted (owner, 2026-12-20). The first try moved to Preview ([0110](./0110-real-push-in-preview-iphone-first.md)); built, the iPhone check is still open   **Date:** 2026-12-20   **Replaces:** [0046](./0046-local-test-notifications.md)   **Related:** [0008](./0008-realtime.md), [0035](./0035-aws-only.md), [0100](./0100-sample-data-only-in-preview.md)
 
-**Update 2026-12-23:** "Built in: nothing yet" below was true on 2026-12-20. The server sender, its database change and the app's registration are now merged (see [0110](./0110-real-push-in-preview-iphone-first.md) and [0112](./0112-push-sent-mark-and-visitors-new-wins.md)); no push has yet been confirmed on the owner's iPhone.
+**Update 2026-12-23:** "Built in: nothing yet" below was true on 2026-12-20. The server sender, its database change and the app's registration are now merged (see [0110](./0110-real-push-in-preview-iphone-first.md) and [0112](./0112-push-sent-mark-and-visitors-new-wins.md)); no push has yet been confirmed on the owner's iPhone. **2026-12-25:** new-win and new-horse pushes arrived on it (a tap opening its page is not tried yet).
 
 **Updated 2026-12-21:** the first try moves from development to Preview, with the steps in [decision 0110](./0110-real-push-in-preview-iphone-first.md).
 

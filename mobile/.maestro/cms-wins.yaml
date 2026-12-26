@@ -3,8 +3,9 @@
 # and the filters, an Add win that is refused with boxes in red and the discard question, then hide
 # and bring back the win "Prix de l'Abbaye de Longchamp", so a rerun finds the list as it was.
 #
-# Development data only. It never adds a win: a new win is told to every member and cannot be
-# deleted, only hidden. A run that stops half way can leave that one win hidden: bring it back by hand.
+# Development data only. It never adds a win: a new win of a recent race is told to every member,
+# and no win can be deleted, only hidden. A run that stops half way can leave that one win hidden:
+# bring it back by hand.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running), typing the development password unseen:
@@ -69,9 +70,9 @@ env:
 - tapOn: 'Search wins'
 - inputText: 'Abbaye'
 - extendedWaitUntil:
-    visible: 'Open .*Hidden.*|Open .*'
+    visible: 'Open Miss Yechance.*Hidden.*|Open Miss Yechance.*'
     timeout: 10000
-- tapOn: 'Open .*'
+- tapOn: 'Open Miss Yechance.*'
 - extendedWaitUntil:
     visible: 'Edit win'
     timeout: 5000
@@ -90,11 +91,11 @@ env:
     visible: 'Win hidden'
     timeout: 20000
 - extendedWaitUntil:
-    visible: 'Open .*Hidden.*'
+    visible: 'Open Miss Yechance.*Hidden.*'
     timeout: 10000
 
 # Bring it back: the question, "Win brought back", and the pill is gone.
-- tapOn: 'Open .*Hidden.*'
+- tapOn: 'Open Miss Yechance.*Hidden.*'
 - extendedWaitUntil:
     visible: 'Edit win'
     timeout: 5000
@@ -109,4 +110,4 @@ env:
 - extendedWaitUntil:
     visible: 'Win brought back'
     timeout: 20000
-- assertNotVisible: 'Open .*Hidden.*'
+- assertNotVisible: 'Open Miss Yechance.*Hidden.*'

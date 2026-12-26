@@ -1,5 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
+import appJson from '../app.json';
 import {
   assertBuildSettings,
   buildAppConfig,
@@ -14,8 +15,8 @@ import {
 
 const live: BuildSettings = {
   apiUrl: 'https://api.al-leithracing.com',
-  userPoolId: 'eu-north-1_AbC123xyz',
-  clientId: 'abc123def456',
+  userPoolId: 'eu-north-1_WKUsrXtmj',
+  clientId: '2k1li5lsmvffd4ot5jti6tvggh',
 };
 const preview: BuildSettings = {
   apiUrl: 'https://api-preview.al-leithracing.com',
@@ -29,27 +30,39 @@ const development: BuildSettings = {
 };
 const nothing: BuildSettings = { apiUrl: undefined, userPoolId: undefined, clientId: undefined };
 
-/** The list as it will be once production exists, with made-up values. */
-const withProduction: Known = {
+/** A list without production's sign-in values, to keep the "not set up yet" stop tested. */
+const withoutProduction: Known = {
   ...KNOWN,
-  production: {
-    ...KNOWN.production,
-    userPoolIds: ['eu-north-1_AbC123xyz'],
-    clientIds: ['abc123def456'],
-  },
+  production: { ...KNOWN.production, userPoolIds: [], clientIds: [] },
 };
-const productionProblems = (settings: BuildSettings) =>
-  buildProblems('production', settings, withProduction);
+const productionProblems = (settings: BuildSettings) => buildProblems('production', settings);
 
 describe('buildProblems', () => {
   it('accepts a production build with the live address, pool and app client', () => {
     expect(productionProblems(live)).toEqual([]);
   });
 
-  it('stops every production build while production has no pool and app client yet', () => {
-    expect(buildProblems('production', live)).toEqual([
+  it('stops every build of a kind that has no pool and app client written down', () => {
+    expect(buildProblems('production', live, withoutProduction)).toEqual([
       'production is not set up yet: add its sign-in pool and app client to KNOWN in app.config.ts.',
     ]);
+  });
+
+  it('stops a production build whose pool or app client is not ours', () => {
+    const pool = productionProblems({ ...live, userPoolId: 'eu-north-1_AbC123xyz' });
+    const client = productionProblems({ ...live, clientId: 'abc123def456' });
+
+    expect(pool).toEqual([
+      'eu-north-1_AbC123xyz is not a known production pool (KNOWN in app.config.ts).',
+    ]);
+    expect(client).toEqual([
+      'abc123def456 is not a known production app client (KNOWN in app.config.ts).',
+    ]);
+  });
+
+  it('stops a preview build that points at the production pool', () => {
+    const problems = buildProblems('preview', { ...preview, userPoolId: live.userPoolId });
+    expect(problems.join(' ')).toContain('belongs to production');
   });
 
   it('accepts a preview build with the real preview address and pool', () => {
@@ -169,9 +182,12 @@ describe('buildProblems', () => {
     ]);
   });
 
-  it('stops a development build that uses the live server', () => {
-    const problems = buildProblems('development', { ...live, userPoolId: undefined });
-    expect(problems).toEqual(['A development build must not use the production server.']);
+  it('stops a development build that uses the live server, pool or app client', () => {
+    expect(buildProblems('development', live)).toEqual([
+      'A development build must not use the production server.',
+      'A development build must not use the production sign-in pool.',
+      'A development build must not use the production app client.',
+    ]);
   });
 });
 
@@ -186,7 +202,7 @@ describe('an update whose kind does not match its environment', () => {
   it.each(pairs)('$kind with the values of $name', ({ kind, name, settings }) => {
     // With no values at all only development passes, as every command on this computer needs.
     const fits = kind === name || (kind === 'development' && name === 'none');
-    expect(buildProblems(kind, settings, withProduction).length === 0).toBe(fits);
+    expect(buildProblems(kind, settings).length === 0).toBe(fits);
   });
 });
 
@@ -202,9 +218,7 @@ describe('assertBuildSettings', () => {
         userPoolId: undefined,
         clientId: undefined,
       }),
-    ).toThrow(
-      /production build is stopped[\s\S]*not set up yet[\s\S]*https[\s\S]*USER_POOL_ID is missing/,
-    );
+    ).toThrow(/production build is stopped[\s\S]*https[\s\S]*USER_POOL_ID is missing/);
   });
 });
 
@@ -253,6 +267,15 @@ describe('goesToPhones', () => {
   );
 });
 
+describe('the iPhone questions in app.json', () => {
+  it('have an Arabic version for Face ID and photos, for iPhone only', () => {
+    const arabic = expect.stringMatching(/[\u0600-\u06FF]/);
+    expect(appJson.expo.locales.ar).toEqual({
+      ios: { NSFaceIDUsageDescription: arabic, NSPhotoLibraryUsageDescription: arabic },
+    });
+  });
+});
+
 describe('buildAppConfig', () => {
   it('gives preview its own name, ID, package and link scheme, so it sits beside the store app', () => {
     const config = buildAppConfig(fromAppJson, 'preview');
@@ -271,19 +294,43 @@ describe('buildAppConfig', () => {
     }
   });
 
-  it('removes the overlay and storage permissions from preview and production, not development', () => {
-    const blocked = (variant: 'development' | 'preview' | 'production') =>
-      buildAppConfig(fromAppJson, variant).android?.blockedPermissions;
-    for (const variant of ['preview', 'production'] as const) {
+  const blocked = (variant: AppVariant) =>
+    buildAppConfig(fromAppJson, variant).android?.blockedPermissions;
+
+  it.each(['preview', 'production'] as const)(
+    'removes the permissions the app does not use from %s',
+    (variant) => {
       expect(blocked(variant)).toEqual(
         expect.arrayContaining([
           'android.permission.SYSTEM_ALERT_WINDOW',
           'android.permission.READ_EXTERNAL_STORAGE',
           'android.permission.WRITE_EXTERNAL_STORAGE',
+          'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+          'com.sec.android.provider.badge.permission.WRITE',
         ]),
       );
-    }
+    },
+  );
+
+  it('removes nothing from development, whose menu needs the overlay', () => {
     expect(blocked('development')).toEqual([]);
+  });
+
+  const pluginsOf = (variant: AppVariant) =>
+    buildAppConfig({ ...fromAppJson, plugins: ['expo-router'] }, variant).plugins;
+
+  it.each(['preview', 'production'] as const)(
+    'leaves the developer link start out of %s and keeps the other plugins',
+    (variant) => {
+      expect(pluginsOf(variant)).toEqual([
+        'expo-router',
+        ['expo-dev-client', { addGeneratedScheme: false }],
+      ]);
+    },
+  );
+
+  it('keeps the developer link start in development', () => {
+    expect(pluginsOf('development')).toEqual(['expo-router']);
   });
 
   it('keeps every other setting from app.json', () => {

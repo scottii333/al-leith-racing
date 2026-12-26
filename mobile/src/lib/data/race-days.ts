@@ -57,6 +57,14 @@ export function todayIso(now: Date = new Date()): string {
   return new Date(now.getTime() + UAE_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+// The same number of days our server keeps (backend/src/content/wins/win-news.ts, spec R40).
+const NEWS_DAYS = 14;
+
+/** Our server's rule for a race that is still news: run today or in the 14 days before. */
+export function isNewsRace(raceDate: string, now: Date = new Date()): boolean {
+  return raceDate >= todayIso(new Date(now.getTime() - NEWS_DAYS * DAY_MS));
+}
+
 /** How long until the next UAE day starts, so a screen can move on to it. */
 export function msUntilNextDay(now: Date = new Date()): number {
   const uae = now.getTime() + UAE_OFFSET_MS;

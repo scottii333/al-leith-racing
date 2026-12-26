@@ -2,7 +2,7 @@
 
 **In plain words:** a performance budget is a set of limits the app must stay inside, so it always opens fast and scrolls smoothly, even on a cheaper phone. It is the app's version of the website's Lighthouse scores. If a change goes over a limit, we fix the change instead of raising the limit.
 
-**State:** the rules are in force. The numbers are standard targets, not yet measured on a real phone. They are checked by hand for now. EAS Observe is in the app ([decision 0055](./decisions/0055-eas-observe.md)) and starts sending real numbers with the first preview build.
+**State:** the rules are in force. The numbers are standard targets, not yet measured on a real phone. They are checked by hand for now. EAS Observe is in the app but switched off until a person can say yes ([decision 0055](./decisions/0055-eas-observe.md)), so it sends no numbers.
 
 ## The limits
 
@@ -26,9 +26,9 @@
 ## Review of 2026-12-13
 
 - **Small copies of photos:** list rows and avatars (64 to 96 points) used the full photos, up to 5 times their shown size. They now use small copies in `thumbs/` (`node scripts/make-thumbnails.mjs`), sized for the largest thumbnail on a phone with 3 pixels to a point. The copies add about 0.8 MB to the download.
-- **Updates feed:** each post redraws when the posts on screen change, but the React Compiler (`reactCompiler` in `app.json`) reuses every part whose input did not change, so the cost is small. EAS Observe measures it from the first preview build; it changes only if the numbers show a slow screen.
+- **Updates feed:** each post redraws when the posts on screen change, but the React Compiler (`reactCompiler` in `app.json`) reuses every part whose input did not change, so the cost is small. It changes only if a check by hand shows a slow screen.
 - **Video play and pause:** a tap waits 300 milliseconds in case it is a double tap (a like), as in other photo and video apps. This is the one known exception to the 100-millisecond rule, kept on purpose.
-- **Start-up:** the launch animation (about 1.9 seconds, decision 0024) and restoring sign-in (at most 3 seconds) are measured by EAS Observe before anything is changed. The switch to Cognito changes the sign-in part anyway.
+- **Start-up:** the launch animation (about 1.9 seconds, decision 0024) and restoring sign-in (at most 3 seconds) are measured before anything is changed. The switch to Cognito changes the sign-in part anyway.
 - **Buttons:** every button now dims while pressed, including the Android bottom menu, comment Send, the horse and profile tabs and the password Show button.
 - **Home on Android (issue #132):** the sideways rows keep every card drawn (`removeClippedSubviews={false}`), because Android's default could leave a photo blank until the row was scrolled. The team row draws its first 3 cards, not 10, so fewer photos load at once. Every Home photo fades in instead of popping in.
 
@@ -44,7 +44,7 @@
 
 - **While building:** the React Native performance monitor in the developer menu (frames per second) on the simulator, and scrolling every list by hand.
 - **Before a release:** a release build on a real mid-range phone: time the cold start, scroll every list, and note the download size from EAS.
-- **EAS Observe** ([decision 0055](./decisions/0055-eas-observe.md)): times the start-up, each screen's opening and when it can be tapped, from real phones. It sends numbers only from release builds (preview and store), so it measures nothing until testers have the app.
+- **EAS Observe** ([decision 0055](./decisions/0055-eas-observe.md)): switched off until a person can say yes, so it measures nothing today. Once on, it times the start-up, each screen's opening and when it can be tapped, from real phones and release builds only (preview and store).
   - Where it is set up: `src/lib/observe.ts`. The first screens (Welcome, Unlock, public Home, members' Home) render `<ScreenReady />` once they can be used.
   - Where to read the numbers: the Observe tab on the Expo dashboard, or `npx eas-cli@latest observe:metrics-summary` and `observe:routes` in the terminal.
   - A new screen that people can open first (from a link or a notification) also renders `<ScreenReady />`, or its sessions have no "ready" time.

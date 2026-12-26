@@ -58,7 +58,7 @@
 | [0052](./0052-over-the-air-updates.md) | Quick fixes over the air with `expo-updates`, matched to builds by fingerprint | Accepted; linked to Expo 2026-12-11 |
 | [0053](./0053-android-floating-capsule.md) | Android's bottom menu is a floating capsule drawn by the app; iPhone keeps Liquid Glass | Accepted, built; updated by 0061 (public menu on both phones) and 0069 (members' menu floats on both phones) |
 | [0054](./0054-aws-development-in-stockholm.md) | AWS development in the Stockholm project until advanced features are activated for the live setup in the UAE | Accepted, the live region replaced by 0115 |
-| [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted |
+| [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted; switched off until a yes, 2026-12-26 |
 | [0056](./0056-3d-tab-icons.md) | 3D icons in the bottom menus: grey, glossy navy when chosen (cream in dark mode), made in Blender from Phosphor's shapes | Replaced by 0058 |
 | [0057](./0057-cognito-sign-in-library.md) | The app signs in to Cognito with amazon-cognito-identity-js version 10 (SRP, pinned version), the pass kept in secure storage; Amplify is the fallback | Accepted, built (sign-in switched 2026-12-15) |
 | [0058](./0058-flat-tab-icons-again.md) | Flat Phosphor icons in the bottom menus again (outline, solid when chosen); the 3D pictures are removed | Accepted |
@@ -105,7 +105,7 @@
 | [0099](./0099-deploy-pipeline.md) | GitHub deploys the server with a one-hour AWS pass (OIDC, no stored keys) limited to this repository, one workflow, `main` and the place's own role; `cdk deploy` and app builds stay with the owner | Accepted |
 | [0100](./0100-sample-data-only-in-preview.md) | Sample data and test accounts live only in preview: every server says which place it is (`APP_ENV`), and the one command that makes sample members, horses, races and updates refuses to run anywhere else; it never makes a sign-in account | Accepted |
 | [0101](./0101-two-database-users.md) | Three database users: the master only makes the other two at each release, an owner runs the change files, and the running server uses a user that cannot build, change or empty anything and can only read and add to the admin record | Accepted |
-| [0102](./0102-real-push-notifications-iphone-first.md) | Real push notifications, iPhone first, tried in development through Apple's own push address and Amazon SNS; the Test notifications page was deleted first, at the owner's request | Accepted; built, iPhone check still open (see 0110) |
+| [0102](./0102-real-push-notifications-iphone-first.md) | Real push notifications, iPhone first, tried in development through Apple's own push address and Amazon SNS; the Test notifications page was deleted first, at the owner's request | Accepted; built; pushes arrived on the iPhone 2026-12-25, the tap check is open (see 0110) |
 | [0103](./0103-popup-cards-match-the-input-boxes.md) | The cards under choice, year, date and time boxes have the fill and thin edge of the input boxes, on every phone, light and dark; dialogs such as the Face ID question stay Liquid Glass | Accepted |
 | [0104](./0104-preview-in-stockholm-on-the-credits.md) | Preview (for testers) runs in its own AWS project in Stockholm on the free credits, made before "Activate advanced features"; the app checks each build's sign-in Region and reads `api-preview` as a preview address | Accepted |
 | [0105](./0105-ai-translation-on-the-server.md) | English text is translated to Arabic once, when saved (the admin's trainers and wins so far, issue #576), by our server through OpenAI (the app's language switch only reads stored text); the key stays on the server; the Privacy Policy and store forms change when it goes live | Accepted |
@@ -113,7 +113,7 @@
 | [0107](./0107-biometric-name-from-the-phone.md) | The unlock says Face ID, Touch ID or fingerprint, whichever the phone has, read with `expo-local-authentication`; a native module, so every build must be rebuilt | Accepted |
 | [0108](./0108-preview-has-no-sample-data.md) | Preview has no sample data: it runs the migration, the first admin and the public content only, so testers start with an empty members' area like a real member | Accepted |
 | [0109](./0109-unlock-asks-only-on-tap.md) | The unlock screen waits: the Face ID question appears only after the person presses Unlock with Face ID, on opening and on coming back after a minute | Accepted |
-| [0110](./0110-real-push-in-preview-iphone-first.md) | Real push in Preview, iPhone first, in five small steps (Apple capability, SNS in infra, server sends, app registers, owner's iPhone check); the server already saves the notifications and has `POST /devices` | Accepted; steps 1 to 4 built 2026-12-22, step 5 (owner's iPhone check) open |
+| [0110](./0110-real-push-in-preview-iphone-first.md) | Real push in Preview, iPhone first, in five small steps (Apple capability, SNS in infra, server sends, app registers, owner's iPhone check); the server already saves the notifications and has `POST /devices` | Accepted; steps 1 to 4 built 2026-12-22, step 5 (owner's iPhone check) open: pushes arrived 2026-12-25, the tap is not tried |
 | [0111](./0111-openai-key-in-secrets-manager.md) | The OpenAI key lives in one Secrets Manager secret per place (`alr/<place>/api/openai-key`); the code makes it with a throwaway value, the owner puts the real key in by hand | Accepted |
 | [0112](./0112-push-sent-mark-and-visitors-new-wins.md) | A push is sent once, tracked by a "push sent" mark on each notification and on each new public win; all nine kinds go to members, visitors get new wins only | Accepted |
 | [0113](./0113-browse-as-visitor-from-unlock.md) | The unlock screen has an X that opens the public pages without signing out; the members' area stays locked | Accepted |
@@ -125,10 +125,11 @@
 | [0119](./0119-one-check-before-a-merge.md) | One line, "All checks", decides if a pull request may merge, and the server deploys only after its check is green | Accepted |
 | [0120](./0120-the-app-is-tested-on-the-servers-own-answers.md) | The server's tests save its real answers in `backend/samples/`, and the app's readers are tested on those files, so a change on one side only fails | Accepted |
 | [0121](./0121-production-starts-small.md) | Production starts small: one server and one small database, about 35 US dollars a month instead of about 94, with every protection of the data unchanged | Accepted |
-| [0122](./0122-nightly-clean-up.md) | A nightly task deletes the photos and videos nobody needs any more; it only counts until the owner switches deleting on | Proposed |
+| [0122](./0122-nightly-clean-up.md) | A nightly task deletes the photos and videos nobody needs any more; production will really delete once deployed, Preview and development only count | Accepted |
 | [0123](./0123-photos-leave-without-their-place.md) | The app takes the place where a photo or video was taken out of the file, on the phone, before it is sent | Accepted, built |
 | [0124](./0124-a-log-of-what-was-tested.md) | One log holds the last result of every screen test and every check by hand, and a script says what to test again after a change | Accepted, built |
 | [0125](./0125-review-accounts-are-a-closed-group.md) | The accounts of Apple's and Google's reviewers see only each other's posts, and members never see theirs; the mark is set in the invite and never changes | Accepted, built |
+| [0126](./0126-android-recent-apps-hide-members-pages.md) | While someone is signed in, Android's recent-apps screen shows an empty page; members' own screenshots keep working | Accepted, built |
 
 ## Template for a new decision
 

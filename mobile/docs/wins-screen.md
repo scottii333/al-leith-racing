@@ -5,7 +5,7 @@
 ## What the person sees
 
 1. **Title** "Wins" and "30 since July 2025 · 22 with full race records". (Sign in is in the bottom menu since 2026-12-15.) Both numbers are explained below.
-2. **Feature card:** the stable's latest win in the UAE, labelled "Latest win in the UAE" (today Al Laith's UAE Breeders' Cup at Abu Dhabi). It changes by itself when a newer UAE win is added (owner's choice, 14 December 2026; before, it was Miss Yechance's Group 1, the Prix de l'Abbaye de Longchamp). The label is gold only for a Group 1 win.
+2. **Feature card:** the stable's latest win in the UAE, labelled "Latest win in the UAE" (today Al Laith's UAE Breeders' Cup at Abu Dhabi). It changes by itself when a newer UAE win is added (owner's choice, 14 December 2026; before, it was Miss Yechance's Group 1, the Prix de l'Abbaye de Longchamp). The label is gold only for a Group 1 win. A win with no photo yet shows the swirl here and the logo in the season list ([design-system.md](./design-system.md#a-card-with-no-picture)).
 3. **Results at a glance** (as on the website): 16 wins in the UAE from 82 runs plus 19 more placings, and AED 2,280,470 in UAE prize money, from the Emirates Racing Authority to 12 December 2026; 14 in France and the UK (8 and 6) plus 28 more placings, the owner's figures (October 2026, plus the UK wins since).
 
 ## Where the UAE figures come from

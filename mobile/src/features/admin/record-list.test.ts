@@ -51,7 +51,7 @@ describe('recordSentence', () => {
 
   it('says it in Arabic too', () => {
     const invite = entry({ account: KARL, details: { role: 'trainer' } });
-    expect(arabic(invite)).toBe('دعا Angel Scott Karl Burke بصفة مدرّب');
+    expect(arabic(invite)).toBe('وجّه Angel Scott دعوة إلى Karl Burke بصفة مدرّب');
     expect(arabic(AGAIN)).toBe('أعاد Angel Scott دعوة Karl Burke');
     expect(arabic(entry({ action: 'remove', account: KARL }))).toBe(
       'أزال Angel Scott وصول Karl Burke',

@@ -2,6 +2,7 @@ import { shouldMarkRead, type VisitMoment } from './mark-read';
 
 const OPENED = 1_000;
 const visit = (change: Partial<VisitMoment> = {}): VisitMoment => ({
+  onScreen: true,
   anyUnread: true,
   fetching: false,
   failed: false,
@@ -13,6 +14,10 @@ const visit = (change: Partial<VisitMoment> = {}): VisitMoment => ({
 describe('shouldMarkRead', () => {
   it('marks once this visit’s answer is on screen and something is unread', () => {
     expect(shouldMarkRead(visit())).toBe(true);
+  });
+
+  it('waits while the list is under another page, another tab or the lock screen', () => {
+    expect(shouldMarkRead(visit({ onScreen: false }))).toBe(false);
   });
 
   it('does not mark a saved copy from before this visit, which could hide new notices', () => {

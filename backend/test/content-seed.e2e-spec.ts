@@ -45,6 +45,14 @@ describe('The first public content (e2e)', () => {
   });
   afterEach(() => client.query('rollback'));
 
+  // Found by the end of the folder's name, since its start is only the time it was made.
+  const runChangeFile = async (ending: string) => {
+    const folder = readdirSync('drizzle').find((d) => d.endsWith(ending))!;
+    const sql = readFileSync(join('drizzle', folder, 'migration.sql'), 'utf8');
+    for (const statement of sql.split('--> statement-breakpoint'))
+      await client.query(statement);
+  };
+
   const totals = async (tx: Database) => ({
     horses: (await tx.select({ n: count() }).from(contentHorses))[0]!.n,
     trainers: (await tx.select({ n: count() }).from(trainers))[0]!.n,
@@ -154,19 +162,8 @@ describe('The first public content (e2e)', () => {
     await client.query(
       `update content.wins set slug = 'shadow' where slug = 'al-leith-shadow-arn-2026'`,
     );
-    const sql = readFileSync(
-      join(
-        'drizzle',
-        readdirSync('drizzle').find((d) =>
-          d.endsWith('_content_slugs_match_the_app'),
-        )!,
-        'migration.sql',
-      ),
-      'utf8',
-    );
     for (let run = 0; run < 2; run += 1)
-      for (const statement of sql.split('--> statement-breakpoint'))
-        await client.query(statement);
+      await runChangeFile('_content_slugs_match_the_app');
     const slugs = async (table: string) =>
       (await client.query(`select slug from content.${table}`)).rows.map(
         (r) => r.slug as string,
@@ -175,6 +172,61 @@ describe('The first public content (e2e)', () => {
     expect(await slugs('trainers')).not.toContain('burke');
     expect(await slugs('wins')).toContain('al-leith-shadow-arn-2026');
     expect(await slugs('wins')).not.toContain('shadow');
+  });
+
+  it('the migration corrects the old Arabic once, and keeps what the admin wrote', async () => {
+    await seedContent(db);
+    // A filled database holds the first seed's words, beside what the admin wrote since.
+    await client.query(
+      `update content.trainers set full_name_ar = 'أحمد المهيربي' where slug = 'ahmed-al-mehairbi'`,
+    );
+    // Until 24 December the two co-trainers had shorter bios, in both languages.
+    for (const bio of [
+      [
+        'antonio-cintra',
+        'Co-trains with Julio Olascoaga.',
+        'يشارك خوليو أولاسكواغا في التدريب.',
+      ],
+      [
+        'julio-olascoaga',
+        'Co-trains with Antonio Cintra.',
+        'يشارك أنطونيو سينترا في التدريب.',
+      ],
+    ])
+      await client.query(
+        'update content.trainers set bio_en = $2, bio_ar = $3 where slug = $1',
+        bio,
+      );
+    await client.query(
+      `update content.wins set going_ar = 'عادي' where slug = 'ezz-al-leith-ebf-novice-stakes-2026'`,
+    );
+    await client.query(
+      `update content.wins set jockey_ar = 'اسم كتبه المدير' where slug = 'buraak-uae-president-cup-2026'`,
+    );
+    const words = async () =>
+      (
+        await client.query(
+          `select (select full_name_ar from content.trainers where slug = 'ahmed-al-mehairbi') as name,
+             (select bio_ar from content.trainers where slug = 'antonio-cintra') as cintra,
+             (select bio_ar from content.trainers where slug = 'julio-olascoaga') as olascoaga,
+             (select going_ar from content.wins where slug = 'ezz-al-leith-ebf-novice-stakes-2026') as going,
+             (select jockey_ar from content.wins where slug = 'buraak-uae-president-cup-2026') as jockey,
+             (select sum(version)::int from content.trainers) as "trainerVersions",
+             (select sum(version)::int from content.wins) as versions`,
+        )
+      ).rows[0] as Record<string, unknown>;
+
+    await runChangeFile('_arabic_corrections');
+    const once = await words();
+    expect(once).toMatchObject({
+      name: 'أحمد المحيربي',
+      cintra: 'يدرّب بالشراكة مع خوليو أولاسكواغا.',
+      olascoaga: 'يدرّب بالشراكة مع أنطونيو سينترا.',
+      going: 'عادية',
+      jockey: 'اسم كتبه المدير',
+    });
+    await runChangeFile('_arabic_corrections');
+    expect(await words()).toEqual(once);
   });
 
   it('puts the three wins with a second photo description in place, and the going where the record had more than the surface', async () => {

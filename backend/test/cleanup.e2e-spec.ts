@@ -345,19 +345,18 @@ describe('Nightly clean-up (e2e)', () => {
           .set(as(s.token.admin))
           .send({ action: 'no_action' });
 
-      it('keeps the files of a removed update until the report is closed', async () => {
+      // The other removed post stands for one the reported file was moved into.
+      it('keeps every removed file of the trainer until the report is closed', async () => {
         const reported = await postedVideo(ago(40));
         const other = await postedVideo(ago(40));
         const id = await report(reported.id);
-        expect(await run()).toMatchObject({ removed: 2, unused: 0 });
-        expect(await run(true)).toMatchObject({ removed: 2, unused: 0 });
-        expect([...storage.files.keys()].sort()).toEqual(
-          [reported.mediaKey, reported.posterKey].sort(),
-        );
+        expect(await run()).toMatchObject({ removed: 0, unused: 0 });
+        expect(await run(true)).toMatchObject({ removed: 0, unused: 0 });
+        expect(storage.deleted).toEqual([]);
         expect((await mediaOf(reported.id)).status).toBe('ready');
-        expect((await mediaOf(other.id)).status).toBe('failed');
+        expect((await mediaOf(other.id)).status).toBe('ready');
         await close(id).expect(200);
-        expect(await run(true)).toMatchObject({ removed: 2, unused: 0 });
+        expect(await run(true)).toMatchObject({ removed: 4, unused: 0 });
         expect(storage.files.size).toBe(0);
       });
 
@@ -412,6 +411,23 @@ describe('Nightly clean-up (e2e)', () => {
         expect(storage.files.has(editedOut)).toBe(true);
         expect((await mediaOf(gone.id)).status).toBe('ready');
         for (const id of ids) await close(id).expect(200);
+      });
+
+      it('takes nothing of a trainer when a report about another post arrives while the run is busy', async () => {
+        const update = await postedVideo(null);
+        await postedVideo(ago(40));
+        const transaction = db.transaction.bind(db);
+        let id = '';
+        const spy = vi
+          .spyOn(db, 'transaction')
+          .mockImplementationOnce(async (work) => {
+            id = await report(update.id);
+            return transaction(work);
+          });
+        expect(await run(true)).toMatchObject({ removed: 0, unused: 0 });
+        spy.mockRestore();
+        expect(storage.deleted).toEqual([]);
+        await close(id).expect(200);
       });
     });
 

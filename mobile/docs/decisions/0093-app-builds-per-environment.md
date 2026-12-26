@@ -11,7 +11,7 @@
 - **Preview is its own app:** name "Al Leith Preview", ID and Android package `com.alleithracing.app.preview`, link start `alleithracing-preview://`. Production is the store app `com.alleithracing.app`. Development keeps `com.alleithracing.app`: it is never in a store, and a new ID would change 19 Maestro flows and the generated folder names (the deploy plan of 2026-12-20).
 - **The public values come from the EAS environment** of the same name (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_USER_POOL_ID`, `EXPO_PUBLIC_COGNITO_CLIENT_ID`). They are public by design; no secret is ever put in them.
 - **A guard in `app.config.ts`** (tested) stops preview and production builds that point at the wrong place, and development builds that point at a deployed one. The rules are in [environments.md](../environments.md).
-- **Store builds remove risky Android permissions:** `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` (`android.blockedPermissions`), so Google Play needs no permission form.
+- **Store builds remove risky Android permissions:** `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` (`android.blockedPermissions`), so Google Play needs no permission form. Since 2026-12-24 also the icon number and install referrer ones; the full list is in [releasing.md](../releasing.md#store-answers-already-in-appjson).
 - **App client IDs are pinned too, and production is refused until it exists (2026-12-24, issue #552).** `KNOWN` in `app.config.ts` holds the server address, pool ID and app client ID of each environment. A quick fix (`eas update`) with no `APP_VARIANT`, or with one that does not match the values it came with, is stopped like a build.
 - **Submit goes to Google Play's internal testing track** for both apps, never straight to the public.
 
@@ -25,7 +25,7 @@
 
 - Two app records in each store to look after (the preview one is for testers only).
 - The development build and the store app cannot be on the same phone (same ID).
-- The guard knows only the addresses we have written into it: the day each stack exists, its public pool ID, app client ID and server address are added to `KNOWN` in `app.config.ts`. Production's pool and app client are still to come, and until then every production build is refused.
+- The guard knows only the addresses we have written into it: the day each stack exists, its public pool ID, app client ID and server address are added to `KNOWN` in `app.config.ts`. Production's pool and app client were added on 2026-12-26.
 - `eas update` does not set `APP_VARIANT` by itself: the update command carries it (see [environments.md](../environments.md)). The guard cannot see the channel an update is sent to; a wrong channel is caught by the build mark, which is different for each kind of build.
 
 ## Other options we turned down, and why

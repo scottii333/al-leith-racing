@@ -15,6 +15,10 @@
 - Existing notifications and wins are marked as sent by the migration, and seeded wins are inserted already marked, so switching push on never sends old news.
 - Marking a win as pushed does not move its `version` (the database trigger skips that one change), so an admin who is editing never gets a false conflict.
 
+**Update 2026-12-25:** at most one copy of a push matters more than a sure delivery. A push is put back only when SNS certainly did not take it (no connection, throttled, an error answer), and at most three tries are made; the SDK does not repeat a publish, and one that may have arrived (no answer in time, a dropped connection) is not sent again. A put-back push is tried at the next save or a minute later, and the same one-minute timer follows a database error. The good: nobody's phone buzzes again and again, no save is needed, and nothing polls while all is well. The bad: a push whose answer is lost may never arrive (the bell has it); a duplicate is still possible if SNS takes a push and answers with an error; the timer and the count are forgotten on a restart, and each server counts its own.
+
+**Update 2026-12-26:** a new win is news only when its race was run today or in the 14 days before, on the UAE calendar (rule R40 in [spec.md](../spec.md)), so past wins can be typed in without buzzing any phone. An older win gets no member notification and is saved with `visitors_pushed_at` already set, as a seeded win is. The good: one decision, made when the win is added, covers members and visitors, with no database change. The bad: a recent win typed with a wrong old day is never announced, even after the day is corrected. To catch that before saving, the app's question before Add says whether a notification will be sent; the app keeps its own copy of the 14 days for those words, so a change to the number is made in both places. The visitors' bell in the app follows the same 14 days after a phone's first visit, so a past win typed in later shows in the list without a red number (a win the visitor did not see for more than 14 days also shows without one).
+
 ## Pros
 
 - Nothing is sent twice, and a restart cannot lose a push inside the 10 minutes.
@@ -26,7 +30,7 @@
 - If the server stops right after marking and before sending, that push is lost (it is still in the bell). Accepted: a push is a courtesy.
 - A push is "at most once": if a send is accepted but the phone is off, Apple holds it for a while; we do not retry that.
 - One more `UPDATE` on each notification and each new win.
-- Arabic words must be checked by a native speaker before the store release.
+- Arabic words must be checked by a native speaker before the store release. Changed 2026-12-26: Claude checks them, and no reader is hired ([go-live.md](../go-live.md), step 2).
 
 ## Other options we turned down, and why
 

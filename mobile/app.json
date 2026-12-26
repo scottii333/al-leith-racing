@@ -7,6 +7,14 @@
     "icon": "./assets/images/icon.png",
     "scheme": "alleithracing",
     "userInterfaceStyle": "automatic",
+    "locales": {
+      "ar": {
+        "ios": {
+          "NSFaceIDUsageDescription": "يُستخدم فقط لفتح التطبيق من دون كلمة المرور.",
+          "NSPhotoLibraryUsageDescription": "يُستخدم فقط عند اختيار صور أو مقاطع فيديو لملفك الشخصي أو لحصان أو لتحديث أو لفوز أو لمدرّب."
+        }
+      }
+    },
     "runtimeVersion": {
       "policy": "fingerprint"
     },
@@ -58,7 +66,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Used only when you pick a profile photo or a video to post.",
+          "photosPermission": "Used only when you pick photos or videos for your profile, a horse, an update, a win or a trainer.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -74,7 +82,12 @@
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
-      "expo-observe"
+      [
+        "expo-observe",
+        {
+          "consent": "not-granted"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

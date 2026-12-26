@@ -127,9 +127,19 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **Sizes (canvas numbers):** the big card (370 by 208.5, `rounded-hero` 28) has a 98.6 circle with a 52 logo, 7 below the top. The Account Horses tile (a square, `rounded-xl` 24) has a circle 49.6% of its side with a logo 29% of it, in the middle, and the name under it (17, semibold). The picker tile (181 by 159, `rounded-lg` 16, a 1 point hairline, 2 points in blue when chosen) has a 76 circle with a 46 logo, 20 below the top, and a 37 high white name bar at its foot. The page cover has a 152 circle with a 120 logo, 88 under the top of the safe area.
 - **The page is the one place a photo fills the cover** (canvas boards "Horse"): the photo fills it and the page fade runs over it. With no photo it shows the swirl and the logo circle like the card.
 - **The page fade:** the cover (photo or swirl) is darkened a little at the top for the Back button and fades into the page between 40% and 90% of its height, where the name sits.
-- **Which photo:** the trainer's photo first, then the newest win photo (rule R29).
+- **Which photo:** the trainer's photo first, then the photo of the newest win that has one (rule R29).
 - **The card's name bar:** a solid cream pill (`rounded-bar` 22, fill cream at 97%, a white 1-point edge, a soft navy shadow, navy writing), never glass. Details in [horses-and-profiles.md](./horses-and-profiles.md).
 - **Other cards with a white fill** (race card 20, win row and the horse's facts card 22, settings groups 20) take their corners from the canvas too.
+
+## A card with no picture
+
+**In plain words:** a win, an update or a horse can be added before it has a picture. The screen then shows the app's own stand-in, never an empty box.
+
+- **Words written on the picture** (Home's latest result, the Wins feature card, the top of a race report, the Team feature card): the swirl alone on navy, so the white words still read. No logo circle, which the words would run into.
+- **Words written under the picture** (Home's latest wins, the Search result cards): the swirl with the logo circle, as a horse card.
+- **A small picture** (a row of the Wins list, a horse's chip in Search): the logo on cream, as a person with no photo.
+- **A trainer's portrait** on the public Team page: initials, as before. **An update with no still** in a profile's grid: the plain block with the horse sign.
+- One component draws the swirl for every card: `src/components/ui/swirl-cover.tsx`.
 
 ## Known limit
 

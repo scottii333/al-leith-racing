@@ -4,6 +4,8 @@
 
 **State (2026-12-21):** the trainer and win routes use it: adding or editing a trainer takes English only and the server stores the Arabic of the name, the bio and the photo description (`src/content/arabic-of.ts`, `src/content/trainers/trainer-translation.ts`); a win does the same for its 11 words (`src/content/wins/win-translation.ts`). Horses and the other forms follow, one at a time (issue #576). Person, horse and racecourse names are written in Arabic letters; numbers stay as written.
 
+**Wording rules given to the model:** Al Leith Racing and Al Leith Racing Club stay in Latin letters, and a race's going is written in the feminine (جيدة، عادية) so it agrees with the surface word. A short list fixes the Arabic of common racing words, the same ones the app uses ([translations.md](../../mobile/docs/translations.md#arabic-racing-words)).
+
 ## How a later feature uses it
 
 Import `TranslationModule`, inject `Translator`, and call `translateToArabic(text)` (one text gives one text) or `translateToArabic([a, b])` (a list gives a list, same order). Call it when saving, never when reading. It throws `TranslationError` with a `code`; the feature decides what the person sees (for example, save the English and say the Arabic is missing).

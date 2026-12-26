@@ -4,7 +4,7 @@
 
 ## What the person sees
 
-1. **Photo** across the top, with the level ("Group 1" in gold, "Group 3" in glass), the headline in the display font and the race name. Spareo's report uses the presentation photo, as the website's news does.
+1. **Photo** across the top, with the level ("Group 1" in gold, "Group 3" in glass), the headline in the display font and the race name. Spareo's report uses the presentation photo, as the website's news does. A win with no photo yet shows the Al Leith swirl.
 2. **Back** and **Share** float over the photo as Liquid Glass (solid buttons on Android and older iPhones). Once the photo scrolls away, a bar fades in behind them with the horse's name and covers the clock, and the buttons turn to the page's colours ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)). Back returns where the person came from; opened from a link, it goes to Home (Updates when signed in), never the Welcome screen ([where Back goes](./navigation.md#where-back-goes)).
 3. **Facts** as a grid of boxes: racecourse, date, country, level, trainer, then whichever of jockey, distance, time, margin, odds, surface, field and prize the race records give. A fact we do not hold is left out, never guessed.
 4. The **trainer's name** opens that trainer's sheet (short bio and horses). A trainer who is not on the Team page (Ali Mohamed, Musabbeh Al Mheiri, Jack Morland) shows as a plain name: it is written in `wins.<key>.facts.trainer`.

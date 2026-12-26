@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { ApiFailure, type createApiClient } from '@/lib/api/client';
@@ -62,6 +62,10 @@ export function useRefreshUnread() {
   );
   return { ifStale, now };
 }
+
+/** Marks the bell's number and the list old, so the ones on screen are asked for again at once. */
+export const refreshNotices = (client: QueryClient) =>
+  client.invalidateQueries({ queryKey: ['notifications'] });
 
 /** Tells our server every notification has been seen. */
 export async function markAllRead(call: ApiCall): Promise<boolean> {

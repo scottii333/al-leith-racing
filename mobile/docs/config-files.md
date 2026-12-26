@@ -5,7 +5,7 @@
 | File | What it controls |
 |---|---|
 | **app.json** | The app's identity as the phone sees it: name, version, icon, launch picture and colour, screen rotation (always upright, see [decision 0082](./decisions/0082-phones-only.md)), automatic light/dark, the store answers (see [releasing.md](./releasing.md)), the router, language support (English and Arabic, right-to-left allowed), and two switches (below). |
-| **app.config.ts** | Reads `app.json` and adds what differs per build type (name, ID, link start, Android permissions removed from store builds), and stops a build that points at the wrong server or sign-in pool. Expo loads only this file, so its rules live in it. Its test is `config/app-config.test.ts`. See [environments.md](./environments.md). |
+| **app.config.ts** | Reads `app.json` and adds what differs per build type (name, ID, link start, Android permissions and the developer link start removed from store builds), and stops a build that points at the wrong server or sign-in pool. Expo loads only this file, so its rules live in it. Its test is `config/app-config.test.ts`. See [environments.md](./environments.md). |
 | **eas.json** | The three build types for Expo's cloud builds (development, preview, production): their update channel, environment and `APP_VARIANT`. No secrets. See [releasing.md](./releasing.md). |
 | **package.json** | The tools the app is built with, their versions, and the commands (`start`, `check`, `format`, `typecheck`, `lint`, `comments:check`, `words:check`). |
 | **package-lock.json** | The exact version of every tool. Never edit by hand. |

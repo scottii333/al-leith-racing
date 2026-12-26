@@ -63,17 +63,17 @@ describe('how the facts are written', () => {
 
   it('writes the surface with its going in brackets', () => {
     expect(findWin(english, 'spareo')?.facts.surface).toBe('Turf (good-soft)');
-    expect(findWin(arabic, 'spareo')?.facts.surface).toBe('عشب (جيد لين)');
+    expect(findWin(arabic, 'spareo')?.facts.surface).toBe('عشبية (جيدة إلى لينة)');
   });
 
-  it('writes the prize and the field in the plural of each language', () => {
+  it('writes the prize in full digits and the field in the plural of each language', () => {
     expect(findWin(arabic, 'alLaith2026')?.facts).toMatchObject({
-      prize: '300 ألف درهم للفائز',
-      field: '16 متسابقًا',
+      prize: '300,000 درهم للفائز',
+      field: '16 حصانًا',
     });
     expect(findWin(arabic, 'warrior')?.facts).toMatchObject({
       prize: '43,200 درهم للفائز',
-      field: '5 متسابقين',
+      field: '5 خيول',
     });
     expect(findWin(english, 'alLaith2026')?.facts.prize).toBe('AED 300,000 to the winner');
   });

@@ -23,6 +23,27 @@ function stateOf(status: Notifications.NotificationPermissionsStatus): Permissio
   return status.canAskAgain ? 'undetermined' : 'denied';
 }
 
+const HELD_KEY = 'push-member-phone';
+
+/** A plain note, not private: it only says that our server may still have to be told to forget this phone. */
+const memberHeld: PushParts['memberHeld'] = {
+  get: () => {
+    try {
+      return Storage.getItemSync(HELD_KEY) !== null;
+    } catch {
+      return false;
+    }
+  },
+  set: (held) => {
+    try {
+      if (held) Storage.setItemSync(HELD_KEY, 'yes');
+      else Storage.removeItemSync(HELD_KEY);
+    } catch {
+      // Without the note only the later retry is missed; registering itself must still work.
+    }
+  },
+};
+
 /** The real phone and our real server behind `push-registration.ts`. */
 const livePushParts: PushParts = {
   isIphone: Platform.OS === 'ios',
@@ -36,6 +57,7 @@ const livePushParts: PushParts = {
   language: () => resolveLanguage(getLanguageChoice(), getLocales()[0]?.languageCode),
   register: registerPhone,
   unregister: unregisterPhone,
+  memberHeld,
 };
 
 const registrar = createPhoneRegistrar(livePushParts);
@@ -46,6 +68,10 @@ const whoNow = () => getSession()?.userId ?? 'visitor';
 /** Tells our server about this iPhone, asking the person first when `mayAsk` and they never answered. */
 export const registerPhoneForPush = (signedIn: boolean, mayAsk: boolean): Promise<RegisterResult> =>
   registrar.register(signedIn, whoNow(), mayAsk);
+
+/** For the rows a person taps: someone browsing the public pages may still be signed in, and the phone stays theirs. */
+export const registerThisPhone = (mayAsk: boolean): Promise<RegisterResult> =>
+  registerPhoneForPush(getSession() !== undefined, mayAsk);
 
 /** Asks our server to forget this iPhone; call it while the person is still signed in. */
 export const forgetPhoneForPush = (signedIn: boolean): Promise<boolean> =>

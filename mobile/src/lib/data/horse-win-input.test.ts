@@ -44,6 +44,14 @@ describe('checkWin', () => {
     });
   });
 
+  it('reads Arabic and Persian digits in the numbers, the time and the odds, and sends 0-9', () => {
+    const typed = { ...good, metres: '١٦٠٠', field: '۱۲', time: '١:٣٦.٢٠', odds: '۵/۱' };
+    expect(checkWin(typed, today)).toMatchObject({
+      ok: true,
+      win: { metres: 1600, fieldSize: 12, winningTime: '1:36.20', odds: '5/1' },
+    });
+  });
+
   it('keeps every optional box that was filled in, as numbers where our server wants numbers', () => {
     const result = checkWin(
       {

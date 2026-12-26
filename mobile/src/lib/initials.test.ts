@@ -10,6 +10,6 @@ describe('initials', () => {
   });
 
   it('works for Arabic names, which have no capital letters, by giving nothing rather than a wrong letter', () => {
-    expect(initials('أحمد المهيربي')).toBe('');
+    expect(initials('أحمد المحيربي')).toBe('');
   });
 });

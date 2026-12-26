@@ -48,7 +48,7 @@ An icon-only pill is a circle. `GlassPillFace` is the same look without the tap,
 
 ## Count badge — `src/components/ui/count-badge.tsx`
 
-The small red number on the bell and on the members' Updates tab ("option A", issues #263 and #296): white figures on the `badge` colour, on the top end corner of its parent, so it mirrors in Arabic. It is hidden from screen readers: the parent's name carries the number ("Notifications, 3 unread", "Updates, 3 new"). The figures ("99+" above 99) come from `bellNumber` in `src/features/notifications/bell-number.ts`. On Apple's own tab bar, Apple draws the number itself in the same red.
+The small red number on the bell (members' and the public Home's) and on the members' Updates tab ("option A", issues #263 and #296): white figures on the `badge` colour, on the top end corner of its parent, so it mirrors in Arabic. It is hidden from screen readers: the parent's name carries the number ("Notifications, 3 unread", "Updates, 3 new"). The figures ("99+" above 99) come from `bellNumber` in `src/features/notifications/bell-number.ts`. On Apple's own tab bar, Apple draws the number itself in the same red.
 
 ## ScrollHeader — `src/components/ui/scroll-header.tsx`
 
@@ -117,7 +117,7 @@ Every tap that opens a page uses it, in the members' area and the public one (do
 
 ## Website pages — `src/hooks/use-website-page.ts`
 
-`const openPage = useWebsitePage();` then `openPage('privacy')` or `openPage('terms')` opens that page of our website inside the app, in the app's language. The end of Home and Settings both use it, so they always open the same pages. It takes the same 0.6-second lock as "Taps that open a page", so a double tap opens the page once. The addresses are in `src/lib/data/contact.ts`. Added 2026-12-24, tested.
+`const openPage = useWebsitePage();` then `openPage('privacy')`, `openPage('terms')` or `openPage('contact')` opens that page of our website inside the app, in the app's language. The end of Home and Settings both use it, so their Privacy policy and Terms are always the same pages. It takes the same 0.6-second lock as "Taps that open a page", so a double tap opens the page once. The addresses are in `src/lib/data/contact.ts`. Added 2026-12-24, tested.
 
 ## Update video — `src/components/ui/update-video.tsx` and `update-video-controls.tsx`
 
@@ -250,6 +250,10 @@ The Report sheet's lock note (`LockNote`, `src/features/admin/sheet-frame.tsx`) 
 ## Focused status bar — `src/components/ui/focused-status-bar.tsx`
 
 Sets the colour of the clock and battery while its screen is showing, and gives it back when the screen is left or closed. Use it on screens with a photo or navy top (Sign in, a profile, a horse's page). The members' area sets the dark clock for every other page (`src/app/members/_layout.tsx`). See the Android rules in [responsive.md](./responsive.md).
+
+## Swirl cover — `src/components/ui/swirl-cover.tsx`
+
+The Al Leith swirl filling its box, on navy. It is what a card shows when it has no picture, and the background of every horse card. Give it a `circle` (size and logo size) for the cream circle with the logo, or leave it out when words are written over the box. See [design-system.md](./design-system.md#a-card-with-no-picture).
 
 ## Logo avatar — `src/components/ui/logo-avatar.tsx`
 

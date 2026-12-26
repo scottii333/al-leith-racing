@@ -1,5 +1,13 @@
+import { QueryClient } from '@tanstack/react-query';
+
 import { ApiFailure, type ApiAnswer } from '@/lib/api/client';
-import { loadUnreadCount, markAllRead, readUnreadCount } from '@/lib/api/notifications-unread';
+import { noticesKey, unreadKey } from '@/lib/api/notifications';
+import {
+  loadUnreadCount,
+  markAllRead,
+  readUnreadCount,
+  refreshNotices,
+} from '@/lib/api/notifications-unread';
 
 const answering = (answer: ApiAnswer) =>
   jest.fn(async (_path: string, _request?: unknown) => answer);
@@ -48,5 +56,22 @@ describe('markAllRead', () => {
 
   it('says no when the call fails, so the next visit tries again', async () => {
     await expect(markAllRead(answering({ ok: false, problem: 'network' }))).resolves.toBe(false);
+  });
+});
+
+describe('refreshNotices', () => {
+  it('marks the bell’s number and the list old, and nothing else', async () => {
+    const client = new QueryClient();
+    const keys = [unreadKey('p1'), noticesKey('p1'), ['horses', 'p1']];
+    keys.forEach((key) => client.setQueryData(key, []));
+
+    await refreshNotices(client);
+
+    expect(keys.map((key) => client.getQueryState(key)?.isInvalidated)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    client.clear();
   });
 });
