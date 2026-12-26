@@ -35,10 +35,10 @@ export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
       className="bg-background"
       // Without this, dragging down on Android closes the sheet instead of scrolling back up.
       nestedScrollEnabled
-      contentContainerClassName="items-center pt-md"
+      contentContainerClassName="items-center"
       contentContainerStyle={padding}
     >
-      <View className="gap-sm" style={{ width: contentWidth }}>
+      <View className="gap-sm pt-md" style={{ width: contentWidth }}>
         <View className="items-end">
           <GlassPill label={t('team.close')} icon="close" onPress={backOnce(close)} />
         </View>
