@@ -34,7 +34,7 @@ In this order. "Time" is written only where the store or the service states it. 
 | 5 | **Copyright line:** `2026 Al Leith Racing` or `2026 MIDLINE INVESTMENT L.L.C` | Whoever owns the rights: ask the lawyer in item 2. Shown on the App Store page |
 | 6 | **Google's target age group** | 18 and over. See [Target audience](#target-audience-and-content) |
 | 7 | **Countries** where the app is offered | Leave out mainland China, where some apps need [a government number (ICP)](https://developer.apple.com/help/app-store-connect/reference/app-information). Ask the lawyer about Brazil and the United States first: Brazil, Texas and, from 1 January 2027, California have [laws on checking a user's age](https://developer.apple.com/support/age-assurance/), and our app asks for no age |
-| 8 | **A native Arabic speaker** reads the Arabic texts on this page and the two iPhone questions in `mobile/app.json`. Face ID: "يُستخدم فقط لفتح التطبيق من دون كلمة المرور." Photos: "يُستخدم فقط عند اختيار صور أو مقاطع فيديو لملفك الشخصي أو لحصان أو لتحديث أو لانتصار أو لمدرّب." | They were not checked by one |
+| 8 | **A native Arabic speaker** reads the Arabic texts on this page and the two iPhone questions in `mobile/app.json`. Face ID: "يُستخدم فقط لفتح التطبيق من دون كلمة المرور." Photos: "يُستخدم فقط عند اختيار صور أو مقاطع فيديو لملفك الشخصي أو لحصان أو لتحديث أو لفوز أو لمدرّب." | They were not checked by one |
 | 9 | **An Arabic spelling of the name as a hidden search word** (`الليث`), yes or no | Left out, because the brand name is never translated. People who type the name in Arabic letters may not find the app |
 | 10 | **Pictures and Google's feature graphic:** approve them, and choose if Google's page may show the game | Leave the game out of Google's pictures. See [Pictures](#pictures) |
 | 11 | **Crash and speed numbers go to Expo without a question first.** Apple 5.1.1(ii) wants a yes for usage data, "even if such data is considered to be anonymous", or a legitimate interest under European law | Keep it for the first release, name it clearly in the policy, and let the lawyer in item 2 confirm. The other way is a switch in Settings: a small change in the code |
@@ -84,10 +84,10 @@ English (164 of 170 characters):
 The wins of Al Leith Racing with the facts of each race, the trainers by country and a short 3D horse game. Members sign in for photos and videos from the trainers.
 ```
 
-Arabic (148 of 170 characters):
+Arabic (155 of 170 characters):
 
 ```text
-انتصارات Al Leith Racing مع حقائق كل سباق، والمدربون حسب البلد، ولعبة خيل قصيرة ثلاثية الأبعاد. يسجّل الأعضاء الدخول لمشاهدة صور وفيديوهات المدربين.
+انتصارات Al Leith Racing مع تفاصيل كل سباق، والمدربون حسب البلد، ولعبة خيل قصيرة ثلاثية الأبعاد. يسجّل الأعضاء الدخول لمشاهدة صور ومقاطع فيديو من المدربين.
 ```
 
 This text can be changed at any time without a new version.
@@ -125,7 +125,7 @@ The app is in English and Arabic, with a light and a dark appearance.
 Contact: info@al-leithracing.com
 ```
 
-Arabic (1639 of 4000 characters):
+Arabic (1642 of 4000 characters):
 
 ```text
 Al Leith Racing إسطبل سباق خيل مملوك لليبيين. تتسابق خيوله باسم Al Leith Racing في الإمارات العربية المتحدة وباسم Al Leith Racing Club في أوروبا. يعرض هذا التطبيق انتصارات الإسطبل ومدربيه وأرقامه، وفيه لعبة خيل قصيرة، بالعربية والإنجليزية.
@@ -133,7 +133,7 @@ Al Leith Racing إسطبل سباق خيل مملوك لليبيين. تتساب
 للجميع، دون حساب
 - الرئيسية: آخر نتيجة، وأحدث الانتصارات، والإسطبل بالأرقام، والفريق، وقصة الإسطبل.
 - لعبة الخيل: اركب Miss Yechance في سباق قصير ثلاثي الأبعاد ضد أربعة منافسين. غيّر المسار واقفز واجمع الحدوات لزيادة السرعة. تعمل دون إنترنت، وليس فيها مراهنات ولا شيء للشراء.
-- الانتصارات: انتصارات الإسطبل حسب الموسم، مع تصفية لسباقات المجموعات ولكل بلد.
+- الانتصارات: انتصارات الإسطبل حسب الموسم، مع تصفية لسباقات الفئات ولكل بلد.
 - تقارير السباقات: مضمار السباق والتاريخ والمدرب، والفارس والمسافة والزمن والفارق والأرضية والجائزة عندما تكون مسجلة.
 - الفريق: المدربون حسب البلد، والخيول التي يدربها كل منهم.
 - البحث: ابحث عن فوز أو مدرب باسم حصان أو مدرب أو مكان.
@@ -141,11 +141,11 @@ Al Leith Racing إسطبل سباق خيل مملوك لليبيين. تتساب
 
 للأعضاء
 منطقة الأعضاء خاصة. لا يمكن إنشاء حساب من التطبيق: يدعو الإسطبل كل عضو.
-- التحديثات: ينشر المدربون صورًا وفيديوهات، ويمكنهم إضافة وصف وحصان وشعور. يرى الملاك تحديثات كل المدربين. يمكن للأعضاء الإعجاب والتعليق والرد.
+- التحديثات: ينشر المدربون صورًا ومقاطع فيديو، ويمكنهم إضافة وصف وحصان وشعور. يرى الملاك تحديثات كل المدربين. يمكن للأعضاء الإعجاب والتعليق والرد.
 - السباقات: السباقات القادمة التي أضافها المدربون، مع الحصان ومضمار السباق والتاريخ.
 - الخيول: صفحة لكل حصان، فيها تفاصيله وسجل انتصاراته.
 - قواعد المجتمع: يوافق عليها كل عضو قبل دخول منطقة الأعضاء.
-- الإبلاغ: يمكن للأعضاء الإبلاغ عن المحتوى والحسابات لمدير النظام.
+- الإبلاغ: يمكن للأعضاء الإبلاغ إلى مدير النظام عن المحتوى والحسابات.
 
 حسابك
 - سجّل الدخول ببريدك الإلكتروني وكلمة المرور. يمكنك بعد ذلك اختيار فتح التطبيق باستخدام Face ID أو Touch ID.
@@ -378,7 +378,7 @@ The app is in English and Arabic, with a light and a dark appearance.
 Contact: info@al-leithracing.com
 ```
 
-Arabic (1640 of 4000 characters):
+Arabic (1643 of 4000 characters):
 
 ```text
 Al Leith Racing إسطبل سباق خيل مملوك لليبيين. تتسابق خيوله باسم Al Leith Racing في الإمارات العربية المتحدة وباسم Al Leith Racing Club في أوروبا. يعرض هذا التطبيق انتصارات الإسطبل ومدربيه وأرقامه، وفيه لعبة خيل قصيرة، بالعربية والإنجليزية.
@@ -386,7 +386,7 @@ Al Leith Racing إسطبل سباق خيل مملوك لليبيين. تتساب
 للجميع، دون حساب
 - الرئيسية: آخر نتيجة، وأحدث الانتصارات، والإسطبل بالأرقام، والفريق، وقصة الإسطبل.
 - لعبة الخيل: اركب Miss Yechance في سباق قصير ثلاثي الأبعاد ضد أربعة منافسين. غيّر المسار واقفز واجمع الحدوات لزيادة السرعة. تعمل دون إنترنت، وليس فيها مراهنات ولا شيء للشراء.
-- الانتصارات: انتصارات الإسطبل حسب الموسم، مع تصفية لسباقات المجموعات ولكل بلد.
+- الانتصارات: انتصارات الإسطبل حسب الموسم، مع تصفية لسباقات الفئات ولكل بلد.
 - تقارير السباقات: مضمار السباق والتاريخ والمدرب، والفارس والمسافة والزمن والفارق والأرضية والجائزة عندما تكون مسجلة.
 - الفريق: المدربون حسب البلد، والخيول التي يدربها كل منهم.
 - البحث: ابحث عن فوز أو مدرب باسم حصان أو مدرب أو مكان.
@@ -394,11 +394,11 @@ Al Leith Racing إسطبل سباق خيل مملوك لليبيين. تتساب
 
 للأعضاء
 منطقة الأعضاء خاصة. لا يمكن إنشاء حساب من التطبيق: يدعو الإسطبل كل عضو.
-- التحديثات: ينشر المدربون صورًا وفيديوهات، ويمكنهم إضافة وصف وحصان وشعور. يرى الملاك تحديثات كل المدربين. يمكن للأعضاء الإعجاب والتعليق والرد.
+- التحديثات: ينشر المدربون صورًا ومقاطع فيديو، ويمكنهم إضافة وصف وحصان وشعور. يرى الملاك تحديثات كل المدربين. يمكن للأعضاء الإعجاب والتعليق والرد.
 - السباقات: السباقات القادمة التي أضافها المدربون، مع الحصان ومضمار السباق والتاريخ.
 - الخيول: صفحة لكل حصان، فيها تفاصيله وسجل انتصاراته.
 - قواعد المجتمع: يوافق عليها كل عضو قبل دخول منطقة الأعضاء.
-- الإبلاغ: يمكن للأعضاء الإبلاغ عن المحتوى والحسابات لمدير النظام.
+- الإبلاغ: يمكن للأعضاء الإبلاغ إلى مدير النظام عن المحتوى والحسابات.
 
 حسابك
 - سجّل الدخول ببريدك الإلكتروني وكلمة المرور. يمكنك بعد ذلك اختيار فتح التطبيق باستخدام بصمة الإصبع أو الوجه.
@@ -546,7 +546,7 @@ In this order, in English and again in Arabic. The caption is one short line abo
 |---|---|---|---|---|---|
 | 1 | Home: the latest result | Light | The latest result | آخر نتيجة | Public |
 | 2 | Wins: results at a glance and the season list | Light | Wins by season | الانتصارات حسب الموسم | Public |
-| 3 | A race report: UAE Breeders' Cup for Arabian Purebreds, 12 December 2026 | Light | The facts of each race | حقائق كل سباق | Public. Pick a win **without** a starting price, so no picture shows one |
+| 3 | A race report: UAE Breeders' Cup for Arabian Purebreds, 12 December 2026 | Light | The facts of each race | تفاصيل كل سباق | Public. Pick a win **without** a starting price, so no picture shows one |
 | 4 | Team: the trainers by country | Dark | Trainers by country | المدربون حسب البلد | Public |
 | 5 | A trainer's sheet with the horses | Light | The horses each one trains | الخيول التي يدربها كل منهم | Public |
 | 6 | Updates | Light | For members: updates from the trainers | للأعضاء: تحديثات المدربين | Members' area |
@@ -569,7 +569,7 @@ In this order, in English and again in Arabic. The caption is one short line abo
 | 3 | Race report with the racecourse, date and trainer of one win | تقرير سباق فيه مضمار السباق والتاريخ والمدرب لأحد الانتصارات |
 | 4 | Team screen with the trainers listed by country | شاشة الفريق وفيها المدربون حسب البلد |
 | 5 | A trainer's sheet with the horses in training | صفحة مدرب وفيها الخيول التي يدربها |
-| 6 | Members' updates screen with a trainer's post | شاشة التحديثات للأعضاء وفيها منشور من مدرب |
+| 6 | Members' updates screen with a trainer's post | شاشة التحديثات للأعضاء وفيها تحديث من مدرب |
 | 7 | Members' race page with the horse, racecourse and date | صفحة سباق للأعضاء فيها الحصان ومضمار السباق والتاريخ |
 | 8 | Members' horse page with its details and record of wins | صفحة حصان للأعضاء فيها تفاصيله وسجل انتصاراته |
 

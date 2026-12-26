@@ -40,7 +40,7 @@ export function TrainerDetails({ member, width }: TrainerDetailsProps) {
               <Text className="text-caption text-foreground">{horse.name}</Text>
               {horse.groupOneWinner ? (
                 <View className="rounded-full bg-gold px-sm">
-                  <Text className="text-eyebrow text-on-gold">G1</Text>
+                  <Text className="text-eyebrow text-on-gold">{t('horseWins.levelsShort.G1')}</Text>
                 </View>
               ) : null}
             </View>
