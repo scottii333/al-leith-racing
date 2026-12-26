@@ -48,7 +48,7 @@ export function planFiles(
   files: StoredName[],
   pointers: FilePointer[],
   now: Date,
-  /** Folders of trainers with an open report. A file edited out of the update has no row any more, so every file there that no row names waits. */
+  /** Folders of trainers with an open report. Nothing in them goes: a reported file can be moved to another post, and that post removed. */
   reportedFolders: string[] = [],
 ): FilePlan {
   const bringBackEnds = daysBefore(now, BRING_BACK_DAYS);
@@ -69,7 +69,7 @@ export function planFiles(
     .sort((a, b) => a.uploadedAt.getTime() - b.uploadedAt.getTime());
   const may = free
     .filter(({ key }) => MEMBER_FILE.test(key))
-    .filter(({ key }) => named.has(key) || !isIn(reportedFolders, key));
+    .filter(({ key }) => !isIn(reportedFolders, key));
   const go = may.slice(0, MAX_FILES).map(({ key }) => key);
   return {
     seen: members.length,
