@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useWebsitePage } from '@/hooks/use-website-page';
 import { useTranslation } from '@/i18n';
 
-/** The privacy policy and the terms, the last line of Home: a visitor has no Settings to find them in. */
+/** The privacy policy, the terms and Contact us, the last line of Home: a visitor has no Settings. */
 export function PolicyLinks() {
   const { t } = useTranslation();
   const openPage = useWebsitePage();
@@ -15,14 +15,15 @@ export function PolicyLinks() {
 
   return (
     <View className="flex-row flex-wrap gap-x-lg" style={{ paddingLeft, paddingRight }}>
-      <PolicyLink label={t('settings.privacy')} onPress={() => openPage('privacy')} />
-      <PolicyLink label={t('home.terms')} onPress={() => openPage('terms')} />
+      <PageLink label={t('settings.privacy')} onPress={() => openPage('privacy')} />
+      <PageLink label={t('home.terms')} onPress={() => openPage('terms')} />
+      <PageLink label={t('settings.contact')} onPress={() => openPage('contact')} />
     </View>
   );
 }
 
 /** Home's own link look ("See all"), with the arrow Settings puts beside a page on our website. */
-function PolicyLink({ label, onPress }: { label: string; onPress: () => void }) {
+function PageLink({ label, onPress }: { label: string; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable

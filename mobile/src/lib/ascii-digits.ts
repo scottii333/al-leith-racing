@@ -8,3 +8,8 @@ export function toAsciiDigits(value: string): string {
     return String(code - (code >= EASTERN_ARABIC ? EASTERN_ARABIC : ARABIC_INDIC));
   });
 }
+
+/** For number boxes: the digits are turned into 0-9 before the rest is dropped, so none is lost. */
+export function onlyDigits(value: string): string {
+  return toAsciiDigits(value).replace(/\D/g, '');
+}

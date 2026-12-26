@@ -3,6 +3,7 @@ import { Pair } from '@/components/ui/pair';
 import { TextField } from '@/components/ui/text-field';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
+import { onlyDigits } from '@/lib/ascii-digits';
 import { RACE_LIMITS, type RaceProblem } from '@/lib/data/trainer-races';
 
 import type { RaceForm } from './race-form-values';
@@ -64,7 +65,7 @@ export function RaceFields({ form, set, problems }: RaceFieldsProps) {
       <TextField
         label={optional('distance')}
         value={form.metres}
-        onChangeText={(text) => set('metres', text.replace(/[^0-9]/g, ''))}
+        onChangeText={(text) => set('metres', onlyDigits(text))}
         keyboardType="number-pad"
         maxLength={4}
         {...extra(0)}
