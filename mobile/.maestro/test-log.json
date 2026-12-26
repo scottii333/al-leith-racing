@@ -1504,7 +1504,7 @@
       }
     },
     "visitor-policy": {
-      "name": "A visitor opens the privacy policy and the terms from the end of Home, once on a double tap, in English and Arabic",
+      "name": "A visitor opens the privacy policy, the terms and Contact us from the end of Home, once on a double tap, in English and Arabic",
       "kind": "by hand",
       "covers": [
         "mobile/src/features/home/policy-links.tsx",

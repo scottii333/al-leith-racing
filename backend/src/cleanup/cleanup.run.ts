@@ -81,9 +81,9 @@ async function deleteFiles(
   // Asked once more just before deleting: a file that any row names by now, or that was reported by now, stays.
   const named = new Set((await filePointers(db)).map(({ key }) => key));
   const reported = await reportedFolders(db);
-  const free = (key: string) => !named.has(key);
+  const free = (key: string) => !named.has(key) && !isIn(reported, key);
   const removed = plan.removed.filter(free);
-  const unused = plan.unused.filter((key) => free(key) && !isIn(reported, key));
+  const unused = plan.unused.filter(free);
   await storage.deleteMany([...removed, ...unused]);
   return { removed, unused };
 }

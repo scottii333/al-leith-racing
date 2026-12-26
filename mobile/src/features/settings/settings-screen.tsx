@@ -1,4 +1,4 @@
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -72,7 +72,8 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
           />
         </SettingsGroup>
         <SettingsGroup title={t('settings.app')}>
-          <NotificationsRow />
+          {/* Android has no push notifications yet, so there is nothing to switch on there. */}
+          {Platform.OS === 'ios' ? <NotificationsRow /> : null}
           <SettingsRow
             label={t('settings.language')}
             value={t(`language.${language}`)}

@@ -58,7 +58,7 @@
 | [0052](./0052-over-the-air-updates.md) | Quick fixes over the air with `expo-updates`, matched to builds by fingerprint | Accepted; linked to Expo 2026-12-11 |
 | [0053](./0053-android-floating-capsule.md) | Android's bottom menu is a floating capsule drawn by the app; iPhone keeps Liquid Glass | Accepted, built; updated by 0061 (public menu on both phones) and 0069 (members' menu floats on both phones) |
 | [0054](./0054-aws-development-in-stockholm.md) | AWS development in the Stockholm project until advanced features are activated for the live setup in the UAE | Accepted, the live region replaced by 0115 |
-| [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted |
+| [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted; switched off until a yes, 2026-12-26 |
 | [0056](./0056-3d-tab-icons.md) | 3D icons in the bottom menus: grey, glossy navy when chosen (cream in dark mode), made in Blender from Phosphor's shapes | Replaced by 0058 |
 | [0057](./0057-cognito-sign-in-library.md) | The app signs in to Cognito with amazon-cognito-identity-js version 10 (SRP, pinned version), the pass kept in secure storage; Amplify is the fallback | Accepted, built (sign-in switched 2026-12-15) |
 | [0058](./0058-flat-tab-icons-again.md) | Flat Phosphor icons in the bottom menus again (outline, solid when chosen); the 3D pictures are removed | Accepted |
@@ -125,7 +125,7 @@
 | [0119](./0119-one-check-before-a-merge.md) | One line, "All checks", decides if a pull request may merge, and the server deploys only after its check is green | Accepted |
 | [0120](./0120-the-app-is-tested-on-the-servers-own-answers.md) | The server's tests save its real answers in `backend/samples/`, and the app's readers are tested on those files, so a change on one side only fails | Accepted |
 | [0121](./0121-production-starts-small.md) | Production starts small: one server and one small database, about 35 US dollars a month instead of about 94, with every protection of the data unchanged | Accepted |
-| [0122](./0122-nightly-clean-up.md) | A nightly task deletes the photos and videos nobody needs any more; it only counts until the owner switches deleting on | Proposed |
+| [0122](./0122-nightly-clean-up.md) | A nightly task deletes the photos and videos nobody needs any more; production will really delete once deployed, Preview and development only count | Accepted |
 | [0123](./0123-photos-leave-without-their-place.md) | The app takes the place where a photo or video was taken out of the file, on the phone, before it is sent | Accepted, built |
 | [0124](./0124-a-log-of-what-was-tested.md) | One log holds the last result of every screen test and every check by hand, and a script says what to test again after a change | Accepted, built |
 | [0125](./0125-review-accounts-are-a-closed-group.md) | The accounts of Apple's and Google's reviewers see only each other's posts, and members never see theirs; the mark is set in the invite and never changes | Accepted, built |

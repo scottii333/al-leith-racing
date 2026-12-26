@@ -20,7 +20,7 @@
 
 ## Pros (what we gain)
 
-- The game can be fixed or improved with an over-the-air update, because it is a file and not native code.
+- The game can be fixed with an over-the-air update, because it is a file and not native code. Something new in it ships in a store build ([releasing.md](../releasing.md), rule 7).
 - One game for both phones, easy to try in a browser while making it.
 - No betting, no odds, no coins, no ads and no account, so no extra store rules.
 

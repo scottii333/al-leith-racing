@@ -27,7 +27,7 @@ export function PushRow() {
         <Icon name="bell" size={24} color={theme.primary} />
       </View>
       <Text className="flex-1 text-body font-semibold text-foreground">
-        {row === 'ask' ? t('notifications.turnOn') : t('notifications.areOff')}
+        {row === 'ask' ? t('notifications.winNews') : t('notifications.areOff')}
       </Text>
       <Button
         title={row === 'ask' ? t('settings.turnOn') : t('notifications.openSettings')}

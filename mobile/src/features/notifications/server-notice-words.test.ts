@@ -52,7 +52,7 @@ describe('serverNoticeWords', () => {
 
   it('says a like and a comment in Arabic', () => {
     const liked: ServerNotice = { ...base, kind: 'postLiked', actorName: 'خديجة', horseName: 'X' };
-    expect(serverNoticeWords(liked, 'ar', holdsWin).text).toBe('أبدى إعجابه بتحديثك عن X.');
+    expect(serverNoticeWords(liked, 'ar', holdsWin).text).toBe('أعجبه تحديثك عن X.');
     const comment: ServerNotice = { ...liked, kind: 'newComment' };
     expect(serverNoticeWords(comment, 'ar', holdsWin).text).toBe('علّق على تحديثك عن X.');
   });
