@@ -117,13 +117,14 @@ env:
     visible: 'Read the report'
     timeout: 10000
 
-# Home ends with the privacy policy and the terms, for a visitor who has no Settings. They open
-# our website, so the flow only checks that they are there.
+# Home ends with the privacy policy, the terms and Contact us, for a visitor who has no Settings.
+# They open our website, so the flow only checks that they are there.
 - scrollUntilVisible:
     element: 'Privacy policy'
     direction: DOWN
     timeout: 40000
 - assertVisible: 'Terms'
+- assertVisible: 'Contact us'
 - scrollUntilVisible:
     element: 'Search'
     direction: UP

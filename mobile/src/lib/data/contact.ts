@@ -1,5 +1,5 @@
 /**
- * How to reach the stable, and the website's legal pages: the same facts as the website
+ * How to reach the stable, and the website pages the app opens: the same facts as the website
  * (client/src/lib/contact.ts). Change both places together.
  */
 export const CONTACT = {
@@ -13,7 +13,7 @@ export const CONTACT = {
 const WEBSITE = 'https://al-leithracing.com';
 
 /** The website's pages that the app opens. */
-export type WebsitePage = 'privacy' | 'terms';
+export type WebsitePage = 'privacy' | 'terms' | 'contact';
 
 /** A website page in the app's language, for example https://al-leithracing.com/ar/privacy. */
 export function websitePage(language: 'en' | 'ar', page: WebsitePage): string {

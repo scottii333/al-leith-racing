@@ -25,7 +25,7 @@
 
 - Two app records in each store to look after (the preview one is for testers only).
 - The development build and the store app cannot be on the same phone (same ID).
-- The guard knows only the addresses we have written into it: the day each stack exists, its public pool ID, app client ID and server address are added to `KNOWN` in `app.config.ts`. Production's pool and app client are still to come, and until then every production build is refused.
+- The guard knows only the addresses we have written into it: the day each stack exists, its public pool ID, app client ID and server address are added to `KNOWN` in `app.config.ts`. Production's pool and app client were added on 2026-12-26.
 - `eas update` does not set `APP_VARIANT` by itself: the update command carries it (see [environments.md](../environments.md)). The guard cannot see the channel an update is sent to; a wrong channel is caught by the build mark, which is different for each kind of build.
 
 ## Other options we turned down, and why

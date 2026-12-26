@@ -123,7 +123,7 @@ export async function seedContent(
       );
     }
 
-    // Written straight in, so adding the first content tells nobody (a new win from the admin does).
+    // Written straight in, so adding the first content tells nobody (a recent win added by the admin does).
     const winWords = (w: (typeof SEED_WINS)[number]) => {
       const { slug: _slug, horseSlug, trainerSlugs: _t, ...rest } = w;
       return { ...rest, horseId: horseIds.get(horseSlug)! };

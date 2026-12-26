@@ -44,14 +44,14 @@ describe('Push to phones (e2e, decision 0110 and 0112)', () => {
       .post(`/updates/${updateId}/comments`)
       .set(as(as_))
       .send({ body: 'Fine work' });
-  const newWin = (title: string) =>
+  const newWin = (title: string, raceDate = daysFromToday(-10)) =>
     request(server())
       .post('/admin/content/wins')
       .set(as(s.token.admin))
       .send({
         horseId: s.publicHorse.id,
         trainerIds: [s.teamOne.id],
-        raceDate: daysFromToday(-10),
+        raceDate,
         country: 'uae',
         grade: 'G3',
         winningTime: '1:12.90',
@@ -263,6 +263,29 @@ describe('Push to phones (e2e, decision 0110 and 0112)', () => {
         .pushesTo(visitor.pushToken)
         .filter((x) => x.message.data.winId === res.body.id),
     ).toHaveLength(0);
+  });
+
+  it('pushes a win of 14 days ago to members and phones with no account, but never an older one (R40)', async () => {
+    const member = await phone(s.accounts.one.id);
+    const visitor = await phone(null);
+    const last = await newWin('Edge Stakes', daysFromToday(-14)).expect(201);
+    const old = await newWin('Past Stakes', daysFromToday(-15)).expect(201);
+    await flush();
+    // Hiding and bringing back are saves too, so each starts another round.
+    const path = `/admin/content/wins/${old.body.id}`;
+    await request(server()).delete(path).set(as(s.token.admin)).expect(204);
+    await request(server())
+      .post(`${path}/restore`)
+      .set(as(s.token.admin))
+      .expect(204);
+    await flush();
+
+    const sentTo = (p: { pushToken: string }, winId: string) =>
+      push.pushesTo(p.pushToken).filter((x) => x.message.data.winId === winId);
+    for (const p of [member, visitor]) {
+      expect(sentTo(p, last.body.id)).toHaveLength(1);
+      expect(sentTo(p, old.body.id)).toHaveLength(0);
+    }
   });
 
   it('says nothing when no push service is set up', async () => {

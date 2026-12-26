@@ -1,5 +1,6 @@
 import type { MessageKey } from '@/i18n';
 import type { StableFigures } from '@/lib/api/admin-content-stable';
+import { onlyDigits } from '@/lib/ascii-digits';
 
 /** Each of the eleven figures: where it sits in the contract, its words and the most our server takes. */
 export const FIGURES = [
@@ -56,19 +57,9 @@ export const maxDigits = (key: FigureKey): number => String(LIMIT[key]).length;
 /** The most a figure may be. */
 export const maxOf = (key: FigureKey): number => LIMIT[key];
 
-const ARABIC_INDIC = '٠١٢٣٤٥٦٧٨٩';
-const PERSIAN = '۰۱۲۳۴۵۶۷۸۹';
-
 /** The digits of what was typed, whatever script the phone's keyboard wrote them in; every other mark is dropped. */
 export function digitsOf(typed: string, key: FigureKey): string {
-  const latin = Array.from(typed, (mark) => {
-    const arabic = ARABIC_INDIC.indexOf(mark);
-    if (arabic >= 0) return String(arabic);
-    const persian = PERSIAN.indexOf(mark);
-    return persian >= 0 ? String(persian) : mark;
-  }).join('');
-  return latin
-    .replace(/\D/g, '')
+  return onlyDigits(typed)
     .replace(/^0+(?=\d)/, '')
     .slice(0, maxDigits(key));
 }

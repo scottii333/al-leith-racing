@@ -22,6 +22,7 @@ import {
   type WinForm,
   type WinTextField,
 } from './win-form';
+import { addAskWords } from './win-news';
 
 type Translate = ReturnType<typeof useTranslation>['t'];
 type Reload = () => Promise<WinsData | undefined>;
@@ -34,12 +35,12 @@ function askToReload(t: Translate, onReload: () => void) {
   ]);
 }
 
-/** The question before a new win is made, because every member is told about it. True when the admin says yes. */
-function askToAdd(t: Translate): Promise<boolean> {
+/** Asked before a new win is made, saying whether it sends news, so a wrongly chosen day is caught in time. True when the admin says yes. */
+function askToAdd(t: Translate, raceDate: string): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
       t('adminContent.wins.addAsk.title'),
-      t('adminContent.wins.addAsk.text'),
+      t(addAskWords(raceDate)),
       [
         { text: t('admin.cancel'), style: 'cancel', onPress: () => resolve(false) },
         { text: t('adminContent.wins.addAsk.confirm'), onPress: () => resolve(true) },
@@ -110,7 +111,7 @@ function useSaveWin(boxes: Boxes) {
     return result;
   };
   const add = async () => {
-    if (!(await askToAdd(t))) return undefined;
+    if (!(await askToAdd(t, form.raceDate))) return undefined;
     const result = await writes.create(winBody(form));
     const created = winOfAnswer(result);
     photoLost.current = undefined;
