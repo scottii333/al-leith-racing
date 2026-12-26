@@ -36,7 +36,7 @@ env:
     element: '.*Post and comment only about the stable, its horses and racing.'
     direction: DOWN
 - scrollUntilVisible:
-    element: '.*No rude, abusive, hateful, sexual or violent content, and no bullying.'
+    element: '.*No tolerance for abusive users, bullying, or rude, hateful, sexual or violent content.'
     direction: DOWN
 - scrollUntilVisible:
     element: '.*Nothing false or misleading, and nothing you do not have the right to share.'
